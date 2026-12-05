@@ -1,38 +1,95 @@
-// Exact analysis of three-player Hackenbush positions. Runs in a Web Worker on the page and in the tests.
+// Exact analysis of three-player Hackenbush. Runs in a Web Worker on the page, in the room Durable Object (for
+// bots and fair positions) and in the tests.
 //
-// Three questions have exact answers:
-//   nextOut   who can be the next player out, if everyone simply avoids being next out (a set: when it has two
-//             members, somebody else's choice decides between them, a kingmaker)
-//   safe      can a player avoid being next out even if all the others gang up on them (a two-team game, so it
-//             always has a yes-or-no answer)
-//   conway    with two players left it is Conway's Hackenbush, and the value is a number: positive means the
-//             earlier colour wins whoever starts, negative the later colour, 0 the player to move loses
-// Every search stops at the next elimination, and gives up (returns null) past a state budget.
-import { COLOURS, subtrees, generate, start } from './hb.js';
+// With three players "who wins" needs a model of what players want. Ours, stated once:
+//   every player maximises the points they can be sure of (2/1/0 for first, second, third; 1/1/0 when only the
+//   first out loses), and when several cuts are equally sure, any of them might be played.
+// So a position's value is a SET of possible finishing orders. One order means the result is forced; several
+// mean somebody is indifferent and gets to choose for the others, a kingmaker.
+// Other exact questions:
+//   nextOut   who can be the next player out, if everyone simply avoids being next out
+//   safe      can a player avoid being next out even if both others gang up on them (a two-team game)
+//   conway    with two players left and no grey edges it is Conway's Hackenbush, and the value is a number
+// Every search gives up (returns null) past a state budget, so a huge tree costs time, never a hang.
+import { COLOURS, subtrees, generate, start, apply, decode, rulesOf } from './hb.js';
 
-const LIMIT = 400000;
+export const LIMIT = 400000;
 class TooBig extends Error {}
+
+const bits = (m) => { const out = []; let i = 0; while (m) { if (m & 1n) out.push(i); m >>= 1n; i++; } return out; };
+const after = (live, c) => {
+  // next live colour after c in R -> G -> B order (c itself may already be out)
+  for (let k = 1; k <= 3; k++) { const x = COLOURS[(COLOURS.indexOf(c) + k) % 3]; if (live.includes(x)) return x; }
+  return null;
+};
 
 /** Compact search state from a game state of hb.js. Alive edges are a BigInt bitmask. */
 export function prepare(st) {
   const n = st.pos.par.length;
   const sub = subtrees(st.pos).map((xs) => xs.reduce((m, x) => m | (1n << BigInt(x)), 0n));
   const mask = {};
-  for (const c of COLOURS) mask[c] = st.pos.col.split('').reduce((m, k, i) => (k === c ? m | (1n << BigInt(i)) : m), 0n);
+  for (const c of [...COLOURS, 'N']) mask[c] = [...st.pos.col].reduce((m, k, i) => (k === c ? m | (1n << BigInt(i)) : m), 0n);
   let alive = 0n;
   for (let i = 0; i < n; i++) if (st.alive[i]) alive |= 1n << BigInt(i);
-  const live = COLOURS.filter((c) => !st.out.includes(c));
-  return { sub, mask, alive, turn: st.turn, live };
+  const live = COLOURS.filter((c) => !st.out.includes(c)).join('');
+  return { sub, mask, alive, turn: st.turn, live: [...live], liveStr: live, until: st.until || 'last', grey: mask.N !== 0n };
 }
 
-const bits = (m) => { const out = []; let i = 0; while (m) { if (m & 1n) out.push(i); m >>= 1n; i++; } return out; };
-const after = (live, c) => live[(live.indexOf(c) + 1) % live.length];
+const moves = (P, alive, c) => bits(alive & (P.mask[c] | P.mask.N));
 
-function moves(P, alive, c) {
-  return bits(alive & P.mask[c]);
+// ------------------------------------------------------------------ the rank-aware solver
+/**
+ * One memo for one position, shared by every question asked about it (a whole game review reuses it).
+ * outcomes(alive, turn, live) is the set of finishing orders of the live players, best first, as strings.
+ */
+export class Solver {
+  constructor(P, { budget = LIMIT } = {}) {
+    this.P = P;
+    this.points = rulesOf(P.until).points;
+    this.budget = budget;
+    this.memo = new Map();
+  }
+
+  /** Points the player at `place` gets among `n` live players: places are counted from the top. */
+  pts(order, c) { return this.points[order.indexOf(c)]; }
+
+  outcomes(a, t, live) {
+    const key = a.toString(36) + t + live;
+    const hit = this.memo.get(key);
+    if (hit) return hit;
+    if (this.memo.size > this.budget) throw new TooBig();
+    const P = this.P;
+    const ms = moves(P, a, t);
+    let res;
+    if (!ms.length) {
+      // t is out. Its place is last among the live ones.
+      const rest = live.replace(t, '');
+      if (rest.length === 1 || (P.until === 'first' && live.length === 3)) res = [rest + t];
+      else res = this.outcomes(a, after(rest, t), rest).map((s) => s + t);
+    } else {
+      const nt = after(live, t);
+      let best = -1, keep = [];
+      for (const e of ms) {
+        const o = this.outcomes(a & ~P.sub[e], nt, live);
+        const sure = Math.min(...o.map((s) => this.pts(s, t)));
+        if (sure > best) { best = sure; keep = [o]; } else if (sure === best) keep.push(o);
+      }
+      res = [...new Set(keep.flat())].sort();
+    }
+    this.memo.set(key, res);
+    return res;
+  }
+
+  /** The mover's sure points after cutting e, and the possible orders. */
+  afterCut(a, t, live, e) {
+    const o = this.outcomes(a & ~this.P.sub[e], after(live, t), live);
+    return { e, orders: o, sure: Math.min(...o.map((s) => this.pts(s, t))) };
+  }
+
+  safeTry(fn) { try { return fn(); } catch (e) { if (e instanceof TooBig) return null; throw e; } }
 }
 
-/** Set of players (array) who can be the next one out. */
+/** Set of players (array) who can be the next one out, if everyone avoids being next out. */
 export function nextOut(P, alive = P.alive, turn = P.turn) {
   const memo = new Map();
   const go = (a, t) => {
@@ -78,8 +135,10 @@ export function safe(P, x, alive = P.alive, turn = P.turn) {
 }
 
 // ------------------------------------------------------------------ Conway values (two players left)
-// Every Blue-Red Hackenbush position is a number, so G = {L | R} is the simplest number strictly between the
-// best Left option and the best Right option. Dyadic rationals are exact in doubles at these sizes.
+// Every two-colour Hackenbush position is a number, so G = {L | R} is the simplest number strictly between the
+// best Left option and the best Right option. Dyadic rationals are exact in doubles at these sizes. Frozen edges
+// (a player who left) are fine: an edge nobody may cut is the same as gluing its ends. Grey edges are not: with
+// them the value can be a nimber or worse, so conway() declines.
 
 /** Simplest number x with lo < x < hi (lo may be -Infinity, hi +Infinity). */
 export function simplest(lo, hi) {
@@ -95,9 +154,9 @@ export function simplest(lo, hi) {
   return (lo + hi) / 2;
 }
 
-/** Value with left = the earlier remaining colour (in R, G, B order). Only for two players left. */
+/** Value with left = the earlier remaining colour (in R, G, B order). Only for two players left, no grey. */
 export function conway(P, alive = P.alive) {
-  if (P.live.length !== 2) return null;
+  if (P.live.length !== 2 || (P.mask.N & alive)) return null;
   const [L, R] = P.live;
   const memo = new Map();
   const go = (a) => {
@@ -124,16 +183,17 @@ export function fraction(v) {
   return d === 1 ? `${sign}${num}` : `${sign}${num}/${d}`;
 }
 
+// ------------------------------------------------------------------ fair positions
 /**
  * The fair generator: symmetric positions (hb.generate), and among those the "open" ones, where with Red to
  * move any of the three could be the first out and no one is safe from a coalition. Tries a few seeds derived
  * from the given one, so a seed still names one position. Large limbs skip the check (it would cost seconds).
  */
-export function fairPosition(seed, perLimb) {
+export function fairPosition(seed, perLimb, opts = {}) {
   let first = null;
   for (let k = 0; k < 10; k++) {
     const s = (seed + Math.imul(k, 0x9e3779b9)) >>> 0;
-    const pos = generate(s, perLimb);
+    const pos = generate(s, perLimb, opts);
     if (!first) first = { pos, seed: s, open: null };
     if (perLimb > 7) return first;
     const P = prepare(start(pos));
@@ -143,25 +203,87 @@ export function fairPosition(seed, perLimb) {
   return { ...first, open: false };
 }
 
-/** Everything the analysis panel shows for one position, plus a verdict for each of the mover's cuts. */
-export function analyse(st) {
+// ------------------------------------------------------------------ what the panel shows
+/**
+ * Everything the analysis panel shows for one position, plus a verdict for each cut the mover has:
+ *   orders   possible finishing orders of the live players (best first), from the rank-aware solver
+ *   sure     points each live player is sure of
+ *   cuts     [{e, orders, sure, verdict}] verdict: 'best' keeps the mover's sure points, 'worse' loses some,
+ *            'only' when it is the single cut that keeps them
+ */
+export function analyse(st, { budget = LIMIT, solver = null } = {}) {
   if (st.over) return { over: true };
   const P = prepare(st);
-  const out = { live: P.live, turn: P.turn };
-  if (P.live.length === 2) {
-    out.conway = conway(P);
-  } else {
+  const S = solver || new Solver(P, { budget });
+  const out = { live: P.live, turn: P.turn, until: P.until, grey: !!(P.mask.N & P.alive) };
+  const orders = S.safeTry(() => S.outcomes(P.alive, P.turn, P.liveStr));
+  out.orders = orders;
+  if (orders) out.sure = Object.fromEntries(P.live.map((c) => [c, Math.min(...orders.map((s) => S.pts(s, c)))]));
+  if (P.live.length === 2) out.conway = conway(P);
+  else {
     out.nextOut = nextOut(P);
     out.safe = Object.fromEntries(P.live.map((c) => [c, safe(P, c)]));
   }
-  const nt = after(P.live, P.turn);
-  out.cuts = moves(P, P.alive, P.turn).map((e) => {
-    const a = P.alive & ~P.sub[e];
-    if (P.live.length === 2) {
-      const v = conway(P, a);
-      return { e, value: v ? v.value : null };
-    }
-    return { e, nextOut: nextOut(P, a, nt) };
-  });
+  const cuts = moves(P, P.alive, P.turn).map((e) => S.safeTry(() => S.afterCut(P.alive, P.turn, P.liveStr, e)) || { e, orders: null, sure: null });
+  const best = Math.max(...cuts.map((c) => (c.sure === null ? -1 : c.sure)));
+  const nBest = cuts.filter((c) => c.sure === best).length;
+  for (const c of cuts) c.verdict = c.sure === null ? null : c.sure < best ? 'worse' : nBest === 1 && cuts.length > 1 ? 'only' : 'best';
+  out.cuts = cuts;
+  out.best = best;
   return out;
+}
+
+/**
+ * Review a whole game: for every cut, the points the mover could be sure of before it and after it. A drop is a
+ * mistake (one point) or a blunder (two). Forfeits and passes are skipped. One memo serves the whole game.
+ */
+export function review(code, actions, until = 'last', { budget = LIMIT } = {}) {
+  const pos = decode(code);
+  const st = start(pos, until);
+  const S = new Solver(prepare(st), { budget });
+  const marks = [];
+  for (const a of actions) {
+    let mark = null;
+    if (typeof a === 'number' && !st.over) {
+      const P = prepare(st);
+      const before = S.safeTry(() => Math.min(...S.outcomes(P.alive, P.turn, P.liveStr).map((s) => S.pts(s, P.turn))));
+      const cutsAll = moves(P, P.alive, P.turn);
+      const chosen = S.safeTry(() => S.afterCut(P.alive, P.turn, P.liveStr, a));
+      if (before !== null && chosen) {
+        const drop = before - chosen.sure;
+        const alternatives = cutsAll.length;
+        const keepers = drop === 0 && alternatives > 1
+          ? cutsAll.filter((e) => S.safeTry(() => S.afterCut(P.alive, P.turn, P.liveStr, e).sure) === before).length : null;
+        mark = { mover: P.turn, before, after: chosen.sure, drop, only: keepers === 1 };
+      }
+    }
+    marks.push(mark);
+    if (apply(st, a, true) === null) break;
+  }
+  return marks;
+}
+
+// ------------------------------------------------------------------ bots
+/**
+ * A bot's cut. Levels:
+ *   'easy'    avoids cuts that drop its own edges for nothing, otherwise random
+ *   'strong'  the solver's sure-points choice (random among equals); falls back to the greedy rule if too big
+ * The greedy rule: prefer cuts that take down many of the others' edges and few of your own.
+ */
+export function botMove(st, level = 'strong', rand = Math.random, { budget = 120000 } = {}) {
+  const P = prepare(st);
+  const ms = moves(P, P.alive, P.turn);
+  if (!ms.length) return null;
+  const pick = (xs) => xs[Math.floor(rand() * xs.length)];
+  const greedy = () => {
+    const score = (e) => bits(P.alive & P.sub[e]).reduce((s, i) => s + (st.pos.col[i] === P.turn ? -1 : st.pos.col[i] === 'N' ? 0.2 : 0.6), 0);
+    const best = Math.max(...ms.map(score));
+    return pick(ms.filter((e) => score(e) >= best - 1e-9));
+  };
+  if (level === 'easy') return rand() < 0.5 ? greedy() : pick(ms);
+  const S = new Solver(P, { budget });
+  const scored = S.safeTry(() => ms.map((e) => S.afterCut(P.alive, P.turn, P.liveStr, e)));
+  if (!scored) return greedy();
+  const best = Math.max(...scored.map((c) => c.sure));
+  return pick(scored.filter((c) => c.sure === best).map((c) => c.e));
 }

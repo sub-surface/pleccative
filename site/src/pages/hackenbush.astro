@@ -1,70 +1,137 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Three-player Hackenbush" description="Conway's Hackenbush for three players, online: fair symmetric positions, rotating turn order, clocks, and a shared analysis board with an exact solver."
+<Base title="Three-player Hackenbush" description="Conway's Hackenbush for three players, online: fair symmetric positions, rotating turn order, clocks, bots, and a shared analysis board with an exact solver."
   eyebrow="A game" heading="Three-player Hackenbush"
   aside="Cut an edge of your colour; whatever loses touch with the ground falls. Nothing left to cut on your turn and you are out. <span class='r'>Red</span> → <span class='g'>Green</span> → <span class='b'>Blue</span>, the way × | turns the arms.">
 
   <!-- ============================================================ lobby -->
   <section id="lobby" class="hb-lobby">
-    <div class="grid g2">
-      <div class="card hb-intro">
-        <span class="eyebrow">How it plays</span>
-        <video src="/figs/hackenbush-replay.mp4" muted playsinline controls preload="metadata" poster="/figs/hackenbush-poster.png"></video>
-        <p>While no edge holds up another colour, the position <em>is</em> a pleccative number: the recipe of edge counts,
-          with one of each colour worth nothing, because a round of play uses one of each. Stack the colours and that breaks:
-          one player can choose which of the others goes out, a <em>kingmaker</em>. When one player is out, the last two play
-          Conway’s Hackenbush, and the position is a number again.</p>
-      </div>
-      <div class="card hb-make">
-        <span class="eyebrow">Play</span>
-        <label class="hb-field">Your name <input id="hb-name" type="text" maxlength="20" autocomplete="nickname" /></label>
-        <div class="hb-opts">
-          <label>Tree <select id="hb-size">
-            <option value="3">small · 9 edges</option><option value="4">compact · 12</option>
-            <option value="5" selected>medium · 15</option><option value="6">large · 18</option>
-            <option value="7">big · 21</option><option value="8">huge · 24</option></select></label>
-          <label>Clock <select id="hb-clock">
-            <option value="1+2">1 min + 2 s</option><option value="3+2" selected>3 min + 2 s</option>
-            <option value="5+5">5 min + 5 s</option><option value="none">no clock</option></select></label>
-          <label>Match <select id="hb-games">
-            <option value="3" selected>3 games, rotating</option><option value="1">1 game</option></select></label>
-          <label class="hb-check"><input id="hb-private" type="checkbox" /> private (not listed)</label>
+    <div class="hb-hero">
+      <div class="card hb-setup">
+        <label class="hb-field"><span class="lbl">Your name</span><input id="hb-name" type="text" maxlength="20" autocomplete="nickname" placeholder="guest" /></label>
+
+        <div class="hb-opt">
+          <span class="lbl">Tree <i class="info" tabindex="0" data-tip="Edges per arm. Every position is one limb copied round the three arms with the colours moved on, so it looks the same to all three players.">i</i></span>
+          <div class="hb-range"><input id="hb-size" type="range" min="3" max="10" step="1" value="5" aria-label="edges per arm" /><output id="hb-size-out">15 edges</output></div>
         </div>
-        <div class="hb-buttons">
-          <button id="hb-create" class="on">Create a game room</button>
-          <button id="hb-analyse">Open an analysis board</button>
+        <div class="hb-opt">
+          <span class="lbl">Shape <i class="info" tabindex="0" data-tip="Bushes branch; stalks are long chains where counting decides most; tangles change colour at nearly every joint, so almost every cut decides someone else’s fate.">i</i></span>
+          <div class="seg" role="radiogroup" data-key="shape"><button data-v="bush">Bushes</button><button data-v="stalks">Stalks</button><button data-v="tangle">Tangles</button></div>
+        </div>
+        <div class="hb-opt">
+          <span class="lbl">Grey <i class="info" tabindex="0" data-tip="Grey edges belong to nobody: any player may cut them. Per arm. With grey edges a position is no longer a pleccative number.">i</i></span>
+          <div class="seg" role="radiogroup" data-key="neutral"><button data-v="0">None</button><button data-v="1">1 per arm</button><button data-v="2">2 per arm</button></div>
+        </div>
+        <div class="hb-opt">
+          <span class="lbl">Rules <i class="info" tabindex="0" data-tip="Last one standing: play on until one player is left; 2, 1, 0 points for first, second, third. First out loses: the game stops when the first player is out; the other two get a point each. The films use first out loses.">i</i></span>
+          <div class="seg" role="radiogroup" data-key="until"><button data-v="last">Last one standing</button><button data-v="first">First out loses</button></div>
+        </div>
+        <div class="hb-opt">
+          <span class="lbl">Clock <i class="info" tabindex="0" data-tip="Minutes each, plus seconds added after every cut. Run out and you leave the game; your edges stay, frozen.">i</i></span>
+          <div class="seg" role="radiogroup" data-key="clock"><button data-v="1+2">1+2</button><button data-v="3+2">3+2</button><button data-v="5+5">5+5</button><button data-v="10+2">10+2</button><button data-v="15+10">15+10</button><button data-v="none">none</button></div>
+        </div>
+        <div class="hb-opt">
+          <span class="lbl">Match <i class="info" tabindex="0" data-tip="A three-game match plays the same position three times, rotating the colours, so each player moves first, second and third once. Moving first is a real handicap.">i</i></span>
+          <div class="hb-inline">
+            <div class="seg" role="radiogroup" data-key="games"><button data-v="3">3 games</button><button data-v="1">1 game</button></div>
+            <label class="hb-check"><input id="hb-private" type="checkbox" /> private</label>
+          </div>
+        </div>
+
+        <div class="hb-go">
+          <button id="hb-create" class="primary">Play with friends</button>
+          <span class="hb-botgo">
+            <button id="hb-bots">Play bots</button>
+            <span class="seg hb-mini" role="radiogroup" data-key="bot"><button data-v="easy">easy</button><button data-v="strong">strong</button></span>
+          </span>
         </div>
         <div class="hb-join">
-          <input id="hb-code" type="text" placeholder="room code or link" spellcheck="false" />
+          <input id="hb-code" type="text" placeholder="room code or link" spellcheck="false" aria-label="room code or link" />
           <button id="hb-join">Join</button>
         </div>
-        <p class="note hb-fair">Fair by construction: every match uses one position that looks the same after a third of a turn,
-          played three times so that each player moves first, second and third once. Moving first is a real handicap: in a symmetric
-          position the other two can copy the first player’s cuts round the tripod and force them out.</p>
+        <div class="hb-more">
+          <button id="hb-analyse" class="link">open an analysis board</button>
+          <button id="hb-import" class="link" title="a saved game (.json); you can also drop one on the page">open a game file</button>
+        </div>
+      </div>
+
+      <div class="card hb-previewcard">
+        <div class="hb-prevhead">
+          <span class="eyebrow">Preview</span>
+          <span id="hb-prev-desc" class="hb-prevdesc"></span>
+          <button id="hb-prev-new" class="ghost" title="another position with these settings">another</button>
+        </div>
+        <svg id="hb-preview" class="hb-board hb-prevsvg keep" role="img" aria-label="three bots playing a position with these settings"></svg>
+        <p id="hb-prev-cap" class="hb-cap" aria-live="off"></p>
       </div>
     </div>
+
     <h2>Open rooms</h2>
     <div id="hb-rooms" class="hb-rooms"><p class="note">Looking…</p></div>
+
+    <h2>How it plays</h2>
+    <div id="hb-demos" class="hb-demos"></div>
+
+    <aside class="hb-fact" id="hb-fact" hidden><span class="eyebrow">Did you know</span><p></p><button class="link" id="hb-fact-next">another</button></aside>
+
+    <div class="grid g2 hb-about">
+      <div>
+        <h2>Fair by construction</h2>
+        <p>Every generated position looks the same after a third of a turn: one limb, copied round the tripod with its colours moved one
+          step on. The picture favours nobody, so only the turn order differs, and a match plays the same position three times with the
+          colours rotated. That matters: in a symmetric position the other two can copy the first player’s cuts round the tripod and force
+          them out, so moving first is a handicap everyone carries once.</p>
+        <p>The generator prefers <em>open</em> positions, where any of the three could be the first out and nobody is safe against the
+          other two together. Clocks stop anyone holding the others hostage; a player gone for 90 seconds forfeits. While a game is live
+          the analysis board is locked, the engine is hidden from the players, and only the players can chat.</p>
+      </div>
+      <div>
+        <h2>The value is a pleccative number</h2>
+        <p>While no edge holds up another colour, a position <em>is</em> its recipe of edge counts ⟨r, g, b⟩, read in the
+          <a href="/arms">Plane</a>: one of each colour is worth nothing, because a round of play uses one of each. Each cut steps the value
+          one unit away from the mover’s arm, and the player the value points away from goes out first. Stack the colours and the
+          counting breaks: one player can choose who goes out. When one player is out, the last two play Conway’s Hackenbush, where
+          every position is a number again.</p>
+        <p>Any whole number in the <a href="/play#m=plane&e=⟨3,1,0⟩">playground</a> opens here as three stalks, and any position here
+          opens its value in the playground.</p>
+      </div>
+    </div>
+
+    <h2>The films</h2>
+    <div class="grid g2 hb-films">
+      <figure>
+        <video src="/figs/hackenbush-replay.mp4" muted playsinline controls preload="none" poster="/figs/hackenbush-poster.png"></video>
+        <figcaption>A one-minute replay of a 24-edge game, with the value after every cut. The films use the original
+          convention, <em>first out loses</em>; the counting is the same.</figcaption>
+      </figure>
+      <figure>
+        <video src="/figs/hackenbush-film.mp4" playsinline controls preload="none" poster="/figs/hackenbush-film-poster.png"></video>
+        <figcaption>Six minutes, slowly: why separated colours are pleccative integers, why the tripod’s arms are the ties, and
+          the stacked V where one player becomes the kingmaker.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <!-- ============================================================ room -->
   <section id="room" class="hb-room" hidden>
     <div class="hb-bar">
       <span class="eyebrow" id="hb-roomname"></span>
-      <span class="hb-tabs" role="tablist">
+      <span class="seg hb-tabs" role="tablist">
         <button data-view="game" role="tab">Game</button>
         <button data-view="analysis" role="tab">Analysis</button>
       </span>
       <span class="hb-spacer"></span>
-      <button id="hb-copylink" class="ghost">copy link</button>
+      <button id="hb-export" class="ghost" title="save this game or line as a .json file">save</button>
+      <button id="hb-copylink" class="ghost" title="copy a link to this room">invite</button>
       <button id="hb-leave" class="ghost">leave</button>
     </div>
     <div class="hb-main">
-      <div class="hb-boardwrap card">
+      <div class="hb-boardwrap card" id="hb-boardwrap">
         <div class="hb-status" id="hb-status" aria-live="polite"></div>
         <svg id="hb-board" class="hb-board keep" aria-label="the Hackenbush tree; click an edge of your colour to cut it"></svg>
-        <div class="hb-antools" id="hb-antools" hidden>
+        <div class="hb-drop" id="hb-drop" hidden>Drop a game file to open it on the analysis board</div>
+        <div class="hb-dock" id="hb-antools" hidden>
           <button data-an="first" title="start (Home)">⏮</button>
           <button data-an="prev" title="back (←)">◀</button>
           <span id="hb-ply" class="hb-ply"></span>
@@ -72,10 +139,26 @@ import Base from '../layouts/Base.astro';
           <button data-an="last" title="end (End)">⏭</button>
           <span class="sep"></span>
           <button data-an="pass" title="hand the move to the next player">pass</button>
-          <button data-an="engine" title="exact analysis on/off (e)">engine</button>
-          <button data-an="new" title="a new fair position">new</button>
-          <button data-an="copy" title="copy the position code and moves">copy</button>
-          <button data-an="load" title="paste a position code">load</button>
+          <button data-an="engine" title="exact analysis on or off (e)">engine</button>
+          <button data-an="review" title="mark every cut of this line that throws points away (v)">review</button>
+          <button data-an="edit" title="build or change the position (b)">edit</button>
+          <button data-an="new" title="a new fair position with the room’s settings">new</button>
+          <button data-an="rules" title="switch between last one standing and first out loses"></button>
+          <button data-an="link" title="copy a link that opens this line on a fresh board">link</button>
+          <button data-an="play" title="use this position for the next match (host)" hidden>play this</button>
+        </div>
+        <div class="hb-dock hb-editbar" id="hb-editbar" hidden>
+          <span class="seg" data-ed="colour" role="radiogroup" aria-label="colour">
+            <button data-v="R" class="sw r" title="red">+</button><button data-v="G" class="sw g" title="green">|</button><button data-v="B" class="sw b" title="blue">|²</button><button data-v="N" class="sw n" title="grey: anyone may cut">∅</button>
+          </span>
+          <span class="seg" data-ed="tool" role="radiogroup" aria-label="tool"><button data-v="grow">grow</button><button data-v="cut">remove</button></span>
+          <span class="sep"></span>
+          <button data-ed="sym" title="copy the arm you last touched onto all three, colours moved on">symmetrise</button>
+          <input data-ed="stalks" type="text" placeholder="⟨a,b,c⟩" title="three stalks, a red, b green, c blue" spellcheck="false" />
+          <button data-ed="clear">clear</button>
+          <span class="sep"></span>
+          <button data-ed="cancel" class="ghost">cancel</button>
+          <button data-ed="use" class="primary">use</button>
         </div>
       </div>
       <aside class="hb-side">
@@ -84,15 +167,16 @@ import Base from '../layouts/Base.astro';
         <div class="card hb-value" id="hb-value"></div>
         <div class="card hb-engine" id="hb-engine" hidden></div>
         <div class="card hb-settings" id="hb-settings" hidden></div>
-        <div class="card hb-moves"><span class="eyebrow">Moves</span><ol id="hb-moves"></ol></div>
+        <div class="card hb-movescard"><span class="eyebrow">Moves <span id="hb-review-sum" class="hb-sum"></span></span><ol id="hb-moves" class="hb-moves"></ol></div>
         <div class="card hb-chat">
           <span class="eyebrow">Room <span id="hb-people" class="hb-people"></span></span>
           <ul id="hb-chatlog" class="hb-chatlog"></ul>
-          <input id="hb-chatin" type="text" maxlength="240" placeholder="say something" />
+          <input id="hb-chatin" type="text" maxlength="240" placeholder="say something" aria-label="chat" />
         </div>
       </aside>
     </div>
   </section>
+  <input type="file" id="hb-file" accept=".json,application/json" hidden />
 </Base>
 
 <script>
@@ -102,67 +186,137 @@ import Base from '../layouts/Base.astro';
 
 <style is:global>
   body.hb-in-room .sheettop { display: none; }
-  .hb-lobby[hidden], .hb-room[hidden], .hb-room [hidden] { display: none !important; }
-  .hb-intro video { width: 100%; border-radius: 3px; margin: 0.4rem 0 0.2rem; background: #fafaf8; display: block; }
-  .hb-make { display: flex; flex-direction: column; gap: 0.7rem; }
-  .hb-field { display: flex; align-items: center; gap: 0.6rem; }
-  .hb-field input { flex: 1; }
-  .hb-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.9rem; font-size: 0.9rem; }
-  .hb-opts label { display: flex; flex-direction: column; gap: 0.15rem; }
-  .hb-opts .hb-check { flex-direction: row; align-items: center; gap: 0.4rem; }
-  .hb-buttons, .hb-join { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .hb-join input { flex: 1; min-width: 8rem; }
-  .hb-fair { margin: 0; }
+  body.hb-in-room .pager { display: none; }
+
+  /* ---------- lobby */
+  .hb-hero { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; }
+  @media (max-width: 900px) { .hb-hero { grid-template-columns: 1fr; } }
+  .hb-setup { display: flex; flex-direction: column; gap: 0.65rem; }
+  .hb-field { display: flex; align-items: center; gap: 0.7rem; }
+  .hb-field input { flex: 1; width: auto; }
+  .lbl { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); font-variant-numeric: lining-nums; min-width: 6.2rem; }
+  .hb-opt { display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; gap: 0.5rem; }
+  .hb-opt .seg button { font-size: 0.8rem; padding: 0.18rem 0.55rem; }
+  .hb-range { display: flex; align-items: center; gap: 0.7rem; }
+  .hb-range input { flex: 1; accent-color: var(--ink); }
+  .hb-range output { font-size: 0.85rem; min-width: 4.6rem; font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
+  .hb-inline { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+  .hb-check { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--soft); }
+  .hb-go { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.35rem; padding-top: 0.75rem; border-top: 1px solid var(--faint); }
+  .hb-botgo { display: inline-flex; align-items: stretch; }
+  .hb-botgo > button { border-right: 0; }
+  .hb-mini button { font-size: 0.74rem; padding: 0.1rem 0.45rem; }
+  .hb-join { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .hb-more { display: flex; gap: 1.1rem; margin-top: auto; padding-top: 0.2rem; }
+  .hb-join input { flex: 1; min-width: 8rem; width: auto; }
+  .hb-previewcard { display: flex; flex-direction: column; min-height: 22rem; }
+  .hb-prevhead { display: flex; align-items: baseline; gap: 0.7rem; }
+  .hb-prevhead .eyebrow { margin: 0; }
+  .hb-prevdesc { flex: 1; font-size: 0.82rem; color: var(--soft); font-style: italic; }
+  .hb-prevsvg { flex: 1; width: 100%; min-height: 16rem; height: auto; cursor: pointer; }
+  .hb-cap { min-height: 1.5rem; text-align: center; font-style: italic; margin: 0.2rem 0 0; font-size: 0.95rem; }
+
   .hb-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.8rem; }
-  .hb-rooms .card { display: flex; flex-direction: column; gap: 0.25rem; cursor: pointer; }
+  .hb-rooms .card { display: flex; flex-direction: column; gap: 0.2rem; cursor: pointer; transition: box-shadow 0.15s; }
   .hb-rooms .card:hover { box-shadow: var(--shadow-up); }
   .hb-rooms .seats { display: flex; gap: 0.3rem; }
-  .hb-rooms .seats i { width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--soft); border-radius: 50%; display: inline-block; }
+  .hb-rooms .seats i { width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--soft); display: inline-block; }
   .hb-rooms .seats i.on { background: var(--ink); border-color: var(--ink); }
+  .hb-rooms .seats i.bot { background: var(--line); border-color: var(--line); }
 
+  .hb-demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+  .hb-demo { display: flex; flex-direction: column; gap: 0.3rem; }
+  .hb-demo h3 { margin: 0; font-size: 1.05rem; }
+  .hb-demo p { margin: 0; font-size: 0.86rem; color: var(--soft); }
+  .hb-demo svg { width: 100%; aspect-ratio: 4 / 3; height: auto; cursor: pointer; background: var(--paper); margin: 0.3rem 0; }
+  .hb-demo .hb-cap { font-size: 0.86rem; min-height: 2.6rem; text-align: left; }
+  .hb-fact { margin: 2.2rem 0 0; padding: 0.8rem 1.1rem; border-left: 2px solid var(--gold); background: var(--card); box-shadow: var(--shadow); }
+  .hb-fact p { margin: 0.1rem 0 0.3rem; font-style: italic; }
+  .hb-films video { width: 100%; display: block; background: #fafaf8; }
+
+  /* ---------- the tree: thin square-ended edges; falling edges drop and fade */
+  .hb-board .hb-edge.dead { display: none; }
+  .hb-board .hb-edge.ghost line:first-child { stroke-dasharray: 0.07 0.07; opacity: 0.22; }
+  .hb-board .hb-edge.ghost rect { opacity: 0.15; }
+  .hb-board .hb-fx { pointer-events: none; }
+  .hb-board .hb-edge.frozen line:first-child { stroke-dasharray: 0.035 0.06; }
+  .hb-board .hb-edge.frozen rect { opacity: 0.4; }
+  .hb-board .hb-edge.dim line:first-child { opacity: 0.3; }
+  .hb-board .hb-hit:hover { stroke: rgba(199, 147, 0, 0.16); }
+  .hb-board .hb-marks, .hb-board .hb-overlay { pointer-events: none; }
+  :root[data-theme="dark"] .hb-board { filter: var(--diagram-filter); }
+
+  /* ---------- room */
   .hb-bar { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+  .hb-bar .eyebrow { margin: 0; }
   .hb-spacer { flex: 1; }
-  .hb-tabs { display: inline-flex; gap: 0.2rem; }
-  .hb-tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); }
+  .hb-tabs button:disabled { opacity: 0.4; }
   .hb-main { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; align-items: start; }
   @media (max-width: 900px) { .hb-main { grid-template-columns: 1fr; } }
   .hb-boardwrap { padding: 0.8rem; position: relative; }
-  .hb-board { width: 100%; height: min(72vh, 44rem); display: block; touch-action: manipulation; }
-  :root[data-theme="dark"] .hb-board { filter: var(--diagram-filter); }
+  .hb-board { width: 100%; height: min(70vh, 42rem); display: block; touch-action: manipulation; }
   .hb-status { min-height: 1.6rem; font-style: italic; text-align: center; }
-  .hb-antools { display: flex; align-items: center; justify-content: center; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.4rem; }
-  .hb-antools .sep { width: 0.8rem; }
-  .hb-ply { min-width: 5.5rem; text-align: center; font-variant-numeric: lining-nums tabular-nums; font-size: 0.85rem; }
+  .hb-drop { position: absolute; inset: 0.5rem; display: grid; place-items: center; border: 1.5px dashed var(--gold); background: color-mix(in srgb, var(--card) 88%, transparent); font-style: italic; z-index: 5; }
+  .hb-dock { display: flex; align-items: center; justify-content: center; gap: 0.15rem; flex-wrap: wrap; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--faint); }
+  .hb-dock > button { border-color: transparent; background: none; color: var(--soft); font-size: 0.84rem; padding: 0.15rem 0.5rem; }
+  .hb-dock > button:hover { color: var(--ink); border-color: var(--line); }
+  .hb-dock > button.on { color: var(--ink); background: color-mix(in srgb, var(--gold) 20%, transparent); border-color: transparent; }
+  .hb-dock > button.primary { background: var(--ink); color: var(--card); }
+  .hb-dock .sep { width: 1px; height: 1.1rem; background: var(--line); margin: 0 0.35rem; }
+  .hb-editbar .sw { font-weight: 700; min-width: 2rem; }
+  .hb-editbar .sw.r { color: var(--r); } .hb-editbar .sw.g { color: var(--g); } .hb-editbar .sw.b { color: var(--b); } .hb-editbar .sw.n { color: #8E8E96; }
+  .hb-editbar .seg button.sw[aria-checked="true"] { color: var(--card); }
+  .hb-editbar input { width: 6.5rem; font-size: 0.85rem; padding: 0.15rem 0.4rem; }
+  .hb-ply { min-width: 5.5rem; text-align: center; font-variant-numeric: lining-nums tabular-nums; font-size: 0.82rem; color: var(--soft); }
   .hb-side { display: flex; flex-direction: column; gap: 0.8rem; }
   .hb-side .card { padding: 0.8rem 0.9rem; }
-  .hb-players { display: flex; flex-direction: column; gap: 0.35rem; }
-  .hb-seat { display: grid; grid-template-columns: 0.9rem 1fr auto auto; align-items: center; gap: 0.55rem; padding: 0.25rem 0.35rem; border-radius: 3px; }
-  .hb-seat.turn { background: var(--paper); box-shadow: inset 3px 0 0 var(--gold); }
-  .hb-seat .sw { width: 0.9rem; height: 0.9rem; border-radius: 2px; background: var(--faint); }
+  .hb-players { display: flex; flex-direction: column; gap: 0.3rem; }
+  .hb-seat { display: grid; grid-template-columns: 0.8rem 1fr auto auto; align-items: center; gap: 0.55rem; padding: 0.28rem 0.4rem; border-left: 2px solid transparent; }
+  .hb-seat.turn { background: var(--paper); border-left-color: var(--gold); }
+  .hb-seat .sw { width: 0.8rem; height: 0.8rem; background: var(--faint); }
   .hb-seat .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hb-seat .nm small { color: var(--soft); }
+  .hb-seat .nm small { color: var(--soft); margin-left: 0.3rem; }
   .hb-seat .clk { font-variant-numeric: lining-nums tabular-nums; font-size: 0.9rem; }
   .hb-seat .clk.low { color: var(--r); }
   .hb-seat .pts { font-variant-numeric: lining-nums; font-size: 0.8rem; color: var(--soft); min-width: 2.2rem; text-align: right; }
   .hb-seat.off .nm { color: var(--soft); font-style: italic; }
   .hb-seat.out .nm { text-decoration: line-through; color: var(--soft); }
+  .hb-seat .ctl { grid-column: 2 / -1; display: flex; gap: 0.6rem; font-size: 0.8rem; }
   .hb-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .hb-actions:empty { display: none; }
-  .hb-value .big { font-size: 1.5rem; font-variant-numeric: lining-nums; }
-  .hb-value .mini { float: right; width: 6.5rem; height: 6.5rem; margin: -0.2rem -0.2rem 0 0.4rem; }
-  .hb-value p { clear: both; }
-  .hb-value p, .hb-engine p { margin: 0.25rem 0; font-size: 0.92rem; }
-  .hb-engine dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.7rem; margin: 0.3rem 0 0; font-size: 0.92rem; }
-  .hb-engine dt { color: var(--soft); }
+  .hb-value { position: relative; }
+  .hb-value .big { font-size: 1.45rem; font-variant-numeric: lining-nums; line-height: 1.2; min-height: 1.8rem; }
+  .hb-value .mini { float: right; width: 7.2rem; height: 7.2rem; margin: -0.3rem -0.3rem 0 0.4rem; }
+  .hb-value .rec { font-size: 0.82rem; color: var(--soft); font-variant-numeric: lining-nums; }
+  .hb-value p { clear: both; margin: 0.35rem 0 0; font-size: 0.9rem; }
+  .hb-value a.out { font-size: 0.8rem; }
+  .hb-engine p { margin: 0.25rem 0; font-size: 0.9rem; }
+  .hb-engine dl { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.7rem; margin: 0.3rem 0 0; font-size: 0.9rem; }
+  .hb-engine dt { color: var(--soft); font-size: 0.82rem; font-style: italic; }
   .hb-engine dd { margin: 0; }
-  .hb-moves ol { margin: 0.3rem 0 0; padding-left: 1.6rem; max-height: 12rem; overflow: auto; font-size: 0.9rem; font-variant-numeric: lining-nums; }
-  .hb-moves li { cursor: default; }
+  .hb-engine .orders { margin: 0; padding: 0; list-style: none; font-variant-numeric: lining-nums; }
+  .hb-engine details { margin-top: 0.4rem; font-size: 0.86rem; }
+  .hb-engine summary { cursor: pointer; color: var(--soft); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hb-engine .legend { font-size: 0.78rem; color: var(--soft); margin-top: 0.4rem; }
+  .hb-moves { margin: 0.3rem 0 0; padding-left: 1.7rem; max-height: 13rem; overflow: auto; font-size: 0.88rem; font-variant-numeric: lining-nums; }
+  .hb-moves li { cursor: default; padding: 0 0.25rem; }
   .hb-moves li.here { background: var(--sel); }
   .hb-moves li.can { cursor: pointer; }
-  .hb-chatlog { list-style: none; margin: 0.3rem 0; padding: 0; max-height: 10rem; overflow: auto; font-size: 0.9rem; }
+  .hb-moves li.can:hover { background: var(--paper); }
+  .hb-moves .mk { font-weight: 700; margin-left: 0.25rem; }
+  .hb-moves .mk.q1 { color: var(--gold); } .hb-moves .mk.q2 { color: var(--r); } .hb-moves .mk.ok { color: var(--g); font-weight: 400; }
+  .hb-sum { text-transform: none; letter-spacing: 0; font-weight: 400; font-style: italic; color: var(--soft); margin-left: 0.4rem; }
+  .hb-chatlog { list-style: none; margin: 0.3rem 0; padding: 0; max-height: 10rem; overflow: auto; font-size: 0.88rem; }
   .hb-chatlog li b { font-weight: 400; font-style: italic; }
   .hb-chatlog li.sys { color: var(--soft); font-style: italic; }
   .hb-chat input { width: 100%; }
-  .hb-people { text-transform: none; letter-spacing: 0; color: var(--soft); }
-  .hb-settings .hb-opts { margin-top: 0.4rem; }
+  .hb-people { text-transform: none; letter-spacing: 0; color: var(--soft); font-weight: 400; }
+  .hb-settings .hb-opt { grid-template-columns: 4.8rem 1fr; margin-top: 0.35rem; }
+  .hb-settings .hb-opt .seg button { font-size: 0.74rem; padding: 0.12rem 0.4rem; }
+  .hb-settings .lbl { min-width: 0; }
+  /* components here set display:flex/grid; the hidden attribute must still win */
+  .hb-room [hidden], .hb-room[hidden], .hb-lobby [hidden] { display: none !important; }
+  .hb-toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); background: var(--ink); color: var(--card); padding: 0.45rem 0.9rem;
+    border-radius: 2px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 50; }
+  .hb-toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>

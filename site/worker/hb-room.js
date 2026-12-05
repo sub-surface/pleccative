@@ -11,10 +11,11 @@
 //   3. colours are dealt by the server's random permutation; the generator prefers open positions, where any
 //      of the three could go out first and nobody is safe from a coalition;
 //   4. clocks, and a forfeit for anyone gone too long, so nobody can hold the other two hostage;
-//   5. while a game is live the shared analysis board is locked, and only the three players can chat.
+//   5. while a game is live the shared analysis board is locked, and only the three players can chat;
+//   6. bots, for a seat nobody fills, play by the same rules and the same clock, through the same code path.
 import { DurableObject } from 'cloudflare:workers';
 import * as H from '../src/scripts/hb.js';
-import { fairPosition } from '../src/scripts/hb-solve.js';
+import { fairPosition, botMove } from '../src/scripts/hb-solve.js';
 
 const ROOM_TTL_MS = 45 * 60 * 1000;
 const SEAT_GRACE_MS = 90 * 1000;          // between games, a seat empty this long is freed
@@ -24,9 +25,13 @@ const MAX_MESSAGES_PER_SECOND = 30;
 const CHAT_WINDOW_MS = 5000;
 const MAX_CHAT_PER_WINDOW = 8;
 const LOBBY_LIMIT = 60;
+const MAX_MESSAGE = 16384;                  // a pasted game record can be a few kilobytes
+const BOT_DELAY_MS = [650, 1300];           // bots think for a moment, so a human can follow
+const BOT_BUDGET = 300000;
+export const BOT_LEVELS = { easy: 'Bot (easy)', strong: 'Bot (strong)' };
 
-export const CLOCKS = { none: null, '1+2': [60e3, 2e3], '3+2': [180e3, 2e3], '5+5': [300e3, 5e3] };
-const DEFAULTS = { size: 5, clock: '3+2', games: 3 };
+export const CLOCKS = { none: null, '1+2': [60e3, 2e3], '3+2': [180e3, 2e3], '5+5': [300e3, 5e3], '10+2': [600e3, 2e3], '15+10': [900e3, 10e3] };
+export const DEFAULTS = { size: 5, clock: '10+2', games: 3, shape: 'bush', neutral: 0, until: 'last' };
 
 const cleanName = (v) => (v || '').toString().replace(/[^\w \-]/g, '').trim().slice(0, 20) || 'guest';
 const cleanToken = (v) => (v || '').toString().replace(/[^a-z0-9]/gi, '').slice(0, 32);
@@ -34,12 +39,17 @@ export const cleanRoom = (v) => (v || '').toString().replace(/[^a-z0-9_-]/gi, ''
 const cleanChat = (v) => (v || '').toString().replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
 
 export function cleanSettings(raw = {}) {
-  const size = Number.isInteger(raw.size) ? Math.max(3, Math.min(8, raw.size)) : DEFAULTS.size;
+  const size = Number.isInteger(raw.size) ? Math.max(3, Math.min(10, raw.size)) : DEFAULTS.size;
   const clock = Object.hasOwn(CLOCKS, raw.clock) ? raw.clock : DEFAULTS.clock;
   const games = raw.games === 1 ? 1 : 3;
-  const code = typeof raw.code === 'string' && H.decode(raw.code) ? raw.code : null;
-  return { size, clock, games, code };
+  const shape = Object.hasOwn(H.SHAPES, raw.shape) ? raw.shape : DEFAULTS.shape;
+  const neutral = Number.isInteger(raw.neutral) ? Math.max(0, Math.min(2, raw.neutral)) : DEFAULTS.neutral;
+  const until = raw.until === 'first' ? 'first' : 'last';
+  const code = typeof raw.code === 'string' && H.decode(raw.code) ? H.encode(H.decode(raw.code)) : null;
+  return { size, clock, games, shape, neutral, until, code };
 }
+
+const genOpts = (s) => ({ shape: s.shape, neutral: s.neutral });
 
 const randomU32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 function randomPerm() {
@@ -55,6 +65,8 @@ export class HackenRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.resetRoom();
+    // Heartbeat without waking the object: clients send "ping" and the runtime answers "pong" by itself.
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch { /* older runtime */ }
     ctx.blockConcurrencyWhile(async () => {
       const saved = await ctx.storage.get('room');
       if (!saved) return;
@@ -69,11 +81,11 @@ export class HackenRoom extends DurableObject {
     this.room = null;
     this.unlisted = false;
     this.settings = { ...DEFAULTS, code: null };
-    this.seats = [null, null, null];          // { token, name, discAt }
+    this.seats = [null, null, null];          // { token, name, discAt } or a bot: { bot: 'easy' | 'strong', name }
     this.ready = [false, false, false];
     this.match = null;                         // { seed, code, open, perm, gameNo, scores, games: [] }
     this.game = null;                          // { actions, clock, turnAt, status, endReason, ranking }
-    this.analysis = { code: null, actions: [], cursor: 0, by: null, rev: 0 };
+    this.analysis = { code: null, actions: [], cursor: 0, by: null, rev: 0, until: 'last' };
     this.expiresAt = 0;
     this.listedKey = null;
     this.st = null;                            // derived: replay of the live game
@@ -87,7 +99,7 @@ export class HackenRoom extends DurableObject {
   async persist() { await this.ctx.storage.put('room', this.persisted()); }
 
   rebuild() {
-    this.st = this.game && this.match ? H.replay(H.decode(this.match.code), this.game.actions) : null;
+    this.st = this.game && this.match ? H.replay(H.decode(this.match.code), this.game.actions, false, this.match.until) : null;
   }
 
   colourOf(seat) {
@@ -104,6 +116,7 @@ export class HackenRoom extends DurableObject {
   sockets() { return this.ctx.getWebSockets().filter((s) => s.readyState === 1); }
 
   seatOnline(seat, excluding = null) {
+    if (this.seats[seat]?.bot) return true;
     const token = this.seats[seat]?.token;
     return !!token && this.sockets().some((s) => s !== excluding && (s.deserializeAttachment() || {}).token === token);
   }
@@ -118,8 +131,15 @@ export class HackenRoom extends DurableObject {
       this.room = cleanRoom(url.searchParams.get('room'));
       this.unlisted = url.searchParams.get('unlisted') === '1';
       try { this.settings = cleanSettings(JSON.parse(url.searchParams.get('settings') || '{}')); } catch { /* defaults */ }
-      const code = this.settings.code || H.encode(fairPosition(randomU32(), this.settings.size).pos);
-      this.analysis = { code, actions: [], cursor: 0, by: null, rev: 1 };
+      const code = this.settings.code || H.encode(fairPosition(randomU32(), this.settings.size, genOpts(this.settings)).pos);
+      this.analysis = { code, actions: [], cursor: 0, by: null, rev: 1, until: this.settings.until };
+      // "play against bots": the creator asks for bots in the other two seats
+      const bots = url.searchParams.get('bots');
+      if (this.kind === 'game' && Object.hasOwn(BOT_LEVELS, bots)) {
+        this.seats[1] = { bot: bots, name: BOT_LEVELS[bots] };
+        this.seats[2] = { bot: bots, name: BOT_LEVELS[bots] };
+        this.ready = [false, true, true];
+      }
     }
     this.releaseSeats(now);
 
@@ -127,8 +147,8 @@ export class HackenRoom extends DurableObject {
     const name = cleanName(url.searchParams.get('name'));
     let role = this.kind === 'analysis' ? 'A' : 'S', token = null;
     if (this.kind === 'game') {
-      const mine = this.seats.findIndex((s) => s && claimed && s.token === claimed);
-      const free = this.seats.findIndex((s) => !s);
+      const mine = this.seats.findIndex((s) => s && !s.bot && claimed && s.token === claimed);
+      const free = url.searchParams.get('watch') === '1' ? -1 : this.seats.findIndex((s) => !s);
       // Only a token that already holds a seat is honoured; a new seat always gets a server-minted one.
       if (mine >= 0) { role = String(mine); token = claimed; this.seats[mine].discAt = null; this.seats[mine].name = name; }
       else if (free >= 0 && !this.live()) {
@@ -150,7 +170,8 @@ export class HackenRoom extends DurableObject {
       // A reconnect fences an older tab holding the same seat.
       for (const s of this.sockets()) {
         if (s !== server && (s.deserializeAttachment() || {}).token === token) {
-          try { s.close(4000, 'reconnected elsewhere'); } catch { /* closed */ }
+          // say why first: a close frame can take a while to surface in some clients
+          try { s.send(JSON.stringify({ type: 'fenced' })); s.close(4000, 'reconnected elsewhere'); } catch { /* closed */ }
         }
       }
     }
@@ -164,7 +185,7 @@ export class HackenRoom extends DurableObject {
 
   // ---------------------------------------------------------------- messages
   async webSocketMessage(socket, raw) {
-    if (typeof raw !== 'string' || raw.length > 4096) return;
+    if (typeof raw !== 'string' || raw.length > MAX_MESSAGE) return;
     let m;
     try { m = JSON.parse(raw); } catch { return; }
     const at = socket.deserializeAttachment() || {};
@@ -210,14 +231,14 @@ export class HackenRoom extends DurableObject {
         this.settings = cleanSettings({ ...this.settings, ...m.settings });
         this.match = null;
         this.game = null;
-        this.ready = [false, false, false];
+        this.resetReady();
         return true;
       },
 
       async ready(socket, at, seat, m, now) {
         if (seat < 0 || this.live()) return false;
         this.ready[seat] = !!m.on;
-        if (this.seats.every(Boolean) && this.ready.every(Boolean)) this.startGame(now);
+        this.maybeStart(now);
         return true;
       },
 
@@ -227,12 +248,52 @@ export class HackenRoom extends DurableObject {
         if (this.colourOf(seat) !== this.st.turn) return this.sendError(socket, 'not your turn');
         if (this.flagIfDue(now)) return true;
         if (!H.canCut(this.st, m.e)) return this.sendError(socket, 'illegal cut');
-        const mover = this.st.turn;
-        H.cut(this.st, m.e);
-        this.game.actions.push(m.e);
-        if (this.game.clock) this.game.clock[mover] += CLOCKS[this.settings.clock][1] - (now - this.game.turnAt);
-        this.game.turnAt = now;
-        if (this.st.over) this.endGame('board', now);
+        this.applyCut(m.e, now);
+        return true;
+      },
+
+      // A watcher takes a free seat between games; the server mints the seat token.
+      sit(socket, at, seat, m) {
+        if (this.kind !== 'game' || seat >= 0) return false;
+        if (this.live()) return this.sendError(socket, 'wait for this game to end');
+        const s = Number.isInteger(m.seat) && !this.seats[m.seat] ? m.seat : this.seats.findIndex((x) => !x);
+        if (s < 0 || s > 2 || this.seats[s]) return this.sendError(socket, 'no free seat');
+        const token = crypto.randomUUID().replace(/-/g, '');
+        this.seats[s] = { token, name: at.name, discAt: null };
+        at.role = String(s); at.token = token;
+        socket.serializeAttachment(at);
+        this.match = null; this.game = null;
+        this.resetReady();
+        socket.send(JSON.stringify({ type: 'seat', role: at.role, token }));
+        return true;
+      },
+
+      stand(socket, at, seat) {
+        if (seat < 0) return false;
+        if (this.live()) return this.sendError(socket, 'resign first');
+        this.seats[seat] = null;
+        at.role = 'S'; at.token = null;
+        socket.serializeAttachment(at);
+        this.match = null; this.game = null;
+        this.resetReady();
+        socket.send(JSON.stringify({ type: 'seat', role: 'S', token: null }));
+        return true;
+      },
+
+      // The host fills an empty seat with a bot, or frees a bot's seat (level null).
+      bot(socket, at, seat, m, now) {
+        if (seat !== this.hostSeat()) return this.sendError(socket, 'only the host adds bots');
+        if (this.live()) return this.sendError(socket, 'finish this game first');
+        const s = m.seat;
+        if (!Number.isInteger(s) || s < 0 || s > 2) return false;
+        if (m.level === null) { if (!this.seats[s]?.bot) return false; this.seats[s] = null; }
+        else {
+          if (this.seats[s] || !Object.hasOwn(BOT_LEVELS, m.level)) return this.sendError(socket, 'that seat is taken');
+          this.seats[s] = { bot: m.level, name: BOT_LEVELS[m.level] };
+        }
+        this.match = null; this.game = null;
+        this.resetReady();
+        this.maybeStart(now);
         return true;
       },
 
@@ -266,27 +327,33 @@ export class HackenRoom extends DurableObject {
         if (this.live()) return this.sendError(socket, 'the board is locked while a game is live');
         const A = this.analysis;
         const pos = H.decode(A.code);
+        const until = A.until || 'last';
         if (m.op === 'goto') {
           A.cursor = Math.max(0, Math.min(A.actions.length, m.ply | 0));
         } else if (m.op === 'act') {
           if (m.ply !== A.cursor || !H.isAction(m.a) || (typeof m.a === 'string' && m.a !== 'p')) return this.sendError(socket, 'out of date');
-          const st = H.replay(pos, A.actions.slice(0, A.cursor), true);
+          const st = H.replay(pos, A.actions.slice(0, A.cursor), true, until);
           if (H.apply(st, m.a, true) === null) return this.sendError(socket, 'illegal here');
           // Cutting from an earlier ply starts a new line: the old continuation is dropped (keep it with "copy").
           A.actions = [...A.actions.slice(0, A.cursor), m.a];
           A.cursor++;
         } else if (m.op === 'load') {
-          if (typeof m.code !== 'string' || !H.decode(m.code)) return this.sendError(socket, 'not a position code');
-          const actions = Array.isArray(m.actions) ? m.actions.slice(0, 400) : [];
-          try { H.replay(H.decode(m.code), actions, true); } catch { return this.sendError(socket, 'that record does not replay'); }
-          Object.assign(A, { code: m.code, actions, cursor: Math.max(0, Math.min(actions.length, m.cursor ?? actions.length)) });
+          let rec;
+          try { rec = H.fromRecord({ position: m.code, moves: m.actions || [], rules: { until: m.until || until }, cursor: m.cursor }); }
+          catch (e) { return this.sendError(socket, e.message); }
+          Object.assign(A, { code: rec.code, actions: rec.actions, cursor: rec.cursor, until: rec.until });
         } else if (m.op === 'new') {
-          const size = Number.isInteger(m.size) ? Math.max(3, Math.min(8, m.size)) : this.settings.size;
-          Object.assign(A, { code: H.encode(fairPosition(randomU32(), size).pos), actions: [], cursor: 0 });
+          const opts = { ...this.settings, ...(m.opts && typeof m.opts === 'object' ? m.opts : {}) };
+          const s2 = cleanSettings({ size: Number.isInteger(m.size) ? m.size : opts.size, shape: opts.shape, neutral: opts.neutral });
+          Object.assign(A, { code: H.encode(fairPosition(randomU32(), s2.size, genOpts(s2)).pos), actions: [], cursor: 0 });
+        } else if (m.op === 'rules') {
+          const u = m.until === 'first' ? 'first' : 'last';
+          try { H.replay(pos, A.actions, true, u); } catch { return this.sendError(socket, 'that line does not fit those rules'); }
+          A.until = u;
         } else if (m.op === 'game') {
           const g = this.match?.games?.[m.index | 0];
           if (!g) return false;
-          Object.assign(A, { code: this.match.code, actions: [...g.actions], cursor: g.actions.length });
+          Object.assign(A, { code: this.match.code, actions: [...g.actions], cursor: g.actions.length, until: this.match.until });
         } else return false;
         A.by = at.name;
         A.rev++;
@@ -295,16 +362,53 @@ export class HackenRoom extends DurableObject {
     };
   }
 
-  hostSeat() { return this.seats.findIndex(Boolean); }
+  /** The host is the first person (not bot) in a seat. */
+  hostSeat() { return this.seats.findIndex((s) => s && !s.bot); }
+
+  resetReady() { this.ready = this.seats.map((s) => !!s?.bot); }
+
+  maybeStart(now) {
+    if (this.kind === 'game' && !this.live() && this.seats.every(Boolean) && this.hostSeat() >= 0
+      && this.seats.every((s, i) => s.bot || this.ready[i])) this.startGame(now);
+  }
+
+  /** A cut by whoever is to move (a person or a bot): clocks, record, end of game, next bot. */
+  applyCut(e, now) {
+    const mover = this.st.turn;
+    H.cut(this.st, e);
+    this.game.actions.push(e);
+    if (this.game.clock) this.game.clock[mover] += CLOCKS[this.settings.clock][1] - (now - this.game.turnAt);
+    this.game.turnAt = now;
+    if (this.st.over) this.endGame('board', now);
+    else this.planBot(now);
+  }
+
+  /** If a bot is to move, decide when it moves (the alarm does the rest). */
+  planBot(now) {
+    if (!this.live()) { if (this.game) this.game.botAt = null; return; }
+    const seat = this.seatOf(this.st.turn);
+    this.game.botAt = this.seats[seat]?.bot ? now + BOT_DELAY_MS[0] + Math.floor(Math.random() * (BOT_DELAY_MS[1] - BOT_DELAY_MS[0])) : null;
+  }
+
+  botTurn(now) {
+    if (!this.live() || !this.game.botAt || now < this.game.botAt) return false;
+    const seat = this.seatOf(this.st.turn);
+    const bot = this.seats[seat]?.bot;
+    if (!bot) { this.game.botAt = null; return false; }
+    const e = botMove(this.st, bot, Math.random, { budget: BOT_BUDGET });
+    if (e === null || !H.canCut(this.st, e)) { this.game.botAt = null; return false; }
+    this.applyCut(e, now);
+    return true;
+  }
 
   // ---------------------------------------------------------------- games
   startGame(now) {
     if (!this.match || this.match.gameNo + 1 >= this.match.total) {
       const custom = this.settings.code;
-      const fair = custom ? { pos: H.decode(custom), seed: null, open: null } : fairPosition(randomU32(), this.settings.size);
+      const fair = custom ? { pos: H.decode(custom), seed: null, open: null } : fairPosition(randomU32(), this.settings.size, genOpts(this.settings));
       this.match = {
         seed: fair.seed, code: H.encode(fair.pos), open: fair.open, symmetric: H.isSymmetric(fair.pos),
-        perm: randomPerm(), gameNo: 0, total: this.settings.games, scores: [0, 0, 0], games: [],
+        perm: randomPerm(), gameNo: 0, total: this.settings.games, scores: [0, 0, 0], games: [], until: this.settings.until,
       };
     } else {
       this.match.gameNo++;
@@ -312,10 +416,11 @@ export class HackenRoom extends DurableObject {
     const clock = CLOCKS[this.settings.clock];
     this.game = {
       actions: [], status: 'live', startedAt: now, turnAt: now, endReason: null, ranking: null,
-      clock: clock ? { R: clock[0], G: clock[0], B: clock[0] } : null,
+      clock: clock ? { R: clock[0], G: clock[0], B: clock[0] } : null, botAt: null,
     };
-    this.ready = [false, false, false];
+    this.resetReady();
     this.rebuild();
+    this.planBot(now);
   }
 
   /** Charge the mover's clock up to now; if it has run out, they lose on time. */
@@ -340,11 +445,14 @@ export class HackenRoom extends DurableObject {
     this.game.turnAt = now;
     this.game.forfeits = { ...(this.game.forfeits || {}), [colour]: reason };
     if (this.st.over) this.endGame(reason, now);
+    else this.planBot(now);
   }
 
   endGame(reason, now) {
     const ranking = H.ranking(this.st).map((c) => this.seatOf(c));
-    ranking.forEach((seat, place) => { this.match.scores[seat] += H.POINTS[place]; });
+    const pts = H.rulesOf(this.match.until).points;
+    ranking.forEach((seat, place) => { this.match.scores[seat] += pts[place]; });
+    this.game.botAt = null;
     this.game.status = 'over';
     this.game.endReason = reason;
     this.game.ranking = ranking;
@@ -352,7 +460,7 @@ export class HackenRoom extends DurableObject {
     const colours = Object.fromEntries([0, 1, 2].map((s) => [s, this.colourOf(s)]));
     this.match.games.push({ actions: [...this.game.actions], colours, ranking, forfeits: this.game.forfeits || null });
     // The finished game becomes the shared analysis board straight away.
-    Object.assign(this.analysis, { code: this.match.code, actions: [...this.game.actions], cursor: this.game.actions.length, by: null });
+    Object.assign(this.analysis, { code: this.match.code, actions: [...this.game.actions], cursor: this.game.actions.length, by: null, until: this.match.until });
     this.analysis.rev++;
   }
 
@@ -360,15 +468,16 @@ export class HackenRoom extends DurableObject {
     let changed = false;
     for (let s = 0; s < 3; s++) {
       const seat = this.seats[s];
-      if (!seat || !seat.discAt || this.seatOnline(s)) continue;
+      if (!seat || seat.bot || !seat.discAt || this.seatOnline(s)) continue;
       if (this.live() && now - seat.discAt >= ABANDON_MS) {
         this.forfeit(this.colourOf(s), 'abandon', now);
         changed = true;
       } else if (!this.live() && now - seat.discAt >= SEAT_GRACE_MS) {
         // A new face in the seat starts a new match: scores belong to the three who played them.
         this.seats[s] = null;
-        this.ready = [false, false, false];
         this.match = null;
+        this.game = null;
+        this.resetReady();
         changed = true;
       }
     }
@@ -381,6 +490,7 @@ export class HackenRoom extends DurableObject {
     const d = [this.expiresAt || now + ROOM_TTL_MS];
     for (const seat of this.seats) if (seat?.discAt) d.push(seat.discAt + (this.live() ? ABANDON_MS : SEAT_GRACE_MS));
     if (this.live() && this.game.clock) d.push(this.game.turnAt + Math.max(0, this.game.clock[this.st.turn]));
+    if (this.live() && this.game.botAt) d.push(this.game.botAt);
     await this.ctx.storage.setAlarm(Math.max(now + 1, Math.min(...d)));
   }
 
@@ -395,6 +505,7 @@ export class HackenRoom extends DurableObject {
     }
     let changed = this.flagIfDue(now);
     changed = this.releaseSeats(now) || changed;
+    try { changed = this.botTurn(now) || changed; } catch (e) { logError('hb_bot_failed', e, { room: this.room }); this.game.botAt = null; }
     if (changed) {
       await this.persist();
       await this.syncLobby();
@@ -437,9 +548,9 @@ export class HackenRoom extends DurableObject {
     return {
       kind: this.kind, room: this.room, unlisted: this.unlisted, settings: this.settings, phase, now: Date.now(),
       host: this.hostSeat(),
-      seats: this.seats.map((s, i) => (s ? { name: s.name, online: this.seatOnline(i), ready: this.ready[i], colour: this.colourOf(i) } : null)),
+      seats: this.seats.map((s, i) => (s ? { name: s.name, bot: s.bot || null, online: this.seatOnline(i), ready: this.ready[i], colour: this.colourOf(i) } : null)),
       match: this.match && {
-        code: this.match.code, seed: this.match.seed, open: this.match.open, symmetric: this.match.symmetric,
+        code: this.match.code, seed: this.match.seed, open: this.match.open, symmetric: this.match.symmetric, until: this.match.until,
         gameNo: this.match.gameNo, total: this.match.total, scores: this.match.scores, games: this.match.games,
       },
       game: this.game,
@@ -454,12 +565,14 @@ export class HackenRoom extends DurableObject {
   async syncLobby() {
     if (!this.room || !this.kind) return;
     const seated = this.seats.filter(Boolean).length;
+    const bots = this.seats.filter((x) => x?.bot).length;
     const present = this.sockets().length;
     const open = !this.unlisted && present > 0
       && (this.kind === 'analysis' || (seated < 3 && !this.live()));
     const entry = open ? {
-      room: this.room, kind: this.kind, host: this.seats.find(Boolean)?.name || this.sockets()[0]?.deserializeAttachment()?.name || 'guest',
-      seated, present, size: this.settings.size, clock: this.settings.clock, games: this.settings.games,
+      room: this.room, kind: this.kind, host: this.seats.find((x) => x && !x.bot)?.name || this.sockets()[0]?.deserializeAttachment()?.name || 'guest',
+      seated, bots, present, size: this.settings.size, clock: this.settings.clock, games: this.settings.games,
+      shape: this.settings.shape, neutral: this.settings.neutral, until: this.settings.until, custom: !!this.settings.code,
     } : null;
     const key = entry ? JSON.stringify(entry) : 'off';
     if (key === this.listedKey) return;

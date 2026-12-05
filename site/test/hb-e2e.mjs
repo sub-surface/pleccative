@@ -11,13 +11,14 @@ const ok = (cond, msg) => { if (!cond) fail(msg); console.log('  ok', msg); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function client(name, extra = {}) {
-  const p = new URLSearchParams({ room, name, ...extra });
+  const p = new URLSearchParams({ room, name, ...extra });  // extra.room overrides
   const ws = new WebSocket(`${WS}/hb/ws?${p}`, { headers: { Origin: BASE } });
   const c = { ws, name, state: null, role: null, token: null, errors: [], chats: [], waiters: [] };
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
     if (m.type === 'welcome') { c.role = m.role; c.token = m.token; c.state = m.state; }
     if (m.type === 'state') c.state = m.state;
+    if (m.type === 'seat') { c.role = m.role; c.token = m.token; }
     if (m.type === 'error') c.errors.push(m.msg);
     if (m.type === 'chat') c.chats.push(m.text);
     c.waiters = c.waiters.filter((w) => !w(c));
@@ -118,7 +119,7 @@ async function main() {
   }
   a.send({ type: 'an', op: 'load', code: 'bogus' });
   await wait(200);
-  ok(a.errors.includes('not a position code'), 'junk position codes are refused');
+  ok(a.errors.some((e) => /position code/.test(e)), 'junk position codes are refused');
 
   // reconnect with the seat token reclaims the seat
   const token = b.token;
@@ -129,8 +130,75 @@ async function main() {
   ok(b2.role === '1', 'reconnecting with the token reclaims the seat');
 
   for (const p of [a, b2, c]) p.ws.close();
+  await botMatch();
+  await seatsAndSettings();
   console.log('all end-to-end checks pass');
   process.exit(0);
+}
+
+// One person against two strong bots: the bots move by themselves, on the same clock, through the same rules.
+async function botMatch() {
+  const room2 = room + 'b';
+  const me = client('solo', { room: room2, kind: 'game', bots: 'strong', unlisted: '1', settings: JSON.stringify({ size: 3, clock: '1+2', games: 3, until: 'last' }) });
+  await me.open; await me.until((x) => x.role !== null);
+  ok(me.role === '0' && me.state.seats[1]?.bot === 'strong' && me.state.seats[2]?.bot === 'strong', 'bots fill the other two seats');
+  for (let game = 0; game < 3; game++) {
+    me.send({ type: 'ready', on: true });
+    await me.until((x) => x.state.phase === 'live' || x.state.match?.games.length > game);
+    let guard = 0;
+    while (me.state.phase === 'live' && guard++ < 200) {
+      const st = H.replay(H.decode(me.state.match.code), me.state.game.actions);
+      if (st.turn === me.state.seats[0].colour) {
+        const e = st.alive.findIndex((al, i) => al && H.canCut(st, i));
+        const ply = me.state.game.actions.length;
+        me.send({ type: 'cut', e, ply });
+      }
+      const n = me.state.game.actions.length;
+      await me.until((x) => x.state.game.actions.length > n || x.state.phase !== 'live', 8000);
+    }
+    ok(me.state.match.games.length === game + 1, `bot game ${game + 1} finished (${me.state.match.games[game].actions.length} plies)`);
+  }
+  ok(me.state.phase === 'done', 'a three-game match against bots completes');
+  me.ws.close();
+}
+
+async function seatsAndSettings() {
+  const room3 = room + 's';
+  const host = client('host', { room: room3, kind: 'game', settings: JSON.stringify({ size: 4, clock: 'none', games: 1 }) });
+  await host.open; await host.until((x) => x.role !== null);
+  ok(host.state.settings.clock === 'none' && host.state.settings.size === 4, 'settings from the link are applied');
+  const w = client('watcher', { room: room3, watch: '1' });
+  await w.open; await w.until((x) => x.role !== null);
+  ok(w.role === 'S', 'watch=1 joins as a spectator even with free seats');
+  w.send({ type: 'sit', seat: 2 });
+  await w.until((x) => x.role === '2' && x.state.seats[2]?.name === 'watcher');
+  ok(w.token && w.token.length >= 16, 'a spectator can take a free seat, with a server-minted token');
+  host.send({ type: 'bot', seat: 1, level: 'easy' });
+  await host.until((x) => x.state.seats[1]?.bot === 'easy');
+  ok(true, 'the host can seat a bot');
+  w.send({ type: 'bot', seat: 1, level: null });
+  await wait(150);
+  ok(w.errors.includes('only the host adds bots'), 'only the host changes bots');
+  host.send({ type: 'bot', seat: 1, level: null });
+  await host.until((x) => !x.state.seats[1]);
+  ok(true, 'the host can remove a bot');
+  // a custom position from the analysis board, and the rules switch
+  const code = H.encode(H.stalks([2, 2, 1]));
+  host.send({ type: 'an', op: 'load', code, actions: [] });
+  await host.until((x) => x.state.analysis.code === code);
+  host.send({ type: 'settings', settings: { code } });
+  await host.until((x) => x.state.settings.code === code);
+  ok(true, 'the host can play a custom position');
+  host.send({ type: 'an', op: 'rules', until: 'first' });
+  await host.until((x) => x.state.analysis.until === 'first');
+  ok(true, 'the analysis board switches rules');
+  host.send({ type: 'an', op: 'load', code, actions: [4, 4] });
+  await wait(150);
+  ok(host.errors.some((e) => /replay/.test(e)), 'a record that does not replay is refused with a reason');
+  w.send({ type: 'stand' });
+  await host.until((x) => !x.state.seats[2]);
+  ok(true, 'a player can leave their seat between games');
+  host.ws.close(); w.ws.close();
 }
 
 main().catch((e) => fail(e.message));

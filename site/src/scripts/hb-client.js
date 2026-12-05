@@ -1,12 +1,15 @@
-// The /hackenbush page: lobby, game room and shared analysis board. The server (worker/hb-room.js) is
-// authoritative; this file only offers legal cuts (via hb.js, the same rules the server checks) and draws.
+// The /hackenbush page: setup and preview, rule windows, open rooms; and a room: game, shared analysis board,
+// position editor, engine, review, game files. The server (worker/hb-room.js) is authoritative; this file only
+// offers legal cuts (via hb.js, the same rules the server checks) and draws.
 // Names and chat are untrusted: they are only ever written with textContent.
 import * as H from './hb.js';
+import * as PL from './plec.js';
 import { fraction } from './hb-solve.js';
+import { drawTree, lastFell, Preview, svgEl, COL, INK } from './hb-draw.js';
+import { DEMOS } from './hb-demos.js';
+import { HB_FACTS, pickFresh } from './quotes.js';
 
-const COL = { R: '#E5262D', G: '#12A150', B: '#1F5FFF' };
-const INK = '#111113', SOFT = '#8a8a93', FAINT = '#e4e4e7', GOLD = '#C79300';
-const NS = 'http://www.w3.org/2000/svg';
+const GOLD = '#C79300', SOFT = '#8a8a93';
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, text = null) => {
   const n = document.createElement(tag);
@@ -16,72 +19,129 @@ const el = (tag, attrs = {}, text = null) => {
   if (text !== null) n.textContent = text;
   return n;
 };
-const svg = (tag, attrs = {}) => {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  return n;
-};
 const store = {
   get: (k, d = null) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
-const colourSpan = (c, text = H.NAME[c]) => el('span', { class: { R: 'r', G: 'g', B: 'b' }[c] }, text);
+const CLS = { R: 'r', G: 'g', B: 'b', N: 'soft' };
+const colourSpan = (c, text = H.NAME[c]) => el('span', { class: CLS[c] }, text);
+const PLACE = ['1st', '2nd', '3rd'];
+
+/** An engine in a Web Worker; requests are promises. Separate workers keep a slow preview off the board. */
+function makeEngine() {
+  let w = null, seq = 0;
+  const waits = new Map();
+  const get = () => {
+    if (!w) {
+      w = new Worker(new URL('./hb-engine.js', import.meta.url), { type: 'module' });
+      w.onmessage = (ev) => { const f = waits.get(ev.data.id); if (f) { waits.delete(ev.data.id); f(ev.data); } };
+    }
+    return w;
+  };
+  return (msg) => new Promise((res) => { const id = ++seq; waits.set(id, res); get().postMessage({ ...msg, id }); });
+}
+const boardEngine = makeEngine();
+const previewEngine = makeEngine();
 
 // ------------------------------------------------------------------ state
 const S = {
-  room: null, ws: null, retry: 0, closedOnPurpose: false,
+  room: null, ws: null, retry: 0, closedOnPurpose: false, pending: null, pendingLoad: null,
   role: null, token: null, myId: null,
   state: null, skew: 0,
-  tab: 'analysis', engineOn: true, userTab: false,
+  tab: 'analysis', userTab: false,
   hover: null, others: new Map(), lastHoverSent: 0,
-  board: { code: null, tips: null, sub: null, els: [] },
-  eng: { worker: null, key: null, result: null, seq: 0 },
-  resignArmed: false, loading: false,
+  board: { key: null, b: null, st: null, line: null },
+  eng: { on: store.get('hb-engine') !== '0', key: null, result: null },
+  review: { key: null, marks: null, busy: false },
+  edit: null,
+  cutSent: null, resignArmed: false, lastPong: 0,
 };
-
 const mySeat = () => (/^[012]$/.test(S.role) ? Number(S.role) : -1);
 const myColour = () => (mySeat() >= 0 ? S.state?.seats?.[mySeat()]?.colour : null);
 const isLive = () => S.state?.phase === 'live';
+const isHost = () => mySeat() >= 0 && mySeat() === S.state?.host;
 
-// ------------------------------------------------------------------ lobby
+// ------------------------------------------------------------------ setup (lobby) preferences
+const PREF_KEYS = ['size', 'shape', 'neutral', 'until', 'clock', 'games', 'bot'];
+const P = Object.assign({ size: 5, shape: 'bush', neutral: 0, until: 'last', clock: '10+2', games: 3, bot: 'strong' },
+  (() => { try { return JSON.parse(store.get('hb-setup') || '{}'); } catch { return {}; } })());
+const savePrefs = () => store.set('hb-setup', JSON.stringify(Object.fromEntries(PREF_KEYS.map((k) => [k, P[k]]))));
+const num = (k, v) => (['size', 'neutral', 'games'].includes(k) ? Number(v) : v);
+const gameSettings = () => ({ size: P.size, shape: P.shape, neutral: P.neutral, until: P.until, clock: P.clock, games: P.games });
+
+/** Wire a .seg[data-key] radio strip to an object, calling onChange after a pick. */
+function wireSeg(seg, obj, key, onChange) {
+  const btns = [...seg.querySelectorAll('button')];
+  const sync = () => btns.forEach((b) => { const on = String(obj[key]) === b.dataset.v; b.setAttribute('aria-checked', String(on)); b.setAttribute('role', 'radio'); });
+  btns.forEach((b) => b.addEventListener('click', () => { obj[key] = num(key, b.dataset.v); sync(); onChange?.(key); }));
+  sync();
+  return sync;
+}
+
+// ------------------------------------------------------------------ boot
 export function boot() {
   const name = $('hb-name');
   name.value = store.get('hb-name') || '';
   name.addEventListener('change', () => store.set('hb-name', name.value.trim()));
+
+  document.querySelectorAll('.hb-setup .seg[data-key]').forEach((seg) => wireSeg(seg, P, seg.dataset.key, (k) => { savePrefs(); if (k !== 'bot' && k !== 'clock' && k !== 'games') refreshPreview(); }));
+  const size = $('hb-size');
+  size.value = P.size;
+  const sizeOut = () => { $('hb-size-out').textContent = `${P.size * 3} edges`; };
+  sizeOut();
+  size.addEventListener('input', () => { P.size = Number(size.value); sizeOut(); });
+  size.addEventListener('change', () => { savePrefs(); refreshPreview(); });
+
   $('hb-create').addEventListener('click', () => create('game'));
+  $('hb-bots').addEventListener('click', () => create('game', { bots: P.bot }));
   $('hb-analyse').addEventListener('click', () => create('analysis'));
   $('hb-join').addEventListener('click', () => joinTyped());
   $('hb-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinTyped(); });
-  $('hb-leave').addEventListener('click', () => { location.hash = ''; });
-  $('hb-copylink').addEventListener('click', () => copy(`${location.origin}/hackenbush#r=${S.room}`, $('hb-copylink')));
+  $('hb-import').addEventListener('click', () => $('hb-file').click());
+  $('hb-file').addEventListener('change', async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importText(await f.text()); });
+  $('hb-prev-new').addEventListener('click', () => refreshPreview());
+
+  $('hb-leave').addEventListener('click', () => { if (!guardLeave()) location.hash = ''; });
+  $('hb-copylink').addEventListener('click', () => copy(`${location.origin}/hackenbush#r=${S.room}`, $('hb-copylink'), 'link copied'));
+  $('hb-export').addEventListener('click', exportRecord);
   document.querySelectorAll('.hb-tabs button').forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     S.tab = b.dataset.view; S.userTab = true; render();
   }));
   document.querySelectorAll('#hb-antools button').forEach((b) => b.addEventListener('click', () => analysisTool(b.dataset.an)));
+  wireEditor();
   $('hb-chatin').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     const text = e.target.value.trim();
     if (text) send({ type: 'chat', text });
     e.target.value = '';
   });
+  wireDrop();
   document.addEventListener('keydown', onKey);
   window.addEventListener('hashchange', route);
+  window.addEventListener('beforeunload', (e) => { if (isLive() && mySeat() >= 0) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { document.title = baseTitle; if (S.room && !S.ws) connect(); }
+  });
+  window.addEventListener('online', () => { if (S.room && !S.ws) connect(); });
   setInterval(tick, 250);
+  setInterval(heartbeat, 20000);
+  addKeyRows();
+  buildDemos();
+  showFact();
   route();
 }
+const baseTitle = document.title;
 
 function myName() {
   const v = $('hb-name').value.trim() || store.get('hb-name') || '';
   return v || 'guest';
 }
-
 const newRoomId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
-function create(kind) {
+function create(kind, extra = {}) {
   store.set('hb-name', myName());
-  const settings = { size: Number($('hb-size').value), clock: $('hb-clock').value, games: Number($('hb-games').value) };
-  S.pending = { kind, settings, unlisted: $('hb-private').checked };
+  S.pending = { kind, settings: gameSettings(), unlisted: $('hb-private').checked || !!extra.bots, ...extra };
   location.hash = `r=${newRoomId()}`;
 }
 
@@ -89,24 +149,81 @@ function joinTyped() {
   const raw = $('hb-code').value.trim();
   const m = raw.match(/r=([a-z0-9_-]+)/i) || raw.match(/^([a-z0-9_-]{3,40})$/i);
   if (m) { store.set('hb-name', myName()); location.hash = `r=${m[1].toLowerCase()}`; }
+  else if (raw) toast('That is not a room code or link.');
 }
 
 function route() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  // links that open a position on a fresh analysis board: #stalks=a,b,c or #an=<code>&m=<moves>&u=<rules>
+  if (q.has('stalks') || q.has('an')) {
+    let code = null, actions = [], until = 'last', cursor = null;
+    if (q.has('stalks')) {
+      const v = q.get('stalks').split(',').map(Number);
+      const pos = v.length === 3 && v.every((x) => Number.isInteger(x) && x >= 0 && x <= 30) ? H.stalks(v) : null;
+      code = pos ? H.encode(pos) : null;
+    } else {
+      try {
+        const rec = H.fromRecord({ position: q.get('an'), moves: (q.get('m') || '').split(',').filter(Boolean).map((a) => (/^\d+$/.test(a) ? Number(a) : a)), rules: { until: q.get('u') }, cursor: q.has('c') ? Number(q.get('c')) : undefined });
+        ({ code, actions, until, cursor } = rec);
+      } catch (e) { toast(e.message); }
+    }
+    if (code) {
+      S.pending = { kind: 'analysis', settings: { ...gameSettings(), code, until }, unlisted: true };
+      S.pendingLoad = actions.length ? { code, actions, until, cursor } : null;
+      location.replace(`#r=${newRoomId()}`);
+      return;
+    }
+  }
   const m = location.hash.match(/r=([a-z0-9_-]+)/i);
   if (m) openRoom(m[1].toLowerCase());
   else showLobby();
 }
 
-let lobbyTimer = null;
+// ------------------------------------------------------------------ lobby: preview, rooms, demos, facts
+let lobbyTimer = null, preview = null;
 function showLobby() {
   closeSocket();
   S.room = null;
+  S.edit = null;
   $('lobby').hidden = false;
   $('room').hidden = true;
   document.body.classList.remove('hb-in-room');
+  document.title = baseTitle;
   refreshLobby();
   clearInterval(lobbyTimer);
-  lobbyTimer = setInterval(refreshLobby, 5000);
+  lobbyTimer = setInterval(() => { if (!document.hidden) refreshLobby(); }, 5000);
+  if (!preview) preview = new Preview($('hb-preview'), previewScript, { caption: $('hb-prev-cap'), interval: 560, hold: 2600, width: 0.075 });
+}
+
+function refreshPreview() { preview?.restart(previewScript); }
+
+/** A fresh position with the chosen settings, played out by three bots in the preview engine. */
+async function previewScript() {
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const pos = H.generate(seed, P.size, { shape: P.shape, neutral: P.neutral });
+  const code = H.encode(pos);
+  const levels = P.size <= 6 ? ['strong', 'strong', 'strong'] : ['easy', 'easy', 'easy'];
+  const shapeName = { bush: 'bushes', stalks: 'stalks', tangle: 'tangles' }[P.shape];
+  $('hb-prev-desc').textContent = `${P.size * 3} edges · ${shapeName}${P.neutral ? ` · ${P.neutral * 3} grey` : ''} · ${H.rulesOf(P.until).name.toLowerCase()}`;
+  const r = await previewEngine({ op: 'playout', code, until: P.until, seed, levels });
+  const actions = r.result || [];
+  // captions: whose move, who went out, who won
+  const st = H.start(pos, P.until);
+  const R = (c) => `<span class="${CLS[c]}">${H.NAME[c]}</span>`;
+  const captions = [`${R('R')} to move`];
+  actions.forEach((a, k) => {
+    const before = st.out.length;
+    H.apply(st, a);
+    const outs = st.out.slice(before);
+    if (st.over) {
+      const rank = H.ranking(st);
+      captions[k + 1] = P.until === 'first' ? `${R(st.out[0])} is out first and loses.` : `${R(rank[0])} wins, ${R(rank[1])} second, ${R(rank[2])} third.`;
+    } else if (outs.length) captions[k + 1] = `${outs.map(R).join(' and ')} ${outs.length > 1 ? 'are' : 'is'} out. ${R(st.turn)} to move.`;
+    else captions[k + 1] = `${R(st.turn)} to move`;
+  });
+  const pauses = {};
+  captions.forEach((c, k) => { if (/out|wins/.test(c)) pauses[k] = 900; });
+  return { pos, actions, until: P.until, captions, pauses };
 }
 
 async function refreshLobby() {
@@ -115,19 +232,20 @@ async function refreshLobby() {
   let rooms = [];
   try { rooms = (await (await fetch('/api/hb/lobby')).json()).rooms || []; } catch { /* offline */ }
   box.replaceChildren();
-  if (!rooms.length) { box.append(el('p', { class: 'note' }, 'No open rooms. Make one, and send the link to two friends.')); return; }
+  if (!rooms.length) { box.append(el('p', { class: 'note' }, 'No open rooms right now. Make one and send the link to two friends, or play the bots.')); return; }
   for (const r of rooms) {
     const card = el('div', { class: 'card', role: 'button', tabindex: '0' });
     card.append(el('span', { class: 'eyebrow' }, r.kind === 'analysis' ? 'analysis board' : 'game room'));
     card.append(el('div', {}, r.host));
     if (r.kind === 'game') {
       const seats = el('span', { class: 'seats', title: `${r.seated} of 3 seats taken` });
-      for (let i = 0; i < 3; i++) seats.append(el('i', { class: i < r.seated ? 'on' : '' }));
+      for (let i = 0; i < 3; i++) seats.append(el('i', { class: i < r.seated - (r.bots || 0) ? 'on' : i < r.seated ? 'bot' : '' }));
       card.append(seats);
-      card.append(el('small', { class: 'note' }, `${r.size * 3} edges · ${r.clock === 'none' ? 'no clock' : r.clock} · ${r.games === 3 ? '3-game match' : '1 game'}`));
-    } else {
-      card.append(el('small', { class: 'note' }, `${r.present} here`));
-    }
+      const bits = [r.custom ? 'custom position' : `${r.size * 3} edges${r.shape && r.shape !== 'bush' ? ` · ${r.shape}` : ''}`,
+        r.neutral ? `${r.neutral * 3} grey` : null, r.until === 'first' ? 'first out loses' : null,
+        r.clock === 'none' ? 'no clock' : r.clock, r.games === 3 ? '3 games' : '1 game'].filter(Boolean);
+      card.append(el('small', { class: 'note' }, bits.join(' · ')));
+    } else card.append(el('small', { class: 'note' }, `${r.present} here`));
     const go = () => { store.set('hb-name', myName()); location.hash = `r=${r.room}`; };
     card.addEventListener('click', go);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -135,12 +253,34 @@ async function refreshLobby() {
   }
 }
 
+function buildDemos() {
+  const box = $('hb-demos');
+  for (const d of DEMOS) {
+    const card = el('div', { class: 'card hb-demo' });
+    const svg = svgEl('svg', { class: 'hb-board keep', role: 'img', 'aria-label': d.title });
+    const cap = el('p', { class: 'hb-cap' });
+    card.append(el('h3', {}, d.title), el('p', {}, d.blurb), svg, cap);
+    box.append(card);
+    new Preview(svg, () => d.script.call(d), { caption: cap, interval: 1300, hold: 3200, width: 0.07, minSpan: 4.2 });
+  }
+}
+
+function showFact() {
+  const box = $('hb-fact');
+  const next = () => { box.querySelector('p').textContent = pickFresh(HB_FACTS, 'hb-fact').item; };
+  next();
+  box.hidden = false;
+  $('hb-fact-next').addEventListener('click', next);
+}
+
 // ------------------------------------------------------------------ socket
 function openRoom(room) {
   if (S.room === room && S.ws) return;
   closeSocket();
   clearInterval(lobbyTimer);
-  Object.assign(S, { room, state: null, role: null, token: null, tab: 'analysis', userTab: false, others: new Map(), board: { code: null, els: [] } });
+  Object.assign(S, { room, state: null, role: null, token: null, tab: 'analysis', userTab: false, others: new Map(), edit: null, cutSent: null });
+  S.board = { key: null, b: null, st: null, line: null };
+  S.review = { key: null, marks: null, busy: false };
   $('lobby').hidden = true;
   $('room').hidden = false;
   document.body.classList.add('hb-in-room');
@@ -158,21 +298,37 @@ function connect() {
     p.set('kind', S.pending.kind);
     p.set('settings', JSON.stringify(S.pending.settings));
     if (S.pending.unlisted) p.set('unlisted', '1');
+    if (S.pending.bots) p.set('bots', S.pending.bots);
   }
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/hb/ws?${p}`);
   S.ws = ws;
   S.closedOnPurpose = false;
-  ws.onmessage = (ev) => { if (S.ws === ws) onMessage(JSON.parse(ev.data)); };
+  S.lastPong = Date.now();
+  ws.onmessage = (ev) => {
+    if (S.ws !== ws) return;
+    S.lastPong = Date.now();
+    if (ev.data === 'pong') return;
+    onMessage(JSON.parse(ev.data));
+  };
   ws.onopen = () => { S.retry = 0; };
   ws.onclose = (ev) => {
     if (S.ws !== ws || S.closedOnPurpose) return;
     S.ws = null;
+    S.cutSent = null;
     if (ev.code === 4000) return status('This seat was opened in another tab.');
     if (ev.code === 4002) return status('This room has expired. Leave to make a new one.');
+    if (ev.code === 1008) toast('Too many messages; reconnecting.');
     S.retry = Math.min(S.retry + 1, 6);
     status('Reconnecting…');
-    setTimeout(() => { if (S.room && !S.ws) connect(); }, 400 * 2 ** S.retry);
+    setTimeout(() => { if (S.room && !S.ws) connect(); }, 300 * 2 ** S.retry);
   };
+}
+
+/** Clients ping; the room answers without waking. A silent socket is treated as dead and replaced. */
+function heartbeat() {
+  if (!S.ws || S.ws.readyState !== 1) return;
+  if (Date.now() - S.lastPong > 50000) { try { S.ws.close(); } catch { /* */ } return; }
+  try { S.ws.send('ping'); } catch { /* closing */ }
 }
 
 function closeSocket() {
@@ -180,7 +336,7 @@ function closeSocket() {
   S.ws = null;
 }
 
-const send = (m) => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m)); };
+const send = (m) => { if (S.ws && S.ws.readyState === 1) { S.ws.send(JSON.stringify(m)); return true; } toast('Not connected yet.'); return false; };
 
 function onMessage(m) {
   if (m.type === 'welcome') {
@@ -188,25 +344,39 @@ function onMessage(m) {
     S.role = m.role; S.token = m.token; S.myId = m.id;
     if (m.token) store.set(`hb-tok-${S.room}`, m.token);
     setState(m.state);
+    if (S.pendingLoad) { const L = S.pendingLoad; S.pendingLoad = null; send({ type: 'an', op: 'load', ...L }); }
+  } else if (m.type === 'seat') {
+    S.role = m.role; S.token = m.token;
+    if (m.token) store.set(`hb-tok-${S.room}`, m.token);
   } else if (m.type === 'state') setState(m.state);
   else if (m.type === 'chat') chatLine(m);
   else if (m.type === 'hover') {
     if (m.e === null) S.others.delete(m.id); else S.others.set(m.id, { name: m.name, e: m.e, at: Date.now() });
     drawOverlay();
-  } else if (m.type === 'error') sysLine(m.msg);
+  } else if (m.type === 'error') { S.cutSent = null; toast(m.msg); render(); }
   else if (m.type === 'expired') status('This room has expired.');
+  else if (m.type === 'fenced') {
+    // this seat was opened in another tab: stop here rather than fight over it
+    S.closedOnPurpose = true;
+    try { S.ws?.close(); } catch { /* */ }
+    S.ws = null;
+    status('This seat was opened in another tab. Reload to take it back here.');
+  }
 }
 
 function setState(state) {
   const before = S.state;
   S.state = state;
   S.skew = state.now - Date.now();
-  // Follow the game: a live game takes the board; when it ends, the shared analysis board holds it.
-  if (state.phase === 'live') S.tab = 'game';
+  S.cutSent = null;
+  if (state.phase === 'live') { S.tab = 'game'; if (S.edit) S.edit = null; }
   else if (!S.userTab || before?.phase === 'live' || !state.game) S.tab = 'analysis';
   if (before?.phase === 'live' && state.phase !== 'live' && state.game) announceEnd(state);
+  if (before && before.phase !== 'live' && state.phase === 'live') sysLine(`Game ${state.match.gameNo + 1} of ${state.match.total} has started.`);
   S.resignArmed = false;
   render();
+  // a gentle nudge when it becomes your move in a hidden tab
+  if (isLive() && myColour() && shownTurn() === myColour() && document.hidden) document.title = `● Your move · ${baseTitle}`;
 }
 
 // ------------------------------------------------------------------ what the board shows
@@ -214,24 +384,24 @@ function shown() {
   const s = S.state;
   if (!s) return null;
   if (S.tab === 'game' && s.game && s.match) {
-    return { code: s.match.code, actions: s.game.actions, analysis: false, all: s.game.actions, cursor: s.game.actions.length };
+    return { code: s.match.code, actions: s.game.actions, analysis: false, all: s.game.actions, cursor: s.game.actions.length, until: s.match.until || 'last' };
   }
   const A = s.analysis;
-  return { code: A.code, actions: A.actions.slice(0, A.cursor), analysis: true, all: A.actions, cursor: A.cursor };
+  return { code: A.code, actions: A.actions.slice(0, A.cursor), analysis: true, all: A.actions, cursor: A.cursor, until: A.until || 'last' };
 }
 
 function shownState() {
   const v = shown();
   if (!v) return null;
   const pos = H.decode(v.code);
-  try { return { v, pos, st: H.replay(pos, v.actions, true) }; } catch { return null; }
+  try { return { v, pos, st: H.replay(pos, v.actions, true, v.until) }; } catch { return null; }
 }
 
 function canInteract(st, e) {
-  if (!st || st.over || !st.alive[e] || st.pos.col[e] !== st.turn) return false;
+  if (!st || st.over || !H.canCut(st, e)) return false;
   const v = shown();
   if (v.analysis) return !isLive();
-  return isLive() && myColour() === st.turn;
+  return isLive() && myColour() === st.turn && S.cutSent === null;
 }
 
 // ------------------------------------------------------------------ render
@@ -239,8 +409,8 @@ function render() {
   if (!S.state) return;
   const s = S.state;
   document.querySelectorAll('.hb-tabs button').forEach((b) => {
-    const on = b.dataset.view === S.tab;
-    b.setAttribute('aria-selected', on);
+    b.setAttribute('aria-selected', String(b.dataset.view === S.tab));
+    b.setAttribute('aria-checked', String(b.dataset.view === S.tab));
     b.disabled = b.dataset.view === 'game' ? !s.game : isLive();
     b.hidden = s.kind === 'analysis' && b.dataset.view === 'game';
   });
@@ -254,9 +424,23 @@ function render() {
   renderSettings();
   renderMoves(X);
   renderPeople();
-  $('hb-antools').hidden = !(X && X.v.analysis);
-  if (X && X.v.analysis) $('hb-ply').textContent = `ply ${X.v.cursor} / ${X.v.all.length}`;
-  document.querySelector('[data-an="engine"]')?.classList.toggle('on', S.engineOn);
+  renderTools(X);
+}
+
+function renderTools(X) {
+  const analysis = !!(X && X.v.analysis) && !isLive();
+  $('hb-antools').hidden = !analysis || !!S.edit;
+  $('hb-editbar').hidden = !S.edit;
+  if (!analysis) return;
+  $('hb-ply').textContent = `ply ${X.v.cursor} / ${X.v.all.length}`;
+  const q = (k) => document.querySelector(`[data-an="${k}"]`);
+  q('engine').classList.toggle('on', S.eng.on);
+  q('rules').textContent = X.v.until === 'first' ? 'first out' : 'last standing';
+  q('review').classList.toggle('on', S.review.key === lineKey(X.v));
+  q('play').hidden = !(S.state.kind === 'game' && isHost());
+  q('play').classList.toggle('on', S.state.settings?.code === X.v.code);
+  q('prev').disabled = q('first').disabled = X.v.cursor === 0;
+  q('next').disabled = q('last').disabled = X.v.cursor >= X.v.all.length;
 }
 
 function status(text) { $('hb-status').textContent = text; }
@@ -264,31 +448,42 @@ function status(text) { $('hb-status').textContent = text; }
 function renderStatus(X) {
   const s = S.state, box = $('hb-status');
   box.replaceChildren();
+  if (S.edit) { box.append(editStatus()); return; }
   if (!X) return;
   const { st, v } = X;
   if (!v.analysis) {
     if (st.over) return box.append(...resultLine(s.game.ranking));
     const mine = myColour() === st.turn;
+    if (mine && S.cutSent !== null) return box.append('Sending…');
     box.append(mine ? el('b', {}, 'Your move: ') : '', colourSpan(st.turn), mine ? ' — cut one of your edges' : ' to move');
+    if (!mine && s.seats[s.seats.findIndex((x) => x?.colour === st.turn)]?.bot) box.append(' (thinking)');
     return;
   }
   if (s.kind === 'game' && s.phase === 'waiting') {
     const n = s.seats.filter(Boolean).length;
-    box.append(n < 3 ? `Waiting for players: ${n} of 3. Meanwhile the board is yours to explore.` : 'Everyone is here. Ready up to start.');
+    box.append(n < 3 ? `Waiting for players: ${n} of 3. Meanwhile the board is everyone’s to explore.` : 'Everyone is here. Ready up to start.');
     return;
   }
-  if (st.over) { box.append('Game over: ', ...st.out.length ? [colourSpan(H.ranking(st)[0]), ' is last standing'] : []); return; }
-  box.append(colourSpan(st.turn), ' to move', s.analysis.by ? ` · last change by ${s.analysis.by}` : '');
+  if (st.over) {
+    const rank = H.ranking(st);
+    box.append('Over: ');
+    if (st.until === 'first') box.append(colourSpan(st.out[0]), ' is out first');
+    else rank.forEach((c, k) => { if (k) box.append(' · '); box.append(colourSpan(c), ` ${PLACE[k]}`); });
+    return;
+  }
+  box.append(colourSpan(st.turn), ' to move');
+  if (s.analysis.by) box.append(el('span', { class: 'soft' }, ` · last change by ${s.analysis.by}`));
 }
 
 function resultLine(ranking) {
   const s = S.state;
+  const g = s.match.games.at(-1);
   const out = [];
   ranking.forEach((seat, place) => {
-    const c = s.match.games.at(-1)?.colours?.[seat] || s.seats[seat]?.colour;
-    if (place) out.push(place === 1 ? ' · second: ' : ' · third: ');
-    else out.push('Winner: ');
-    out.push(colourSpan(c, s.seats[seat]?.name || H.NAME[c]));
+    const c = g?.colours?.[seat] || s.seats[seat]?.colour;
+    if (s.match.until === 'first') { if (place === 2) out.push(colourSpan(c, s.seats[seat]?.name || H.NAME[c]), ' was out first'); return; }
+    out.push(place ? ' · ' : 'Winner: ', colourSpan(c, s.seats[seat]?.name || H.NAME[c]));
+    if (place) out.push(` ${PLACE[place]}`);
   });
   return out;
 }
@@ -297,30 +492,39 @@ function announceEnd(s) {
   const g = s.match?.games?.at(-1);
   if (!g) return;
   const names = g.ranking.map((seat) => s.seats[seat]?.name || '?');
-  sysLine(`Game ${s.match.games.length} over: ${names[0]} wins, ${names[1]} second, ${names[2]} third. It is on the analysis board now.`);
+  const why = { resign: 'after a resignation', time: 'on time', abandon: 'after someone left' }[s.game.endReason] || '';
+  sysLine(s.match.until === 'first'
+    ? `Game ${s.match.games.length} over: ${names[2]} was out first${why ? ` (${why})` : ''}. It is on the analysis board now.`
+    : `Game ${s.match.games.length} over${why ? ` ${why}` : ''}: ${names[0]} wins, ${names[1]} second, ${names[2]} third. It is on the analysis board now.`);
+  if (s.phase === 'done') {
+    const sc = s.match.scores.map((x, i) => `${s.seats[i]?.name || '?'} ${x}`).join(', ');
+    sysLine(`Match over. Points: ${sc}.`);
+  }
 }
 
 function fmtClock(ms) {
   if (ms === null || ms === undefined) return '';
   const t = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  return t >= 3600 ? '∞' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
 function clockOf(colour) {
   const g = S.state?.game;
   if (!g?.clock) return null;
   let ms = g.clock[colour];
-  if (isLive()) {
-    const st = shownTurn();
-    if (st === colour) ms -= Date.now() + S.skew - g.turnAt;
-  }
+  if (isLive() && shownTurn() === colour) ms -= Date.now() + S.skew - g.turnAt;
   return ms;
 }
 
+let turnCache = { key: null, turn: null };
 function shownTurn() {
   const s = S.state;
   if (!s?.game || !s.match) return null;
-  try { return H.replay(H.decode(s.match.code), s.game.actions).turn; } catch { return null; }
+  const key = `${s.match.code}|${s.game.actions.length}`;
+  if (turnCache.key !== key) {
+    try { turnCache = { key, turn: H.replay(H.decode(s.match.code), s.game.actions, false, s.match.until).turn }; } catch { turnCache = { key, turn: null }; }
+  }
+  return turnCache.turn;
 }
 
 function renderPlayers() {
@@ -328,51 +532,65 @@ function renderPlayers() {
   box.replaceChildren();
   if (s.kind === 'analysis') {
     box.append(el('span', { class: 'eyebrow' }, 'Analysis board'));
-    box.append(el('p', { class: 'note' }, 'Everyone here can cut, step through and load positions. Moves follow the turn order; “pass” hands the move on.'));
+    box.append(el('p', { class: 'note' }, 'Everyone here shares this board: cut, step through, edit the position, open a game file. “pass” hands the move on.'));
     return;
   }
-  const head = el('span', { class: 'eyebrow' }, s.match ? `Game ${Math.min(s.match.gameNo + 1, s.match.total)} of ${s.match.total}` : 'Players');
-  box.append(head);
+  const head = s.match ? `Game ${Math.min(s.match.gameNo + 1, s.match.total)} of ${s.match.total}` : 'Players';
+  box.append(el('span', { class: 'eyebrow' }, head));
   const order = [0, 1, 2];
   if (s.match) order.sort((a, b) => 'RGB'.indexOf(s.seats[a]?.colour) - 'RGB'.indexOf(s.seats[b]?.colour));
   let outs = [];
-  if (s.game && s.match) { try { outs = H.replay(H.decode(s.match.code), s.game.actions).out; } catch { /* */ } }
+  if (s.game && s.match) { try { outs = H.replay(H.decode(s.match.code), s.game.actions, false, s.match.until).out; } catch { /* */ } }
   const turn = isLive() ? shownTurn() : null;
+  const me = mySeat();
   for (const i of order) {
     const seat = s.seats[i];
     const c = seat?.colour;
     const row = el('div', { class: 'hb-seat' });
-    if (!seat) row.classList.add('off');
-    else if (!seat.online) row.classList.add('off');
+    if (!seat || !seat.online) row.classList.add('off');
     if (c && outs.includes(c) && s.game) row.classList.add('out');
     if (c && c === turn) row.classList.add('turn');
     const sw = el('span', { class: 'sw' });
     if (c) sw.style.background = COL[c];
     const nm = el('span', { class: 'nm' });
     nm.append(seat ? seat.name : 'empty seat');
-    if (i === mySeat()) nm.append(el('small', {}, ' (you)'));
-    if (seat && i === s.host) nm.append(el('small', {}, ' host'));
-    if (seat && !seat.online) nm.append(el('small', {}, ' away'));
+    if (i === me) nm.append(el('small', {}, 'you'));
+    if (seat && i === s.host) nm.append(el('small', {}, 'host'));
+    if (seat && !seat.bot && !seat.online) nm.append(el('small', {}, 'away'));
     const clk = el('span', { class: 'clk', 'data-colour': c || '' });
-    if (!isLive()) clk.textContent = seat?.ready ? 'ready' : '';
+    if (!isLive()) clk.textContent = seat?.bot ? '' : seat?.ready ? 'ready' : '';
     else { const ms = clockOf(c); clk.textContent = fmtClock(ms); if (ms !== null && ms < 15000) clk.classList.add('low'); }
     const pts = el('span', { class: 'pts' }, s.match ? `${s.match.scores[i]} pt` : '');
     row.append(sw, nm, clk, pts);
+    // seat controls between games
+    if (!isLive()) {
+      const ctl = el('span', { class: 'ctl' });
+      if (!seat && me < 0) ctl.append(el('button', { class: 'link', onclick: () => send({ type: 'sit', seat: i }) }, 'sit here'));
+      if (!seat && isHost()) {
+        ctl.append(el('button', { class: 'link', onclick: () => send({ type: 'bot', seat: i, level: 'easy' }) }, '+ easy bot'));
+        ctl.append(el('button', { class: 'link', onclick: () => send({ type: 'bot', seat: i, level: 'strong' }) }, '+ strong bot'));
+      }
+      if (seat?.bot && isHost()) ctl.append(el('button', { class: 'link', onclick: () => send({ type: 'bot', seat: i, level: null }) }, 'remove bot'));
+      if (i === me) ctl.append(el('button', { class: 'link', onclick: () => send({ type: 'stand' }) }, 'leave seat'));
+      if (ctl.childNodes.length) row.append(ctl);
+    }
     box.append(row);
   }
   if (s.match && !s.match.symmetric) box.append(el('p', { class: 'note' }, 'Custom position: not symmetric, so not guaranteed fair.'));
+  else if (s.settings?.code && !s.match) box.append(el('p', { class: 'note' }, 'The next match uses a custom position.'));
 }
 
 function tick() {
-  if (!isLive() || $('room').hidden) return;
-  for (const clk of document.querySelectorAll('.hb-seat .clk')) {
-    const c = clk.dataset.colour;
-    if (!c) continue;
-    const ms = clockOf(c);
-    clk.textContent = fmtClock(ms);
-    clk.classList.toggle('low', ms !== null && ms < 15000);
+  if ($('room').hidden) return;
+  if (isLive()) {
+    for (const clk of document.querySelectorAll('.hb-seat .clk')) {
+      const c = clk.dataset.colour;
+      if (!c) continue;
+      const ms = clockOf(c);
+      clk.textContent = fmtClock(ms);
+      clk.classList.toggle('low', ms !== null && ms < 15000);
+    }
   }
-  // fade other people's pointers after a while
   const now = Date.now();
   let gone = false;
   for (const [id, o] of S.others) if (now - o.at > 8000) { S.others.delete(id); gone = true; }
@@ -385,7 +603,7 @@ function renderActions() {
   const seat = mySeat();
   if (s.kind !== 'game') return;
   if (seat < 0) {
-    if (!s.seats.every(Boolean) && !isLive()) box.append(el('p', { class: 'note' }, 'You are watching. Seats free up if a player leaves.'));
+    if (!isLive() && s.seats.some((x) => !x)) box.append(el('p', { class: 'note' }, 'You are watching. Take a free seat above, or wait for the next game.'));
     return;
   }
   if (isLive()) {
@@ -399,124 +617,165 @@ function renderActions() {
   }
   const ready = !!s.seats[seat]?.ready;
   const label = ready ? 'Not ready' : s.phase === 'between' ? 'Ready for the next game' : s.phase === 'done' ? 'Ready for a new match' : 'Ready';
-  const b = el('button', { class: ready ? '' : 'on' }, label);
+  const b = el('button', { class: ready ? '' : 'primary' }, label);
   b.addEventListener('click', () => send({ type: 'ready', on: !ready }));
   box.append(b);
+  if (s.seats.some((x) => !x)) box.append(el('span', { class: 'note' }, s.seats.filter((x) => !x).length === 1 ? 'one seat free' : 'two seats free'));
 }
+
+const SETTING_SEGS = [
+  ['size', 'Tree', [3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n * 3)])],
+  ['shape', 'Shape', [['bush', 'bushes'], ['stalks', 'stalks'], ['tangle', 'tangles']]],
+  ['neutral', 'Grey', [['0', 'none'], ['1', '1/arm'], ['2', '2/arm']]],
+  ['until', 'Rules', [['last', 'last standing'], ['first', 'first out']]],
+  ['clock', 'Clock', [['1+2', '1+2'], ['3+2', '3+2'], ['5+5', '5+5'], ['10+2', '10+2'], ['15+10', '15+10'], ['none', 'none']]],
+  ['games', 'Match', [['3', '3 games'], ['1', '1 game']]],
+];
 
 function renderSettings() {
   const s = S.state, box = $('hb-settings');
-  const show = s.kind === 'game' && mySeat() >= 0 && mySeat() === s.host && !isLive();
+  const show = s.kind === 'game' && isHost() && !isLive();
   box.hidden = !show;
   if (!show) return;
-  box.replaceChildren(el('span', { class: 'eyebrow' }, 'Room settings (host)'));
-  const grid = el('div', { class: 'hb-opts' });
-  const sel = (label, key, options) => {
-    const l = el('label', {}, label);
-    const x = el('select');
-    for (const [v, t] of options) { const o = el('option', { value: v }, t); if (String(s.settings[key]) === v) o.selected = true; x.append(o); }
-    x.addEventListener('change', () => send({ type: 'settings', settings: { [key]: key === 'clock' ? x.value : Number(x.value) } }));
-    l.append(x);
-    grid.append(l);
-  };
-  sel('Tree', 'size', [3, 4, 5, 6, 7, 8].map((n) => [String(n), `${n * 3} edges`]));
-  sel('Clock', 'clock', [['1+2', '1 min + 2 s'], ['3+2', '3 min + 2 s'], ['5+5', '5 min + 5 s'], ['none', 'no clock']]);
-  sel('Match', 'games', [['3', '3 games'], ['1', '1 game']]);
-  box.append(grid, el('p', { class: 'note' }, 'Changing a setting starts a fresh match.'));
+  box.replaceChildren(el('span', { class: 'eyebrow' }, 'Room settings'));
+  for (const [key, label, opts] of SETTING_SEGS) {
+    if (s.settings.code && ['size', 'shape', 'neutral'].includes(key)) continue;
+    const row = el('div', { class: 'hb-opt' });
+    const seg = el('div', { class: 'seg', role: 'radiogroup' });
+    for (const [v, t] of opts) seg.append(el('button', { 'data-v': v }, t));
+    wireSeg(seg, { [key]: s.settings[key] }, key, () => {
+      const v = seg.querySelector('[aria-checked="true"]').dataset.v;
+      send({ type: 'settings', settings: { [key]: num(key, v) } });
+    });
+    row.append(el('span', { class: 'lbl' }, label), seg);
+    box.append(row);
+  }
+  if (s.settings.code) {
+    const p = el('p', { class: 'note' }, 'Playing a custom position. ');
+    p.append(el('button', { class: 'link', onclick: () => send({ type: 'settings', settings: { code: null } }) }, 'back to fair generated positions'));
+    box.append(p);
+  } else box.append(el('p', { class: 'note' }, 'Changing a setting starts a fresh match. To play your own position, build it on the analysis board and press “play this”.'));
 }
 
-// ------------------------------------------------------------------ the value card
+// ------------------------------------------------------------------ the value card: a pleccative number and its walk
 function renderValue(X) {
   const box = $('hb-value');
   box.replaceChildren();
+  if (S.edit) { valueOfEdit(box); return; }
   if (!X) return;
-  const { st } = X;
+  const { st, v, pos } = X;
   const n = H.counts(st);
+  const grey = H.greyCount(st);
   const live = H.remaining(st);
-  box.append(miniPlane(n), el('span', { class: 'eyebrow' }, 'Value'));
+  // the walk: the reduced recipe after every ply of the shown line
+  const trail = [];
+  try {
+    const w = H.start(pos, v.until);
+    trail.push(PL.reduce(H.counts(w)));
+    for (const a of v.actions) { H.apply(w, a, true); trail.push(PL.reduce(H.counts(w))); }
+  } catch { /* */ }
+  box.append(miniPlane(trail, live), el('span', { class: 'eyebrow' }, 'Value'));
   const big = el('div', { class: 'big' });
-  const m = Math.min(...n);
-  const r = n.map((x) => x - m);
-  const terms = H.COLOURS.filter((c, i) => r[i]);
-  if (!terms.length) big.append('0');
-  terms.forEach((c, k) => { if (k) big.append(' + '); big.append(colourSpan(c, `${H.SIGN[c]}${r[H.COLOURS.indexOf(c)]}`)); });
-  box.append(big, el('p', { class: 'note' }, `edges ⟨${n.join(', ')}⟩`));
-  if (st.over) return;
-  if (live.length === 3 && H.separated(st)) {
-    const p = el('p');
-    p.append('No colour holds up another, so this is the exact value. By counting, ', colourSpan(H.raceLoser(st)), ' goes out first.');
-    box.append(p);
-  } else if (live.length === 3) {
-    box.append(el('p', {}, 'Colours are stacked, so there is no single value: the counts are only a guide, and someone may get to choose who goes out.'));
-  } else {
-    const p = el('p');
-    p.append('Two left: ', colourSpan(live[0]), ' against ', colourSpan(live[1]), ', ordinary two-player Hackenbush. Its value is a number (engine).');
-    box.append(p);
+  big.innerHTML = PL.html(n);            // numbers only, from the board
+  box.append(big);
+  const r = PL.reduce(n);
+  const rec = el('div', { class: 'rec' }, `edges ⟨${n.join(', ')}⟩${grey ? ` + ${grey} grey` : ''}`);
+  box.append(rec);
+  const p = el('p');
+  if (st.over) p.append('The game is over.');
+  else if (grey) p.append('Grey edges belong to everyone, so the counts are only a guide: there is no single value.');
+  else if (live.length === 3 && H.separated(st)) p.append('No colour holds up another, so this is the exact value. By counting, ', colourSpan(H.raceLoser(st)), ' goes out first.');
+  else if (live.length === 3) p.append('Colours are stacked, so the counts are only a guide: someone may get to choose who goes out.');
+  else p.append('Two left: ', colourSpan(live[0]), ' against ', colourSpan(live[1]), '. That is Conway’s Hackenbush, and its value is a number (see the engine).');
+  box.append(p);
+  if (!grey) {
+    const a = el('a', { class: 'out', href: `/play#m=plane&e=${encodeURIComponent(`⟨${r.join(',')}⟩`)}` }, `open ⟨${r.join(', ')}⟩ in the playground ↗`);
+    box.append(a);
   }
 }
 
-function miniPlane(n) {
-  const s = svg('svg', { viewBox: '-1.15 -1.15 2.3 2.3', class: 'mini', 'aria-hidden': 'true' });
-  const dir = (c) => { const t = (H.ARM_DEG['RGB'.indexOf(c)] * Math.PI) / 180; return [Math.cos(t), -Math.sin(t)]; };
-  for (const c of H.COLOURS) {
-    // the losing zone of c: the 120 degree slice opposite its arm
-    const t = (H.ARM_DEG['RGB'.indexOf(c)] + 180) * Math.PI / 180;
+/** The plane: three arms, each player's losing zone tinted, the walk of the value, the value now. */
+function miniPlane(trail, live = 'RGB') {
+  const s = svgEl('svg', { viewBox: '-1.15 -1.15 2.3 2.3', class: 'mini', 'aria-hidden': 'true' });
+  const dir = (k) => [PL.E[k][0], -PL.E[k][1]];
+  H.COLOURS.forEach((c, k) => {
+    const [x, y] = dir(k);
+    const t = Math.atan2(-y, -x);
     const a1 = t - Math.PI / 3, a2 = t + Math.PI / 3;
-    s.append(svg('path', { d: `M0 0 L${Math.cos(a1)} ${-Math.sin(a1)} A1 1 0 0 0 ${Math.cos(a2)} ${-Math.sin(a2)} Z`, fill: COL[c], 'fill-opacity': 0.08 }));
-    const [x, y] = dir(c);
-    s.append(svg('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: COL[c], 'stroke-width': 0.035 }));
+    s.append(svgEl('path', { d: `M0 0 L${Math.cos(a1)} ${Math.sin(a1)} A1 1 0 0 1 ${Math.cos(a2)} ${Math.sin(a2)} Z`, fill: COL[c], 'fill-opacity': live.includes(c) ? 0.07 : 0.02 }));
+    s.append(svgEl('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: COL[c], 'stroke-width': 0.03 }));
+  });
+  const pts = trail.map((v) => { const [x, y] = PL.xy(v); return [x, -y]; });
+  const far = Math.max(1, ...pts.map(([x, y]) => Math.hypot(x, y)));
+  const k = Math.min(0.24, 0.92 / far);
+  if (pts.length > 1) {
+    s.append(svgEl('polyline', { points: pts.map(([x, y]) => `${x * k},${y * k}`).join(' '), fill: 'none', stroke: INK, 'stroke-opacity': 0.35, 'stroke-width': 0.022, 'stroke-linejoin': 'round' }));
   }
-  const m = Math.min(...n);
-  const r = n.map((x) => x - m);
-  let px = 0, py = 0;
-  H.COLOURS.forEach((c, i) => { const [x, y] = dir(c); px += r[i] * x; py += r[i] * y; });
-  // one lattice step is 0.28 of the radius; far-away values are pulled in to stay inside the circle
-  const len = Math.hypot(px, py);
-  const scale = len > 0 ? Math.min(0.28, 0.85 / len) : 0;
-  s.append(svg('rect', { x: px * scale - 0.07, y: py * scale - 0.07, width: 0.14, height: 0.14, fill: INK, transform: `rotate(45 ${px * scale} ${py * scale})` }));
+  const [x, y] = pts.at(-1) || [0, 0];
+  s.append(svgEl('rect', { x: x * k - 0.06, y: y * k - 0.06, width: 0.12, height: 0.12, fill: INK, transform: `rotate(45 ${x * k} ${y * k})` }));
   return s;
 }
 
 // ------------------------------------------------------------------ engine
 function engineAllowed() {
   // Fairness: the three players do not get the solver during their own live game.
-  if (!S.engineOn) return false;
+  if (!S.eng.on || S.edit) return false;
   if (isLive() && mySeat() >= 0) return false;
   return true;
 }
+const lineKey = (v) => `${v.code}|${v.until}|${v.actions.join(',')}`;
 
 function renderEngine(X) {
   const box = $('hb-engine');
+  const playerLocked = isLive() && mySeat() >= 0;
   const allowed = engineAllowed() && X && !X.st.over;
-  box.hidden = !allowed && !(isLive() && mySeat() >= 0);
+  box.hidden = !allowed && !playerLocked;
   box.replaceChildren(el('span', { class: 'eyebrow' }, 'Engine'));
-  if (isLive() && mySeat() >= 0) { box.append(el('p', { class: 'note' }, 'Off for players during a game. It comes back when the game ends.')); return; }
+  if (playerLocked) { box.append(el('p', { class: 'note' }, 'Off for players during a game. It comes back when the game ends.')); return; }
   if (!allowed) return;
-  const key = `${X.v.code}|${X.v.actions.join(',')}`;
+  const key = lineKey(X.v);
   if (S.eng.key !== key) {
     S.eng.key = key;
     S.eng.result = null;
-    if (!S.eng.worker) {
-      S.eng.worker = new Worker(new URL('./hb-engine.js', import.meta.url), { type: 'module' });
-      S.eng.worker.onmessage = (ev) => {
-        if (ev.data.id !== S.eng.seq) return;
-        S.eng.result = ev.data.result || { error: ev.data.error };
-        const Y = shownState();
-        renderEngine(Y);
-        drawMarks(Y);
-      };
-    }
-    S.eng.seq++;
-    S.eng.worker.postMessage({ id: S.eng.seq, code: X.v.code, actions: X.v.actions });
+    boardEngine({ op: 'analyse', code: X.v.code, actions: X.v.actions, until: X.v.until }).then((d) => {
+      if (S.eng.key !== key) return;
+      S.eng.result = d.result || { error: d.error };
+      const Y = shownState();
+      renderEngine(Y);
+      drawMarks(Y);
+    });
   }
   const R = S.eng.result;
   if (!R) { box.append(el('p', { class: 'note' }, 'Solving…')); return; }
   if (R.error) { box.append(el('p', { class: 'note' }, R.error)); return; }
   const dl = el('dl');
   const set = (list) => { const f = document.createDocumentFragment(); list.forEach((c, k) => { if (k) f.append(', '); f.append(colourSpan(c)); }); return f; };
+  // the result with best play
+  const res = el('dd');
+  if (!R.orders) res.append('too large to solve yet');
+  else if (R.until === 'first') {
+    const firsts = [...new Set(R.orders.map((s) => s.at(-1)))];
+    res.append(set(firsts), firsts.length > 1 ? ' — someone else decides which' : ' is out first');
+  } else {
+    const ul = el('ul', { class: 'orders' });
+    for (const o of R.orders.slice(0, 4)) {
+      const li = el('li');
+      [...o].forEach((c, k) => { if (k) li.append(' · '); li.append(colourSpan(c), ` ${PLACE[k]}`); });
+      ul.append(li);
+    }
+    if (R.orders.length > 4) ul.append(el('li', { class: 'soft' }, `and ${R.orders.length - 4} more`));
+    res.append(ul);
+    if (R.orders.length > 1) res.append(el('div', { class: 'soft' }, 'more than one: somebody indifferent chooses for the others'));
+  }
+  dl.append(el('dt', {}, R.until === 'first' ? 'First out' : 'With best play'), res);
+  if (R.sure) {
+    const dd = el('dd');
+    Object.entries(R.sure).forEach(([c, x], k) => { if (k) dd.append(' · '); dd.append(colourSpan(c), ` ${x}`); });
+    dl.append(el('dt', {}, 'Points they’re sure of'), dd);
+  }
   if (R.conway !== undefined) {
     const dd = el('dd');
-    if (!R.conway) dd.append('too large to solve yet');
+    if (!R.conway) dd.append(R.grey ? 'not a number: grey edges' : 'too large to solve yet');
     else {
       const { left, right, value } = R.conway;
       dd.append(`${fraction(value)} `);
@@ -525,81 +784,58 @@ function renderEngine(X) {
       else dd.append('(the player to move loses: ', colourSpan(R.turn), ')');
     }
     dl.append(el('dt', {}, 'Conway value'), dd);
-  } else {
-    const a = el('dd');
-    if (!R.nextOut) a.append('too large to solve yet');
-    else { a.append(set(R.nextOut)); if (R.nextOut.length > 1) a.append(' — someone else decides'); }
-    dl.append(el('dt', {}, 'Could go out next'), a);
-    const safe = Object.entries(R.safe || {}).filter(([, v]) => v).map(([c]) => c);
-    const unknown = Object.values(R.safe || {}).some((v) => v === null);
-    const b = el('dd');
-    if (unknown) b.append('too large to solve yet'); else if (safe.length) b.append(set(safe)); else b.append('nobody');
-    dl.append(el('dt', {}, 'Safe from a coalition'), b);
   }
-  box.append(dl, el('p', { class: 'note' }, 'Marks on the board: ● a safe cut for the player to move, ◐ depends on someone else, ○ goes out.'));
+  box.append(dl);
+  if (R.nextOut || R.safe) {
+    const more = el('details');
+    more.append(el('summary', {}, 'More'));
+    const d2 = el('dl');
+    if (R.nextOut) { const dd = el('dd'); dd.append(set(R.nextOut)); d2.append(el('dt', {}, 'Could go out next'), dd); }
+    if (R.safe) {
+      const safe = Object.entries(R.safe).filter(([, x]) => x).map(([c]) => c);
+      const dd = el('dd');
+      if (Object.values(R.safe).some((x) => x === null)) dd.append('too large');
+      else if (safe.length) dd.append(set(safe)); else dd.append('nobody');
+      d2.append(el('dt', {}, 'Safe against the other two'), dd);
+    }
+    more.append(d2, el('p', { class: 'note' }, 'The model: each player maximises the points they can be sure of; when several cuts are equally sure, any may be played.'));
+    box.append(more);
+  }
+  box.append(el('div', { class: 'legend' }, 'On the board: ● keeps the mover’s sure points, ◆ the only cut that does, ○ throws points away.'));
 }
 
 // ------------------------------------------------------------------ board drawing
 function drawBoard(X) {
-  const box = $('hb-board');
-  if (!X) { box.replaceChildren(); return; }
-  if (S.board.code !== X.v.code) buildBoard(X.pos, X.v.code);
-  const { st } = X;
-  // edges that fell on the last action, drawn as ghosts
-  let fell = new Set();
-  if (X.v.actions.length) {
-    try {
-      const prev = H.replay(X.pos, X.v.actions.slice(0, -1), true);
-      prev.alive.forEach((a, i) => { if (a && !st.alive[i]) fell.add(i); });
-    } catch { fell = new Set(); }
+  const svg = $('hb-board');
+  if (S.edit) { drawEditor(); return; }
+  if (!X) { svg.replaceChildren(); S.board = { key: null, b: null, st: null, line: null }; return; }
+  const key = X.v.code;
+  if (S.board.key !== key || !S.board.b) {
+    S.board.key = key;
+    S.board.b = drawTree(svg, X.pos, { hit: true, width: 0.07, onEdge: clickEdge, onHover: setHover });
+    S.board.line = null;
   }
-  S.board.els.forEach((g, i) => {
-    const alive = st.alive[i];
-    const frozen = alive && st.out.includes(st.pos.col[i]);
-    g.style.display = alive || fell.has(i) ? '' : 'none';
-    g.classList.toggle('ghost', !alive);
-    g.vis.setAttribute('stroke-dasharray', !alive ? '0.08 0.08' : frozen ? '0.02 0.06' : 'none');
-    g.vis.setAttribute('stroke-opacity', !alive ? 0.25 : 1);
-    g.hit.style.cursor = canInteract(st, i) ? 'pointer' : 'default';
-  });
-  S.board.st = st;
-  previewHover();
+  // animate a fall only when the line grew by one move; stepping around shows the last fall as a ghost
+  const line = X.v.actions.join(',');
+  const grew = S.board.line !== null && line.startsWith(S.board.line) && X.v.actions.length === (S.board.line ? S.board.line.split(',').length : 0) + 1;
+  S.board.line = line;
+  S.board.st = X.st;
+  const fell = lastFell(X.pos, X.v.actions, X.v.until);
+  S.board.b.render(X.st, { fell, animate: grew, preview: hoverSet(X.st), cuttable: (i) => canInteract(X.st, i) });
   drawOverlay();
   drawMarks(X);
 }
 
-function buildBoard(pos, code) {
-  const box = $('hb-board');
-  box.replaceChildren();
-  const tips = H.layout(pos).map(([x, y]) => [x, -y]);
-  const xs = [0, ...tips.map((t) => t[0])], ys = [0, ...tips.map((t) => t[1])];
-  const pad = 0.8;
-  const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad, minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
-  box.setAttribute('viewBox', `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
-  const edges = svg('g'), marks = svg('g'), overlay = svg('g');
-  const els = pos.par.map((p, i) => {
-    const [x1, y1] = p < 0 ? [0, 0] : tips[p];
-    const [x2, y2] = tips[i];
-    const g = svg('g');
-    const vis = svg('line', { x1, y1, x2, y2, stroke: COL[pos.col[i]], 'stroke-width': 0.11, 'stroke-linecap': 'butt' });
-    const hit = svg('line', { x1, y1, x2, y2, stroke: 'transparent', 'stroke-width': 0.5 });
-    const node = svg('rect', { x: x2 - 0.06, y: y2 - 0.06, width: 0.12, height: 0.12, fill: INK });
-    g.append(vis, node, hit);
-    hit.addEventListener('pointerenter', () => setHover(i));
-    hit.addEventListener('pointerleave', () => setHover(null));
-    hit.addEventListener('click', () => clickEdge(i));
-    g.vis = vis; g.hit = hit; g.node = node; g.mid = [(x1 + x2) / 2, (y1 + y2) / 2];
-    edges.append(g);
-    return g;
-  });
-  const hub = svg('rect', { x: -0.14, y: -0.14, width: 0.28, height: 0.28, fill: INK });
-  box.append(edges, hub, marks, overlay);
-  S.board = { code, tips, els, marks, overlay, sub: H.subtrees(pos), st: null };
+function hoverSet(st) {
+  if (S.hover === null || !st || !canInteract(st, S.hover)) return null;
+  return new Set(S.board.b.sub[S.hover]);
 }
 
 function setHover(e) {
+  if (S.edit) return;
   S.hover = e;
-  previewHover();
+  const st = S.board.st;
+  if (st) S.board.b.render(st, { fell: null, animate: false, preview: hoverSet(st), cuttable: (i) => canInteract(st, i) });
   const v = shown();
   if (v?.analysis && !isLive()) {
     const now = Date.now();
@@ -607,82 +843,165 @@ function setHover(e) {
   }
 }
 
-/** Show what would fall if the hovered edge were cut. */
-function previewHover() {
-  const st = S.board.st;
-  S.board.els.forEach((g) => { g.vis.removeAttribute('opacity'); });
-  if (S.hover === null || !st || !canInteract(st, S.hover)) return;
-  for (const x of S.board.sub[S.hover]) if (st.alive[x]) S.board.els[x].vis.setAttribute('opacity', 0.35);
-}
-
 function drawOverlay() {
-  const layer = S.board.overlay;
-  if (!layer) return;
+  const layer = S.board.b?.overlay;
+  if (!layer || S.edit) return;
   layer.replaceChildren();
   for (const [, o] of S.others) {
-    const g = S.board.els[o.e];
-    if (!g || g.style.display === 'none') continue;
-    const [x, y] = g.mid;
-    layer.append(svg('circle', { cx: x, cy: y, r: 0.2, fill: 'none', stroke: GOLD, 'stroke-width': 0.04 }));
-    const t = svg('text', { x: x + 0.26, y: y - 0.18, 'font-size': 0.24, fill: SOFT, 'font-family': 'Pagella, Palatino, serif' });
+    const e = S.board.b.els[o.e];
+    if (!e || !S.board.st?.alive[o.e]) continue;
+    const [x, y] = e.mid;
+    layer.append(svgEl('circle', { cx: x, cy: y, r: 0.17, fill: 'none', stroke: GOLD, 'stroke-width': 0.03 }));
+    const t = svgEl('text', { x: x + 0.22, y: y - 0.16, 'font-size': 0.22, fill: SOFT, 'font-family': 'Pagella, Palatino, serif', 'font-style': 'italic' });
     t.textContent = o.name;
     layer.append(t);
   }
 }
 
 function drawMarks(X) {
-  const layer = S.board.marks;
-  if (!layer) return;
+  const layer = S.board.b?.marks;
+  if (!layer || S.edit) return;
   layer.replaceChildren();
   const R = S.eng.result;
-  if (!X || !R || !R.cuts || !engineAllowed() || S.eng.key !== `${X.v.code}|${X.v.actions.join(',')}`) return;
-  const mover = R.turn;
+  if (!X || !R || !R.cuts || !engineAllowed() || S.eng.key !== lineKey(X.v)) return;
   for (const c of R.cuts) {
-    let kind = null;
-    if (R.conway !== undefined) {
-      if (c.value === null) continue;
-      const left = R.conway?.left ?? R.live[0];
-      kind = (mover === left ? c.value >= 0 : c.value <= 0) ? 'good' : 'bad';
-    } else {
-      if (!c.nextOut) continue;
-      kind = !c.nextOut.includes(mover) ? 'good' : c.nextOut.length === 1 ? 'bad' : 'maybe';
-    }
-    const [x, y] = S.board.els[c.e].mid;
-    const r = 0.11;
-    if (kind === 'good') layer.append(svg('circle', { cx: x, cy: y, r, fill: INK }));
-    else if (kind === 'bad') layer.append(svg('circle', { cx: x, cy: y, r, fill: '#fff', stroke: INK, 'stroke-width': 0.03 }));
-    else {
-      layer.append(svg('circle', { cx: x, cy: y, r, fill: '#fff', stroke: INK, 'stroke-width': 0.03 }));
-      layer.append(svg('path', { d: `M${x} ${y - r} A${r} ${r} 0 0 1 ${x} ${y + r} Z`, fill: INK }));
-    }
+    if (!c.verdict) continue;
+    const [x, y] = S.board.b.els[c.e].mid;
+    const r = 0.085;
+    if (c.verdict === 'only') layer.append(svgEl('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, fill: INK, transform: `rotate(45 ${x} ${y})` }));
+    else if (c.verdict === 'best') layer.append(svgEl('circle', { cx: x, cy: y, r, fill: INK }));
+    else layer.append(svgEl('circle', { cx: x, cy: y, r, fill: '#fff', stroke: INK, 'stroke-width': 0.025 }));
   }
-  for (const m of layer.children) m.style.pointerEvents = 'none';
 }
 
 function clickEdge(e) {
+  if (S.edit) return;
   const X = shownState();
   if (!X || !canInteract(X.st, e)) return;
   if (X.v.analysis) send({ type: 'an', op: 'act', a: e, ply: X.v.cursor });
-  else send({ type: 'cut', e, ply: X.v.actions.length });
+  else if (send({ type: 'cut', e, ply: X.v.actions.length })) { S.cutSent = X.v.actions.length; render(); }
 }
 
-// ------------------------------------------------------------------ moves, chat, people
-const edgeName = (pos, e) => {
-  const c = pos.col[e];
-  let k = 0;
-  for (let i = 0; i <= e; i++) if (pos.col[i] === c) k++;
-  return `${c.toLowerCase()}${k}`;
-};
+// ------------------------------------------------------------------ the position editor
+function wireEditor() {
+  const bar = $('hb-editbar');
+  bar.querySelectorAll('.seg[data-ed]').forEach((seg) => {
+    const key = seg.dataset.ed;
+    const btns = [...seg.querySelectorAll('button')];
+    btns.forEach((b) => b.addEventListener('click', () => { if (!S.edit) return; S.edit[key] = b.dataset.v; syncEditBar(); }));
+  });
+  bar.querySelector('[data-ed="sym"]').addEventListener('click', () => editDo((p) => H.symmetrise(p, S.edit.arm)));
+  bar.querySelector('[data-ed="clear"]').addEventListener('click', () => editDo(() => ({ par: [], col: '', arm: [] })));
+  bar.querySelector('[data-ed="cancel"]').addEventListener('click', () => { S.edit = null; S.board.key = null; render(); });
+  bar.querySelector('[data-ed="use"]').addEventListener('click', useEdit);
+  const stalks = bar.querySelector('[data-ed="stalks"]');
+  stalks.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const v = stalks.value.replace(/[⟨⟩<>\s]/g, '').split(',').map(Number);
+    if (v.length !== 3 || !v.every((x) => Number.isInteger(x) && x >= 0 && x <= 30) || !v.some(Boolean)) { toast('Write three counts, like ⟨3,1,0⟩.'); return; }
+    editDo(() => H.stalks(v));
+  });
+  $('hb-board').addEventListener('click', (ev) => {
+    if (!S.edit || ev.target.classList.contains('hb-hit')) return;
+    // a click away from any edge grows a new root on the nearest arm
+    const svg = $('hb-board');
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const m = svg.getScreenCTM(); if (!m) return;
+    const { x, y } = pt.matrixTransform(m.inverse());
+    const ang = (Math.atan2(-y, x) * 180) / Math.PI;
+    const arm = [0, 1, 2].reduce((best, k) => (angDist(ang, H.ARM_DEG[k]) < angDist(ang, H.ARM_DEG[best]) ? k : best), 0);
+    if (S.edit.tool === 'grow') { S.edit.arm = arm; editDo((p) => H.grow(p, -1, S.edit.colour, arm)); }
+  });
+}
+const angDist = (a, b) => { const d = Math.abs(((a - b) % 360 + 540) % 360 - 180); return d; };
 
+function startEdit() {
+  const A = S.state?.analysis;
+  if (!A || isLive()) return;
+  S.edit = { pos: H.decode(A.code), colour: 'R', tool: 'grow', arm: 0, undo: [] };
+  render();
+  syncEditBar();
+}
+
+function syncEditBar() {
+  const bar = $('hb-editbar');
+  bar.querySelectorAll('.seg[data-ed]').forEach((seg) => seg.querySelectorAll('button').forEach((b) => {
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(S.edit?.[seg.dataset.ed] === b.dataset.v));
+  }));
+}
+
+function editDo(f) {
+  if (!S.edit) return;
+  const next = f(S.edit.pos);
+  if (!next || next.par.length > H.MAX_EDGES) { toast(`At most ${H.MAX_EDGES} edges.`); return; }
+  S.edit.undo.push(S.edit.pos);
+  S.edit.pos = next;
+  render();
+}
+
+function drawEditor() {
+  const svg = $('hb-board');
+  const pos = S.edit.pos;
+  const b = drawTree(svg, pos, { hit: true, width: 0.07, minSpan: 6, onEdge: (i) => {
+    S.edit.arm = pos.arm[i];
+    if (S.edit.tool === 'cut') editDo((p) => H.prune(p, i));
+    else editDo((p) => H.grow(p, i, S.edit.colour));
+  } });
+  b.els.forEach((e) => { if (e.hit) e.hit.style.cursor = S.edit.tool === 'cut' ? 'not-allowed' : 'copy'; });
+  // faint guides for the three arms, where a click grows a new root
+  H.ARM_DEG.forEach((d, k) => {
+    const t = (d * Math.PI) / 180;
+    svg.insertBefore(svgEl('line', { x1: 0, y1: 0, x2: 2.4 * Math.cos(t), y2: -2.4 * Math.sin(t), stroke: COL['RGB'[k]], 'stroke-opacity': 0.18, 'stroke-width': 0.02, 'stroke-dasharray': '0.06 0.08' }), svg.firstChild);
+  });
+  svg.style.cursor = S.edit.tool === 'grow' ? 'copy' : 'default';
+  S.board.key = null;
+}
+
+function editStatus() {
+  const pos = S.edit.pos;
+  const f = document.createDocumentFragment();
+  f.append(el('b', {}, 'Editing. '));
+  f.append(S.edit.tool === 'grow' ? 'Click an edge to grow on its tip, or near an arm to start a new branch.' : 'Click an edge to remove it and everything above it.');
+  f.append(el('span', { class: 'soft' }, ` · ${pos.par.length} edges${pos.par.length && H.isSymmetric(pos) ? ' · symmetric' : ''}`));
+  return f;
+}
+
+function valueOfEdit(box) {
+  const pos = S.edit.pos;
+  const st = { alive: pos.par.map(() => true), pos };
+  const n = H.counts(st);
+  box.append(el('span', { class: 'eyebrow' }, 'Position'));
+  const big = el('div', { class: 'big' });
+  big.innerHTML = PL.html(n);
+  box.append(big, el('div', { class: 'rec' }, `edges ⟨${n.join(', ')}⟩${H.greyCount(st) ? ` + ${H.greyCount(st)} grey` : ''}`));
+  box.append(el('p', { class: 'note' }, pos.par.length && H.isSymmetric(pos)
+    ? 'Symmetric: it looks the same to all three players, so it is fair over a three-game match.'
+    : 'Not symmetric: fine for analysis; in a match, the colours will not be on an equal footing. “symmetrise” copies one arm round.'));
+}
+
+function useEdit() {
+  const pos = S.edit.pos;
+  if (!pos.par.length || !H.validate(pos)) { toast('The position needs at least one edge.'); return; }
+  const code = H.encode(pos);
+  send({ type: 'an', op: 'load', code, actions: [], until: S.state.analysis.until });
+  S.edit = null;
+  S.board.key = null;
+}
+
+// ------------------------------------------------------------------ moves, review, chat, people
 function renderMoves(X) {
   const list = $('hb-moves');
   list.replaceChildren();
-  if (!X) return;
+  $('hb-review-sum').textContent = '';
+  if (!X || S.edit) return;
   const { v, pos } = X;
-  // the finished game is loaded on the analysis board too, so its forfeit reasons apply there as well
-  const forfeits = v.code === S.state.match?.code ? S.state.game?.forfeits || {} : {};
+  const names = H.edgeNames(pos);
+  const forfeits = v.code === S.state.match?.code ? S.state.match.games.at(-1)?.forfeits || S.state.game?.forfeits || {} : {};
+  const marks = S.review.key && S.review.key === `${v.code}|${v.until}|${v.all.join(',')}` ? S.review.marks : null;
   let st;
-  try { st = H.start(pos); } catch { return; }
+  try { st = H.start(pos, v.until); } catch { return; }
+  const tally = { R: [0, 0], G: [0, 0], B: [0, 0] };
   v.all.forEach((a, i) => {
     const li = el('li');
     const before = [...st.out];
@@ -690,7 +1009,10 @@ function renderMoves(X) {
     if (typeof a === 'number') {
       const fell = H.apply(st, a, true);
       if (fell === null) return;
-      li.append(colourSpan(mover), ` cuts ${edgeName(pos, a)}${fell.length > 1 ? ` (${fell.length} fall)` : ''}`);
+      li.append(colourSpan(mover), ` ${names[a]}${fell.length > 1 ? ` (${fell.length} fall)` : ''}`);
+      const mk = marks?.[i];
+      if (mk && mk.drop > 0) { li.append(el('span', { class: `mk q${Math.min(2, mk.drop)}`, title: `${H.NAME[mk.mover]} could be sure of ${mk.before} point${mk.before === 1 ? '' : 's'}; after this, ${mk.after}` }, mk.drop >= 2 ? '??' : '?')); tally[mk.mover][Math.min(2, mk.drop) - 1]++; }
+      else if (mk && mk.only) li.append(el('span', { class: 'mk ok', title: 'the only cut that kept its points' }, '!'));
     } else if (a === 'p') { H.apply(st, a, true); li.append(colourSpan(mover), ' passes'); }
     else {
       H.apply(st, a, true);
@@ -705,16 +1027,34 @@ function renderMoves(X) {
     }
     list.append(li);
   });
+  if (marks) {
+    const parts = Object.entries(tally).filter(([, [a, b]]) => a + b).map(([c, [a, b]]) => `${H.NAME[c]} ${a ? `${a}?` : ''}${a && b ? ' ' : ''}${b ? `${b}??` : ''}`);
+    $('hb-review-sum').textContent = parts.length ? `review: ${parts.join(', ')}` : 'review: no points thrown away';
+  } else if (S.review.busy) $('hb-review-sum').textContent = 'reviewing…';
   const here = list.querySelector('.here') || list.lastElementChild;
   if (here) here.scrollIntoView({ block: 'nearest' });
+}
+
+async function runReview() {
+  const A = S.state?.analysis;
+  if (!A || S.review.busy) return;
+  const key = `${A.code}|${A.until || 'last'}|${A.actions.join(',')}`;
+  if (S.review.key === key) { S.review = { key: null, marks: null, busy: false }; render(); return; }
+  S.review.busy = true;
+  render();
+  const d = await boardEngine({ op: 'review', code: A.code, actions: A.actions, until: A.until || 'last' });
+  S.review = { key, marks: d.result || null, busy: false };
+  if (d.error) toast(d.error);
+  render();
 }
 
 function renderPeople() {
   const p = S.state.people || [];
   $('hb-people').textContent = `· ${p.length} here`;
   $('hb-people').title = p.map((x) => x.name).join(', ');
-  $('hb-chatin').disabled = isLive() && mySeat() < 0 && S.state.kind === 'game';
-  $('hb-chatin').placeholder = $('hb-chatin').disabled ? 'only the players chat during a game' : 'say something';
+  const off = isLive() && mySeat() < 0 && S.state.kind === 'game';
+  $('hb-chatin').disabled = off;
+  $('hb-chatin').placeholder = off ? 'only the players chat during a game' : 'say something';
 }
 
 function chatLine(m) {
@@ -723,6 +1063,7 @@ function chatLine(m) {
   if (m.colour) who.style.color = COL[m.colour];
   li.append(who, m.text);
   appendChat(li);
+  if (document.hidden && S.room) document.title = `● ${m.name} · ${baseTitle}`;
 }
 
 function sysLine(text) { appendChat(el('li', { class: 'sys' }, text)); }
@@ -730,11 +1071,22 @@ function sysLine(text) { appendChat(el('li', { class: 'sys' }, text)); }
 function appendChat(li) {
   const log = $('hb-chatlog');
   log.append(li);
-  while (log.children.length > 120) log.firstChild.remove();
+  while (log.children.length > 150) log.firstChild.remove();
   log.scrollTop = log.scrollHeight;
 }
 
-// ------------------------------------------------------------------ analysis tools
+let toastT = null;
+function toast(text) {
+  if (S.room) { sysLine(text); return; }
+  let t = document.querySelector('.hb-toast');
+  if (!t) { t = el('div', { class: 'hb-toast', role: 'status' }); document.body.append(t); }
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ------------------------------------------------------------------ analysis tools, files, keys
 function analysisTool(op) {
   const A = S.state?.analysis;
   if (!A || isLive()) return;
@@ -743,45 +1095,117 @@ function analysisTool(op) {
   if (op === 'next') send({ type: 'an', op: 'goto', ply: A.cursor + 1 });
   if (op === 'last') send({ type: 'an', op: 'goto', ply: A.actions.length });
   if (op === 'pass') send({ type: 'an', op: 'act', a: 'p', ply: A.cursor });
-  if (op === 'new') send({ type: 'an', op: 'new', size: S.state.settings?.size });
-  if (op === 'engine') { S.engineOn = !S.engineOn; render(); }
-  if (op === 'copy') copy(`${A.code}${A.actions.length ? `|${A.actions.join(',')}` : ''}`, document.querySelector('[data-an="copy"]'));
-  if (op === 'load') showLoad();
+  if (op === 'new') send({ type: 'an', op: 'new' });
+  if (op === 'rules') send({ type: 'an', op: 'rules', until: (A.until || 'last') === 'last' ? 'first' : 'last' });
+  if (op === 'engine') { S.eng.on = !S.eng.on; store.set('hb-engine', S.eng.on ? '1' : '0'); render(); }
+  if (op === 'review') runReview();
+  if (op === 'edit') startEdit();
+  if (op === 'play') {
+    if (S.state.settings?.code === A.code) send({ type: 'settings', settings: { code: null } });
+    else send({ type: 'settings', settings: { code: A.code } });
+  }
+  if (op === 'link') {
+    const q = new URLSearchParams({ an: A.code });
+    if (A.actions.length) q.set('m', A.actions.join(','));
+    if ((A.until || 'last') !== 'last') q.set('u', A.until);
+    if (A.cursor !== A.actions.length) q.set('c', String(A.cursor));
+    copy(`${location.origin}/hackenbush#${q}`, document.querySelector('[data-an="link"]'), 'copied');
+  }
 }
 
-function showLoad() {
-  const bar = $('hb-antools');
-  if (bar.querySelector('input')) return;
-  const input = el('input', { type: 'text', placeholder: 'position code, optionally |moves', spellcheck: 'false' });
-  const ok = el('button', {}, 'ok');
-  const done = () => { input.remove(); ok.remove(); };
-  const go = () => {
-    const [code, moves] = input.value.trim().split('|');
-    if (!H.decode(code)) { sysLine('That is not a position code.'); return; }
-    const actions = (moves || '').split(',').filter(Boolean).map((a) => (/^\d+$/.test(a) ? Number(a) : a));
-    send({ type: 'an', op: 'load', code, actions, cursor: actions.length });
-    done();
-  };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') done(); });
-  ok.addEventListener('click', go);
-  bar.append(input, ok);
-  input.focus();
+function exportRecord() {
+  const s = S.state;
+  if (!s) return;
+  const v = shown();
+  let players = null, result = null, forfeits = null;
+  // a finished or live game: name the colours
+  const g = !v.analysis ? { colours: Object.fromEntries([0, 1, 2].map((i) => [i, s.seats[i]?.colour])) }
+    : s.match?.games?.find((x) => x.actions.join() === v.all.join() && v.code === s.match.code);
+  if (g && s.match) {
+    players = {};
+    for (const i of [0, 1, 2]) if (g.colours[i] && s.seats[i]) players[g.colours[i]] = s.seats[i].name;
+    if (g.ranking) result = g.ranking.map((i) => g.colours[i]);
+    forfeits = g.forfeits || (!v.analysis ? s.game?.forfeits : null) || null;
+  }
+  const rec = H.toRecord({ code: v.code, actions: v.all, until: v.until, players, result, forfeits, room: S.room, cursor: v.analysis ? v.cursor : null });
+  const blob = new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `hackenbush-${S.room}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function importText(text) {
+  let rec;
+  try { rec = H.fromRecord(text); } catch (e) { toast(e.message); return; }
+  const load = { code: rec.code, actions: rec.actions, until: rec.until, cursor: rec.cursor };
+  if (S.room && S.state) {
+    if (isLive()) { toast('The board is locked while a game is live.'); return; }
+    S.tab = 'analysis'; S.userTab = true;
+    send({ type: 'an', op: 'load', ...load });
+  } else {
+    store.set('hb-name', myName());
+    S.pending = { kind: 'analysis', settings: { ...gameSettings(), code: rec.code, until: rec.until }, unlisted: true };
+    S.pendingLoad = load;
+    location.hash = `r=${newRoomId()}`;
+  }
+}
+
+function wireDrop() {
+  let depth = 0;
+  const drop = $('hb-drop');
+  const isFile = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', (e) => { if (!isFile(e)) return; depth++; if (S.room) drop.hidden = false; });
+  window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) drop.hidden = true; });
+  window.addEventListener('dragover', (e) => { if (isFile(e)) e.preventDefault(); });
+  window.addEventListener('drop', async (e) => {
+    if (!isFile(e)) return;
+    e.preventDefault();
+    depth = 0; drop.hidden = true;
+    const f = e.dataTransfer.files?.[0];
+    if (f) importText(await f.text());
+  });
+}
+
+function guardLeave() {
+  if (isLive() && mySeat() >= 0) {
+    if (!S.leaveArmed) { S.leaveArmed = true; toast('You are in a live game: leaving forfeits after 90 seconds. Press leave again to go.'); setTimeout(() => { S.leaveArmed = false; }, 4000); return true; }
+  }
+  return false;
 }
 
 function onKey(e) {
-  if (!S.room || e.target.closest('input, select, textarea')) return;
+  if (!S.room || e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (S.edit) {
+    if (e.key === 'Escape') { S.edit = null; S.board.key = null; render(); }
+    else if (e.key === 'z' && S.edit.undo.length) { S.edit.pos = S.edit.undo.pop(); render(); }
+    else if ('rgbn'.includes(e.key)) { S.edit.colour = e.key.toUpperCase(); syncEditBar(); }
+    else return;
+    e.preventDefault();
+    return;
+  }
   const A = S.state?.analysis;
   if (!A || isLive() || S.tab !== 'analysis') return;
-  if (e.key === 'ArrowLeft') analysisTool('prev');
-  else if (e.key === 'ArrowRight') analysisTool('next');
-  else if (e.key === 'Home') analysisTool('first');
-  else if (e.key === 'End') analysisTool('last');
-  else if (e.key === 'e') analysisTool('engine');
-  else return;
+  const k = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'first', End: 'last', e: 'engine', v: 'review', b: 'edit', p: 'pass' }[e.key];
+  if (!k) return;
+  analysisTool(k);
   e.preventDefault();
 }
 
-async function copy(text, button) {
+/** The site's shortcut sheet (Base.astro) gets this page's keys. */
+function addKeyRows() {
+  const tbl = document.querySelector('#keys table');
+  if (!tbl) return;
+  const rows = [['← →', 'step through the analysis board'], ['Home End', 'start / end of the line'], ['p', 'pass'], ['e', 'engine on / off'], ['v', 'review the line'], ['b', 'edit the position'], ['r g b n', 'colour, while editing'], ['z', 'undo, while editing']];
+  for (const [k, t] of rows) {
+    const tr = el('tr');
+    const td = el('td');
+    k.split(' ').forEach((x, i) => { if (i) td.append(' '); td.append(el('kbd', {}, x)); });
+    tr.append(td, el('td', {}, t));
+    tbl.append(tr);
+  }
+}
+
+async function copy(text, button, done = 'copied') {
   try { await navigator.clipboard.writeText(text); } catch { sysLine(text); return; }
-  if (button) { const t = button.textContent; button.textContent = 'copied'; setTimeout(() => { button.textContent = t; }, 1200); }
+  if (button) { const t = button.textContent; button.textContent = done; setTimeout(() => { button.textContent = t; }, 1200); }
 }

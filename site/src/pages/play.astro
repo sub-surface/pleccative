@@ -195,6 +195,11 @@ import Base from '../layouts/Base.astro';
           row('snaps to', M.fmt(M.snap(z), true) + ' <span class="why">on the Arms</span>');
           if (!z.ap && z.d === 1) row('primes', M.factorHTML(z).replace(/^.*? = /, ''));
         }
+        // A whole Plane number is a three-player Hackenbush position: a red stalk of a, green b, blue c.
+        const rc = M.recipeOf(z);
+        if (!rc.ap && rc.d === 1 && rc.v.every(Number.isInteger) && rc.v.reduce((s, t) => s + t, 0) <= 30) {
+          row('Hackenbush', `<a href="/hackenbush#stalks=${rc.v.join(',')}">play ⟨${rc.v.join(', ')}⟩ as stalks</a> <span class="why">three players; this is its value</span>`);
+        }
         if (top && top.draw.kind === 'div' && !top.draw.x.ap && !top.draw.y.ap) {
           const dm = M.divmod(M.toPlane(top.draw.x), M.toPlane(top.draw.y));
           if (dm) row('remainder', `${M.fmt(M.toPlane(top.draw.x), true)} = ${M.fmt(M.toPlane(top.draw.y), true)} × ${M.fmtP(dm.q, true)} + ${M.fmtP(dm.r, true)} <span class="why">size ${M.sizeName(M.polar(dm.r).r)} &lt; ${M.sizeName(M.polar(M.toPlane(top.draw.y)).r)}</span>`);
@@ -753,14 +758,11 @@ import Base from '../layouts/Base.astro';
     max-height: calc(100% - 4.6rem); overflow: auto; overscroll-behavior: contain;
     background: color-mix(in srgb, var(--card) 86%, transparent);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.75rem 0.7rem;
+    border: 1px solid var(--line); border-radius: 3px; padding: 0.55rem 0.75rem 0.7rem;
     box-shadow: var(--shadow); font-size: 0.95rem; scrollbar-width: thin;
   }
   .play .menu.folded .body { display: none; }
   .play .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .play .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .play .seg button { border: 0; background: none; color: var(--soft); font: inherit; font-size: 0.82rem; letter-spacing: 0.04em; padding: 0.15rem 0.8rem; border-radius: 999px; cursor: pointer; }
-  .play .seg button.on { background: var(--ink); color: var(--bg); }
   .play .ghost { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 0.9rem; padding: 0.2rem 0.4rem; }
 
   .play .inrow { margin-top: 0.5rem; }
@@ -776,7 +778,7 @@ import Base from '../layouts/Base.astro';
   .play .keys { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.45rem 0 0.2rem; }
   .play .keys button {
     min-width: 1.9rem; height: 1.75rem; padding: 0 0.35rem; font: 0.95rem var(--serif); color: var(--ink);
-    background: transparent; border: 1px solid var(--faint); border-radius: 5px; cursor: pointer;
+    background: transparent; border: 1px solid var(--faint); border-radius: 2px; cursor: pointer;
   }
   .play .keys button.w { font-size: 0.78rem; color: var(--soft); }
   .play .keys button.r { color: var(--r); } .play .keys button.g { color: var(--g); } .play .keys button.b { color: var(--b); }
@@ -784,10 +786,10 @@ import Base from '../layouts/Base.astro';
 
   .play .err { color: var(--soft); font-size: 0.85rem; min-height: 0; border-left: 2px solid var(--r); padding-left: 0.5rem; margin: 0.4rem 0; }
   .play .err:empty { display: none; }
-  .play .err .fix { font: 0.8rem var(--serif); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.55rem; cursor: pointer; margin-top: 0.25rem; }
+  .play .err .fix { font: 0.8rem var(--serif); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 0 0.55rem; cursor: pointer; margin-top: 0.25rem; }
   .play .steps { margin: 0.45rem 0 0.2rem; padding-left: 1.3rem; font-size: 0.92rem; }
   .play .steps.one { list-style: none; padding-left: 0; }
-  .play .steps li { padding: 0.12rem 0.2rem; border-radius: 4px; cursor: default; }
+  .play .steps li { padding: 0.12rem 0.2rem; border-radius: 2px; cursor: default; }
   .play .steps li:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
   .play .why { display: block; color: var(--soft); font-size: 0.78rem; font-style: italic; }
   .play dd .why { display: inline; margin-left: 0.25rem; }
@@ -806,7 +808,7 @@ import Base from '../layouts/Base.astro';
   .play .chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.4rem 0 0.1rem; }
   .play .chips button {
     font: 0.86rem var(--serif); color: var(--ink); background: transparent; border: 1px solid var(--line);
-    border-radius: 999px; padding: 0.1rem 0.6rem; cursor: pointer; text-align: left;
+    border-radius: 2px; padding: 0.1rem 0.6rem; cursor: pointer; text-align: left;
   }
   .play #chips button span { color: var(--soft); font-size: 0.72rem; font-style: italic; margin-left: 0.35rem; }
   .play .help { font-size: 0.84rem; color: var(--soft); line-height: 1.5; margin: 0.35rem 0; }
@@ -815,9 +817,9 @@ import Base from '../layouts/Base.astro';
   .play .dock {
     position: absolute; right: 0.9rem; bottom: 0.9rem; display: flex; align-items: center; gap: 0.2rem;
     background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.35rem;
+    border: 1px solid var(--line); border-radius: 2px; padding: 0.2rem 0.35rem;
   }
-  .play .dock button { border: 0; background: none; color: var(--soft); font: 0.82rem var(--serif); padding: 0.15rem 0.5rem; border-radius: 999px; cursor: pointer; min-width: 1.6rem; }
+  .play .dock button { border: 0; background: none; color: var(--soft); font: 0.82rem var(--serif); padding: 0.15rem 0.5rem; border-radius: 2px; cursor: pointer; min-width: 1.6rem; }
   .play .dock button.on { color: var(--ink); background: color-mix(in srgb, var(--gold) 22%, transparent); }
   .play .dock button:hover { color: var(--ink); }
   .play .dock .sep { width: 1px; height: 1rem; background: var(--line); margin: 0 0.15rem; }

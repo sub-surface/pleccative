@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as H from '../src/scripts/hb.js';
 import * as S from '../src/scripts/hb-solve.js';
+import * as PL from '../src/scripts/plec.js';
 
 // The film's tree (hackenbush3/verify_h3.py MAIN): red limb 5, green 6, blue 4, all separated.
 const FILM = (() => {
@@ -41,7 +42,7 @@ test('the film: Blue goes out first, the race rule and the solver agree at every
   assert.deepEqual(st.out, ['B', 'R']);
   assert.ok(st.over);
   assert.deepEqual(H.ranking(st), ['G', 'R', 'B']);
-  assert.equal(H.planeName([5, 6, 4]), '+1 + |2');
+  assert.equal(PL.name([5, 6, 4]), '+1 + |2');
 });
 
 test('the greedy green cut hands Green the loss', () => {
@@ -125,4 +126,163 @@ test('a symmetric separated tree is a zero: the first player goes out', () => {
   const pos = H.symmetric({ par: [-1, 0, 0, 2], col: 'RRRR' });
   assert.equal(H.raceLoser(H.start(pos)), 'R');
   assert.deepEqual(S.nextOut(S.prepare(H.start(pos))), ['R']);
+});
+
+// ------------------------------------------------------------------ variants, records, the rank-aware solver
+const orders = (pos, until = 'last', acts = []) => {
+  const st = H.replay(pos, acts, true, until);
+  return S.analyse(st).orders;
+};
+
+test('rank-aware solver: separated stalks give one forced order, and match the race rule', () => {
+  // <3,2,1>: Blue runs out first, then Green, Red wins.
+  const pos = H.stalks([3, 2, 1]);
+  assert.deepEqual(orders(pos), ['RGB']);
+  assert.equal(H.raceLoser(H.start(pos)), 'B');
+  // a symmetric zero: Red, to move, goes out first; then Green moves first against Blue and loses.
+  assert.deepEqual(orders(H.stalks([2, 2, 2])), ['BGR']);
+});
+
+test('rank-aware solver: the kingmaker V leaves Red the choice of who is last', () => {
+  const pos = { par: [-1, 0, -1, 2], col: 'RGRB', arm: [0, 0, 0, 0] };
+  const o = orders(pos);
+  assert.ok(o.length > 1, 'more than one possible order');
+  assert.ok(o.every((s) => s[0] === 'R'), 'Red wins whatever it chooses');
+  assert.deepEqual(new Set(o.map((s) => s[2])), new Set(['G', 'B']));
+});
+
+test('rank-aware solver agrees with brute force on random small positions', () => {
+  // brute force: the same model, written as plain recursion over game states
+  const brute = (st) => {
+    if (st.over) return [H.ranking(st).filter((c) => !st._outBefore.includes(c)).join('')];
+    const pts = H.rulesOf(st.until).points;
+    const live = H.remaining(st);
+    let best = -1, keep = [];
+    for (let e = 0; e < st.alive.length; e++) {
+      if (!H.canCut(st, e)) continue;
+      const nx = H.replay(st.pos, [...st._acts, e], true, st.until);
+      nx._acts = [...st._acts, e]; nx._outBefore = st._outBefore;
+      const o = brute(nx);
+      const sure = Math.min(...o.map((s) => pts[s.indexOf(st.turn)]));
+      if (sure > best) { best = sure; keep = [o]; } else if (sure === best) keep.push(o);
+    }
+    void live;
+    return [...new Set(keep.flat())].sort();
+  };
+  for (let seed = 1; seed <= 40; seed++) {
+    for (const until of ['last', 'first']) {
+      const pos = H.generate(seed, 3, { neutral: seed % 3 === 0 ? 1 : 0, shape: ['bush', 'stalks', 'tangle'][seed % 3] });
+      const st = H.start(pos, until);
+      st._acts = []; st._outBefore = [];
+      const want = brute(st).map((s) => (until === 'first' ? s.slice(0, 2).split('').sort().join('') + s[2] : s)).sort();
+      const got = orders(pos, until).map((s) => (until === 'first' ? s.slice(0, 2).split('').sort().join('') + s[2] : s));
+      assert.deepEqual([...new Set(got)].sort(), [...new Set(want)].sort(), `seed ${seed} ${until}`);
+    }
+  }
+});
+
+test('first-out rules: the game ends at the first player out, the other two share the win', () => {
+  const pos = H.stalks([2, 1, 3]);
+  const st = H.start(pos, 'first');
+  // stalks: red 0-1, green 2, blue 3-4-5. Everyone cuts a tip.
+  H.cut(st, 1); H.cut(st, 2);   // R, G
+  H.cut(st, 5);                 // B
+  H.cut(st, 0);                 // R: now Green, to move, has nothing
+  assert.ok(st.over);
+  assert.deepEqual(st.out, ['G']);
+  const p = H.points(st);
+  assert.equal(p.G, 0); assert.equal(p.R, 1); assert.equal(p.B, 1);
+});
+
+test('grey edges: anyone may cut them, symmetry keeps them grey, and there is no exact value', () => {
+  const pos = { par: [-1, 0, -1], col: 'NRG', arm: [0, 0, 1] };
+  const st = H.start(pos);
+  assert.ok(H.canCut(st, 0));          // Red cuts grey
+  assert.ok(!H.separated(st));
+  assert.equal(H.greyCount(st), 1);
+  const g = H.generate(11, 4, { neutral: 2 });
+  assert.ok(H.isSymmetric(g));
+  assert.equal([...g.col].filter((c) => c === 'N').length, 6);
+  // two left with a grey edge: no Conway number, but the solver still answers
+  const two = H.start({ par: [-1, -1, -1], col: 'RNG', arm: [0, 1, 2] });
+  H.forfeit(two, 'B');
+  assert.equal(S.conway(S.prepare(two)), null);
+  assert.ok(S.analyse(two).orders.length >= 1);
+});
+
+test('frozen edges: the last two still play a number (an uncuttable edge glues its ends)', () => {
+  // green stalk G-R on red's arm, Blue leaves: the frozen... here Red leaves, its edge holds up green
+  const st = H.start({ par: [-1, 0, -1], col: 'RGB', arm: [0, 0, 2] });
+  H.forfeit(st, 'R');
+  const v = S.conway(S.prepare(st));
+  assert.equal(v.value, 0);   // one green, one blue: glued, it is G vs B one each, Green to move loses
+});
+
+test('records: export, import and refuse junk', () => {
+  const pos = H.generate(3, 4);
+  const code = H.encode(pos);
+  const st = H.start(pos);
+  const acts = [];
+  for (let k = 0; k < 4; k++) { const e = st.alive.findIndex((a, i) => a && H.canCut(st, i)); H.cut(st, e); acts.push(e); }
+  const rec = H.toRecord({ code, actions: acts, players: { R: 'ana' }, cursor: 2 });
+  assert.equal(rec.format, 'pleccative-hackenbush');
+  assert.equal(rec.notation.length, 4);
+  const back = H.fromRecord(JSON.stringify(rec));
+  assert.equal(back.code, code); assert.deepEqual(back.actions, acts); assert.equal(back.cursor, 2);
+  assert.throws(() => H.fromRecord('nope'), /JSON/);
+  assert.throws(() => H.fromRecord({ position: code, moves: [999] }), /move/);
+  assert.throws(() => H.fromRecord({ position: code, moves: [acts[1]] }), /replay/);
+});
+
+test('editor operations: grow, prune and symmetrise give valid positions', () => {
+  let p = { par: [-1], col: 'R', arm: [1] };
+  p = H.grow(p, 0, 'G'); p = H.grow(p, 0, 'B'); p = H.grow(p, 1, 'N');
+  assert.ok(H.validate(p));
+  const q = H.prune(p, 1);
+  assert.deepEqual(q, { par: [-1, 0], col: 'RB', arm: [1, 1] });
+  const s = H.symmetrise(p, 1);
+  assert.ok(H.validate(s) && H.isSymmetric(s));
+  assert.equal(s.par.length, 12);
+});
+
+test('review marks a cut that throws away sure points', () => {
+  // film tree, the greedy green cut gC at ply 4 drops Green from safe to out first
+  const acts = ['rD', 'gF', 'bB', 'rE', 'gC'].map((n) => FILM.idx[n]);
+  const marks = S.review(H.encode(FILM.pos), acts);
+  assert.equal(marks.length, 5);
+  assert.equal(marks[4].mover, 'G');
+  assert.ok(marks[4].drop > 0, JSON.stringify(marks[4]));
+  assert.equal(marks[0].drop, 0);
+});
+
+test('bots only ever make legal cuts, and a strong bot never throws away sure points', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const pos = H.generate(seed, 3);
+    const st = H.start(pos);
+    const rand = H.rng(seed);
+    while (!st.over) {
+      const level = st.turn === 'R' ? 'strong' : 'easy';
+      const before = level === 'strong' ? S.analyse(st) : null;
+      const e = S.botMove(st, level, rand);
+      assert.ok(H.canCut(st, e), `seed ${seed}`);
+      if (before) assert.equal(before.cuts.find((c) => c.e === e).verdict === 'worse', false);
+      H.cut(st, e);
+    }
+  }
+});
+
+test('every rule window replays legally under its rules, and the stalks link value is the recipe', async () => {
+  const { DEMOS } = await import('../src/scripts/hb-demos.js');
+  for (const d of DEMOS) {
+    for (let k = 0; k < 2; k++) {
+      const s = d.script.call(d);
+      assert.ok(H.validate(s.pos), d.id);
+      const st = H.start(s.pos, s.until);
+      for (const a of s.actions) assert.notEqual(H.apply(st, a, true), null, `${d.id}: ${a}`);
+      assert.ok(s.captions.length <= s.actions.length + 1, d.id);
+    }
+  }
+  const st = H.start(H.stalks([3, 1, 0]));
+  assert.deepEqual(PL.reduce(H.counts(st)), [3, 1, 0]);
+  assert.ok(H.separated(st));
 });
