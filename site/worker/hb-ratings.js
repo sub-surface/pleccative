@@ -36,6 +36,7 @@ export class HackenRatings extends DurableObject {
     sql.exec('CREATE INDEX IF NOT EXISTS games_at ON games (at)');
     sql.exec('CREATE TABLE IF NOT EXISTS sightings (id TEXT NOT NULL, net TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (id, net))');
     sql.exec('CREATE TABLE IF NOT EXISTS logins (at INTEGER NOT NULL, net TEXT NOT NULL, ok INTEGER NOT NULL)');
+    sql.exec('CREATE TABLE IF NOT EXISTS admin_nets (net TEXT PRIMARY KEY, at INTEGER NOT NULL)');
   }
 
   row(id) {
@@ -102,19 +103,30 @@ export class HackenRatings extends DurableObject {
 
   // ---------------------------------------------------------------- admin (only reachable through hb-admin.js)
 
-  /** Login throttle: may this network try a password now? Counts failures per network and all attempts globally. */
-  loginAllowed(net) {
+  /**
+   * Login throttle. An attempt is reserved, counted as a failure, before the password is checked, so parallel
+   * guesses cannot slip past the limit (this object handles one call at a time). A network the admin has signed
+   * in from before is held only to its own limit; others are also held to a global limit, so a spread-out
+   * attack can slow down new networks but cannot lock the admin out of a known one.
+   * Returns a ticket for loginResult, or null when the network must wait.
+   */
+  loginBegin(net) {
     const sql = this.ctx.storage.sql;
     const now = Date.now();
     sql.exec('DELETE FROM logins WHERE at < ?', now - 3600e3);
     const mine = sql.exec('SELECT COUNT(*) AS n FROM logins WHERE net = ? AND ok = 0 AND at > ?', net, now - LOGIN_WINDOW).toArray()[0].n;
-    const all = sql.exec('SELECT COUNT(*) AS n FROM logins WHERE ok = 0').toArray()[0].n;
-    return mine < LOGIN_PER_NET && all < LOGIN_GLOBAL_HOUR;
+    const known = sql.exec('SELECT 1 FROM admin_nets WHERE net = ?', net).toArray().length > 0;
+    const all = known ? 0 : sql.exec('SELECT COUNT(*) AS n FROM logins WHERE ok = 0').toArray()[0].n;
+    if (mine >= LOGIN_PER_NET || all >= LOGIN_GLOBAL_HOUR) return null;
+    return sql.exec('INSERT INTO logins (at, net, ok) VALUES (?, ?, 0) RETURNING rowid AS id', now, net).toArray()[0].id;
   }
 
-  loginResult(net, ok) {
-    this.ctx.storage.sql.exec('INSERT INTO logins (at, net, ok) VALUES (?, ?, ?)', Date.now(), net, ok ? 1 : 0);
-    if (ok) this.ctx.storage.sql.exec('DELETE FROM logins WHERE net = ? AND ok = 0', net);
+  loginResult(ticket, net, ok) {
+    if (!ok) return;
+    const sql = this.ctx.storage.sql;
+    sql.exec('UPDATE logins SET ok = 1 WHERE rowid = ?', ticket);
+    sql.exec('DELETE FROM logins WHERE net = ? AND ok = 0', net);
+    sql.exec('INSERT INTO admin_nets (net, at) VALUES (?, ?) ON CONFLICT(net) DO UPDATE SET at = excluded.at', net, Date.now());
   }
 
   adminAction(op, id) {

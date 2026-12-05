@@ -11,7 +11,9 @@ const fail = (m) => { console.error('FAIL:', m); process.exit(1); };
 const ok = (c, m) => { if (!c) fail(m); console.log('  ok', m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const json = { 'content-type': 'application/json' };
-const post = (path, body, headers = {}) => fetch(BASE + path, { method: 'POST', headers: { ...json, Origin: BASE, ...headers }, body: JSON.stringify(body) });
+// each run signs in from its own (made-up) address, so one run's throttle test does not lock out the next
+const IP = { 'CF-Connecting-IP': `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
+const post = (path, body, headers = {}) => fetch(BASE + path, { method: 'POST', headers: { ...json, Origin: BASE, ...IP, ...headers }, body: JSON.stringify(body) });
 
 async function farm(tag) {
   // three keys from one network play rated games; "a" always wins
@@ -52,9 +54,9 @@ async function main() {
   ok(/script-src 'self'/.test(csp) && /frame-ancestors 'none'/.test(csp) && page.headers.get('cache-control') === 'no-store', 'strict CSP, no framing, no caching');
   ok(page.headers.get('x-robots-tag')?.includes('noindex'), 'not indexed');
   ok((await fetch(`${BASE}/admin/api/data`)).status === 401, 'no data without a session');
-  ok((await fetch(`${BASE}/admin/api/login`, { method: 'POST', headers: json, body: JSON.stringify({ password: PASSWORD }) })).status === 403, 'a login without an Origin is refused');
+  ok((await fetch(`${BASE}/admin/api/login`, { method: 'POST', headers: { ...json, ...IP }, body: JSON.stringify({ password: PASSWORD }) })).status === 403, 'a login without an Origin is refused');
   ok((await post('/admin/api/login', { password: PASSWORD }, { Origin: 'https://evil.example' })).status === 403, 'a login from another origin is refused');
-  ok((await fetch(`${BASE}/admin/api/login`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', Origin: BASE }, body: `password=${encodeURIComponent(PASSWORD)}` })).status === 403, 'a form post is refused');
+  ok((await fetch(`${BASE}/admin/api/login`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', Origin: BASE, ...IP }, body: `password=${encodeURIComponent(PASSWORD)}` })).status === 403, 'a form post is refused');
 
   const good = await post('/admin/api/login', { password: PASSWORD });
   ok(good.status === 200, 'the right password signs in');
@@ -89,6 +91,11 @@ async function main() {
   ok((await (await post('/admin/api/action', { op: 'reset', id: farmer.id }, { Cookie: session })).json()).ok, 'and can be reset');
 
   ok((await post('/admin/api/logout', {}, { Cookie: session })).headers.get('set-cookie')?.includes('Max-Age=0'), 'sign out clears the cookie');
+
+  // parallel guesses from a fresh network: the limit holds even when they arrive at once
+  const burst = await Promise.all(Array.from({ length: 12 }, () => post('/admin/api/login', { password: 'nope' }, { 'CF-Connecting-IP': '198.51.100.9' })));
+  const passed = burst.filter((r) => r.status === 401).length;
+  ok(passed <= 5, `12 parallel guesses: only ${passed} reach the password check`);
 
   // throttling last, because it locks this network out for a while
   let locked = false;

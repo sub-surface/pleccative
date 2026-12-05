@@ -5,8 +5,9 @@
 //     (PBKDF2-SHA256); make one with `node site/scripts/admin-hash.mjs` and `wrangler secret put HB_ADMIN_HASH`;
 //   - a login sets a session cookie `__Host-hb_admin` = "<expiry>.<random>.<HMAC>", signed with the Worker secret
 //     HB_ADMIN_KEY: HttpOnly, Secure, SameSite=Strict, Path=/, eight hours; checked with a constant-time verify;
-//   - logins are throttled per network (5 failures in 15 minutes) and globally (40 failures an hour), stored in
-//     the ratings Durable Object;
+//   - logins are throttled per network (5 failures in 15 minutes) and, for networks that have never signed in,
+//     globally (40 failures an hour); each attempt is reserved before the password is checked, so parallel
+//     guesses cannot slip past (see HackenRatings.loginBegin);
 //   - every state-changing request is a POST with a JSON body from this origin (Origin header checked), so a form
 //     or a page elsewhere cannot drive it; the page has its own strict CSP (scripts from this path only), no
 //     framing, no caching, no indexing;
@@ -94,11 +95,12 @@ export async function handleAdmin(request, env, url) {
 
   if (op === 'login') {
     const net = await netOf(request);
-    if (!(await ratings.loginAllowed(net))) return reply({ error: 'Too many attempts. Wait a while and try again.' }, 429);
+    const ticket = await ratings.loginBegin(net);
+    if (ticket === null) return reply({ error: 'Too many attempts. Wait a while and try again.' }, 429);
     let password = '';
     try { password = String((await request.json()).password || '').slice(0, 200); } catch { /* empty */ }
     const ok = await checkPassword(password, env.HB_ADMIN_HASH);
-    await ratings.loginResult(net, ok);
+    await ratings.loginResult(ticket, net, ok);
     if (!ok) return reply({ error: 'Wrong password.' }, 401);
     const cookie = `${COOKIE}=${await makeSession(env.HB_ADMIN_KEY)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_MS / 1000}`;
     return reply({ ok: true }, 200, undefined, { 'Set-Cookie': cookie });
