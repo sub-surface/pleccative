@@ -1,0 +1,10 @@
+name: Question / idea
+description: Something you're wondering about, or an idea that isn't a precise claim yet.
+labels: [question]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Question or idea
+      description: Which system (Arms or Plane), and an example if you have one.
+    validations: { required: true }

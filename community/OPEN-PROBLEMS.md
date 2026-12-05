@@ -6,10 +6,11 @@ Claim one on the server or in an issue so two people don't duplicate work.
 
 ## The Arms
 
-1. **Bracket gap** (Lean). For three terms on different rays, every bracketing lands within the smallest magnitude
-   of the flat sum, in path distance (Olivia Maxwell, Thm 3.4). Brute-force checked; see `community/README.md`.
-2. **Flat exponential = snapped Plane exponential** (proof, then Lean). Show E(z) := [1, z, z²/2!, …] equals
-   snap(e^{ι(z)}), and derive the zeros of E(|r) from it.
+1. **Bracket gap** (Lean). For three nonzero terms on three different rays, every bracketing lands at path distance
+   *exactly* the smallest size from the flat sum (Olivia Maxwell's bound, sharpened; proved on paper in the book,
+   Thm "The bracket gap", ch. 4, and checked in `code/arms_check.py` §7).
+2. **Flat exponential = snapped Plane exponential** (Lean). E(z) := [1, z, z²/2!, …] equals snap(e^{ι(z)}), which
+   gives the zeros of E(|r). Proved on paper in ch. 6 ("An exponential after all"), checked in `arms_check.py` §8.
 3. **Uniqueness of the flat sum** (open). `add360` is the only *binary* operation that is ordinary addition on all
    three lines (M0.1). Which natural conditions (symmetric, continuous, scale- and turn-equivariant, ordinary on
    each pair of arms, …) force the n-ary flat sum?

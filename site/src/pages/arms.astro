@@ -41,7 +41,7 @@ const score = [
     <a href={play('arms', '+5 ◎ |7')}>+5 ◎ |7</a>
     <a href={play('arms', '|1 − |2')}>|1 − |2 (two answers)</a>
     <a href={play('arms', '(+1 ◎ −1) ◎ |1')}>brackets matter</a>
-    <a href={play('arms', 'fair(|5, 4, −4)')}>fair total</a>
+    <a href={play('arms', '[|5, 4, −4]')}>flat sum</a>
     <a href={play('arms', '√(−1)')}>√(−1)</a>
     <a href={play('arms', '∛8')}>∛8</a>
     <a href={play('plane', '7 ÷ ⟨3,1,0⟩')}>7 ÷ ⟨3,1,0⟩</a>
@@ -65,7 +65,7 @@ const score = [
     Every nonzero number has exactly one inverse: undo the size and turn back. Put together, the nonzero Arms numbers form a group under ×:
     positive sizes times the three turns.<span class="note"><code>mul_comm′</code>, <code>mul_assoc′</code>, <code>one_mul′</code>,
     <code>mul_eq_zero_arms</code>, <code>mul_inv_arms</code>, <code>inv_unique</code> in <code>Arms.lean</code> §7.</span></p>
-    <p>Better still, × <b>distributes over ◎</b> on both sides, and over the fair total. That is because multiplying by an Arms number
+    <p>Better still, × <b>distributes over ◎</b> on both sides, and over the flat sum. That is because multiplying by an Arms number
     scales and turns the whole picture, and the snap slide is turned along with it: <em>snapping commutes with ×</em>.
     So the Arms keep every law of an ordinary ring except one, associativity of ◎, and with it the uniqueness of opposites.<span class="note"><code>mul_oplus</code>, <code>oplus_mul</code>, <code>mul_fair</code>, <code>retract_mul</code>.</span></p>
     <p>Three surprises come out of the turns.</p>
@@ -115,7 +115,7 @@ const score = [
       And no rule at all can recover x from x ◎ y and y: the tug of war forgets. (<code>at_most_two</code>, <code>no_undo</code>)</p></div>
     <div class="card"><span class="eyebrow"><span class="n b">B</span>An order-free total</span>
       <p>No two-at-a-time rule can be order-free, keep 0 neutral and let +1 cancel both <span class="g">|1</span> and <span class="b">−1</span>:
-      it would force <span class="g">|1</span> = <span class="b">−1</span>. What works is the fair total, and × distributes over it. (<code>no_assoc_combination</code>, <code>mul_fair</code>)</p></div>
+      it would force <span class="g">|1</span> = <span class="b">−1</span>. What works is the flat sum, and × distributes over it. (<code>no_assoc_combination</code>, <code>mul_fair</code>)</p></div>
     <div class="card"><span class="eyebrow"><span class="n gold">C</span>Is | bigger than −?</span>
       <p>No order that respects ◎ can say. If <span class="g">|1</span> &lt; <span class="b">−1</span>, adding <span class="r">+1</span> to both sides gives
       0 &lt; 0, because both rays cancel <span class="r">+1</span>. (<code>no_ordered_tug</code>)

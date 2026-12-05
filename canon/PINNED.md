@@ -1,25 +1,29 @@
 **📌 Pleccative Canon (start here)**
-Arms: **+** · **|** · **|²** (the drawing's blue arm squares to |1, so we write it |²). Full reference: CANON.md · paper: *On Pleccative Numbers*.
+Rays: **+** (red) · **|** (green) · **−** (blue). One sign per number. Full reference: CANON.md · book: *On Pleccative Numbers* · site: pleccative.subsurfaces.net
 
-**Multiplying is turning:** + no turn, | a third, |² two thirds. **The honest −1** is half a turn, between | and |²: −1 = ⟨0,1,1⟩, and (−1)² = +1.
+**Adding is a tug of war (◎):** same ray adds, different rays: the bigger wins by the difference.
+`+5 ◎ |7 = |2` · `|5 ◎ −2 = |3` · `+3 ◎ |3 = 0`
+**Flat sum** `[x, y, z]` (= unbracketed x + y + z): total each ray, biggest minus middle. `[+10, −2, |5] = +5`
 
-**The one theorem:** closed arms + signs that are turns + three arms **cannot coexist** (because (−1)² = 1). Every working system drops one wish. Say which one.
+**Multiplying is turning:** + no turn, | a third, − two thirds. Sizes multiply, turns add.
+`−1 × −1 = |1` · `|1 × |1 = −1` · `|1 × −1 = +1`. This table is forced (Lean: `sign_table_forced`).
 
-**The scoreboard**
+**The price:** +1 has *two* opposites (|1 and −1), so brackets matter:
+`(+1 ◎ −1) ◎ |1 = |1` but `+1 ◎ (−1 ◎ |1) = +1`. With only two rays involved, brackets never matter.
+Subtraction gives one or two answers: `+2 − +9 = −7 or |7`.
+
+**The one theorem:** three closed rays + signs that are turns + an honest minus with (−1)² = +1 **cannot coexist**. Every system gives one up. Say which.
+
+**Two systems**
 ```
-add360          tripod ✓  one answer ✓  brackets ✗   9/10 field laws
-integers ℤ[ω]   tripod ✗  (a plane)  +1 + |1 + |²1 = 0   all laws of arithmetic
-hyperfield      tripod ✓  sums are sets, x ⊞ x ∋ 0
-six arms        a real field, but 6 arms not 3
+the Arms (◎)       tripod ✓  brackets ✗  two opposites   9/10 field laws    what you see
+the Plane ℤ[ω]     tripod ✗ (a plane)    +1 + |1 + |²1 = 0   all laws    where you compute
+bridge             x ◎ y = snap(x + y): add in the Plane, subtract the middle total
 ```
+In the Plane the blue direction is written |² (the honest −1 = |1 + |²1 is half a turn, between them). On the Arms it's always −.
 
-**add360 in one line:** add the recipes, subtract the *middle* amount.
-`+4 ⊕ |²5 = |²1` · `(+1⊕|²1)⊕|1 = |1` but `+1⊕(|²1⊕|1) = +1`
+**Dimension:** the Arms are 1-D (a ray and a size; every pair of rays is a straight line). They need 2-D to draw.
 
-**Dividing:** multiply by the mirror image (swap green/blue), then divide by the norm. `7 ÷ ⟨3,1,0⟩ = ⟨3,0,1⟩`.
+**Primes:** Arms primes are the ordinary primes. In the Plane, 7 = (3+|1)(3+|²1) splits; up to 10⁸, Plane primes lean to the red arm.
 
-**(4 − x)|5 = |6:** honest minus → x = 14/5 · add360 → x = |²5 · hyperfield → x = |²6
-
-**Primes:** mod p ≡ 1 (3), "is it a cube?" colours every remainder: the third sign is Gauss's cubic residue symbol. Up to 10⁸, primes lean to the red arm.
-
-**Posting a new system?** Use the template in CANON.md §10.
+**Posting a new system or claim?** Use the template in CANON.md §12, or a Claim/Proposal issue on GitHub.

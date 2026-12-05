@@ -74,7 +74,7 @@ For example, $\Pc2\times(\Pp5\tug\Am3)=\Pc2\times\Pp2=\Pc4$, and on the other si
 
 The tug of war is awkward, but multiplication on the Arms is as good as multiplication gets. It does not care about order or brackets, $\Pp1$ changes nothing, and a product is $0$ only when one factor is.\Lean{Arms.mul\_comm', mul\_assoc', one\_mul', mul\_eq\_zero\_arms} Every number other than $0$ can be undone: the inverse of a size $r$ on some ray is the size $1/r$ turned back by the same amount, so $\Pc2\times\Am{\tfrac12}=\Pp1$. It is the only inverse.\Lean{Arms.mul\_inv\_arms, inv\_unique} In the language of Chapter~\ref{ch:homes}, the nonzero Arms numbers form a \emph{group} under multiplication: positive sizes, times three turns.
 
-Multiplication also spreads from \emph{both} sides, and over the fair total of the next section. The reason is a single picture: multiplying by an Arms number stretches and turns the whole plane, and the snap slide of Chapter~\ref{ch:adding} is stretched and turned with it. Snapping and multiplying can be done in either order.\Lean{Arms.retract\_mul, mul\_oplus, oplus\_mul, mul\_fair} Put together, the Arms keep every law of ordinary arithmetic but one: the brackets law for the tug of war, and with it the uniqueness of opposites.
+Multiplication also spreads from \emph{both} sides, and over the flat sum of the next section. The reason is a single picture: multiplying by an Arms number stretches and turns the whole plane, and the snap slide of Chapter~\ref{ch:adding} is stretched and turned with it. Snapping and multiplying can be done in either order.\Lean{Arms.retract\_mul, mul\_oplus, oplus\_mul, mul\_fair} Put together, the Arms keep every law of ordinary arithmetic but one: the brackets law for the tug of war, and with it the uniqueness of opposites.
 
 \paragraph{Roots.} Turns add when you multiply, so squaring doubles a turn and cubing triples one. That has three consequences, each a small surprise.
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt]
@@ -92,17 +92,21 @@ Now add three numbers, one on each ray. The two ways of bracketing can disagree:
 \]
 Which pair you combine first decides which number is left standing.\Lean{Arms.oplus\_not\_assoc}
 
-The community found the natural cure: the \emph{fair total}. Instead of combining two at a time, total each colour separately, take the smallest total away from all three, and then pull the remaining two against each other. For $\Pc5,\Pp4,\Am4$ the totals are $4,5,4$; taking $4$ away leaves $\Pc1$. This is exactly the snap of the whole walk, $\snap(x+y+z+\cdots)$, so it does not depend on the order at all \led{arms\_check}.
+The community found the natural cure: the \emph{flat sum}. Instead of combining two at a time, total each colour separately, take the smallest total away from all three, and then pull the remaining two against each other. For $\Pc5,\Pp4,\Am4$ the totals are $4,5,4$; taking $4$ away leaves $\Pc1$. This is exactly the snap of the whole walk, $\snap(x+y+z+\cdots)$, so it does not depend on the order at all \led{arms\_check}.
+
+On the server the flat sum is written with square brackets, $[x,y,z]$, and Olivia Maxwell and kurbusmax both adopt a convenient convention: a sum written \emph{without} brackets, $x\tug y\tug z$, means the flat sum, and brackets mean ``combine these first''. We follow it. So $[\Pp{10},\Am2,\Pc5]=\Pp5$: the totals are $10,5,2$, and $10-5=5$ on the red ray.
 
 \begin{tryit}
-Add $\Pp3$, $\Pc5$ and $\Am4$ in three ways: $(\Pp3\tug\Pc5)\tug\Am4$, then $\Pp3\tug(\Pc5\tug\Am4)$, then the fair total. \emph{(Answers: $\Pc2\tug\Am4=\Am2$; $\Pp3\tug\Pc1=\Pp2$; totals $3,5,4$, take away $3$ to leave $\cv{0,2,1}$, so $\Pc1$. Three different answers, one for each colour!)}
+Add $\Pp3$, $\Pc5$ and $\Am4$ in three ways: $(\Pp3\tug\Pc5)\tug\Am4$, then $\Pp3\tug(\Pc5\tug\Am4)$, then the flat sum. \emph{(Answers: $\Pc2\tug\Am4=\Am2$; $\Pp3\tug\Pc1=\Pp2$; totals $3,5,4$, take away $3$ to leave $\cv{0,2,1}$, so $\Pc1$. Three different answers, one for each colour!)}
 \end{tryit}
 
 Could some cleverer two-at-a-time rule avoid the problem altogether? No. The server's rule 3 says that $\Pp1$ cancels \emph{both} $\Pc1$ and $\Am1$. Any rule with $0$ as ``nothing'' in which brackets never matter would then force $\Pc1=\Am1$:
 \[
   \Pc1=\Pc1\,\tug\,(\Pp1\tug\Am1)=(\Pc1\tug\Pp1)\tug\Am1=\Am1 .
 \]
-So there is no order-free way to combine two at a time; the fair total, which looks at everything at once, is the right rule.\Lean{Arms.no\_assoc\_combination}
+So there is no order-free way to combine two at a time; the flat sum, which looks at everything at once, is the right rule.\Lean{Arms.no\_assoc\_combination}
+
+Mirabelle reached the same wall from another side, a result the server calls \emph{Mirabelle's theorem}: if a two-at-a-time rule is \emph{continuous} (nearby inputs give nearby answers), adds sizes on each ray, and never lets brackets matter, then it cannot exist, even if nobody asks for opposites in advance. Continuity alone forces each number to have an opposite on both of the other rays, and then the argument above applies.
 
 \section{The last word wins}
 
@@ -111,7 +115,7 @@ On the server, Claud drew the tug of war in three dimensions: one axis for each 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\linewidth]{v4/arms-race.png}
-\caption{Three numbers $\Pp x$, $\Am y$ and $\Pc{\tfrac12}$, coloured by where the answer lands. Left: combine $\Pp x$ with $\Am y$ first; the last number, green, takes most of the square. Middle: combine $\Am y$ with $\Pc{\tfrac12}$ first; now red, the number left until last, takes most of it. Right: the fair total treats all three alike.}
+\caption{Three numbers $\Pp x$, $\Am y$ and $\Pc{\tfrac12}$, coloured by where the answer lands. Left: combine $\Pp x$ with $\Am y$ first; the last number, green, takes most of the square. Middle: combine $\Am y$ with $\Pc{\tfrac12}$ first; now red, the number left until last, takes most of it. Right: the flat sum treats all three alike.}
 \flabel{figure}{fig:race3}
 \end{figure*}
 
@@ -123,4 +127,18 @@ Take three numbers on the three different rays, with sizes chosen at random betw
 Combining the first two leaves a size equal to their \emph{difference}. Two random sizes are usually close, so their difference is usually small: it is below $t$ with probability $1-(1-t)^2$. The third number wins whenever its size beats that difference, which happens with probability $\int_0^1 2(1-t)(1-t)\,dt=\tfrac23$. \led{V1, V1b, V2}
 \end{proof}
 
-So on the Arms, \emph{the order of a sum is a strategy}: whoever is combined last has the advantage, because the first two spend their strength fighting each other. That is the lopsidedness in Claud's picture, and it is another reason the fair total is the right way to add three or more numbers.
+So on the Arms, \emph{the order of a sum is a strategy}: whoever is combined last has the advantage, because the first two spend their strength fighting each other. That is the lopsidedness in Claud's picture, and it is another reason the flat sum is the right way to add three or more numbers.
+
+\section{How far can brackets move a sum?}
+
+Brackets change the answer, but not by much. To say how much, measure distance \emph{along the tripod}: on one ray, the difference of the sizes; across $0$, the sum of the sizes, because the only way from one ray to another is through $0$. So the distance from $\Pp3$ to $\Pc2$ is $5$.
+
+\begin{theorem}[The bracket gap]\label{thm:gap}
+Take three nonzero numbers on the three different rays. Every way of bracketing them lands at distance \emph{exactly} the smallest of the three sizes from the flat sum. If only two rays occur, every bracketing equals the flat sum.
+\end{theorem}
+
+\begin{proof}
+Call the sizes $A\ge B\ge C$, on rays $a$, $b$, $c$. The flat sum is $A-B$ on ray $a$. Combine $a$ and $b$ first: that leaves $A-B$ on $a$, and pulling against $C$ either leaves $A-B-C$ on $a$ (distance $C$) or crosses $0$ to $C-(A-B)$ on $c$ (distance $(A-B)+C-(A-B)=C$). Combine $b$ and $c$ first: $B-C$ on $b$, beaten by $A$, leaving $A-B+C$ on $a$ (distance $C$). Combine $a$ and $c$ first: $A-C$ on $a$ against $B$, leaving $A-B-C$ on $a$ or $B-(A-C)$ on $b$, at distance $C$ either way. With two rays the tug of war is ordinary addition on a line, so brackets do not matter.\Lean{Arms.assoc\_two\_arms}
+\end{proof}
+
+\noindent Olivia Maxwell found this bound (as ``at most the smallest size'') and the server's checks agree. The proof above shows it is always exactly the smallest size \led{arms\_check \S7}. So the smallest number decides how much the order of a sum can matter: in the example $\Pp1,\Am1,\Pc1$ the brackets move the answer by $1$, from $0$ to $\Pp1$, $\Pc1$ or $\Am1$, one for each bracketing.

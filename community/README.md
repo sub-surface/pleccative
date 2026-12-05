@@ -25,10 +25,10 @@ roots come in threes or not at all (`sqrt_unique`, `cube_roots`). There is no ex
 - *Flat sum notation and convention* (Olivia, kurbusmax): `a + b + c` without brackets means the order-free sum
   `[a, b, c]` (our "fair total"); brackets mean nesting.
 - *Bracket gap* (Olivia, Thm 3.4): any bracketing of three terms lands within the smallest magnitude of the flat
-  sum, in the tripod's path distance. Checked by brute force for sizes 0–8, all ray patterns: no violations.
+  sum, in the tripod's path distance. In fact the distance is *exactly* the smallest size; the book (ch. 4) proves it.
 - *Damped wave* (Olivia, Thm 9.1). The flat exponential series E(|r) is exactly snap of the Plane exponential
   e^{r·|1}. It is 0 when e^{r·|1} points along an honest negative (60°, 180°, …), which gives her zeros
-  rₘ = 2π(2m+1)/(3√3). Checked numerically at r₀ and r₁. This is a bridge theorem: an exponential native to the Arms
+  rₘ = 2π(2m+1)/(3√3). Proved in the book (ch. 6) and checked numerically. This is a bridge theorem: an exponential native to the Arms
   that is consistent with `no_exponential`.
 - *Mirabelle's theorem* (via Olivia, Thm 3.1): no continuous associative addition on the tripod. It is a
   topological route to the wall that `no_assoc_combination` reaches algebraically.

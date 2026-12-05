@@ -5,7 +5,7 @@
 //        x × y, x ÷ y       sizes multiply, turns add (the nonzero Arms numbers form a group: Arms.lean §7)
 //        x ^ n              whole-number powers;  a pleccative exponent is impossible (Arms.no_exponential)
 //        √x                 exactly one square root (Arms.sqrt_unique);   ∛x  three roots on +, none elsewhere
-//        fair(a, b, c, …)   the order-free total
+//        [a, b, c, …]       the flat sum (order-free total); also flat(…) or fair(…)
 //  Plane (the Eisenstein integers and their fractions): a + b|1 with a, b fractions.
 //        + − × ÷ exactly, ^ whole powers exactly, other powers / roots approximately (they leave the grid).
 //        mirror(x), norm(x), snap(x) (the Arms number it snaps to), factor(x), x ◎ y = snap(x + y).
@@ -373,13 +373,13 @@ function tokenize(src) {
       else out.push({ t: 'id', v: w, s: start, e: i + m[0].length });
       i += m[0].length; continue;
     }
-    if ('+-*/^@(),'.includes(c)) { out.push({ t: c, s: start, e: i + 1 }); i++; continue; }
+    if ('+-*/^@(),[]'.includes(c)) { out.push({ t: c, s: start, e: i + 1 }); i++; continue; }
     throw new Error(`I don’t know the symbol “${c}”.`);
   }
   return out;
 }
 
-const FUNCS = ['sqrt', 'cbrt', 'mirror', 'conj', 'norm', 'snap', 'fair', 'factor', 'inv', 'size', 'abs', 'n'];
+const FUNCS = ['sqrt', 'cbrt', 'mirror', 'conj', 'norm', 'snap', 'fair', 'flat', 'factor', 'inv', 'size', 'abs', 'n'];
 // Sign glyphs belong to their number: |2^3 = (|2)^3.  The Plane's honest minus keeps the school
 // convention −2^2 = −(2^2); on the Arms − is a ray, so −2^2 = (−2)^2.
 export function parse(src, mode = 'plane') {
@@ -431,17 +431,24 @@ export function parse(src, mode = 'plane') {
     if (k.t === 'num') return { k: 'lit', prefs: [], num: k, s: k.s, e: k.e };
     if (k.t === 'recipe') return { k: 'recipe', v: k.v, s: k.s, e: k.e };
     if (k.t === '(') { const x = expr(); const c = take(')'); return { ...x, paren: true, ps: k.s, pe: c.e }; }
+    if (k.t === '[') {
+      // the community's flat sum: [x, y, z] totals every ray at once
+      const args = [expr()];
+      while (peek() && peek().t === ',') { take(','); args.push(expr()); }
+      const c = take(']');
+      return { k: 'fn', f: 'fair', args, s: k.s, e: c.e };
+    }
     if (k.t === 'id') {
-      if (!FUNCS.includes(k.v)) throw new Error(`Unknown word “${k.v}”. Try sqrt, cbrt, mirror, norm, snap, fair, factor.`);
+      if (!FUNCS.includes(k.v)) throw new Error(`Unknown word “${k.v}”. Try sqrt, cbrt, mirror, norm, snap, factor, or [a, b, c] for a flat sum.`);
       if (peek() && peek().t === '(') {
         take('(');
         const args = [expr()];
         while (peek() && peek().t === ',') { take(','); args.push(expr()); }
         const c = take(')');
-        return { k: 'fn', f: k.v, args, s: k.s, e: c.e };
+        return { k: 'fn', f: k.v === 'flat' ? 'fair' : k.v, args, s: k.s, e: c.e };
       }
       const a = unary();
-      return { k: 'fn', f: k.v, args: [a], s: k.s, e: a.e };
+      return { k: 'fn', f: k.v === 'flat' ? 'fair' : k.v, args: [a], s: k.s, e: a.e };
     }
     throw new Error(k.t === ')' ? 'Unmatched “)”.' : `Unexpected “${k.t}”.`);
   }
@@ -493,13 +500,19 @@ export function evaluate(src, mode) {
         throw Object.assign(new Error(`One sign each on the Arms: “${src.slice(n.s, n.e)}” is not a number. If you mean a product, ${fix} = ${fmt(x)}.`),
           { fix: { s: n.s, e: n.e, text: fix } });
       }
+      // |² is Plane notation. On the Arms the blue ray is −, so refuse |²5 and offer −5.
+      if (mode === 'arms' && n.prefs[0] === 'B') {
+        const text = src.slice(n.s, n.e);
+        const fix = text.replace(/\|\s*(²|\^\s*2)\s*/, '−');
+        throw Object.assign(new Error(`On the Arms the blue ray is written −: did you mean ${fix}? (|² is the Plane’s notation, where minus means something else.)`),
+          { fix: { s: n.s, e: n.e, text: fix } });
+      }
       let x = num(n.num);
       for (let i = n.prefs.length - 1; i >= 0; i--) {
         const g = n.prefs[i];
         if (g === '+') continue;
         if (mode === 'plane' && g === '-') x = pneg(x);
         else x = mode === 'arms' ? armsMul(unitOf(g), x) : pmul(unitOf(g), x);
-        if (mode === 'arms' && g === 'B') notes.add('On the Arms the blue ray is written −, so |²5 is read as −5.');
       }
       return [x];
     }
@@ -544,11 +557,11 @@ export function evaluate(src, mode) {
         const flat = args.map((a) => a[0]);
         if (mode === 'plane') {
           const z = toPlane(snap(flat.map(lift).reduce(padd)));
-          step(n, `fair(${flat.map((x) => fmt(x)).join(', ')}) = ${fmt(z)}`, `fair(${flat.map((x) => fmt(x, true)).join(', ')}) = ${fmt(z, true)}`, 'add everything in the Plane, snap once', { kind: 'fair', xs: flat, z });
+          step(n, `[${flat.map((x) => fmt(x)).join(', ')}] = ${fmt(z)}`, `[${flat.map((x) => fmt(x, true)).join(', ')}] = ${fmt(z, true)}`, 'add everything in the Plane, snap once', { kind: 'fair', xs: flat, z });
           return [z];
         }
         const z = fair(flat);
-        step(n, `fair(${flat.map((x) => fmt(x)).join(', ')}) = ${fmt(z)}`, `fair(${flat.map((x) => fmt(x, true)).join(', ')}) = ${fmt(z, true)}`, 'total each colour, take off the smallest, tug', { kind: 'fair', xs: flat, z });
+        step(n, `[${flat.map((x) => fmt(x)).join(', ')}] = ${fmt(z)}`, `[${flat.map((x) => fmt(x, true)).join(', ')}] = ${fmt(z, true)}`, 'total each colour, take off the smallest, tug', { kind: 'fair', xs: flat, z });
         return [z];
       }
       return one((x) => {

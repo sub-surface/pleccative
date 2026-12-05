@@ -112,7 +112,7 @@ def race(px=420):
     # right fold: +x ◎ (-y ◎ |z)
     i2, s2 = tug(two, Y, one, np.full_like(X, Z))
     iR, sR = tug(zero, X, i2, s2)
-    # fair total: subtract the smallest, tug the other two
+    # flat sum: subtract the smallest, tug the other two
     T = np.stack([X, np.full_like(X, Z), Y])         # totals on +, |, -
     m = T.min(axis=0)
     T = T - m
@@ -122,7 +122,7 @@ def race(px=420):
     cols = np.stack([RED, GRN, BLU])
     for ax, (ttl, ii) in zip(axs, [(r"$+x$ with $-y$ first, then $|\frac{1}{2}$", iL),
                                    (r"$-y$ with $|\frac{1}{2}$ first, then $+x$", iR),
-                                   ("the fair total", iF)]):
+                                   ("the flat sum", iF)]):
         img = cols[ii] * 0.85 + PAPER * 0.15
         ax.imshow(img, extent=(0, 1, 0, 1))
         ax.set_title(ttl, fontsize=9)

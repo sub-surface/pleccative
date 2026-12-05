@@ -1,15 +1,16 @@
 /-
-  Arms.lean -- the arms system: every number on one of three arms, combined with ◎ (add360).
+  Arms.lean -- the arms system: every number on one of three arms, combined with ◎ (Lean name `oplus`;
+  earlier `add360`).  The blue arm is written `−`, as the community does; `|²` is Plane notation only.
   ==========================================================================================
 
   Checked against Mathlib (rev 0df444a).  No `sorry`, no new axioms.
 
   §1  Sign systems: wishes W1 (closed rays), W2 (single-valued), W5 (signs multiply by a group).
-  §2  The no-go theorem: the sign of −1 is a central involution, so the number of signs is even.
+  §2  The no-go theorem: the sign of the honest −1 (of a ring) is a central involution, so the number of signs is even.
       In particular three signs whose arms are closed and multiply like turns are impossible
       in any ring: the arms can never carry the whole of school algebra.
-  §3  The three-sign monoid lemma: if (|²)·(|²) = +, associativity makes | absorbing.
-  §4  ◎ (add360): combine on the tripod by adding recipes and subtracting the median colour,
+  §3  The three-sign monoid lemma: if (−)·(−) = +, associativity makes | absorbing.
+  §4  ◎: combine on the tripod by adding recipes and subtracting the median colour,
       i.e. x ◎ y = snap(x + y).  Commutative, 0 is neutral, same arm adds, multiplication
       distributes; NOT associative, and +1 has two opposites.
   §5  What the arms can and cannot do: tug of war, two arms = the real line, every equation
@@ -118,8 +119,8 @@ def ratSigns : SignSystem ℚ ℤˣ where
 
 /-! ## §3  The monoid lemma
 
-Drop addition and look only at how three signs `+ = 1`, `|`, `|²` multiply.
-If the multiplication is associative and `(|²)·(|²) = +` (the rule the thread first wanted),
+Drop addition and look only at how three signs `+ = 1`, `|`, `−` multiply.
+If the multiplication is associative and `(−)·(−) = +` (the rule the thread first wanted),
 then `|` swallows everything: it cannot be a sign of the same kind as the other two. -/
 
 theorem bar_absorbing {M : Type*} [Monoid M] (p n : M) (hp1 : p ≠ 1) (hn1 : n ≠ 1) (hpn : p ≠ n)
@@ -148,11 +149,11 @@ theorem bar_absorbing {M : Type*} [Monoid M] (p n : M) (hp1 : p ≠ 1) (hn1 : n 
       _ = n * n := by rw [h]
       _ = 1 := hnn) hn1
 
-/-! ## §4  ◎ (add360)
+/-! ## §4  ◎ (the tug of war; Lean name `oplus`)
 
 A tripod point is a colour vector `v : Fin 3 → ℝ` with at most one nonzero entry, which is
 positive. Addition adds colour vectors and then *retracts*: subtract the median entry and keep
-what stays positive. On each of the three lines `+/|`, `|/|²`, `|²/+` this is ordinary addition. -/
+what stays positive. On each of the three lines `+/|`, `|/−`, `−/+` this is ordinary addition. -/
 
 /-- The median of three reals. -/
 noncomputable def med (a b c : ℝ) : ℝ := max (min a b) (min (max a b) c)
@@ -161,7 +162,7 @@ noncomputable def med (a b c : ℝ) : ℝ := max (min a b) (min (max a b) c)
 noncomputable def retract (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => max (v i - med (v 0) (v 1) (v 2)) 0
 
-/-- add360: `x ⊕ y = retract (x + y)`. -/
+/-- ◎: `x ◎ y = retract (x + y)`, i.e. snap of the Plane sum. -/
 noncomputable def oplus (x y : Fin 3 → ℝ) : Fin 3 → ℝ := retract (x + y)
 
 /-- The point `r` on arm `i`. -/
@@ -175,19 +176,19 @@ theorem oplus_same_arm (i : Fin 3) {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
     simp [oplus, retract, med, pt, hr, hs, add_nonneg]
 
 /-- Two different arms: the larger amount wins and the smaller cancels against it,
-e.g. `+4 ⊕ |²5 = |²1`. -/
+e.g. `+4 ◎ −5 = −1`. -/
 example : oplus (pt 0 4) (pt 2 5) = pt 2 1 := by
   funext j; fin_cases j <;> simp [oplus, retract, med, pt, Fin.ext_iff] <;> norm_num
 
-/-- **add360 is not associative**: `(+1 ⊕ |²1) ⊕ |1 = |1` but `+1 ⊕ (|²1 ⊕ |1) = +1`.
-(The arms are indexed `+ = 0`, `| = 1`, `|² = 2`.) -/
+/-- **◎ is not associative**: `(+1 ◎ −1) ◎ |1 = |1` but `+1 ◎ (−1 ◎ |1) = +1`.
+(The arms are indexed `+ = 0`, `| = 1`, `− = 2`.) -/
 theorem oplus_not_assoc :
     oplus (oplus (pt 0 1) (pt 2 1)) (pt 1 1) ≠ oplus (pt 0 1) (oplus (pt 2 1) (pt 1 1)) := by
   intro h
   have := congrFun h 1
   simp [oplus, retract, med, pt, Fin.ext_iff] at this
 
-/-- add360 is commutative. -/
+/-- ◎ is commutative. -/
 theorem oplus_comm (x y : Fin 3 → ℝ) : oplus x y = oplus y x := by
   simp [oplus, add_comm]
 
@@ -195,15 +196,15 @@ theorem oplus_comm (x y : Fin 3 → ℝ) : oplus x y = oplus y x := by
 theorem oplus_zero (i : Fin 3) {r : ℝ} (hr : 0 ≤ r) : oplus (pt i r) 0 = pt i r := by
   funext j; fin_cases i <;> fin_cases j <;> simp [oplus, retract, med, pt, hr]
 
-/-- **Two opposites.** `+1` cancels against both `|1` and `|²1`.  In ordinary arithmetic an
+/-- **Two opposites.** `+1` cancels against both `|1` and `−1`.  In ordinary arithmetic an
 opposite is unique *because* brackets don't matter, so this is the root of `oplus_not_assoc`. -/
 theorem two_inverses : oplus (pt 0 1) (pt 1 1) = 0 ∧ oplus (pt 0 1) (pt 2 1) = 0 := by
   constructor <;> (funext j; fin_cases j <;> simp [oplus, retract, med, pt, Fin.ext_iff])
 
-/-! ### Multiplication distributes over add360
+/-! ### Multiplication distributes over ◎
 
-Multiplying a tripod number by `|r` (or `+r`, `|²r`) does two things: it scales every amount by
-`r ≥ 0` and it turns the arms.  Both commute with the retraction, so `z(x ⊕ y) = zx ⊕ zy`. -/
+Multiplying a tripod number by `|r` (or `+r`, `−r`) does two things: it scales every amount by
+`r ≥ 0` and it turns the arms.  Both commute with the retraction, so `z(x ◎ y) = zx ◎ zy`. -/
 
 /-- The median does not care which of the three amounts comes first. -/
 theorem med_rotate (a b c : ℝ) : med b c a = med a b c := by
@@ -221,7 +222,7 @@ theorem retract_scale {c : ℝ} (hc : 0 ≤ c) (v : Fin 3 → ℝ) : retract (c 
   simp only [retract, Pi.smul_apply, smul_eq_mul, med_scale hc]
   rw [← mul_sub, mul_max_of_nonneg _ _ hc, mul_zero]
 
-/-- Turning by a third: arm `+` goes to `|`, `|` to `|²`, `|²` to `+`. -/
+/-- Turning by a third: arm `+` goes to `|`, `|` to `−`, `−` to `+`. -/
 def turn (v : Fin 3 → ℝ) : Fin 3 → ℝ := fun i => v (i - 1)
 
 theorem retract_turn (v : Fin 3 → ℝ) : retract (turn v) = turn (retract v) := by
@@ -243,8 +244,8 @@ theorem oplus_turn (x y : Fin 3 → ℝ) : oplus (turn x) (turn y) = turn (oplus
   rw [← retract_turn]
   rfl
 
-/-- **Distributivity of add360.** Multiplying by any tripod number (`k` thirds of a turn and a size
-`c ≥ 0`) distributes over `⊕`. -/
+/-- **Distributivity of ◎.** Multiplying by any tripod number (`k` thirds of a turn and a size
+`c ≥ 0`) distributes over `◎`. -/
 theorem oplus_distrib {c : ℝ} (hc : 0 ≤ c) (k : ℕ) (x y : Fin 3 → ℝ) :
     turn^[k] (c • oplus x y) = oplus (turn^[k] (c • x)) (turn^[k] (c • y)) := by
   rw [← oplus_scale hc]
@@ -257,7 +258,7 @@ theorem oplus_distrib {c : ℝ} (hc : 0 ≤ c) (k : ℕ) (x y : Fin 3 → ℝ) :
 /-! ## §5  What the arms can and cannot do
 
 The tug of war in general; two arms behave exactly like the real line (so brackets can only matter
-when all three arms occur); every equation `a ⊕ z = b` can be solved; and three impossibility results:
+when all three arms occur); every equation `a ◎ z = b` can be solved; and three impossibility results:
 no associative operation obeys the stipulations, nothing associative maps onto the arms, and the
 arms have no exponential.  (The three-sign tug of war is the `s = 3` case of the "multisign algebra"
 of Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta, arXiv:2512.05421.) -/
@@ -288,7 +289,7 @@ theorem cancel {i j : Fin 3} (hij : i ≠ j) {t : ℝ} (ht : 0 ≤ t) : oplus (p
 /-- The line through arms `i` and `j`: `t ≥ 0` sits on arm `i`, `t < 0` on arm `j`. -/
 noncomputable def line (i j : Fin 3) (t : ℝ) : Fin 3 → ℝ := if 0 ≤ t then pt i t else pt j (-t)
 
-/-- **Two arms are the real line.** On the arms `i ≠ j`, `⊕` is ordinary addition. -/
+/-- **Two arms are the real line.** On the arms `i ≠ j`, `◎` is ordinary addition. -/
 theorem line_add {i j : Fin 3} (hij : i ≠ j) (a b : ℝ) :
     oplus (line i j a) (line i j b) = line i j (a + b) := by
   unfold line
@@ -312,7 +313,7 @@ theorem assoc_two_arms {i j : Fin 3} (hij : i ≠ j) (a b c : ℝ) :
       = oplus (line i j a) (oplus (line i j b) (line i j c)) := by
   rw [line_add hij, line_add hij, line_add hij, line_add hij, add_assoc]
 
-/-- **Every equation `a ⊕ z = b` has a solution** (on the arms). -/
+/-- **Every equation `a ◎ z = b` has a solution** (on the arms). -/
 theorem solvable (i k : Fin 3) {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
     ∃ z, oplus (pt i r) z = pt k s := by
   have hi : pt i r = line i (i + 1) r := by simp [line, hr]
@@ -331,8 +332,8 @@ theorem solvable (i k : Fin 3) {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
     refine ⟨line i k (-s - r), ?_⟩
     rw [hi', line_add hik, hk]; ring_nf
 
-/-- **Question B.** No associative operation with `0` neutral can let `+1` cancel both `|1` and `|²1`
-(Stipulation 3): that would force `|1 = |²1`. -/
+/-- **Question B.** No associative operation with `0` neutral can let `+1` cancel both `|1` and `−1`
+(Stipulation 3): that would force `|1 = −1`. -/
 theorem no_assoc_combination (f : (Fin 3 → ℝ) → (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (hassoc : ∀ x y z, f (f x y) z = f x (f y z)) (hl : ∀ x, f 0 x = x) (hr : ∀ x, f x 0 = x)
     (h1 : f (pt 1 1) (pt 0 1) = 0) (h2 : f (pt 0 1) (pt 2 1) = 0) : False := by
@@ -345,7 +346,7 @@ theorem no_assoc_combination (f : (Fin 3 → ℝ) → (Fin 3 → ℝ) → (Fin 3
   simp [pt] at this
 
 /-- **Nothing associative covers the arms.** If `f` turns the addition of an associative structure
-`G` into `⊕`, its image cannot contain `+1`, `|1` and `|²1`.  In particular no "snap" of the plane
+`G` into `◎`, its image cannot contain `+1`, `|1` and `−1`.  In particular no "snap" of the plane
 is additive: snapping must wait until the end of a sum. -/
 theorem no_additive_cover {G : Type*} [AddSemigroup G] (f : G → (Fin 3 → ℝ))
     (hf : ∀ x y, f (x + y) = oplus (f x) (f y))
@@ -353,7 +354,7 @@ theorem no_additive_cover {G : Type*} [AddSemigroup G] (f : G → (Fin 3 → ℝ
   apply oplus_not_assoc
   rw [← ha, ← hb, ← hc, ← hf, ← hf, ← hf, ← hf, add_assoc]
 
-/-- **No exponential.** If `E` turns `⊕` into multiplication in any group (on the arms), it is
+/-- **No exponential.** If `E` turns `◎` into multiplication in any group (on the arms), it is
 constantly `1`: the two opposites force every value to square to `1`, and doubling then gives `1`. -/
 theorem no_exponential {G : Type*} [Group G] (E : (Fin 3 → ℝ) → G)
     (hE : ∀ (i j : Fin 3) (r s : ℝ), 0 ≤ r → 0 ≤ s →
@@ -399,8 +400,8 @@ theorem no_idempotent_sign {G : Type*} [Group G] (x : G) (h : x * x = x) : x = 1
 
 /-! ## §7  Multiplying on the arms
 
-A colour vector records how far to go along each arm (index `0 = +`, `1 = |`, `2 = |²`, which the
-community writes `−`).  Multiplying two vectors multiplies the amounts and *adds the turns*:
+A colour vector records how far to go along each arm (index `0 = +`, `1 = |`, `2 = −`, placed at the Plane's
+`|²`).  Multiplying two vectors multiplies the amounts and *adds the turns*:
 the amount on arm `i` times the amount on arm `j` lands on arm `i + j` (mod 3).  This is the
 product of the group algebra `ℝ[C₃]`, i.e. the Plane's multiplication written in recipes
 (`Plec.recipe_mul` in Plane.lean).  On the tripod it is exactly the community's `×`:

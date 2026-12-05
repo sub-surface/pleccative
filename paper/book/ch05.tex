@@ -57,7 +57,7 @@ The server asked whether $\Pc1$ is bigger or smaller than $\Am1$. No order that 
 
 \section{Nothing associative hides underneath}
 
-Since snapping is what makes brackets matter, one might hope that the Arms are a ``shadow'' of some well-behaved system: an addition in which brackets do not matter, mapped onto the Arms in a way that turns it into the tug of war. There is no such system. If an associative addition could reach $\Pp1$, $\Pc1$ and $\Am1$ in this way, the tug of war itself would be associative, and it is not.\Lean{Arms.no\_additive\_cover} In the Plane this says something concrete: \emph{snapping must wait until the end of a sum}. Snap at every step and you are on the Arms, with brackets that matter; snap once at the end and you get the fair total.
+Since snapping is what makes brackets matter, one might hope that the Arms are a ``shadow'' of some well-behaved system: an addition in which brackets do not matter, mapped onto the Arms in a way that turns it into the tug of war. There is no such system. If an associative addition could reach $\Pp1$, $\Pc1$ and $\Am1$ in this way, the tug of war itself would be associative, and it is not.\Lean{Arms.no\_additive\_cover} In the Plane this says something concrete: \emph{snapping must wait until the end of a sum}. Snap at every step and you are on the Arms, with brackets that matter; snap once at the end and you get the flat sum.
 
 \section{No powers}
 
@@ -83,6 +83,21 @@ Can a number on the Arms be prime? Multiplying on the Arms multiplies the sizes 
 
 That is a clean answer, but it is the ordinary primes again, three times over. The Plane sees more: in the Plane, $7$ is \emph{not} prime, because $7=(3+\Pc1)(3+\Pd1)$. The factors are points between the rays, which the Arms cannot see. Chapter~\ref{ch:primes} follows this up.
 
+\section{What dimension are the Arms?}
+
+The server argued about this early: positive and negative numbers live on a line, which is one-dimensional, but the drawing needs a sheet of paper. Which is it? Both answers are right, about different things.\sidenote{Olivia Maxwell's write-up separates the two meanings clearly, and we follow it here.}
+
+\textbf{One dimension, intrinsically.} To name an Arms number you need a ray and one size, and the only real number in that is the size. Away from $0$, each ray looks like a piece of the ordinary number line; only $0$ is special, a three-way fork. A mathematician would call the tripod a \emph{graph} with one vertex of degree three, or the \emph{cone on three points}. The number line is the cone on two points, and the plane is the cone on a circle.
+
+\textbf{Every pair of rays makes a straight line.} Measure distance along the tripod, as in the bracket gap: across $0$ the sizes add. Then any two rays together form a straight line through $0$, meeting at $180^\circ$, and on that line the tug of war is ordinary addition.\Lean{Arms.line\_add} So Lei\_Sutton's starting assumption on the server, that every axis is ``on the opposite side from the two'' and the $120^\circ$ is only for drawing, is exactly right. The $120^\circ$ appears only when we place the Arms in the Plane (Chapter~\ref{ch:bridge}).
+
+\textbf{Two dimensions to draw.} A line has only two directions out of $0$, so a three-way fork cannot be drawn on a line without rays overlapping; a sheet is needed. Going up one level, a grid made from two tripods (pairs $(x,y)$ of Arms numbers) is intrinsically two-dimensional. Near its centre, though, its six rays are joined by nine sheets in the pattern of the graph $K_{3,3}$, which cannot be drawn flat without crossings, so that grid needs \emph{four} dimensions to draw cleanly (Olivia Maxwell).
+
+\textbf{One dimension for multiplying.} Leaving out $0$, an Arms number is a size and a turn, and multiplying multiplies sizes and adds turns. The ordinary nonzero numbers are a size and a sign, $\pm$. So under multiplication the Arms are the three-sign version of the number line, and exactly as one-dimensional.
+
+\textbf{No dimension for adding.} Dimension in the sense of linear algebra (how many independent directions there are) needs an addition in which brackets do not matter, and the tug of war is not one. Brackets stop mattering as soon as we keep the three ray totals instead of snapping, and those totals, with equal amounts on all three rays cancelling, are exactly the Plane, which is two-dimensional. So adding on the Arms \emph{folds} a two-dimensional system onto a one-dimensional one. The next chapter is about that fold.
+
+\clearpage
 \section{The scorecard}
 
 \begin{table*}[h]
@@ -92,6 +107,7 @@ That is a clean answer, but it is the ordinary primes again, three times over. T
 property & the Arms & the Plane & checked in Lean\\
 \midrule
 numbers & $0$, or a size on one of three rays & every point of the triangular grid & \\
+dimension & one (a ray and a size); two to draw & two & \lean{line\_add}\\
 order of two numbers & does not matter & does not matter & \lean{oplus\_comm}\\
 same ray & sizes add & sizes add & \lean{oplus\_same\_arm}\\
 two rays & behave like the number line & --- & \lean{line\_add}\\

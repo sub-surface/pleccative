@@ -69,6 +69,32 @@ In the Plane, no single number does both. The number that cancels $1$ is the hon
 
 So we keep three things apart: the Arms' blue sign $\sM$, the Plane's blue sign $\sD$, and the honest minus. The placement puts $\Am r$ at $\Pd r$, and multiplication cannot tell them apart, but they are not ``the same number'', because they add differently. We never write ``$-=|^2$''.
 
+A whiteboard note on the server, \emph{Pleccatives as triples}, reaches the same conclusion from the other end. Once $\cv{1,1,1}$ counts as $0$, the triples form the Plane, and the opposite of $\Pp1$ is $\cv{0,1,1}$, not the blue arm. In its own words, ``the arm called $-$ is a direction, not the negative of $+$''.
+
+\section{An exponential after all}\label{sec:flatexp}
+
+Chapter~\ref{ch:armscan} showed that no exponential can turn the tug of war into multiplication.\Lean{Arms.no\_exponential} Olivia Maxwell nevertheless wrote down the exponential series on the Arms, adding all its terms at once with the flat sum:
+\[
+  E(z)=\Bigl[\,\Pp1,\ z,\ \tfrac{z^2}{2!},\ \tfrac{z^3}{3!},\ \dots\Bigr].
+\]
+On the red ray nothing unusual happens: every term is red, and $E(\Pp r)=\Pp{e^r}$. On the green ray the terms take turns: $\Pc r$ is green, $(\Pc r)^2$ is blue, $(\Pc r)^3$ is red, and so on round. Each ray's total grows like $e^r/3$, and the flat sum subtracts the middle total, so the growth cancels and something small and wavy is left over. The bridge explains exactly what.
+
+\begin{theorem}[The flat exponential is a snapped exponential]\label{thm:flatexp}
+For every Arms number $z$, $E(z)=\snap\bigl(e^{\place(z)}\bigr)$: the flat exponential is the Plane's exponential, snapped once.
+\end{theorem}
+
+\begin{proof}
+Placement respects multiplication, so the $n$th term of the series is placed at $\place(z)^n/n!$. A flat sum is the snap of the Plane sum of its placed terms, and the Plane sum of the whole series is $e^{\place(z)}$ (Chapter~\ref{ch:ladder}). Snapping only sees the point, so it does not matter that the three ray totals grow without bound. \led{arms\_check \S8}
+\end{proof}
+
+\noindent Now the zeros can be read off a picture. Place $z=\Pc r$ at $r\,\Pc1$. The number $e^{r\,\Pc1}$ has size $e^{-r/2}$, and it is turned by $r\sqrt3/2$ radians from the red ray. Snapping gives $0$ exactly on the three honest-negative directions, the half turns halfway between the arms. So $E(\Pc r)=0$ exactly when the turn is an odd number of sixths of a turn, which happens at
+\[
+  r_m=\frac{2\pi(2m+1)}{3\sqrt3}\approx 1.209,\ 3.628,\ 6.046,\ \dots
+\]
+These are Olivia Maxwell's zeros. Between two zeros the answer sits on one ray, then passes through $0$ to the next ray: red, green, blue, red, \dots, a three-phase wave shrinking like $e^{-r/2}$. (With the drawing's clockwise orientation the turning runs the other way, but the zeros are the same, and $E(\Am r)$ is the mirror image of $E(\Pc r)$.)
+
+There is no contradiction with Chapter~\ref{ch:armscan}: $E(x\tug y)$ is not $E(x)\times E(y)$. The flat exponential is a perfectly good function on the Arms, but its algebra lives in the Plane. It is the clearest example of the division of labour at the end of this chapter.
+
 \section{Who proposed the Plane}
 
 The Plane was not our idea. Within the first days, several people on the server suggested independently that the right home for three signs is the triangular grid, known to mathematicians as the \emph{Eisenstein integers}: among them Jimmy, James Pag\'an, Olivia Maxwell, forsnel and angerberry. The snap picture is CooCoo333's, and the colour recipes were the community's from the start.
@@ -87,7 +113,7 @@ on the Arms & in the Plane\\
 \midrule
 brackets matter & brackets never matter\\
 two opposites; undoing has one or two answers & one opposite; undoing has one answer\\
-no powers at all & powers lead to the complex numbers (Ch.~\ref{ch:ladder})\\
+no exponential that turns sums into products (the flat series is a snapped Plane exponential) & powers lead to the complex numbers (Ch.~\ref{ch:ladder})\\
 primes are the ordinary primes & $7$ splits, $5$ stays prime, and the third sign becomes a two-century-old tool for studying primes (Ch.~\ref{ch:primes}--\ref{ch:colours})\\
 no division with remainder & division with a small remainder, Euclid's algorithm, and unique factorisation (Ch.~\ref{ch:plane})\\
 \bottomrule
@@ -97,5 +123,5 @@ no division with remainder & division with a small remainder, Euclid's algorithm
 The Arms keep the drawing, and that is worth something: the snap of any Plane number is a perfectly good way to \emph{show} it on the tripod. So here is the division of labour we suggest.
 
 \begin{verdict}
-\textbf{Compute in the Plane, display on the Arms.} Do arithmetic where it works, and snap at the end when you want to draw the answer on the tripod. Snapping at the end of a sum gives the fair total; snapping at every step gives the tug of war, with all its curiosities.
+\textbf{Compute in the Plane, display on the Arms.} Do arithmetic where it works, and snap at the end when you want to draw the answer on the tripod. Snapping at the end of a sum gives the flat sum; snapping at every step gives the tug of war, with all its curiosities.
 \end{verdict}
