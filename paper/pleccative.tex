@@ -4,6 +4,11 @@
   pdftitle={On Pleccative Numbers},pdfauthor={Leon Patrick Morgan and Claude}}
 \setcounter{secnumdepth}{1}
 \setcounter{tocdepth}{1}
+% Parts are headings in the contents only (no divider pages). The book follows the debate:
+% the question, the axial answer, the planar answer, then where the Plane leads.
+\newcounter{bookpart}
+\newcommand{\bookpart}[1]{\stepcounter{bookpart}%
+  \addtocontents{toc}{\protect\vspace{14pt}\protect\noindent{\protect\large\protect\scshape Part \Roman{bookpart}\quad #1}\protect\par}}
 
 \title{On Pleccative Numbers}
 \author{Leon Patrick Morgan \& Claude}
@@ -15,16 +20,21 @@
 \input{book/preface}
 
 \mainmatter
+\bookpart{The question}
 \input{book/ch01}
 \input{book/ch02}
 \input{book/ch03}
+\bookpart{The axial answer: the Arms}
 \input{book/ch04}
 \input{book/ch05}
+\bookpart{The planar answer: the Plane}
 \input{book/ch06}
 \input{book/ch07}
 \input{book/ch08}
+\bookpart{Primes}
 \input{book/ch09}
 \input{book/ch10}
+\bookpart{Pictures, other homes, open questions}
 \input{book/ch11}
 \input{book/ch12}
 \input{book/ch13}
@@ -32,7 +42,6 @@
 \appendix
 \input{book/appA}
 \input{book/appB}
-\input{book/appC}
 \input{book/appD}
 \input{book/refs}
 \end{document}

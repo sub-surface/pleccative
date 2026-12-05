@@ -159,7 +159,17 @@ def gen_glossary():
               "\n".join(f"| {md(t['community'])} | {md(t['book'])} |" for t in ts))
 
 
-for g in (gen_credits, gen_scorecard, gen_palette, gen_glossary):
+# ----------------------------------------------------------------------------------- planar vs axial
+def gen_debate():
+    d = load("debate.toml")
+    put_file("site/src/data/debate.json", json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+    cell = md   # escape | so the table survives (GitHub and Reddit both read \|)
+    put_block("community/posts/planar-vs-axial.md", "debate",
+              "| | Axial (the Arms) | Planar (the Plane) |\n|---|---|---|\n" +
+              "\n".join(f"| **{r['topic']}** | {cell(r['axial'])} | {cell(r['planar'])} |" for r in d["diff"]))
+
+
+for g in (gen_credits, gen_scorecard, gen_palette, gen_glossary, gen_debate):
     g()
 
 if CHECK:

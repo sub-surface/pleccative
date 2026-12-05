@@ -14,12 +14,13 @@ A tripod point is a colour vector with at most one nonzero entry.
 
 ## Building
 
-There is no Lake project yet (open problem 8 in `community/OPEN-PROBLEMS.md`). For now, from any Lake project with
-Mathlib (in WSL):
+There is no Lake project yet (an open problem in `community/OPEN-PROBLEMS.md`). For now, from any Lake project with
+Mathlib (on Windows, inside WSL):
 
 ```sh
-lake env lean "/mnt/c/Users/Leon/Desktop/Psychograph/pleccative/lean/Plane.lean"   # about 3 minutes
+lake env lean "/path/to/pleccative/lean/Plane.lean"   # about 3 minutes
 ```
 
-Do the same for `Arms.lean` and `Exponent.lean`. The book cites Lean names with `\lean{...}`; check them with
-`python code/lean_refs.py`.
+Do the same for `Arms.lean` and `Exponent.lean`. The book cites Lean names with `\lean{...}`; check them (and the names cited everywhere else) with
+`python tools/check.py --only lean`, or compile everything with `python tools/build.py lean`
+(set `PLEC_LEAN_PROJECT` to your Lake project inside WSL).

@@ -12,7 +12,7 @@ const pub = join(site, 'public');
 const film = join(site, '..', 'hackenbush', 'film');
 mkdirSync(join(pub, 'figs', 'v4'), { recursive: true });
 
-const pdfs = ['pleccative.pdf', 'foundations.pdf', 'primer.pdf', 'cheatsheet-arms.pdf', 'cheatsheet-plane.pdf',
+const pdfs = ['pleccative.pdf', 'primer.pdf', 'cheatsheet-arms.pdf', 'cheatsheet-plane.pdf',
   'primes-poster.pdf', 'mandelbrot.pdf', 'exponents.pdf'];
 const figs = ['mandel-classic.png', 'mandel-mirror.png', 'mandel-quartic.png', 'mandel-snap.png',
   'zoom-quartic.mp4', 'zoom-poster.jpg', 'og.png',

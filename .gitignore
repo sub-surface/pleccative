@@ -19,7 +19,6 @@ hackenbush/film/media/
 
 # copies made by site/scripts/sync.mjs at build time (the sources live in paper/ and hackenbush/film/)
 /site/public/pleccative.pdf
-/site/public/foundations.pdf
 /site/public/primer.pdf
 /site/public/cheatsheet-arms.pdf
 /site/public/cheatsheet-plane.pdf
@@ -46,3 +45,4 @@ hackenbush/film/media/
 /site/public/figs/fig_plate.png
 /site/public/figs/hackenbush-film.mp4
 /site/public/figs/hackenbush-replay.mp4
+paper/*.toc

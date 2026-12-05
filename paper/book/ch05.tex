@@ -51,6 +51,25 @@ so ``one minus minus one'' comes out as $0$.\Lean{Arms.leppy\_fails} Every rule 
 
 In fact no rule at all can work. Suppose some subtraction $s$ always gave back $x$ from $x\tug y$ and $y$. Then $\Pp1\tug\Pc1=0$ and $\Am1\tug\Pc1=0$ would force $\Pp1=s(0,\Pc1)=\Am1$. The tug of war forgets which ray lost, and no rule can remember it for you.\Lean{Arms.no\_undo}
 
+\section{Zero, and choosing an opposite}
+
+The server's voice chats took the basic words of algebra and asked what survives on the Arms.\sidenote{The write-up, with every claim checked, is \texttt{community/identities.typ}.}
+
+\emph{Zero.} An \emph{identity} for an operation is a number $e$ that changes nothing: $x\tug e=e\tug x=x$ for every $x$. There is at most one, by a one-line argument that never moves a bracket: if $e$ and $e'$ both work, then $e=e\tug e'=e'$. On the Arms it is $0$.\Lean{Arms.oplus\_zero} More is true: if $x\tug e=x$ for even \emph{one} number $x$, then $e=0$, because the only way to leave $x$ unchanged is to add nothing to its ray and pull with nothing from the others \led{identities}.
+
+\emph{Opposites.} The argument that opposites are unique, $y=y\tug(x\tug z)=(y\tug x)\tug z=z$, has to move a bracket. That is exactly the step the Arms forbid, and it is why $\Pp1$ can have two.
+
+\emph{Choosing one.} We can still pick an opposite for every number, for example $n(x)=\Am1\times x$, which always cancels $x$. But then $n(n(x))=\Pc1\times x$ is the \emph{other} opposite, not $x$. No choice does better:
+
+\begin{theorem}[Negation never undoes itself]
+There is no rule $n$ with $x\tug n(x)=0$ and $n(n(x))=x$ for every $x$ on the Arms.\Lean{Arms.no\_involutive\_negation}
+\end{theorem}
+\begin{proof}[Why]
+Each of $\Pp1$, $\Pc1$, $\Am1$ would be sent to one of the other two, and the rule would pair them off. Three things cannot be paired.
+\end{proof}
+
+\emph{What survives.} Any two Arms numbers share a line, and on a line $\tug$ is ordinary addition. So every law in two letters that holds for ordinary $+$ holds for $\tug$ as well: $x\tug(x\tug x)=(x\tug x)\tug x$, $(x\tug x)\tug y=x\tug(x\tug y)$, and so on.\Lean{Arms.line\_add} The first failures need three letters and all three rays. Finally, the rules that respect $\tug$, with $f(x\tug y)=f(x)\tug f(y)$, are only $0$, multiplying by a fixed number, and multiplying after the mirror; respecting $\times$ as well leaves just the identity and the mirror, the same symmetries the Plane has \led{identities}.
+
 \section{Which is bigger?}
 
 The server asked whether $\Pc1$ is bigger or smaller than $\Am1$. No order that respects the tug of war can say. If $\Pc1<\Am1$, pulling both sides with $\Pp1$ would give $\Pc1\tug\Pp1<\Am1\tug\Pp1$, that is $0<0$. The same goes for $\Am1<\Pc1$.\Lean{Arms.no\_ordered\_tug} On ordinary numbers, ``bigger'' is what survives adding the same thing to both sides; on the Arms nothing survives. The sizes can be compared, of course, but size forgets the sign.

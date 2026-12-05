@@ -183,4 +183,4 @@ So *the Arms and the Plane have the same symmetries*: leave everything alone, or
 + *Anticombination as an operation on sets.* Extending $ra$ to sets, $A ra B = {a ra b}$, makes $anti$ an honest operation. What laws does it satisfy? This is where the Arms meet hyperfields.
 
 #v(6pt)
-#text(size: 9pt)[Checks: `python code/identities_check.py` (I1–I14). Credits: Leon and the voice chat for the questions; Olivia Maxwell (Table 4.2, flat sums), kurbusmax (operations write-up), Leppy (the negation rule). Released under CC BY 4.0.]
+#text(size: 9pt)[Checks: `python code/identities_check.py` (I1–I16). Credits: Leon and the voice chat for the questions; Olivia Maxwell (Table 4.2, flat sums), kurbusmax (operations write-up), Leppy (the negation rule). Released under CC BY 4.0.]

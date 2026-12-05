@@ -257,4 +257,30 @@ def _():
     return snap((5, 3, 0)) == snap((2, 0, 0)) == (0, 2), "<5,3,0> and <2,0,0> both snap to +2"
 
 
+@claim("I15", "one x is enough: x (+) e = x for a single x forces e = 0; 0 is the only x with x (+) x = x")
+def _():
+    one = all(e == Z for x in ARMS for e in ARMS if oc(x, e) == x)
+    idem = [x for x in ARMS if oc(x, x) == x]
+    return one and idem == [Z], "x (+) e = x only for e = 0; idempotents: 0 only"
+
+
+@claim("I16", "flat sums: a balanced triple [+a, |a, -a] is neutral, a cancelling pair is not: [-5, +1, |1] = -4")
+def _():
+    import random
+    rng = random.Random(7)
+
+    def flat(xs):
+        t = [0, 0, 0]
+        for x in xs:
+            if x != Z:
+                t[x[0]] += x[1]
+        m = sorted(t)[1]
+        k = max(range(3), key=lambda i: t[i])
+        return num(k, t[k] - m)
+    ok = all(flat(xs + [num(0, a), num(1, a), num(2, a)]) == flat(xs)
+             for xs, a in ((rng.choices(ARMS, k=rng.randint(1, 5)), rng.randint(1, 6)) for _ in range(2000)))
+    pair = flat([num(2, 5), num(0, 1), num(1, 1)])
+    return ok and pair == num(2, 4), f"balanced triples neutral in 2000 random flat sums; [-5, +1, |1] = {show(pair)}"
+
+
 print(f"\n{sum(results)}/{len(results)} claims pass")

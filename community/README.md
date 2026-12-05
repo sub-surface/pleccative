@@ -9,7 +9,7 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 
 - [`identities.typ`](identities.typ): identities, inverses, anticombination, negation, injectivity and the maps
   that respect the operations, on the Arms and in the Plane. From the voice chats; checks in
-  `code/identities_check.py` (I1–I14).
+  `code/identities_check.py` (I1–I16).
 
 ## Index
 

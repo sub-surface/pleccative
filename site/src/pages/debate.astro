@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import debate from '../data/debate.json'; // data/debate.toml (also the Reddit post in community/posts/)
+const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
+---
+<Base title="Planar vs Axial" description="Two ways to add with a third sign: the Arms (axial) and the Plane (planar), side by side. What each keeps, what each gives up, and how they are one thing seen twice."
+  eyebrow="The debate" heading="Planar vs Axial"
+  aside="Everyone agrees how to multiply with three signs. The argument is about adding. Here are the two answers, side by side.">
+
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow"><span class="n g">A</span>Axial: the Arms</span>
+      <p>Numbers stay on the three rays. Different signs pull like a tug of war and the bigger wins by the difference:{' '}
+      <span class="r">+5</span> ◎ <span class="g">|7</span> = <span class="g">|2</span>. It is the number line, run on three rays.</p>
+      <p class="hint"><a href={play('arms', '+5 ◎ |7')}>Try it →</a></p></div>
+    <div class="card"><span class="eyebrow"><span class="n b">P</span>Planar: the Plane</span>
+      <p>Numbers add like arrows, so <span class="r">+5</span> + <span class="g">|7</span> lands between the rays. Only all three signs
+      together cancel: <span class="r">+1</span> + <span class="g">|1</span> + <span class="b">|²1</span> = 0. These are the Eisenstein integers.</p>
+      <p class="hint"><a href={play('plane', '+5 + |7')}>Try it →</a></p></div>
+  </div>
+
+  <h2>What they share</h2>
+  <div class="col">
+    <p>The same drawing (three rays out of 0) and the same multiplication: sizes multiply and signs <em>turn</em>, a third of a turn for each |.
+    So <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span> on the Arms, just as <span class="b">|²1</span> × <span class="b">|²1</span> = <span class="g">|1</span>{' '}
+    in the Plane. On the rays the two multiplications are the same.</p>
+  </div>
+
+  <h2>The main differences</h2>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl vs">
+      <thead><tr><th></th><th>Axial (the Arms)</th><th>Planar (the Plane)</th><th>Lean</th></tr></thead>
+      <tbody>{debate.diff.map((r) => <tr><td><b>{r.topic}</b></td><td>{r.axial}</td><td>{r.planar}</td><td><code>{r.lean.join(', ')}</code></td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>The trade-off</h2>
+  <div class="col">
+    <p>{debate.tradeoff.text}<span class="note"><code>{debate.tradeoff.lean.join(', ')}</code> in <code>Arms.lean</code>.</span></p>
+  </div>
+
+  <h2>One thing, seen twice</h2>
+  <div class="col">
+    <p>{debate.bridge.text}</p>
+    <p>So the question is what you want a number to be: <b>a sign and a size</b>, like the drawing, living with two opposites and brackets
+    that matter; or <b>a point you can compute with</b>, where everything works as in ordinary arithmetic and the rays are three special directions.</p>
+  </div>
+
+  <h2>Read more</h2>
+  <div class="grid g3">
+    <a class="card" href="/arms"><span class="eyebrow">Arms &amp; Plane</span><p>How each system works, with the full scorecard.</p></a>
+    <a class="card" href="/pleccative.pdf"><span class="eyebrow">The book</span><p>Part II is the Arms, Part III the Plane; Chapter 3 is where they split.</p></a>
+    <a class="card" href="/play"><span class="eyebrow">Playground</span><p>A calculator for both systems.</p></a>
+  </div>
+
+<style>
+  .vs td { text-align: left; vertical-align: top; } .vs th { text-align: left; }
+  .vs code { font-size: 0.72rem; color: var(--soft); }
+</style>
+</Base>

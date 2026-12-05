@@ -13,10 +13,10 @@ import os, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PY = sys.executable
-DOCS = ["pleccative", "primer", "cheatsheet-arms", "cheatsheet-plane", "exponents", "foundations", "mandelbrot",
+DOCS = ["pleccative", "primer", "cheatsheet-arms", "cheatsheet-plane", "exponents", "mandelbrot",
         "primes-poster"]
 LEAN = ["Plane.lean", "Arms.lean", "Exponent.lean"]
-LEAN_PROJECT = "~/rh/stage/landau"   # a Lake project with Mathlib, inside WSL
+LEAN_PROJECT = os.environ.get("PLEC_LEAN_PROJECT", "~/rh/stage/landau")   # a Lake project with Mathlib (WSL)
 
 
 def sh(cmd, cwd=ROOT):

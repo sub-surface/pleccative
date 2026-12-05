@@ -13,10 +13,10 @@ const {
   full = false,
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-// The menu: Home | Play | Explore | Read, the three bars red, green and blue (+, |, |²).
+// The menu: Home | Play | Explore | Read, the three bars red, green and blue.
 const groups = [
   ['Play', [['/play', 'Playground', 'a calculator on the plane'], ['/hackenbush', 'Hackenbush', 'three players, online']]],
-  ['Explore', [['/arms', 'Arms & Plane', 'two ways to add a third sign'], ['/primes', 'Primes', 'which primes split'], ['/race', 'The race', 'colours of primes to 10⁸'],
+  ['Explore', [['/debate', 'Planar vs Axial', 'the debate, side by side'], ['/arms', 'Arms & Plane', 'how each system works'], ['/primes', 'Primes', 'which primes split'], ['/race', 'The race', 'colours of primes to 10⁸'],
     ['/mandelbrot', 'Mandelbrot', 'z³ + c on the plane'], ['/homes', 'Other homes', 'where else ω lives']]],
   ['Read', [['/library', 'Library', 'book, papers, Lean'], ['/gallery', 'Gallery', 'figures']]],
 ];

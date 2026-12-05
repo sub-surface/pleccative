@@ -1,0 +1,100 @@
+{
+ "diff": [
+  {
+   "topic": "What a number is",
+   "axial": "0, or one sign and one size: +5, |7, −3",
+   "planar": "any point of the triangular grid: a + b·|1 + c·|²1",
+   "lean": []
+  },
+  {
+   "topic": "Different signs meet",
+   "axial": "tug of war: the bigger wins by the difference, +5 ◎ |7 = |2",
+   "planar": "they don't cancel: +5 + |7 is a new point between the rays",
+   "lean": [
+    "tug"
+   ]
+  },
+  {
+   "topic": "What cancels",
+   "axial": "any two equal sizes on different rays: +1 ◎ |1 = 0",
+   "planar": "all three together: +1 + |1 + |²1 = 0",
+   "lean": [
+    "cancel",
+    "Plec.one_add_ω_add_ω_sq"
+   ]
+  },
+  {
+   "topic": "Opposites",
+   "axial": "two each: +1 cancels |1 and −1",
+   "planar": "exactly one: the opposite of +1 is half a turn away, off the rays",
+   "lean": [
+    "two_inverses"
+   ]
+  },
+  {
+   "topic": "Brackets",
+   "axial": "matter when all three rays meet: (+1 ◎ |1) ◎ −1 = −1 but +1 ◎ (|1 ◎ −1) = +1",
+   "planar": "never matter",
+   "lean": [
+    "oplus_not_assoc"
+   ]
+  },
+  {
+   "topic": "Undoing a sum",
+   "axial": "a ◎ x = b has one or two answers",
+   "planar": "exactly one answer: subtract",
+   "lean": [
+    "at_most_two",
+    "no_undo"
+   ]
+  },
+  {
+   "topic": "Multiplying",
+   "axial": "sizes multiply, signs turn by thirds; spreads over ◎",
+   "planar": "the same rule, extended to every point",
+   "lean": [
+    "sign_table_forced",
+    "mul_oplus"
+   ]
+  },
+  {
+   "topic": "Roots",
+   "axial": "one square root always; cube roots only for +",
+   "planar": "two square roots (or none); three cube roots",
+   "lean": [
+    "sqrt_unique",
+    "cube_roots"
+   ]
+  },
+  {
+   "topic": "Powers",
+   "axial": "no exponential turns ◎ into ×",
+   "planar": "the complex exponential",
+   "lean": [
+    "no_exponential"
+   ]
+  },
+  {
+   "topic": "Dimension",
+   "axial": "one: three half-lines glued at 0",
+   "planar": "two: a plane",
+   "lean": []
+  },
+  {
+   "topic": "In algebra's words",
+   "axial": "a commutative, non-associative 'magma' with 0; × is a group",
+   "planar": "a ring, the Eisenstein integers ℤ[ω]",
+   "lean": []
+  }
+ ],
+ "bridge": {
+  "text": "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the Arms are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
+ },
+ "tradeoff": {
+  "text": "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The Arms keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays.",
+  "lean": [
+   "no_assoc_combination",
+   "no_additive_cover"
+  ]
+ }
+}

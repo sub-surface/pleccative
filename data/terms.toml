@@ -60,12 +60,12 @@ except = ["site/src/scripts/*.js", "site/worker/*.js", "site/test/*", "lean/*", 
 pattern = 'add360'
 use = "◎ / the tug of war (Lean name: oplus)"
 allow = ['(?i)earlier', '(?i)lean name', 'add360 \(', '(?i)also called', '(?i)community term', 'axial system']
-except = ["lean/*", "code/*.py", "data/terms.toml", "paper/foundations.tex", "paper/cheatsheet-*.tex", "hackenbush/film/*"]
+except = ["lean/*", "code/*.py", "data/terms.toml", "paper/cheatsheet-*.tex", "hackenbush/film/*"]
 
 [[retired]]
 pattern = '(◎|⊕|\\tug|\\oc)\s*\|²|\|²\S*\s*(◎|⊕)'
 use = "on the Arms the blue ray is −, never |² (|² is Plane-only)"
-except = ["data/terms.toml", "paper/foundations.tex"]
+except = ["data/terms.toml"]
 
 [[retired]]
 pattern = 'paper/v4/|hackenbush3/|NEXT-SESSION|Pleccative numbers/'

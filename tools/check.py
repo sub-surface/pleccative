@@ -126,7 +126,7 @@ def _():
         for i, line in enumerate(open(os.path.join(ROOT, f), encoding="utf8").read().split("\n"), 1):
             for m in tick.finditer(line):
                 n = (m.group(1) or m.group(2)).split(".")[-1].replace("′", "'")
-                if n not in known and n not in not_lean:
+                if n not in known and n not in not_lean and not n.isupper():   # ALL_CAPS = env vars, constants
                     missing.append(f"{f}:{i}: `{n}` is not in lean/")
     with open(os.path.join(ROOT, "data", "scorecard.toml"), "rb") as fh:
         for r in tomllib.load(fh)["row"]:
