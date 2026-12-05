@@ -170,6 +170,11 @@ async function botMatch() {
 }
 
 async function seatsAndSettings() {
+  const casual = client('one', { room: room + 'c', kind: 'game', pid: 'ab'.repeat(16), bots: 'easy', unlisted: '1', settings: JSON.stringify({ size: 3, clock: '10+2', games: 1 }) });
+  await casual.open; await casual.until((x) => x.role !== null);
+  ok(casual.state.rated === false && casual.state.settings.mix === 'tangled', 'a one-game match is casual (unrated), and colours default to tangled');
+  casual.ws.close();
+
   const room3 = room + 's';
   const host = client('host', { room: room3, kind: 'game', settings: JSON.stringify({ size: 4, clock: 'none', games: 1 }) });
   await host.open; await host.until((x) => x.role !== null);

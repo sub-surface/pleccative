@@ -11,8 +11,8 @@ export const SETUP = [
   ]],
   ['mix', 'Colours', 'How often the colour changes as you climb a branch. All three players get the same mix.', [
     ['calm', 'Calm', 'Colours run on for a while: longer runs of your own edges, so it plays more like a counting race.'],
-    ['mixed', 'Mixed', 'About half the joints change colour. The usual game.'],
-    ['tangled', 'Tangled', 'The colour changes at every joint: every edge holds up someone else’s, so most cuts decide another player’s fate.'],
+    ['mixed', 'Mixed', 'About half the joints change colour.'],
+    ['tangled', 'Tangled', 'The colour changes at every joint: every edge holds up someone else’s, so most cuts decide another player’s fate. The default: it leaves the first mover doomed least often.'],
   ]],
   ['neutral', 'Grey', 'Grey edges belong to nobody, so anyone may cut them (Conway’s Hackenbush Hotchpotch). They make positions that are not numbers.', [
     ['0', 'None', 'Only red, green and blue.'],
@@ -29,11 +29,11 @@ export const SETUP = [
     ['5+5', '5+5', 'Quick, with a little room to think.'],
     ['10+2', '10+2', 'Room for a proper think. The default.'],
     ['15+10', '15+10', 'Slow and thoughtful.'],
-    ['none', 'none', 'No clock, and so not rated. Anyone gone for 90 seconds still forfeits.'],
+    ['none', 'none', 'No clock, so casual and unrated. Anyone gone for 90 seconds still forfeits.'],
   ]],
   ['games', 'Match', 'A match plays one position again, rotating the colours. Where you sit matters a lot (second to move does best), so three games is the fair way.', [
-    ['3', '3 games', 'Everyone moves first, second and third once: the fair way.'],
-    ['1', '1 game', 'Quicker, but the seat you are dealt matters.'],
+    ['3', '3 games', 'Everyone moves first, second and third once: the fair way, and the only rated one.'],
+    ['1', '1 game · casual', 'Quicker, and unrated: the seat you are dealt matters too much to count.'],
   ]],
 ];
 

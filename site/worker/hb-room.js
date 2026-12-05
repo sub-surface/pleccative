@@ -32,7 +32,7 @@ const BOT_BUDGET = 300000;
 export const BOT_LEVELS = { easy: 'Bot (easy)', strong: 'Bot (strong)' };
 
 export const CLOCKS = { none: null, '1+2': [60e3, 2e3], '3+2': [180e3, 2e3], '5+5': [300e3, 5e3], '10+2': [600e3, 2e3], '15+10': [900e3, 10e3] };
-export const DEFAULTS = { size: 5, clock: '10+2', games: 3, shape: 'bush', mix: 'mixed', neutral: 0, until: 'last' };
+export const DEFAULTS = { size: 5, clock: '10+2', games: 3, shape: 'bush', mix: 'tangled', neutral: 0, until: 'last' };
 
 const cleanName = (v) => (v || '').toString().replace(/[^\w \-]/g, '').trim().slice(0, 20) || 'guest';
 const cleanToken = (v) => (v || '').toString().replace(/[^a-z0-9]/gi, '').slice(0, 32);
@@ -462,11 +462,12 @@ export class HackenRoom extends DurableObject {
   }
 
   /**
-   * Rated: a generated (fair) position, a clock, at least one person, and every person with a player id of
+   * Rated: a generated (fair) position, a clock, a three-game match, at least one person, and every person with a player id of
    * their own (two seats with the same id would be someone playing themselves).
    */
   ratable() {
-    if (this.settings.code || !CLOCKS[this.settings.clock]) return false;
+    // a one-game match is casual: the seat you are dealt matters too much for it to count (research/SURREALS.md)
+    if (this.settings.code || !CLOCKS[this.settings.clock] || this.settings.games !== 3) return false;
     const people = this.seats.filter((x) => x && !x.bot);
     const ids = people.map((x) => x.uid);
     // Farming with several tabs and keys is not blocked here: rated games are logged with a hash of each player's

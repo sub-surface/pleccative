@@ -99,10 +99,11 @@ const isHost = () => mySeat() >= 0 && mySeat() === S.state?.host;
 
 // ------------------------------------------------------------------ setup (lobby) preferences
 const PREF_KEYS = ['size', 'shape', 'mix', 'neutral', 'until', 'clock', 'games', 'bot'];
-const P = Object.assign({ size: 5, shape: 'bush', mix: 'mixed', neutral: 0, until: 'last', clock: '10+2', games: 3, bot: 'strong' },
+const P = Object.assign({ size: 5, shape: 'bush', mix: 'tangled', neutral: 0, until: 'last', clock: '10+2', games: 3, bot: 'strong' },
   (() => { try { return JSON.parse(store.get('hb-setup') || '{}'); } catch { return {}; } })());
 const savePrefs = () => store.set('hb-setup', JSON.stringify(Object.fromEntries(PREF_KEYS.map((k) => [k, P[k]]))));
 const num = (k, v) => (['size', 'neutral', 'games'].includes(k) ? Number(v) : v);
+if (!store.get('hb-setup-v2')) { P.mix = 'tangled'; store.set('hb-setup-v2', '1'); }   // the default changed to tangled
 Object.assign(P, H.shapeOpts(P), { neutral: P.neutral });   // saved settings from before 'tangle' became a colour mix
 const gameSettings = () => ({ size: P.size, shape: P.shape, mix: P.mix, neutral: P.neutral, until: P.until, clock: P.clock, games: P.games });
 
@@ -295,9 +296,9 @@ async function refreshLobby() {
       const seats = el('span', { class: 'seats', title: `${r.seated} of 3 seats taken` });
       for (let i = 0; i < 3; i++) seats.append(el('i', { class: i < r.seated - (r.bots || 0) ? 'on' : i < r.seated ? 'bot' : '' }));
       card.append(seats);
-      const bits = [r.custom ? 'custom position' : `${r.size * 3} edges${r.shape && r.shape !== 'bush' ? ` · ${r.shape}` : ''}${r.mix && r.mix !== 'mixed' ? ` · ${r.mix}` : ''}`,
+      const bits = [r.custom ? 'custom position' : `${r.size * 3} edges${r.shape && r.shape !== 'bush' ? ` · ${r.shape}` : ''}${r.mix && r.mix !== 'tangled' ? ` · ${r.mix} colours` : ''}`,
         r.neutral ? `${r.neutral * 3} grey` : null, r.until === 'first' ? 'first out loses' : null,
-        r.clock === 'none' ? 'no clock' : r.clock, r.games === 3 ? '3 games' : '1 game'].filter(Boolean);
+        r.clock === 'none' ? 'no clock' : r.clock, r.games === 3 ? '3 games' : '1 game, casual'].filter(Boolean);
       card.append(el('small', { class: 'note' }, bits.join(' · ')));
     } else card.append(el('small', { class: 'note' }, `${r.present} here`));
     const go = () => { store.set('hb-name', myName()); location.hash = `r=${r.room}`; };
@@ -615,7 +616,7 @@ function renderPlayers() {
   }
   const head = s.match ? `Game ${Math.min(s.match.gameNo + 1, s.match.total)} of ${s.match.total}` : 'Players';
   const eb = el('span', { class: 'eyebrow' }, head);
-  eb.append(el('span', { class: 'hb-ratedchip', title: s.rated ? 'this match changes ratings' : 'unrated: a custom position, or no clock' }, s.rated ? 'rated' : 'unrated'));
+  eb.append(el('span', { class: 'hb-ratedchip', title: s.rated ? 'this match changes ratings' : 'unrated: a casual game (one game, no clock, or a custom position)' }, s.rated ? 'rated' : 'casual'));
   box.append(eb);
   const order = [0, 1, 2];
   if (s.match) order.sort((a, b) => 'RGB'.indexOf(s.seats[a]?.colour) - 'RGB'.indexOf(s.seats[b]?.colour));
@@ -1418,7 +1419,7 @@ async function refreshRatings() {
     me.append('You: ', el('b', {}, String(d.me.rating)), ` · ${d.me.games} rated game${d.me.games === 1 ? '' : 's'}`);
     if (d.me.rank) me.append(` · #${d.me.rank}`);
     if (d.me.games < 12) me.append(el('span', { class: 'soft' }, ' (provisional)'));
-  } else me.append(el('span', { class: 'note' }, 'You are not rated yet: play a game with a clock and you will start from 1200.'));
+  } else me.append(el('span', { class: 'note' }, 'You are not rated yet: play a three-game match with a clock and you will start from 1200.'));
   const ol = $('hb-top');
   ol.replaceChildren();
   if (!d.players?.length) { ol.append(el('li', { class: 'note' }, 'Nobody is rated yet. Be the first.')); return; }

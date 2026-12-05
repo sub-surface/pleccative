@@ -36,7 +36,7 @@ export const SHAPES = {
 export const MIXES = { calm: 0.7, mixed: 0.4, tangled: 0 };
 /** Old settings named a third shape, 'tangle': it is bushes with tangled colours. */
 export const shapeOpts = ({ shape, mix, neutral } = {}) =>
-  shape === 'tangle' ? { shape: 'bush', mix: 'tangled', neutral } : { shape: SHAPES[shape] ? shape : 'bush', mix: MIXES[mix] !== undefined ? mix : 'mixed', neutral };
+  shape === 'tangle' ? { shape: 'bush', mix: 'tangled', neutral } : { shape: SHAPES[shape] ? shape : 'bush', mix: MIXES[mix] !== undefined ? mix : 'tangled', neutral };
 
 const ORDER = 'RGB';
 const nextColour = (c) => ORDER[(ORDER.indexOf(c) + 1) % 3];
