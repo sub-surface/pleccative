@@ -5,6 +5,12 @@ The PDFs themselves are not stored here until their authors say they're happy fo
 
 To add yours, open a pull request or an issue with a row below, a short summary and a link to where the doc lives.
 
+## Working documents
+
+- [`identities.typ`](identities.typ): identities, inverses, anticombination, negation, injectivity and the maps
+  that respect the operations, on the Arms and in the Plane. From the voice chats; checks in
+  `code/identities_check.py` (I1–I14).
+
 ## Index
 
 | Doc | Author(s) | System | Highlights |

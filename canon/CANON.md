@@ -108,6 +108,14 @@ an exponential (◎ → ×)              ✗   no_exponential
 There are one or two answers, never more (`at_most_two`). Leppy's rule `x ◎ (−1 × y)` picks one by handedness, but
 it fails to undo ◎ in 147 of 484 pairs (`leppy_fails`).
 
+**Inverses, negation and maps** (details and proofs: `community/identities.typ`).
+- Anticombination b ⊖ a = {x : a ◎ x = b} has one or two elements; it is not a function (`no_undo`).
+- You can pick a negation, n(x) = (−1) × x, but n(n(x)) = (|1) × x: no choice of negation undoes itself.
+- Every two-variable law of ordinary addition holds for ◎ (two numbers share a line); three variables is where
+  laws fail.
+- The maps respecting ◎ are 0, x ↦ c × x and x ↦ c × mirror(x). Respecting × as well leaves the identity and
+  mirror, which are also the Plane's only ring symmetries.
+
 **Powers and roots.** Raise the size; multiply the turn by n.
 - `(|2)² = −4`, `(|2)³ = +8`.
 - Square roots are unique: `√−4 = |2`, `√+4 = +2` only (`sqrt_unique`).

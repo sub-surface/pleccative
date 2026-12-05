@@ -19,6 +19,7 @@ relative to each script.
 | `v4_check.py` | New claims in the v4 book (V1–V12). |
 | `exponents_check.py` | Every number in `paper/exponents.tex` (E1–E22). |
 | `foundations_check.py`, `axioms_check.py` | The foundations note; which field laws hold in each system. |
+| `identities_check.py` | `community/identities.typ` (I1–I14): inverses, anticombination, negation, laws, maps. |
 | `lean_refs.py` | Every `\lean{...}` citation in `paper/book/` names something that exists in `lean/`. |
 
 ## Figures and generated inputs
