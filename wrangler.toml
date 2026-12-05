@@ -1,0 +1,32 @@
+name = "pleccative"
+main = "site/worker/index.js"
+compatibility_date = "2025-06-01"
+
+[build]
+command = "npm --prefix site ci && npm --prefix site run build"
+
+[observability.logs]
+enabled = true
+
+[assets]
+directory = "./site/dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = true
+
+[[routes]]
+pattern = "pleccative.subsurfaces.net"
+custom_domain = true
+
+# Three-player Hackenbush rooms (site/worker/hb-room.js)
+[[durable_objects.bindings]]
+name = "HB_ROOM"
+class_name = "HackenRoom"
+
+[[durable_objects.bindings]]
+name = "HB_LOBBY"
+class_name = "HackenLobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["HackenRoom", "HackenLobby"]

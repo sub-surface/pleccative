@@ -1,0 +1,325 @@
+% Pleccative numbers: START HERE (two pages). Build: latexmk -pdf primer.tex
+% Page 1: the Arms from zero (combine, undo, multiply, common slips). Page 2: primes in the Arms and in the Plane.
+% Claims checked by code/arms_check.py; prime points from code/primer_figs.py.
+\documentclass[9pt]{extarticle}
+\input{cs-style}
+\input{primer-pts}
+\usepackage{tabularx}
+% ---- the site's look (pleccative.subsurfaces.net): white paper, neutral greys, pure RGB rays, hairlines, no boxes
+\definecolor{cred}{HTML}{E5262D}\definecolor{cgrn}{HTML}{12A150}\definecolor{cblu}{HTML}{1F5FFF}
+\definecolor{gold}{HTML}{C79300}\definecolor{ink}{HTML}{111113}\definecolor{soft}{HTML}{5F5F66}\definecolor{hair}{HTML}{D4D4D8}
+\color{ink}
+\renewtcolorbox{card}[4][]{enhanced, frame hidden, colback=white, boxrule=0pt, sharp corners,
+  nobeforeafter, box align=top, left=0pt, right=0pt, top=5pt, bottom=2pt, width=#2,
+  borderline north={0.5pt}{0pt}{hair},
+  fontupper=\fontsize{7.8}{9.7}\selectfont\raggedright, #1,
+  before upper={{\fontsize{6.4}{8}\selectfont{\bfseries #3}\color{soft}\caps{#4}}\par\vspace{3.5pt}}}
+\newcommand{\logo}[1][0.16]{\tikz[baseline=-0.5ex, scale=#1, line cap=round]{%
+  \draw[cred, line width=1.1pt] (0,0) -- (30:1); \draw[cgrn, line width=1.1pt] (0,0) -- (270:1);
+  \draw[cblu, line width=1.1pt] (0,0) -- (150:1); \fill[ink] (0,0) circle (0.2);}}
+\newcommand{\sheettop}[3]{%
+  \noindent{\fontsize{7}{8}\selectfont\logo\enspace\itshape Pleccative numbers\hfill\upshape\color{soft}\caps{#1}}\par\vspace{7pt}
+  \noindent\begin{minipage}[b]{0.52\linewidth}{\fontsize{30}{32}\selectfont\itshape #2}\end{minipage}\hfill
+  \begin{minipage}[b]{0.46\linewidth}\raggedleft\color{soft}\small #3\end{minipage}
+  \par\vspace{5pt}{\color{hair}\rule{\linewidth}{0.5pt}}\par\vspace{7pt}}
+\newcommand{\gl}[2]{\textbf{#1}\enspace #2\par\vspace{0.6pt}}
+% a little Lean tag, like the site's code chips
+\newcommand{\lt}[1]{{\fontsize{5.6}{6.5}\selectfont\color{soft}\texttt{#1}}}
+\newcommand{\M}[1]{\ensuremath{\textcolor{cblu}{-#1}}}
+\newcommand{\Ar}[3]{% three arms of length #1, width #2, opacity #3
+  \draw[cred, line width=#2, opacity=#3] (0,0) -- (30:#1);
+  \draw[cgrn, line width=#2, opacity=#3] (0,0) -- (-90:#1);
+  \draw[cblu, line width=#2, opacity=#3] (0,0) -- (150:#1);}
+\newcommand{\slip}[2]{\par\noindent\hangindent=10pt\hangafter=1\makebox[10pt][l]{\no}#1\par
+  \noindent\hangindent=10pt\hangafter=1\makebox[10pt][l]{\yes}#2\par\vspace{4pt}}
+\newcommand{\step}[1]{\par\vspace{2pt}{\color{black!60}#1}\par}
+\newcommand{\plecmascot}[1][1]{\tikz[baseline=-0.6ex, scale=#1, line cap=round]{%
+  \draw[cred, line width=1.6pt] (0,0) -- (30:1.25); \draw[cgrn, line width=1.6pt] (0,0) -- (270:1.25);
+  \draw[cblu, line width=1.6pt] (0,0) -- (150:1.25);
+  \fill[cred] (30:1.25) circle (0.09); \fill[cgrn] (270:1.25) circle (0.09); \fill[cblu] (150:1.25) circle (0.09);
+  \fill[ink] (0,0.05) circle (0.55); \fill[white] (-0.2,0.18) circle (0.17); \fill[white] (0.2,0.18) circle (0.17);
+  \fill[ink] (-0.17,0.16) circle (0.08); \fill[ink] (0.23,0.16) circle (0.08);
+  \draw[white, line width=0.5pt] (-0.15,-0.17) arc (200:340:0.16);}}
+\begin{document}
+% ===================================================================================== PAGE 1
+\sheettop{start here \textperiodcentered\ 1 of 2}{Start here}
+  {The basic operations, slowly.\\ Everything on this page is the community's Arms system.}
+
+\noindent\begin{card}[equal height group=r1]{0.315\linewidth}{\color{cred}1\enspace}{What a number is}
+\centering\begin{tikzpicture}[scale=0.24]
+  \Ar{5.2}{1.1pt}{1}
+  \foreach \t in {30,-90,150}{\foreach \k in {1,...,5}{\draw[black!45, line width=0.4pt] (\t:\k) ++(\t+90:0.17) -- ++(\t-90:0.34);}}
+  \node[dot, fill=cred] at (30:5) {}; \node[lab, anchor=south east] at (30:5) {$\Pp5$};
+  \node[dot, fill=cgrn] at (-90:3) {}; \node[lab, anchor=west] at (-90:3) {$\Pc3$};
+  \node[dot, fill=cblu] at (150:2) {}; \node[lab, anchor=south] at (150:2) {$\M2$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}\par\raggedright\vspace{4pt}
+Three rays leave $0$. A number is $0$, or a \emph{size} on one ray: $\Pp5$, $\Pc3$, $\M2$.
+The ray is its \emph{sign}. Every number has exactly one sign, so $-\Pc5$ means nothing, just as $-{+}5$ means nothing.
+\end{card}\hfill
+\begin{card}[equal height group=r1]{0.315\linewidth}{\color{cgrn}2\enspace}{Combining: a tug of war}
+We write $x\oc y$ (``$x$ with $y$''). The community writes $+$.
+\step{Same ray: the sizes add.}
+$\Pc2\oc\Pc3=\Pc5$,\quad $\M4\oc\M1=\M5$.
+\step{Different rays: they pull against each other. The bigger size wins by the difference.}
+$\Pp5\oc\Pc7=\Pc2$,\quad $\Pp5\oc\M3=\Pp2$.
+\step{Equal sizes on different rays cancel.}
+$\Pp4\oc\M4=0$,\quad $\Pc4\oc\Pp4=0$.
+\step{On just $+$ and $-$ this is ordinary adding.}
+\end{card}\hfill
+\begin{card}[equal height group=r1]{0.315\linewidth}{\color{cblu}3\enspace}{Undoing: subtraction}
+$x-y$ asks: \emph{what do I combine with $y$ to get $x$?}\\[3pt]
+$\Pc5-\Pc2=\Pc3$, since $\Pc2\oc\Pc3=\Pc5$. One answer.\\[3pt]
+$\Pc1-\Pc2$: we need something that pulls $\Pc2$ down to $\Pc1$. Both $\Pp1$ and $\M1$ do it. \emph{Two} answers.\\[3pt]
+That is normal here: every number has \emph{two} opposites ($\Pp4$ is cancelled by $\Pc4$ and by $\M4$), so undoing can have two answers. Never none, never more than two.
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=r2]{0.315\linewidth}{\color{cred}4\enspace}{Three or more numbers}
+With all three signs present, the order of pairing changes the answer:\\[2pt]
+$(\Pc5\oc4)\oc\M4=\Pc1\oc\M4=\M3$\\
+$\Pc5\oc(4\oc\M4)=\Pc5\oc0=\Pc5$\\
+$(\Pc5\oc\M4)\oc4=\Pc1\oc4=+3$\\[3pt]
+\emph{Fair rule}: total each sign ($\Pc5$, $+4$, $\M4$), take the smallest total ($4$) off all three, then tug: $\Pc1$.
+No two-at-a-time rule can avoid this (proved in Lean).
+\end{card}\hfill
+\begin{card}[equal height group=r2]{0.315\linewidth}{\color{cgrn}5\enspace}{Multiplying: stretch and turn}
+\centering\begin{tikzpicture}[scale=0.22]
+  \Ar{4.6}{1.0pt}{1}
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt] (30:3.3) arc (30:-90:3.3);
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt] (-90:2.2) arc (-90:-210:2.2);
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt] (150:1.3) arc (150:30:1.3);
+  \node[lab, gold!80!black] at (-30:4.3) {$\times\vb$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}\par\raggedright\vspace{3pt}
+Sizes multiply. Signs \emph{turn}: $+$ is no turn, $\vb$ is a third of a turn, $-$ two thirds; turns add.\\[3pt]
+$\Pc2\times\Pc3=\M6$,\quad $\Pc2\times\M3=+6$,\\ $\M2\times\M3=\Pc6$.\\[3pt]
+Order and brackets never matter for $\times$, and it spreads over the tug of war: $\Pc2\times(\Pp5\oc\M3)=\Pc{10}\oc\Pp6=\Pc4$.
+\end{card}\hfill
+\begin{card}[equal height group=r2]{0.315\linewidth}{\color{cblu}6\enspace}{The sign table}
+\centering\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{c|ccc}
+$\times$ & \Pp{} & \Pc{} & \M{}\\\hline
+\Pp{} & \Pp{} & \Pc{} & \M{}\\
+\Pc{} & \Pc{} & \M{} & \Pp{}\\
+\M{} & \M{} & \Pp{} & \Pc{}
+\end{tabular}\par\raggedright\vspace{4pt}
+This is the table the server settled on, and it is the \emph{only} one that works: three signs with $+$ as ``times one'', each one undoable,
+must turn by thirds. The price: $-\times-=\vb$, not $+$.\\[3pt]
+{\color{soft}Undo $\times$ by turning back: $\Pc2\times\M{\tfrac12}=+1$.}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cred}\ding{55}\enspace}{Common slips}
+\begin{minipage}[t]{0.32\linewidth}
+\slip{$\Pc5\oc\Pp3=\Pc8$}{$\Pc5\oc\Pp3=\Pc2$: different signs pull apart.}
+\slip{$\M1\times\M1=+1$}{$\M1\times\M1=\Pc1$: two thirds plus two thirds of a turn is one third.}
+\slip{$\Pc8$ has a cube root}{Cubing triples a turn, so every cube lies on the $+$ ray.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\slip{$\Pc1-\Pc2=+1$, end of story}{$\Pc1-\Pc2$ is $+1$ \emph{or} $\M1$; a rule that picks one is a choice, not a fact.}
+\slip{$-(\Pc5)$, ``minus bar five''}{Not a number: one sign each. ``An opposite of $\Pc5$'' is $\Pp5$ or $\M5$.}
+\slip{$\sqrt{\Pp1}$ is $\pm1$}{Only $\Pp1$: nothing else squares to $+1$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\slip{$x\oc y\oc z$ without brackets}{Brackets (or the fair rule) whenever all three signs appear.}
+\slip{$\M{}$ is the usual minus}{Only when combining with $+$. When multiplying it is two thirds of a turn.}
+\slip{$x-y$, so $(x-y)\oc y=x$, so done}{True, but the tug forgets: $\Pp1\oc\Pc1=\M1\oc\Pc1$.}
+\end{minipage}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{gold}\ding{72}\enspace}{Where the Plane comes in}
+\begin{minipage}[c]{0.26\linewidth}\centering
+\begin{tikzpicture}[scale=0.24]
+  \begin{scope}\clip (-5,-4.6) rectangle (5,4.2);
+    \foreach \k in {-7,...,7}{\draw[black!9, line width=0.3pt] (0.866025*\k,-9) -- (0.866025*\k,9);}
+    \foreach \k in {-12,...,12}{\draw[black!9, line width=0.3pt] ($(0,\k)+(-9,-5.196)$) -- ($(0,\k)+(9,5.196)$);
+                               \draw[black!9, line width=0.3pt] ($(0,\k)+(9,-5.196)$) -- ($(0,\k)+(-9,5.196)$);}
+  \end{scope}
+  \Ar{4.6}{1.0pt}{1}
+  % +5 and |3 : plane sum, snap
+  \coordinate (s) at ($5*(0.866025,0.5)+3*(0,-1)$);
+  \draw[gold, line width=0.6pt, dash pattern=on 1.5pt off 1.2pt] (30:5) -- (s) -- (-90:3);
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt, shorten >=2pt] (s) -- (30:2);
+  \node[circle, draw=gold, fill=white, line width=0.8pt, inner sep=1.2pt] at (s) {};
+  \node[dot, fill=cred] at (30:2) {};
+  \node[dot, fill=cred] at (30:5) {}; \node[dot, fill=cgrn] at (-90:3) {};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.72\linewidth}
+Add the two arrows as in a parallelogram: $\Pp5$ and $\Pc3$ land \emph{between} the rays (the open dot). The Arms then slide that
+point back onto a ray, parallel to the ray not involved: $\Pp2$. That slide is \emph{snap}, and it is the whole tug of war.\\[4pt]
+The \emph{Plane} keeps the in-between points instead of snapping them. Then combining never depends on brackets, undoing
+has exactly one answer, and there is a real $-1$ (half a turn, pointing between two rays). The price is that most numbers no longer sit on a ray.
+The book \emph{On Pleccative Numbers} tells both stories in full.
+\end{minipage}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cgrn}\ding{51}\enspace}{Try it}
+\begin{minipage}[t]{0.24\linewidth}
+a.\enspace $\Pp3\oc\Pc8$\\[2pt] b.\enspace $\M6\oc\M2$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+c.\enspace $\Pc4-\Pc1$\\[2pt] d.\enspace $\Pp2-\Pc5$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+e.\enspace $\Pc3\times\Pc3$\\[2pt] f.\enspace $\M2\times\Pc4$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+g.\enspace fair total of\\ \phantom{g.\enspace}$\Pp3$, $\Pc5$, $\M2$
+\end{minipage}\par\vspace{5pt}
+{\color{black!50}\footnotesize Answers: a.~$\Pc5$\quad b.~$\M8$\quad c.~$\Pc3$ (only one)\quad d.~$\Pp7$ (only one: $\Pc5\oc\Pp7=\Pp2$)\quad e.~$\M9$\quad f.~$\Pp8$\quad g.~totals $3,5,2$, take off $2$: $\Pp1$ and $\Pc3$ tug to $\Pc2$.\par}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=r4]{0.40\linewidth}{\color{cblu}\ding{110}\enspace}{Words to know}
+\gl{size}{how far from $0$.}\gl{sign}{which ray: $+$, $\vb$ or $-$.}\gl{tug $\oc$}{the Arms' way to add.}
+\gl{opposite}{what cancels a number. Two each!}\gl{turn}{what a sign does when you multiply.}
+\gl{fair total}{total each colour, take off the smallest, tug.}\gl{snap}{slide a point back onto a ray.}
+\end{card}\hfill
+\begin{card}[equal height group=r4]{0.56\linewidth}{\color{gold}\ding{72}\enspace}{Surprises, proved in Lean}
+\textbf{One square root each.} Halving a turn works in only one way, so $\sqrt{\Pc4}=\M2$ and $\sqrt{\M1}=\Pc1$, always exactly one. \lt{sqrt\_unique}\\[2pt]
+\textbf{Every cube is $+$.} $\Pp8$ has three cube roots, $\Pp2,\Pc2,\M2$; $\Pc8$ has none. \lt{cube\_roots}\\[2pt]
+\textbf{No rule can undo a tug}, and \textbf{no order can say} whether $\Pc1$ or $\M1$ is bigger. \lt{no\_undo, no\_ordered\_tug}
+\end{card}
+
+\vfill
+\noindent\begin{minipage}[c]{0.05\linewidth}\plecmascot[0.42]\end{minipage}\hfill
+\begin{minipage}[c]{0.94\linewidth}\fontsize{7}{8.6}\selectfont
+\textbf{Where next.} Every rule here is live at \texttt{pleccative.subsurfaces.net/play}: type \texttt{|1 - |2} and watch both answers appear, or drag the numbers. The whole story is the book \emph{On Pleccative Numbers}.\\
+{\color{soft}The Arms are the community's system (Stipulations 1--3 of the starting-point draft; the sign table as posted by Leppy and wilkal).
+Checks: \texttt{code/arms\_check.py}; proofs: \texttt{lean/Arms.lean}.}
+\end{minipage}
+
+% ===================================================================================== PAGE 2
+\newpage
+\sheettop{start here \textperiodcentered\ 2 of 2}{Primes}
+  {What ``prime'' means on the Arms and in the Plane,\\ and why the two answers differ.}
+
+\noindent\begin{card}{\linewidth}{\color{cred}\ding{72}\enspace}{The idea}
+A number is \emph{prime} if it cannot be written as a product of two numbers that are both smaller in size.
+Multiplying by a size-$1$ number (a \emph{unit}) doesn't count: it only turns. So whether something is prime depends on
+\emph{which numbers you are allowed to use as factors}. In ordinary maths this is why $5$ is prime among whole numbers
+but $5=(2+i)(2-i)$ once $i$ is allowed. The same thing happens between the Arms and the Plane.
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=p1]{0.485\linewidth}{\color{cgrn}A\enspace}{On the Arms}
+\centering\begin{tikzpicture}[scale=0.3]
+  \Ar{6.6}{1.1pt}{1}
+  \foreach \t in {30,-90,150}{
+    \foreach \k in {1,...,6}{\draw[black!40, line width=0.4pt] (\t:\k) ++(\t+90:0.15) -- ++(\t-90:0.3);}
+    \foreach \k in {2,3,5}{\node[circle, fill=ink, inner sep=1.3pt] at (\t:\k) {};}}
+  \node[lab, anchor=south east] at (30:2) {$2$}; \node[lab, anchor=south east] at (30:3) {$3$}; \node[lab, anchor=south east] at (30:5) {$5$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}\par\raggedright\vspace{4pt}
+Units: $+1$, $\Pc1$, $\M1$ (the three size-1 numbers). Multiplying never leaves the rays, and sizes multiply as usual, so
+\begin{center}\emph{the primes of the Arms are the ordinary primes, on any ray}.\end{center}
+$\Pc12=\Pc2\times2\times3=\M2\times\M2\times3=\cdots$: every way of factoring uses the same sizes $2,2,3$; only the turns
+move around. Nothing new happens, which is itself worth knowing.
+\end{card}\hfill
+\begin{card}[equal height group=p1]{0.485\linewidth}{\color{cblu}B\enspace}{In the Plane}
+\centering\begin{tikzpicture}[scale=0.25]
+  \def\prrlat{3.2pt}\def\prrsplit{7.5pt}\def\prrinert{8.5pt}\def\prrram{9.5pt}
+  \prlat{black!22}
+  \Ar{10.6}{0.8pt}{0.55}
+  \prsplit{gold}
+  \prinert{cblu!80!black}
+  \prram{cred}
+\end{tikzpicture}\par\raggedright\vspace{4pt}
+All lattice points with \emph{norm} $N\le100$, where $a\,{+}\,b\vb$ has $N=a^2-ab+b^2$, the square of its length.
+Units: six of them, the three rays \emph{and} the three half-turned ones. Ordinary primes behave in three ways:
+{\color{gold!85!black}\ding{108}} \textbf{split} ($7,13,19,\dots$): $7=(3+\Pc1)(3+\vb^21)$;
+{\color{cblu!80!black}\ding{108}} \textbf{stay prime} ($2,5,11,\dots$);
+{\color{cred}\ding{108}} $3$ is a unit times a \textbf{square}, $(1-\Pc1)^2$.
+(The Plane writes the blue direction $\vb^2$, because it is not the Arms' $-$.)
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=p2]{0.485\linewidth}{\color{gold}C\enspace}{One rule decides: the remainder mod 3}
+\centering\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rccl@{}}
+prime & mod 3 & on the Arms & in the Plane\\\hline
+$2$ & $2$ & prime & prime\\
+$3$ & $0$ & prime & $-\vb^2(1-\vb1)^2$\\
+$5$ & $2$ & prime & prime\\
+$7$ & $1$ & prime & $(3+\vb1)(3+\vb^21)$\\
+$11$ & $2$ & prime & prime\\
+$13$ & $1$ & prime & $(4+\vb1)(4+\vb^21)$\\
+$19$ & $1$ & prime & $(5+\vb2)(5+\vb^22)$\\
+\end{tabular}\par\raggedright\vspace{4pt}
+Remainder $1$: splits into two mirror-image primes. Remainder $2$: stays prime. $3$ itself: a square.
+A classical theorem about the Plane, the ring $\mathbb Z[\omega]$ of Eisenstein integers. Lean checks both halves: remainder $1$ is always a norm, remainder $2$ never.
+\end{card}\hfill
+\begin{card}[equal height group=p2]{0.485\linewidth}{\color{cred}D\enspace}{Why the Arms can't see $7$ split}
+\begin{minipage}[c]{0.40\linewidth}\centering
+\begin{tikzpicture}[scale=0.42]
+  \Ar{4.2}{1.0pt}{1}
+  \coordinate (u) at ($3*(0.866025,0.5)+1*(0,-1)$);
+  \coordinate (v) at ($3*(0.866025,0.5)+1*(-0.866025,0.5)$);
+  \draw[gold, line width=0.6pt, dash pattern=on 1.5pt off 1.2pt] (0,0) -- (u); \draw[gold, line width=0.6pt, dash pattern=on 1.5pt off 1.2pt] (0,0) -- (v);
+  \node[circle, fill=gold, inner sep=1.6pt] at (u) {}; \node[circle, fill=gold, inner sep=1.6pt] at (v) {};
+  \node[lab, anchor=west] at (u) {$3+\Pc1$}; \node[lab, anchor=south] at (v) {$3+\vb^21$};
+  \fill[ink] (0,0) circle (4pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.57\linewidth}
+The two factors of $7$ sit \emph{between} the rays, mirror images across the $+$ ray. Each has length $\sqrt7$ (norm $7$), which is not a whole number,
+so no number on the Arms can play their part.
+Snap them onto the Arms and both become $+2$, and $2\times2=4$, not $7$.\\[4pt]
+So ``prime'' on the Arms means ``prime among whole sizes'', while the Plane sees a finer structure.
+\end{minipage}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cgrn}\ding{51}\enspace}{How to test a Plane number yourself}
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{1. Find its norm.} For $a+b\vb$, $N=a^2-ab+b^2$. Example: $3+\Pc1$ has $N=9-3+1=7$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{2. Norms multiply.} $N(xy)=N(x)\,N(y)$. So if $N$ is an ordinary prime, the number cannot split: it is prime.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{3. Otherwise}, split $N$ into ordinary primes and look for factors of those norms. Norm $4$: only $2$ and its turns. Norm $21=3\cdot7$: try $(1-\vb1)(3+\vb1)=4-\vb1$.
+\end{minipage}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cred}\ding{72}\enspace}{Three small gems}
+\begin{minipage}[t]{0.32\linewidth}\raggedright
+\textbf{Coins.} Push coins together as tightly as they go: their centres make the Plane, and each coin touches six others, one for each unit.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\raggedright
+\textbf{Missing norms.} $2,5,6,8,10,11,\dots$ are never norms. A number is a norm exactly when each prime $\equiv2$ mod $3$ in it appears an even number of times.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\raggedright
+\textbf{Hexagon rings.} Within $n$ unit steps of $0$ there are $3n(n+1)+1$ points: $1, 7, 19, 37, 61,\dots$ Draw them and you get a honeycomb.
+\end{minipage}
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cgrn}\ding{51}\enspace}{Try it}
+\begin{minipage}[t]{0.24\linewidth}
+a.\enspace Is $2+\Pc3$ prime?
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+b.\enspace Split $13$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+c.\enspace Is $11$ prime in the Plane?
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}
+d.\enspace Factor $5+\Pc1$ (its norm is $21$).
+\end{minipage}\par\vspace{5pt}
+{\color{soft}\footnotesize Answers: a.~yes, its norm is $4-6+9=7$, a prime\quad b.~$(4+\Pc1)(4+\Pd1)$\quad c.~yes: $11$ leaves remainder $2$\quad d.~$(2+\Pc1)(3+\Pd1)$, norms $3\times7$.
+Check any of them on the site: type \texttt{factor(5+|1)}.\par}
+\end{card}
+
+\vfill
+{\fontsize{7}{8.4}\selectfont\color{black!55} The Plane as the Eisenstein integers was proposed on the server by Jimmy, James Pagán, Olivia Maxwell,
+forsnel, angerberry and others; ``add as vectors, then project back'' (snap) by CooCoo333. Classical background: any text on $\mathbb Z[\omega]$ and cubic reciprocity.
+Lean: \texttt{lean/Plane.lean} (\texttt{split}, \texttt{inert}, \texttt{norm\_mul}); the big picture: \texttt{primes-poster.pdf}.\par}
+\end{document}

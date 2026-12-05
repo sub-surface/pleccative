@@ -1,0 +1,102 @@
+% cs-style.tex -- shared style for the two character sheets (cheatsheet-plane.tex, cheatsheet-arms.tex)
+\usepackage[a4paper,margin=9mm,top=8mm,bottom=8mm]{geometry}
+\usepackage{newpxtext,newpxmath}
+\usepackage{amsmath}
+\usepackage[letterspace=110]{microtype}
+\usepackage{xcolor,tikz,enumitem,array,pifont}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{calc,arrows.meta,shapes.geometric}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.6pt}
+\linespread{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
+  \setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{2pt}}
+\setlist{leftmargin=9pt, itemsep=0.4pt, topsep=1pt}
+
+% ---------------------------------------------------------------- colours (as in the paper)
+\definecolor{cred}{HTML}{D1453B}\definecolor{cgrn}{HTML}{2E9A4E}\definecolor{cblu}{HTML}{2B6CD4}
+\definecolor{gold}{HTML}{B8862B}\definecolor{ink}{HTML}{222222}\definecolor{parch}{HTML}{FAF6EC}
+\color{ink}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\vb}{\mathord{|}}
+\newcommand{\Pp}[1]{\ensuremath{\textcolor{cred}{+#1}}}
+\newcommand{\Pc}[1]{\ensuremath{\textcolor{cgrn}{\vb#1}}}
+\newcommand{\Pd}[1]{\ensuremath{\textcolor{cblu}{\vb^2#1}}}
+\newcommand{\cv}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\rc}[1]{\textcolor{cred}{#1}}\newcommand{\gc}[1]{\textcolor{cgrn}{#1}}\newcommand{\bc}[1]{\textcolor{cblu}{#1}}
+\newcommand{\mir}[1]{\overline{#1}}
+\newcommand{\oc}{\mathbin{\circledcirc}}
+\newcommand{\yes}{\textcolor{cgrn}{\ding{51}}}
+\newcommand{\no}{\textcolor{cred}{\ding{55}}}
+\newcommand{\lean}[1]{{\footnotesize\texttt{#1}}}
+
+% ---------------------------------------------------------------- character-sheet furniture
+\newcommand{\caps}[1]{\textls{\MakeUppercase{#1}}}
+% a form field: value over a rule, label underneath
+\newcommand{\field}[3]{\parbox[b]{#3}{\centering\small #1\\[-3.5pt]\rule{\linewidth}{0.4pt}\\[-2.5pt]{\fontsize{5.5}{6}\selectfont\caps{#2}}}}
+% a stat box: label, big value, oval note
+\newcommand{\stat}[3]{%
+  \begin{tikzpicture}[baseline=(b.center)]
+    \node[draw=ink, line width=0.9pt, minimum width=37mm, minimum height=17mm, fill=white] (b) {};
+    \node[font=\fontsize{6}{7}\selectfont\bfseries, anchor=north, inner sep=2.2pt] at (b.north) {\caps{#1}};
+    \node[font=\fontsize{17}{19}\selectfont, inner sep=0pt] at ($(b.center)+(0,0.2mm)$) {#2};
+    \node[draw=ink, fill=parch, line width=0.6pt, rounded corners=4.5pt, minimum height=4.6mm, inner xsep=4pt,
+          font=\fontsize{6.6}{7.5}\selectfont] at (b.south) {#3};
+  \end{tikzpicture}}
+% a framed panel with a dark title tab
+\newtcolorbox{panel}[2][ink]{enhanced, sharp corners, colback=white, colframe=ink, boxrule=0.8pt,
+  left=4.5pt, right=4.5pt, top=7pt, bottom=4pt, before skip=4.5pt, after skip=0pt,
+  attach boxed title to top left={xshift=5pt, yshift=-2.6mm},
+  boxed title style={sharp corners, colback=#1, colframe=#1, boxrule=0pt, left=3pt, right=3pt, top=1.1pt, bottom=1.1pt},
+  coltitle=white, fonttitle=\fontsize{6.6}{7.5}\selectfont\bfseries, title={\caps{#2}}}
+% an ability (can) and a weakness (can't)
+\newcommand{\can}[2]{\par\noindent\hangindent=10pt\hangafter=1\makebox[10pt][l]{\yes}\textbf{#1.}\enspace#2\par\vspace{1.2pt}}
+\newcommand{\cant}[2]{\par\noindent\hangindent=10pt\hangafter=1\makebox[10pt][l]{\no}\textbf{#1.}\enspace#2\par\vspace{1.2pt}}
+\newcommand{\spell}[1]{\par\vspace{1pt}{\centering\fontsize{7}{8.4}\selectfont #1\par}}
+
+% ---------------------------------------------------------------- tikz
+% red +30 degrees, green -90, blue +150; \R{a}{b}{c} is the recipe <a,b,c>
+\newcommand{\R}[3]{($#1*(0.866025,0.5)+#2*(0,-1)+#3*(-0.866025,0.5)$)}
+\tikzset{
+  arm/.style={line width=1.4pt},
+  lat/.style={fill=black!22},
+  walk/.style={-{Stealth[length=4pt,width=3.4pt]}, line width=1.15pt},
+  vec/.style={-{Stealth[length=5pt,width=4pt]}, line width=1.25pt},
+  thin/.style={-{Stealth[length=3pt,width=2.6pt]}, line width=0.55pt, black!50},
+  lab/.style={font=\scriptsize, inner sep=1.2pt},
+  open/.style={circle, draw=ink, fill=white, line width=0.75pt, inner sep=1.45pt},
+  dot/.style={circle, fill=ink, inner sep=1.35pt},
+  guide/.style={black!35, dash pattern=on 1.6pt off 1.4pt, line width=0.45pt},
+}
+\newcommand{\latbox}[5]{% x1 y1 x2 y2 dot-radius
+  \begin{scope}\clip (#1,#2) rectangle (#3,#4);
+    \foreach \a in {-12,...,12}{\foreach \b in {-12,...,12}{\fill[lat] (0.866025*\a,0.5*\a-\b) circle (#5);}}
+  \end{scope}}
+\newcommand{\latdisc}[2]{% radius, dot-radius
+  \begin{scope}\clip (0,0) circle (#1);
+    \foreach \a in {-12,...,12}{\foreach \b in {-12,...,12}{\fill[lat] (0.866025*\a,0.5*\a-\b) circle (#2);}}
+  \end{scope}}
+\newcommand{\faintarms}[1]{%
+  \draw[cred,line width=0.6pt,opacity=0.35] (0,0) -- (30:#1);
+  \draw[cgrn,line width=0.6pt,opacity=0.35] (0,0) -- (-90:#1);
+  \draw[cblu,line width=0.6pt,opacity=0.35] (0,0) -- (150:#1);}
+\newcommand{\tripod}[2]{% length, line width
+  \draw[cred,line width=#2] (0,0) -- (30:#1);
+  \draw[cgrn,line width=#2] (0,0) -- (-90:#1);
+  \draw[cblu,line width=#2] (0,0) -- (150:#1);}
+\newcommand{\ticks}[2]{% number of ticks, half-length
+  \foreach \t/\c in {30/cred,-90/cgrn,150/cblu}{\foreach \k in {1,...,#1}{
+    \draw[\c,line width=0.5pt] ($(\t:\k)+(\t+90:#2)$) -- ($(\t:\k)+(\t-90:#2)$);}}}
+\newcommand{\orig}{\fill[ink] (0,0) circle (1.5pt);}
+
+% ---------------------------------------------------------------- poster/reference style (shared)
+% cards: no stroke, a soft shadow, lots of room
+\newtcolorbox{card}[4][]{enhanced, frame hidden, colback=white, boxrule=0pt, arc=2.5pt,
+  nobeforeafter, box align=top,
+  left=7pt, right=7pt, top=6.5pt, bottom=6.5pt, width=#2,
+  fuzzy shadow={0.25mm}{-0.6mm}{0mm}{0.6mm}{black!20}, fontupper=\fontsize{7.8}{9.6}\selectfont\raggedright, #1,
+  before upper={{#3{\fontsize{6.4}{8}\selectfont\bfseries\caps{#4}}}\par\vspace{3pt}}}
+\newcommand{\eyebrow}[2][ink]{{\color{#1}\fontsize{6.4}{8}\selectfont\bfseries\caps{#2}}\par\vspace{2.5pt}}

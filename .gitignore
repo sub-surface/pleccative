@@ -1,0 +1,18 @@
+# LaTeX build files
+paper/*.aux
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+# Python
+__pycache__/
+# build and tooling
+node_modules/
+site/dist/
+site/.astro/
+.wrangler/
+.playwright-mcp/
+.dev.vars
+.env
+# manim render cache (the finished films are kept)
+hackenbush3/media/

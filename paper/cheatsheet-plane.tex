@@ -1,0 +1,306 @@
+% Pleccative numbers, reference sheet 1 of 2: the Plane (two pages).  Build: latexmk -pdf cheatsheet-plane.tex
+% The prime picture comes from code/cheatsheet_primes.py (writes cs_primes.tex).
+\documentclass[9pt]{extarticle}
+\input{cs-style}
+\usepackage{tabularx}
+\newcommand{\sheettop}[3]{%
+  \noindent\begin{minipage}[b]{0.55\linewidth}
+  {\fontsize{6.5}{8}\selectfont\caps{#1}}\\[2pt]{\fontsize{30}{32}\selectfont\itshape #2}
+  \end{minipage}\hfill\begin{minipage}[b]{0.42\linewidth}\raggedleft\small #3\end{minipage}
+  \par\vspace{3pt}{\color{black!80}\rule{\linewidth}{1pt}}\par\vspace{8pt}}
+% an operation card: title, diagram, rule, example
+\newcommand{\op}[4]{%
+  \begin{card}[equal height group=ops]{0.2375\linewidth}{}{#1}
+  \parbox[c][27mm][c]{\linewidth}{\centering #2}\par\vspace{4pt}
+  #3\par\vspace{3pt}{\color{black!60}#4}
+  \end{card}}
+\newcommand{\qa}[2]{\par\noindent{\bfseries #1}\par\vspace{1pt}\noindent #2\par\vspace{5pt}}
+\newcommand{\ua}{1}\newcommand{\ub}{-\Pd1}\newcommand{\uc}{\Pc1}\newcommand{\ud}{-1}\newcommand{\ue}{\Pd1}\newcommand{\uf}{-\Pc1}
+\begin{document}
+% ===================================================================================== PAGE 1
+\sheettop{Pleccative numbers \textperiodcentered\ reference sheet 1 \textperiodcentered\ page 1 of 2}{The Plane}
+  {The Eisenstein integers $\mathbb{Z}[\omega]$:\\ where pleccative numbers are computed.}
+
+% ---------------------------------------------------------------- definitions
+\noindent\begin{minipage}[t]{0.335\linewidth}
+\eyebrow[cred]{Definition}
+{\small A \emph{pleccative number} is a triple $\cv{a,b,c}$ of whole numbers: $a$ steps along the red arm, $b$ along green,
+$c$ along blue, each arm a third of a turn from the last. One step of each closes a triangle, so
+\[\cv{1,1,1}=0,\qquad \cv{a,b,c}=\cv{a{-}c,\,b{-}c,\,0}.\]
+Subtracting the smallest entry gives the \emph{reduced form}, with one entry $0$.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.335\linewidth}
+\eyebrow[cgrn]{Notation}
+{\small \renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\quad}l@{}}
+signs & $\Pp n=\cv{n,0,0}$, $\Pc n=\cv{0,n,0}$, $\Pd n=\cv{0,0,n}$\\
+the bar & $9\vb5=9+\Pc5=\cv{9,5,0}$, like $9-5$\\
+products & always $\times$: $9\times\Pc5=\Pc{45}$\\
+honest $-$ & $-1=\cv{0,1,1}=\Pc1+\Pd1$\\
+identity & $1+\Pc1+\Pd1=0$\\
+size & $N\cv{a,b,c}=a^2{+}b^2{+}c^2-ab-bc-ca$
+\end{tabular}\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=0.5]
+  \latdisc{3.3}{1.5pt}
+  \foreach \t in {-30,90,210}{\draw[guide] (0,0) -- (\t:3.25);}
+  \tripod{3.3}{1.5pt}
+  \draw[gold, line width=0.8pt] (30:1) -- (-30:1) -- (-90:1) -- (-150:1) -- (150:1) -- (90:1) -- cycle;
+  \foreach \t in {30,-90,150}{\fill[ink] (\t:1) circle (1.4pt);}
+  \foreach \t in {-30,90,210}{\node[open, inner sep=1.1pt] at (\t:1) {};}
+  \node[lab, cred, anchor=south west] at (30:3.3) {$+$};
+  \node[lab, cgrn, anchor=north west] at (-90:3.2) {$\vb$};
+  \node[lab, cblu, anchor=south east] at (150:3.3) {$\vb^2$};
+  \node[lab, fill=white, inner sep=0.6pt] at (210:1.6) {$-1$};
+  \orig
+\end{tikzpicture}\par
+{\fontsize{7}{8.4}\selectfont\color{black!60} Every lattice point is a number. Gold: the six units.\par}
+\end{minipage}
+
+\vspace{10pt}
+% ---------------------------------------------------------------- operations
+\noindent\eyebrow{The basic operations}\vspace{2pt}
+\noindent
+\op{1\enspace Write}{%
+\begin{tikzpicture}[scale=0.27]
+  \latbox{-0.7}{-1.4}{9.4}{5.7}{1.1pt}
+  \draw[cred,arm] (0,0) -- (30:10.4);
+  \draw[vec,ink] ($(30:9)+(120:0.75)$) -- ($(30:4)+(120:0.75)$);
+  \node[lab, anchor=south east] at ($(30:6.5)+(120:0.8)$) {$9-5$};
+  \draw[vec,cgrn] (30:9) -- ($(30:9)+(-90:5)$);
+  \node[dot] at (30:9) {}; \node[open] at (30:4) {}; \node[open] at ($(30:9)+(-90:5)$) {};
+  \node[lab, anchor=east, xshift=-2pt] at ($(30:9)+(-90:5)$) {$9\vb5$};
+  \orig
+\end{tikzpicture}}
+{From 9, minus steps back; the bar steps along green.}
+{$9-5=4$,\quad $9\vb5=\cv{9,5,0}$}\hfill
+\op{2\enspace Add}{%
+\begin{tikzpicture}[scale=0.52]
+  \latbox{-2.3}{-0.55}{3.1}{2.05}{1.2pt}
+  \path \R{3}{1}{0} coordinate (cX); \path \R{0}{0}{2} coordinate (cY); \path \R{3}{1}{2} coordinate (cS);
+  \draw[vec,cred!70!cgrn] (0,0) -- (cX); \draw[vec,cblu] (0,0) -- (cY);
+  \draw[vec,cblu,dash pattern=on 2pt off 1.3pt] (cX) -- (cS);
+  \draw[vec,cred!70!cgrn,dash pattern=on 2pt off 1.3pt] (cY) -- (cS);
+  \node[open] at (cS) {};
+  \node[lab, anchor=north] at ($(0,0)!0.55!(cX)$) {$x$};
+  \node[lab, anchor=north east] at ($(0,0)!0.5!(cY)$) {$y$};
+  \node[lab, anchor=south] at (cS) {$x+y$};
+  \orig
+\end{tikzpicture}}
+{Colour by colour: $\cv{a,b,c}+\cv{d,e,f}=\cv{a{+}d,b{+}e,c{+}f}$.}
+{$\cv{3,1,0}+\cv{0,0,2}=\cv{2,0,1}$}\hfill
+\op{3\enspace Opposite}{%
+\begin{tikzpicture}[scale=0.55]
+  \latbox{-2.3}{-1.3}{2.3}{1.15}{1.2pt}
+  \draw[walk,cred] \R{0}{0}{0} -- \R{1}{0}{0}; \draw[walk,cred] \R{1}{0}{0} -- \R{2}{0}{0}; \draw[walk,cgrn] \R{2}{0}{0} -- \R{2}{1}{0};
+  \draw[walk,cgrn] \R{0}{0}{0} -- \R{0}{1}{0}; \draw[walk,cblu] \R{0}{1}{0} -- \R{0}{1}{1}; \draw[walk,cblu] \R{0}{1}{1} -- \R{0}{1}{2};
+  \draw[thin] (0:0.75) arc[start angle=0, end angle=175, radius=0.75];
+  \node[dot] at \R{2}{1}{0} {}; \node[open] at \R{0}{1}{2} {};
+  \node[lab, anchor=west] at \R{2}{1}{0} {$x$}; \node[lab, anchor=east] at \R{0}{1}{2} {$-x$};
+  \orig
+\end{tikzpicture}}
+{Half a turn: $-\cv{a,b,c}=\cv{b{+}c,\,c{+}a,\,a{+}b}$. Then $x-y=x+(-y)$.}
+{$-\cv{2,1,0}=\cv{0,1,2}$}\hfill
+\op{4\enspace Turn}{%
+\begin{tikzpicture}[scale=0.33]
+  \latdisc{3.2}{1.2pt}
+  \draw[walk,cred] \R{0}{0}{0} -- \R{1}{0}{0}; \draw[walk,cred] \R{1}{0}{0} -- \R{2}{0}{0}; \draw[walk,cred] \R{2}{0}{0} -- \R{3}{0}{0}; \draw[walk,cgrn] \R{3}{0}{0} -- \R{3}{1}{0};
+  \draw[walk,cgrn] \R{0}{0}{0} -- \R{0}{1}{0}; \draw[walk,cgrn] \R{0}{1}{0} -- \R{0}{2}{0}; \draw[walk,cgrn] \R{0}{2}{0} -- \R{0}{3}{0}; \draw[walk,cblu] \R{0}{3}{0} -- \R{0}{3}{1};
+  \draw[walk,cblu] \R{0}{0}{0} -- \R{0}{0}{1}; \draw[walk,cblu] \R{0}{0}{1} -- \R{0}{0}{2}; \draw[walk,cblu] \R{0}{0}{2} -- \R{0}{0}{3}; \draw[walk,cred] \R{0}{0}{3} -- \R{1}{0}{3};
+  \draw[thin, black!35, dash pattern=on 1.5pt off 1.3pt] (4:2.65) arc[start angle=4, end angle=-102, radius=2.65];
+  \draw[thin, black!35, dash pattern=on 1.5pt off 1.3pt] (-116:2.65) arc[start angle=-116, end angle=-222, radius=2.65];
+  \orig
+\end{tikzpicture}}
+{$\times\Pc1$ turns a third: $\cv{a,b,c}\mapsto\cv{c,a,b}$. Three turns: $(\Pc1)^3=1$.}
+{$\cv{3,1,0}\to\cv{0,3,1}\to\cv{1,0,3}$}
+
+\vspace{8pt}\noindent
+\op{5\enspace Multiply}{%
+\begin{tikzpicture}[scale=0.38]
+  \latbox{-1.5}{-3.0}{5.8}{1.55}{1.1pt}
+  \path \R{3}{1}{0} coordinate (cX); \path \R{6}{2}{0} coordinate (cXX); \path \R{0}{3}{1} coordinate (cT); \path \R{6}{5}{1} coordinate (cP);
+  \draw[vec,cgrn,opacity=0.3] (0,0) -- (cT);
+  \draw[thin] (10.9:1.35) arc[start angle=10.9, end angle=-105, radius=1.35];
+  \draw[vec,cred] (0,0) -- (cX); \draw[vec,cred] (cX) -- (cXX);
+  \draw[vec,cgrn] (cXX) -- (cP);
+  \node[open] at (cP) {}; \node[lab, anchor=north] at (cP) {$\cv{5,4,0}$};
+  \orig
+\end{tikzpicture}}
+{Add turned copies: $\cv{a,b,c}\times x=a\,x+b\,\Pc1x+c\,\Pd1x$.}
+{$\cv{2,1,0}\times\cv{3,1,0}=\cv{5,4,0}$}\hfill
+\op{6\enspace Mirror and size}{%
+\begin{tikzpicture}[scale=0.35]
+  \begin{scope}\clip (-1.2,-1.1) rectangle (6.6,4.0);
+    \foreach \a in {-9,...,9}{\foreach \b in {-9,...,9}{\fill[lat] (0.866025*\a,0.5*\a-\b) circle (1.1pt);}}\end{scope}
+  \draw[cred, dash pattern=on 2pt off 1.5pt, line width=0.55pt, opacity=0.6] (210:0.9) -- (30:7.3);
+  \draw[vec, color=cred!60!cgrn] (0,0) -- \R{3}{1}{0};
+  \draw[vec, color=cred!60!cblu] (0,0) -- \R{3}{0}{1};
+  \draw[vec, cred] (0,0) -- \R{7}{0}{0};
+  \node[lab, anchor=west] at \R{3}{1}{0} {$y$};
+  \node[lab, anchor=south east] at \R{3}{0}{1} {$\mir y$};
+  \node[lab, anchor=south east, yshift=2pt] at \R{7}{0}{0} {$7$};
+  \orig
+\end{tikzpicture}}
+{$\mir{\cv{a,b,c}}=\cv{a,c,b}$; $\;x\,\mir x=N(x)$; $\;N(xy)=N(x)N(y)$.}
+{$\cv{3,1,0}\cv{3,0,1}=7=N\cv{3,1,0}$}\hfill
+\op{7\enspace Divide}{%
+\begin{tikzpicture}[scale=0.85]
+  \begin{scope}\clip (-1.45,-1.1) rectangle (1.45,1.15);
+    \foreach \a in {-4,...,4}{\foreach \b in {-4,...,4}{
+      \begin{scope}[shift={(0.866025*\a,0.5*\a-\b)}]
+        \draw[black!13, line width=0.4pt] (0:0.57735) -- (60:0.57735) -- (120:0.57735) -- (180:0.57735) -- (240:0.57735) -- (300:0.57735) -- cycle;
+        \fill[lat] (0,0) circle (1.2pt);
+      \end{scope}}}
+  \end{scope}
+  \fill[gold!14] (0:0.57735) -- (60:0.57735) -- (120:0.57735) -- (180:0.57735) -- (240:0.57735) -- (300:0.57735) -- cycle;
+  \draw[gold, line width=0.6pt] (0:0.57735) -- (60:0.57735) -- (120:0.57735) -- (180:0.57735) -- (240:0.57735) -- (300:0.57735) -- cycle;
+  \draw[thin] (-0.124,0.357) -- (0,0.04);
+  \node[dot] at (0,0) {}; \node[lab, anchor=north] at (0,-0.04) {$q$};
+  \node[open] at (-0.124,0.357) {}; \node[lab, anchor=east, fill=white, inner sep=0.6pt, xshift=-2pt] at (-0.124,0.357) {$x/y$};
+\end{tikzpicture}}
+{$x\div y=x\,\mir y/N(y)$. Or round to the nearest point: $x=qy+r$, $N(r)\le\frac13N(y)$.}
+{$7\div\cv{3,1,0}=\cv{3,0,1}$; $\;10=\cv{3,1,0}\cv{4,0,1}-\Pc1$}\hfill
+\op{8\enspace Powers}{%
+\begin{tikzpicture}[scale=0.82]
+  \draw[black!14, line width=0.5pt] (0,0) circle (1);
+  \faintarms{1.35}
+  \foreach \k in {0,...,5}{\draw[-{Stealth[length=3.4pt,width=2.8pt]}, gold, line width=0.8pt, shorten <=2.5pt, shorten >=2.5pt]
+      (30-60*\k:1) -- (30-60*\k-60:1);}
+  \draw[walk,cred] (0,0) -- (30:1); \draw[walk,cgrn] (30:1) -- (-30:1);
+  \foreach \k in {0,...,5}{\fill[ink] (30-60*\k:1) circle (1.3pt);}
+  \node[lab, anchor=south west] at (30:1) {$1$};
+  \node[lab, anchor=west] at (-30:1) {$1{+}\vb1$};
+  \node[lab, anchor=north] at (-90:1) {$\vb1$};
+  \node[lab, anchor=north east] at (-150:1) {$-1$};
+  \node[lab, anchor=south east] at (150:1) {$\vb^21$};
+  \orig
+\end{tikzpicture}}
+{Stretch $n$ times, turn $n$ times: $N(x^n)=N(x)^n$. Bars bind like minus.}
+{$(\Pc2)^3=8$; $\;9\vb5^2=9+\Pc{25}$; $\;(9\vb5)^2=\cv{56,65,0}$}
+
+\vspace{12pt}
+% ---------------------------------------------------------------- multiplication tables
+\noindent\eyebrow{Multiplication tables}\vspace{2pt}
+\noindent
+\begin{card}[equal height group=mt]{0.25\linewidth}{}{The three signs}
+\centering\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{c|ccc}
+$\times$ & \Pp{} & \Pc{} & \Pd{}\\\hline
+\Pp{} & \Pp{} & \Pc{} & \Pd{}\\
+\Pc{} & \Pc{} & \Pd{} & \Pp{}\\
+\Pd{} & \Pd{} & \Pp{} & \Pc{}
+\end{tabular}\par\vspace{4pt}\raggedright
+Sizes multiply, turns add: $\Pc2\times\Pd3=\Pp6$.
+\end{card}\hfill
+\begin{card}[equal height group=mt]{0.42\linewidth}{}{The six units: a clock of sixth turns}
+\centering\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{c|cccccc}
+$\times$ & $\ua$ & $\ub$ & $\uc$ & $\ud$ & $\ue$ & $\uf$\\\hline
+$\ua$ & $\ua$ & $\ub$ & $\uc$ & $\ud$ & $\ue$ & $\uf$\\
+$\ub$ & $\ub$ & $\uc$ & $\ud$ & $\ue$ & $\uf$ & $\ua$\\
+$\uc$ & $\uc$ & $\ud$ & $\ue$ & $\uf$ & $\ua$ & $\ub$\\
+$\ud$ & $\ud$ & $\ue$ & $\uf$ & $\ua$ & $\ub$ & $\uc$\\
+$\ue$ & $\ue$ & $\uf$ & $\ua$ & $\ub$ & $\uc$ & $\ud$\\
+$\uf$ & $\uf$ & $\ua$ & $\ub$ & $\uc$ & $\ud$ & $\ue$
+\end{tabular}\par\vspace{4pt}\raggedright
+In order of the sixth turn $u=1+\Pc1=-\Pd1$: the units are $u^0,\dots,u^5$, and $u^iu^j=u^{i+j}$.
+\end{card}\hfill
+\begin{card}[equal height group=mt]{0.28\linewidth}{}{In two coordinates}
+Write $x=a+b\,\Pc1$ (the reduced form $\cv{a,b,0}$, signs allowed). With $\Pd1=-1-\Pc1$:
+\[(a+b\Pc{})(c+d\Pc{})=(ac-bd)+(ad+bc-bd)\Pc{}\]
+\[N(a+b\Pc{})=a^2-ab+b^2\]
+In triples: $\cv{a,b,c}\cv{d,e,f}=$\\
+\hfill$\cv{ad{+}bf{+}ce,\;ae{+}bd{+}cf,\;af{+}be{+}cd}$.
+\end{card}
+
+% ===================================================================================== PAGE 2
+\newpage
+\sheettop{Pleccative numbers \textperiodcentered\ reference sheet 1 \textperiodcentered\ page 2 of 2}{Structure}
+  {What kind of object the Plane is,\\ and the questions people ask first.}
+
+% ---------------------------------------------------------------- taxonomy
+\noindent\eyebrow{Classification}\vspace{3pt}
+\noindent\begin{card}{\linewidth}{}{The Plane at a glance}
+\renewcommand{\arraystretch}{1.32}\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}X>{\leavevmode\color{black!55}\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{38mm}@{}}
+\multicolumn{1}{@{}l}{\color{black!55}\footnotesize property} & \multicolumn{1}{l}{\color{black!55}\footnotesize the Plane $\mathbb{Z}[\omega]$} & \multicolumn{1}{l}{\color{black!55}\footnotesize whole numbers $\mathbb{Z}$} & \multicolumn{1}{l@{}}{\color{black!55}\footnotesize proved in Lean}\\\hline
+type & commutative ring with $1$, no zero divisors (an integral domain) & the same & \lean{CommRing}, \lean{mul\_comm'}, \lean{mul\_assoc'}, \lean{left\_distrib'}\\
+units & six: $\pm1,\pm\Pc1,\pm\Pd1$, a cyclic group of order 6 & two: $\pm1$ & \lean{isUnit\_iff\_norm\_one}\\
+size & $N(x)=x\,\mir x\ge0$, multiplicative; $N=0$ only at $0$ & $n^2$ & \lean{norm\_mul}, \lean{norm\_pow}\\
+division & Euclidean: $x=qy+r$ with $N(r)\le\frac13N(y)$ & $|r|<|y|$ & \lean{div\_rem} (bound $\frac34$)\\
+factoring & Bézout, every ideal principal, unique factorisation up to units & the same & \lean{bezout}, UFD instance\\
+primes & three kinds: $p\equiv1$ splits, $q\equiv2$ stays prime, $3$ ramifies & --- & \lean{split}, \lean{inert}\\
+invariants & discriminant $-3$; class number $1$; fraction field $\mathbb{Q}(\sqrt{-3})$ & --- & \\
+order & none compatible with $\times$: $-1=(\Pc1)^2+(\Pd1)^2$ & $<$ & \lean{no\_ring\_order}, \lean{no\_positive\_half}\\
+well-founded & every nonempty set has an element of least size & least element & \lean{least\_norm}\\
+symmetry & ring maps: identity and mirror; lattice: 6 turns $\times$ mirror $=12$ & identity; $\pm$ & \\
+squares & $-3=(\Pc1-\Pd1)^2$ is a square; $-1$ is not & $-1$ is not & \\
+Fermat $n{=}3$ & $x^3+y^3=z^3$ has no solution; the classical proof lives in $\mathbb{Z}[\omega]$ & --- & \lean{flt\_three} (Mathlib)
+\end{tabularx}
+\end{card}
+
+\vspace{12pt}
+% ---------------------------------------------------------------- kin + primes
+\noindent
+\begin{card}[equal height group=p2]{0.485\linewidth}{}{Signs are turns}
+\centering\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{ccccc}
+sign & turn & as Euler & builds & directions\\\hline
+$-$ & $\frac12$ & $e^{i\pi}$ & $\mathbb{Z}$ & 2\\
+\Pc{} & $\frac13$ & $e^{2\pi i/3}$ & $\mathbb{Z}[\omega]$ & 6\\
+$i$ & $\frac14$ & $e^{i\pi/2}$ & $\mathbb{Z}[i]$ & 4
+\end{tabular}\par\vspace{5pt}\raggedright
+The bar is minus's sibling, not a new $i$: a third of a turn squares to two thirds, $(\Pc1)^2=\Pd1$.
+Euler holds in full: $\Pc1=e^{2\pi i/3}$, $1+\Pc1=e^{i\pi/3}$, $\Pc1+\Pd1=e^{i\pi}$.
+\end{card}\hfill
+\begin{card}[equal height group=p2]{0.485\linewidth}{}{Primes}
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}[scale=0.19]
+  \def\pr{4.8pt}
+  \faintarms{7.5}
+  \input{cs_primes.tex}
+  \foreach \t in {30,-30,-90,-150,150,90}{\draw[gold, line width=0.7pt] (\t:1) circle (12pt);}
+  \fill[ink] (0,0) circle (8pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}\raggedright
+$x$ is prime when $N(x)$ is an ordinary prime; the only others are the ordinary primes $q\equiv2\pmod3$ and their turns.\\[3pt]
+$7=\cv{3,1,0}\cv{3,0,1}$ splits;\\ $2,5,11,\dots$ stay prime;\\ $3=-\cv{1,2,0}^2$ ramifies.\\[3pt]
+{\color{black!55}More: the primes poster.}
+\end{minipage}
+\end{card}
+
+\vspace{12pt}
+% ---------------------------------------------------------------- questions
+\noindent\eyebrow{Basic questions}\vspace{3pt}
+{\fontsize{8}{9.8}\selectfont
+\noindent\begin{minipage}[t]{0.31\linewidth}
+\qa{Is $\Pd1$ a negative number?}{No. It is a third of a turn the other way. The honest negative is half a turn: $-1=\Pc1+\Pd1=\cv{0,1,1}$.}
+\qa{Why is $\cv{1,1,1}=0$?}{Three thirds of a turn close a triangle, so the walk ends where it began. It plays the part of $1+(-1)=0$.}
+\qa{What does $9\vb5$ mean?}{$9+\Pc5=\cv{9,5,0}$. The bar is written like minus; a product always gets $\times$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\qa{Is $\Pc1$ the same as $i$?}{No: $(\Pc1)^2=\Pd1$, not $-1$, and $i$ is not in the Plane. But $i\sqrt3=\Pc1-\Pd1$ is.}
+\qa{Which is bigger, $+2$ or $\Pc3$?}{Their sizes compare ($4<9$); the numbers do not. No ordering is compatible with $\times$.}
+\qa{Can I always divide?}{Always with a remainder. Exactly when $N(y)$ divides every entry of $x\,\mir y$; otherwise $x/y$ is a pleccative fraction.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\qa{Do exponent rules hold?}{For whole-number powers, yes: $x^{m+n}=x^mx^n$, $(x^m)^n=x^{mn}$, $(xy)^n=x^ny^n$. A power like $2^{\vb1}$ leaves the lattice.}
+\qa{How does this relate to the three arms?}{Every number snaps to one arm (sheet 2). Compute here, snap once at the end.}
+\qa{Is it new?}{The Plane is the Eisenstein integers, studied since the 1840s. The three-sign notation and pictures are ours.}
+\end{minipage}\par}
+
+\vspace{8pt}
+% ---------------------------------------------------------------- worked example
+\noindent\begin{card}{\linewidth}{}{Worked example: $x=\cv{5,2,0}$ and $y=\cv{2,1,0}$}
+\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{0pt}
+\begin{tabularx}{\linewidth}{@{}*{5}{>{\raggedright\arraybackslash}X}@{}}
+$x+y=\cv{7,3,0}$ & $x-y=\cv{3,1,0}$ & $-x=\cv{0,3,5}$ & $x\times y=\cv{8,7,0}$ & $x^2=\cv{21,16,0}$\\
+$\mir x=\cv{5,0,2}$ & $N(x)=19$, $N(y)=3$ & $N(x^2)=361=19^2$ & $x\div y=\frac13\cv{8,0,1}$ & $x=2y+1$, $N(1)\le\frac13\cdot3$
+\end{tabularx}
+\end{card}
+
+\vfill
+{\fontsize{7}{8.4}\selectfont\color{black!55} Proofs: \texttt{lean/Plane.lean} (Lean 4 + Mathlib, no \texttt{sorry}). Companion sheets: the Arms (sheet 2) and the primes poster.\par}
+\end{document}

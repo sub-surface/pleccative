@@ -1,0 +1,110 @@
+% plec-style.tex -- shared look for the pleccative papers (v4 onwards).
+% Load after the class.  Colours, notation, theorem styles, boxes, TikZ styles.
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,array,multicol}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,decorations.pathreplacing,arrows.meta,calc,patterns,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\graphicspath{{figs/}{figs/v4/}}
+
+% ------------------------------------------------------------------ colours
+% NB: never call a colour `pos' or `step' -- both are TikZ keys.
+\definecolor{cpos}{HTML}{D1453B}   % + arm, red
+\definecolor{plc}{HTML}{2E9A4E}    % | arm, green
+\definecolor{cneg}{HTML}{2B6CD4}   % the Arms' - arm and the Plane's |^2 arm, blue
+\definecolor{gold}{HTML}{B8862B}
+\definecolor{paper}{HTML}{FBF7EE}
+\definecolor{ink}{HTML}{222222}
+\definecolor{revbg}{HTML}{FFF1A8}
+
+% ------------------------------------------------------------------ notation
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\N}{\mathbb{N}}\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}\newcommand{\Q}{\mathbb{Q}}\newcommand{\F}{\mathbb{F}}
+\newcommand{\vb}{\mathord{|}}
+\newcommand{\Pp}[1]{\ensuremath{\textcolor{cpos}{+#1}}}        % +a
+\newcommand{\Pc}[1]{\ensuremath{\textcolor{plc}{\vb#1}}}        % |a
+\newcommand{\Pd}[1]{\ensuremath{\textcolor{cneg}{\vb^2#1}}}     % |^2 a   (Plane)
+\newcommand{\Am}[1]{\ensuremath{\textcolor{cneg}{-#1}}}         % -a      (Arms' blue sign)
+\newcommand{\sP}{\ensuremath{\textcolor{cpos}{+}}}
+\newcommand{\sC}{\ensuremath{\textcolor{plc}{\vb}}}
+\newcommand{\sD}{\ensuremath{\textcolor{cneg}{\vb^2}}}
+\newcommand{\sM}{\ensuremath{\textcolor{cneg}{-}}}
+\newcommand{\cv}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\tug}{\mathbin{\circledcirc}}
+\newcommand{\snap}{\operatorname{snap}}
+\newcommand{\place}{\iota}
+\DeclareMathOperator{\Log}{Log}
+\newcommand{\ok}{\ensuremath{\checkmark}}\newcommand{\no}{\ensuremath{\times}}
+
+% checks: Lean names and ledger labels
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\Lean}[1]{\marginnote{\footnotesize\raggedright\textsf{Lean:} \lean{#1}}}
+\newcommand{\led}[1]{\textsf{\small[#1]}}
+
+% things for Leon (or the server) to look at
+\newcommand{\review}[1]{\colorbox{revbg}{\footnotesize\sffamily FOR REVIEW}\ \textit{#1}%
+  \marginnote{\colorbox{revbg}{\footnotesize\sffamily review}}}
+
+% ------------------------------------------------------------------ theorems
+\newtheoremstyle{plec}{0.6em}{0.6em}{\itshape}{}{\scshape}{.}{0.5em}{}
+\theoremstyle{plec}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheoremstyle{plecdef}{0.6em}{0.6em}{}{}{\scshape}{.}{0.5em}{}
+\theoremstyle{plecdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ------------------------------------------------------------------ boxes
+\newtcolorbox{idea}{enhanced, colback=paper, colframe=paper, boxrule=0pt, arc=2pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt}
+% \plecmini: the book's little mascot, a tripod with eyes (inline, text height)
+\newcommand{\plecmini}{\tikz[baseline=-0.6ex, scale=0.16, line cap=round]{%
+  \draw[cpos, line width=0.9pt] (0,0) -- (30:1.25); \draw[plc, line width=0.9pt] (0,0) -- (270:1.25);
+  \draw[cneg, line width=0.9pt] (0,0) -- (150:1.25);
+  \fill[ink] (0,0.05) circle (0.55); \fill[white] (-0.2,0.18) circle (0.17); \fill[white] (0.2,0.18) circle (0.17);
+  \fill[ink] (-0.17,0.16) circle (0.08); \fill[ink] (0.23,0.16) circle (0.08);}}
+% \gem{text}: a small curiosity in the margin
+\newcommand{\gem}[1]{\marginnote{\footnotesize\textcolor{gold!80!black}{$\bigstar$}\,\textsc{gem}\quad #1}}
+\newtcolorbox{tryit}[1][Try it]{enhanced, colback=white, colframe=gold!55, boxrule=0.5pt, arc=2pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt, title={\plecmini\ \scshape #1}, coltitle=ink, colbacktitle=paper,
+  fonttitle=\small, attach boxed title to top left={xshift=6pt,yshift=-6pt}, boxed title style={boxrule=0pt,colframe=paper}}
+\newtcolorbox{server}[1][From the server]{enhanced, colback=white, colframe=plc!40, boxrule=0.5pt, arc=2pt,
+  borderline west={2pt}{0pt}{plc!70}, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  title={\scshape #1}, coltitle=ink, colbacktitle=white, fonttitle=\small,
+  attach boxed title to top left={xshift=6pt,yshift=-6pt}, boxed title style={boxrule=0pt,colframe=white}}
+\newtcolorbox{verdict}{enhanced, colback=paper, colframe=gold!60, boxrule=0.5pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{wishbox}{enhanced, colback=paper, colframe=gold!60, boxrule=0.5pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+
+% ------------------------------------------------------------------ TikZ
+% The sheets' convention: + up-right (30 deg), | a third of a turn CLOCKWISE (270 deg),
+% the blue arm at 150 deg.  Inside \begin{scope}[rotate=30] a complex number x+iy sits at (x,-y).
+\tikzset{
+  arm/.style={line width=1pt, line cap=round},
+  doodle/.style={decorate, decoration={random steps, segment length=2.6pt, amplitude=0.35pt},
+                 line cap=round, line join=round},
+  lat/.style={fill=black!22},
+  note/.style={font=\scriptsize, text=ink!80},
+}
+% \armsdraw{length}: the three arms in colour, + at 30, | at 270, blue at 150
+\newcommand{\armsdraw}[1]{%
+  \draw[arm,cpos] (0,0) -- (30:#1);
+  \draw[arm,plc] (0,0) -- (270:#1);
+  \draw[arm,cneg] (0,0) -- (150:#1);
+  \fill[ink] (0,0) circle (1.2pt);}
+
+\makeatletter
+% tufte defers a float's caption: a plain \label after \caption records the section number.
+\newcommand{\flabel}[2]{{\edef\@currentlabel{\thechapter.\number\numexpr\value{#1}+1\relax}\label{#2}}}
+\makeatother

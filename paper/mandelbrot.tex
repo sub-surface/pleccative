@@ -1,0 +1,79 @@
+% Pleccative numbers: Mandelbrot sets (one page). Build: latexmk -pdf mandelbrot.tex
+% Images: code/mandel_plec.py 1100 300 classic,mirror,quartic,snap. Tripod thresholds: see NEXT-SESSION / mandel_plec.py.
+\documentclass[9pt]{extarticle}
+\input{cs-style}
+\newcommand{\sheettop}[3]{%
+  \noindent\begin{minipage}[b]{0.55\linewidth}
+  {\fontsize{6.5}{8}\selectfont\caps{#1}}\\[2pt]{\fontsize{30}{32}\selectfont\itshape #2}
+  \end{minipage}\hfill\begin{minipage}[b]{0.42\linewidth}\raggedleft\small #3\end{minipage}
+  \par\vspace{3pt}{\color{black!80}\rule{\linewidth}{1pt}}\par\vspace{8pt}}
+\newcommand{\M}[1]{\ensuremath{\textcolor{cblu}{-#1}}}
+\newcommand{\Ar}[3]{%
+  \draw[cred, line width=#2, opacity=#3] (0,0) -- (30:#1);
+  \draw[cgrn, line width=#2, opacity=#3] (0,0) -- (-90:#1);
+  \draw[cblu, line width=#2, opacity=#3] (0,0) -- (150:#1);}
+\begin{document}
+\sheettop{Pleccative numbers \textperiodcentered\ Mandelbrot}{Mandelbrot}
+  {Repeat $z\mapsto z^2+c$ from $z=0$; keep $c$ if $z$ stays small.\\ What changes when the $+$ is pleccative?}
+
+\noindent\begin{card}{\linewidth}{\color{gold}\ding{72}\enspace}{The recipe, and the choice}
+The Mandelbrot set is the set of $c$ for which $0,\ c,\ c^2+c,\ (c^2+c)^2+c,\dots$ never runs off to infinity. The recipe uses
+one multiplication and one addition, so a pleccative version has to say which ones. Multiplication is settled (sizes multiply,
+turns add). Addition is the real choice: the Plane's honest $+$, or the Arms' tug of war $\oc$. The two give very different pictures.
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=m1]{0.485\linewidth}{\color{cblu}A\enspace}{The Plane: $z^2+c$}
+\centering\includegraphics[width=0.78\linewidth, trim=90 90 90 90, clip]{figs/mandel-classic.png}\par\raggedright\vspace{4pt}
+The Plane's numbers fill out to the ordinary complex numbers, so this is \emph{the} Mandelbrot set, drawn with the three rays on top
+(its spike points along the half-turn $-1$, between two rays). Along the $+$ ray it reaches $\tfrac14$; along $\vb$ and $\vb^2$, about $0.77$.
+Honest, and not new: in the Plane nothing pleccative happens.
+\end{card}\hfill
+\begin{card}[equal height group=m1]{0.485\linewidth}{\color{cgrn}B\enspace}{The Arms: $(z\times z)\oc c$}
+\centering\begin{tikzpicture}[scale=1.35]
+  \Ar{2.05}{0.6pt}{0.35}
+  \draw[cred, line width=3.2pt] (0,0) -- (30:0.25);
+  \draw[cgrn, line width=3.2pt] (0,0) -- (-90:1.1009);
+  \draw[cblu, line width=3.2pt] (0,0) -- (150:1.1009);
+  \foreach \t in {30,-90,150}{\foreach \k in {0.5,1,1.5,2}{\draw[black!40, line width=0.35pt] (\t:\k) ++(\t+90:0.05) -- ++(\t-90:0.1);}}
+  \node[lab, anchor=south east, xshift=2pt] at (30:0.3) {$\tfrac14$};
+  \node[lab, anchor=west] at (-90:1.1009) {$\Pc{1.1009}$};
+  \node[lab, anchor=south] at (150:1.1009) {$\M{1.1009}$};
+  \fill[ink] (0,0) circle (1.2pt);
+\end{tikzpicture}\par\raggedright\vspace{4pt}
+On the Arms everything stays on the rays, so the ``set'' is three segments (thick). On $+$ it is ordinary: $c\le\tfrac14$.
+On $\vb$ and $-$ it reaches much further, to exactly
+\[r=\tfrac14\sqrt{9+6\sqrt3}\approx1.1009,\qquad 256r^4-288r^2-27=0.\]
+Why: squaring $\Pc{s}$ gives $\M{s^2}$, which tugs against $c$. The orbit hops between the $\vb$ and $-$ rays, settling into a
+two-step cycle; at $r$ that cycle vanishes and the orbit escapes.
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}[equal height group=m2]{0.32\linewidth}{\color{cred}C\enspace}{The mirror: $\overline z^{\,2}+c$}
+\centering\includegraphics[width=0.92\linewidth, trim=60 40 60 120, clip]{figs/mandel-mirror.png}\par\raggedright\vspace{4pt}
+Swap the $\vb$ and $\vb^2$ directions before squaring. The set gains the full symmetry of the three rays: its spikes point along
+the three half-turns ($-1$, $-\vb1$, $-\vb^21$), reaching $2$, while each ray reaches $\tfrac14$. Known as the \emph{tricorn}.
+\end{card}\hfill
+\begin{card}[equal height group=m2]{0.32\linewidth}{\color{gold}D\enspace}{Fourth power: $z^4+c$}
+\centering\includegraphics[width=0.92\linewidth, trim=60 60 60 60, clip]{figs/mandel-quartic.png}\par\raggedright\vspace{4pt}
+$z^{d}+c$ has $d-1$ equal lobes, so $d=4$ is the power whose set has the rays' threefold turn symmetry. Each ray reaches $\approx0.47$.
+\end{card}\hfill
+\begin{card}[equal height group=m2]{0.32\linewidth}{\color{cblu}E\enspace}{Snap every step: $\mathrm{snap}(z^2+c)$}
+\centering\includegraphics[width=0.92\linewidth, trim=0 0 0 0, clip]{figs/mandel-snap.png}\par\raggedright\vspace{4pt}
+Let $c$ be any Plane point but snap after each step. On the rays this is B. Off them it fails: a $c$ pointing along a half-turn snaps to
+$0$, so whole bands never move. Snap flattens instead of folding, so no fractal edge.
+\end{card}
+
+\vspace{8pt}
+\noindent\begin{card}{\linewidth}{\color{cgrn}\ding{51}\enspace}{What this says}
+The fractal needs an addition that can be undone and doesn't care about brackets: that is the Plane, and there the picture is the
+classical one. The tug of war gives something genuinely pleccative but one-dimensional (B), with a new constant $\tfrac14\sqrt{9+6\sqrt3}$
+on the $\vb$ and $-$ rays. The mirror (C) is the most ``three-armed'' picture, and it lives in the Plane.
+Open: the Arms' version with sizes \emph{and} turns varying (Julia sets of $(z\times z)\oc c$), and the same question for $z^3$.
+\end{card}
+
+\vfill
+{\fontsize{7}{8.4}\selectfont\color{black!55} Images: \texttt{code/mandel\_plec.py} (1100\,px, 300 steps, escape at size $4$). The threshold
+$\tfrac14\sqrt{9+6\sqrt3}$: the two-step cycle $q=r-p^2$, $p=r+q^2$ (with $p$ on $\vb$, $|q|$ on $-$) meets multiplier $1$; elimination gives $256r^4-288r^2-27=0$.
+Tricorn: Crowe et al., 1989; Milnor, 1992.\par}
+\end{document}

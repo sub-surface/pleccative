@@ -1,0 +1,101 @@
+% ================================================================ Chapter 6
+\chapter{From the Arms to the Plane}\label{ch:bridge}
+
+The Arms and the Plane are not two unrelated inventions. The Arms sit inside the Plane, and the tug of war is the Plane's walking followed by a snap. This chapter makes that precise, sorts out the one piece of notation that causes most confusion, and says why we prefer to compute in the Plane.
+
+\section{Placing the Arms in the Plane}
+
+Every Arms number has an obvious place in the Plane: put it where it is drawn. We write $\place$ (the Greek letter iota, for ``in'') for this placement:
+\[
+  \place(\Pp r)=r,\qquad \place(\Pc r)=\Pc r,\qquad \place(\Am r)=\Pd r .
+\]
+So the Arms' blue number $\Am r$ is placed at the Plane's blue point $\Pd r$, $r$ steps along the blue arm.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.7]
+\begin{scope}[rotate=30]
+  \foreach \a in {-2,...,2}{\foreach \b in {-2,...,2}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<5)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!25] (\x,\y) circle (1.1pt);\fi}}
+\end{scope}
+  \armsdraw{2.2}
+  \foreach \k in {1,2}{\fill[cpos] (30:\k) circle (1.8pt); \fill[plc] (270:\k) circle (1.8pt); \fill[cneg] (150:\k) circle (1.8pt);}
+  \node[cneg,font=\scriptsize] at ($(150:2)+(60:0.4)$) {$-2\mapsto|^22$};
+\end{tikzpicture}
+\caption{The placement: Arms numbers (coloured) sit on three rays of the Plane's grid (grey).}
+\end{marginfigure}
+
+Placement gets two things exactly right, and one thing deliberately different.
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Multiplying agrees.} On both sides, multiplying multiplies sizes and adds turns, and the turns are the same: the Arms' $\sM$ and the Plane's $\sD$ are both two thirds of a turn. So $\place(x\times y)=\place(x)\times\place(y)$. For example $\Am2\times\Am3=\Pc6$ on the Arms, and $\Pd2\times\Pd3=\Pc6$ in the Plane.
+\item \textbf{Adding agrees after a snap.} The tug of war is the Plane sum of the placed numbers, snapped back to the rays:
+\[
+  x\tug y=\snap\bigl(\place(x)+\place(y)\bigr).
+\]
+This is how Lean defines the tug of war, and Lean checks that it obeys the server's rules.\Lean{Arms.tug, cancel}
+\item \textbf{Adding without a snap disagrees.} In the Plane, $\Pd1+1$ is not $0$. By the cancelling rule $1+\Pc1+\Pd1=0$, it is $-\Pc1$, a point between the rays. On the Arms, $\Am1\tug\Pp1=0$. The snap is what makes the difference: it slides $-\Pc1$ back to $0$.
+\end{itemize}
+
+\begin{tryit}
+Place $\Pp2$ and $\Am2$ in the Plane and add them. Where is the answer, and where does it snap? \emph{(Answer: $2+\Pd2=-\Pc2$, two steps straight up, opposite the green arm. Its recipe $\cv{2,0,2}$ has two equal biggest colours, so it snaps to $0$, matching $\Pp2\tug\Am2=0$.)}
+\end{tryit}
+
+\section{Why the blue sign is not \texorpdfstring{$|^2$}{|²}, and not minus}
+
+This is the most common confusion about pleccatives, so it is worth being slow.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \armsdraw{1.7}
+  \fill[cneg] (150:1.2) circle (2.2pt);
+  \node[cneg,font=\scriptsize,align=center] at ($(150:1.2)+(90:0.45)$) {$-1$ (Arms)\\[-2pt]at $|^21$ (Plane)};
+  \draw[ink, thick] (210:1.2) circle (2.6pt);
+  \node[font=\scriptsize,align=center] at ($(210:1.2)+(270:0.5)$) {honest $-1$\\[-2pt]$=|1+|^21$};
+  \fill[cpos] (30:1.2) circle (2pt) node[above left,font=\scriptsize]{$1$};
+  \draw[ink!50, dashed] (30:1.2) -- (210:1.2);
+\end{tikzpicture}
+\caption{Two different ``minus ones''. The Arms' $-1$ sits on the blue arm. The Plane's honest $-1$ sits exactly opposite $+1$, between the green and blue arms.}
+\end{marginfigure}
+
+The Arms' blue number $\Am1$ does two jobs.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item In the tug of war it \emph{cancels} $\Pp1$, like a minus.
+\item In multiplication it is two thirds of a turn, so $\Am1\times\Am1=\Pc1$, which no minus ever does.
+\end{itemize}
+In the Plane, no single number does both. The number that cancels $1$ is the honest $-1=\Pc1+\Pd1$, a half turn, with $(-1)^2=1$.\Lean{Plec.neg\_one\_eq, neg\_one\_sq} The number that is two thirds of a turn is $\Pd1$, with $(\Pd1)^2=\Pc1$.\Lean{Plec.blue\_sq} They are different points.
+
+So we keep three things apart: the Arms' blue sign $\sM$, the Plane's blue sign $\sD$, and the honest minus. The placement puts $\Am r$ at $\Pd r$, and multiplication cannot tell them apart, but they are not ``the same number'', because they add differently. We never write ``$-=|^2$''.
+
+\section{Who proposed the Plane}
+
+The Plane was not our idea. Within the first days, several people on the server suggested independently that the right home for three signs is the triangular grid, known to mathematicians as the \emph{Eisenstein integers}: among them Jimmy, James Pag\'an, Olivia Maxwell, forsnel and angerberry. The snap picture is CooCoo333's, and the colour recipes were the community's from the start.
+
+There was also a serious objection, put most clearly by wibbuffey: the Plane is \emph{not} the drawing. The drawing has three rays, and the Plane fills a whole sheet with numbers nobody drew; wibbuffey also raised the question of continuity, of what happens to numbers near the rays. We agree with the first point. The Plane is a different, larger home, which contains the drawing's three rays and adds the points between them. Our claim is not that the drawing secretly meant the Plane, but that the Plane is where the drawing's \emph{arithmetic} works best.\review{We have paraphrased wibbuffey's objection from the server; please check it is fair.}
+
+\section{Why we prefer the Plane}
+
+Each thing the Arms give up, the Plane gets back:
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.42\linewidth}p{0.5\linewidth}@{}}
+\toprule
+on the Arms & in the Plane\\
+\midrule
+brackets matter & brackets never matter\\
+two opposites; undoing has one or two answers & one opposite; undoing has one answer\\
+no powers at all & powers lead to the complex numbers (Ch.~\ref{ch:ladder})\\
+primes are the ordinary primes & $7$ splits, $5$ stays prime, and the third sign becomes a two-century-old tool for studying primes (Ch.~\ref{ch:primes}--\ref{ch:colours})\\
+no division with remainder & division with a small remainder, Euclid's algorithm, and unique factorisation (Ch.~\ref{ch:plane})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Arms keep the drawing, and that is worth something: the snap of any Plane number is a perfectly good way to \emph{show} it on the tripod. So here is the division of labour we suggest.
+
+\begin{verdict}
+\textbf{Compute in the Plane, display on the Arms.} Do arithmetic where it works, and snap at the end when you want to draw the answer on the tripod. Snapping at the end of a sum gives the fair total; snapping at every step gives the tug of war, with all its curiosities.
+\end{verdict}

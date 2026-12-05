@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+const docs = [
+  ['Start here', 'primer.pdf', '2 pages', 'The basic operations slowly, common slips with corrections, exercises with answers, words to know, and what “prime” means on each system.', 'r'],
+  ['On Pleccative Numbers', 'pleccative.pdf', 'book, 65 pages', 'The whole story, from “what is a sign?” to the colour race: the Arms and the Plane side by side, every proof, lots of pictures, exercises with answers, a glossary and an index of the Lean proofs.', 'g'],
+  ['Pleccative Powers', 'exponents.pdf', 'paper, 11 pages', 'What is 2 to the power |1? Why the Arms have no answer, why the Plane’s answer leaves the Plane, and how the complex numbers and Euler’s formula grow out of the three arms.', 'b'],
+  ['The Arms', 'cheatsheet-arms.pdf', '2 pages', 'Reference sheet for the community’s system: eight operations, tables, the scorecard with Lean names, stipulations and open questions.', 'g'],
+  ['The Plane', 'cheatsheet-plane.pdf', '2 pages', 'Reference sheet for the Eisenstein integers: operations, multiplication tables, units, the classification table and a worked example.', 'b'],
+  ['Primes poster', 'primes-poster.pdf', '2 pages', 'Every Plane prime with norm up to 756, then all 471,300 up to a million, with windows at 10⁶, 10¹² and 10²⁴.', 'gold'],
+  ['Mandelbrot', 'mandelbrot.pdf', '1 page', 'z² + c on the Plane, on the Arms, mirrored, and to the fourth power, with the Arms’ constant ¼√(9 + 6√3).', 'r'],
+  ['Foundations', 'foundations.pdf', 'older note, 8 pages', 'The operations and classical theorems in pleccative form: Bézout, unique factorisation, Fermat, Wilson. Written before the book; the book supersedes it.', 'b'],
+];
+---
+<Base title="Library" description="The pleccative book, papers, sheets and posters as PDFs."
+  eyebrow="Pleccative numbers · documents" heading="Library" aside="The book, papers, sheets and posters. Every claim is checked by a script or proved in Lean.">
+  <div class="grid g3">
+    {docs.map(([t, f, pages, d, c]) => (
+      <a class={`card doc ${f === 'pleccative.pdf' ? 'book' : ''}`} href={`/${f}`}>
+        <span class="eyebrow"><span class={`n ${c}`}>■</span>{t}</span>
+        <p>{d}</p>
+        <p class="hint">{pages} · PDF</p>
+      </a>
+    ))}
+  </div>
+
+  <h2>Which should I read?</h2>
+  <div class="col">
+    <p><b>New to this:</b> <a href="/primer.pdf">Start here</a> (ten minutes), then chapters 1 to 3 of <a href="/pleccative.pdf">the book</a>.
+    <b>You know the Arms already:</b> chapters 4 to 6, then the scorecard. <b>You like number theory:</b> chapters 9 and 10 and Appendix D.
+    <b>You want pictures:</b> chapter 11, the <a href="/gallery">gallery</a> and the <a href="/mandelbrot">Mandelbrot page</a>.</p>
+  </div>
+
+  <h2>Proofs and code</h2>
+  <div class="col">
+    <p>The Lean 4 files (with Mathlib) are <code>lean/Plane.lean</code>, for the Plane (ring laws, Euclid, unique factorisation, which primes split,
+    no ordering, powers, colours mod p), <code>lean/Arms.lean</code>, for the Arms (the sign table is forced, the tug of war, two rays act like the
+    number line, every equation solvable, and the impossibility results: no order-free pairing, no additive snap, no exponential, three signs can’t
+    live in a ring), and <code>lean/Exponent.lean</code> for powers and the complex numbers. No <code>sorry</code> anywhere; the book’s Appendix B
+    lists every theorem it cites, and a script checks that all of them exist. The Python scripts in <code>code/</code> recheck every number in the documents.</p>
+    <p>Related work: the Eisenstein integers (classical); Tim Golden’s PolySign numbers (sci.math); H. von Eitzen;
+    Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta, <em>The Multisign Algebra</em> (arXiv:2512.05421), whose s = 3 case is the tug of war;
+    Baker and Jin on hyperfields.</p>
+  </div>
+</Base>
+
+<style>
+  .doc .eyebrow .n { font-size: 0.7rem; }
+  .doc.book { border-top: 3px solid var(--g); }
+  @media (min-width: 900px) { .doc.book { grid-column: span 2; } }
+</style>

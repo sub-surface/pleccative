@@ -1,0 +1,45 @@
+% ---------------------------------------------------------------- title page
+\begin{fullwidth}
+\thispagestyle{empty}
+\vspace*{1.2cm}
+{\noindent\large\scshape a third sign}\par
+\vspace{6pt}
+{\noindent\fontsize{44}{48}\selectfont\itshape On Pleccative Numbers}\par
+\vspace{10pt}
+{\noindent\Large\itshape what a third sign can be, what it costs, and what it says about primes}\par
+\vspace{1.0cm}
+\begin{center}
+\begin{tikzpicture}[scale=1.25]
+  % the original drawing, redrawn by hand: four marks on each arm
+  \draw[doodle, cpos, line width=1.4pt] (0,0) -- (30:3.3);
+  \draw[doodle, plc, line width=1.4pt] (0,0) -- (270:3.3);
+  \draw[doodle, cneg, line width=1.4pt] (0,0) -- (150:3.3);
+  \foreach \k in {1,2,3,4}{
+    \fill[cpos] (30:0.75*\k) circle (1.6pt);
+    \node[cpos, font=\large\itshape] at ($(30:0.75*\k)+(120:0.33)$) {\k};
+    \fill[cneg] (150:0.75*\k) circle (1.6pt);
+    \node[cneg, font=\large\itshape] at ($(150:0.75*\k)+(60:0.36)$) {$-$\k};
+    \fill[plc] (270:0.75*\k) circle (1.6pt);
+    \node[plc, font=\large\itshape] at ($(270:0.75*\k)+(0:0.42)$) {$|$\k};
+  }
+  \fill[ink] (0,0) circle (2.4pt);
+  \node[font=\large\itshape, ink] at (0.45,-0.25) {0};
+  % faint lattice of the Plane behind
+  \begin{scope}[rotate=30, opacity=0.35]
+    \foreach \a in {-4,...,4}{\foreach \b in {-4,...,4}{
+      \pgfmathsetmacro{\x}{0.75*(\a-\b/2)}\pgfmathsetmacro{\y}{-0.75*0.8660*\b}
+      \pgfmathparse{(\x*\x+\y*\y<9.5)?1:0}
+      \ifnum\pgfmathresult=1 \fill[black!35] (\x,\y) circle (0.7pt);\fi}}
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{1.0cm}
+{\noindent\Large Leon Patrick Morgan \quad\&\quad Claude}\par
+\vspace{6pt}
+{\noindent\large\itshape in collaboration with the Pleccative Discord Community, run by Granderutai}\par
+\vfill
+{\noindent\small Version 4 \textperiodcentered{} December 2026 \textperiodcentered{} companion: \emph{Start here} (a two-page introduction) \textperiodcentered{} interactive pages: \url{https://pleccative.subsurfaces.net}}\par
+\vspace{4pt}
+{\noindent\small Every theorem tagged \textsf{Lean} is checked by computer in the files \texttt{lean/Arms.lean}, \texttt{lean/Plane.lean} and \texttt{lean/Exponent.lean}. Every number tagged like \led{V1} is recomputed by a script in \texttt{code/}. Appendices B and C list them all.}
+\end{fullwidth}
+\clearpage

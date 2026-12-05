@@ -1,0 +1,326 @@
+% Pleccative numbers, reference sheet 2 of 2: the Arms (two pages).  Build: latexmk -pdf cheatsheet-arms.tex
+% Claims are brute-force checked by code/arms_check.py; Lean proofs in lean/Arms.lean.
+\documentclass[9pt]{extarticle}
+\input{cs-style}
+\usepackage{tabularx}
+\newcommand{\sheettop}[3]{%
+  \noindent\begin{minipage}[b]{0.55\linewidth}
+  {\fontsize{6.5}{8}\selectfont\caps{#1}}\\[2pt]{\fontsize{30}{32}\selectfont\itshape #2}
+  \end{minipage}\hfill\begin{minipage}[b]{0.42\linewidth}\raggedleft\small #3\end{minipage}
+  \par\vspace{3pt}{\color{black!80}\rule{\linewidth}{1pt}}\par\vspace{8pt}}
+\newcommand{\op}[4]{%
+  \begin{card}[equal height group=ops]{0.2375\linewidth}{}{#1}
+  \vspace{1pt}\parbox[c][23mm][c]{\linewidth}{\centering #2}\par\vspace{4pt}
+  #3\par\vspace{3pt}{\color{black!60}#4}
+  \end{card}}
+\newcommand{\qa}[2]{\par\noindent{\bfseries #1}\par\vspace{1pt}\noindent #2\par\vspace{5pt}}
+\newcommand{\M}[1]{\ensuremath{\textcolor{cblu}{-#1}}}% the third arm, in the community's notation
+\renewcommand{\Pd}[1]{\M{#1}}% the blue arm is the community's '-'. It is NOT the Plane's |^2 (see p.2)
+\begin{document}
+% ===================================================================================== PAGE 1
+\sheettop{Pleccative numbers \textperiodcentered\ reference sheet 2 \textperiodcentered\ page 1 of 2}{The Arms}
+  {The community's system: three signs $+$, $\vb$, $-$,\\ each a ray from $0$.}
+
+% ---------------------------------------------------------------- definitions
+\noindent\begin{minipage}[t]{0.335\linewidth}
+\eyebrow[cred]{Definition}
+{\small Three rays leave $0$, a third of a turn apart, with nothing in between. A number is $0$ or a
+size on exactly one ray: $\Pp5$, $\Pc7$, $\Pd3$. Every number has one sign, so $-\Pc5$ is as meaningless as
+$-{+}5$ (Stipulation 1). Here $-$ is one of three equal arms.\par\vspace{3pt}
+Two numbers \emph{combine}, $x\oc y$, by a tug of war (Stipulations 2 and 3).\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.335\linewidth}
+\eyebrow[cgrn]{Notation}
+{\small \renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\quad}l@{}}
+arms & \Pp{} red, \Pc{} green, \M{} blue\\
+turns & in $\times$, $+$, $\vb$, $-$ turn by $0$, $\tfrac13$, $\tfrac23$\\
+combine & $x\oc y$ (they write $+$; Lean: \lean{add360})\\
+multiply & $x\times y$: sizes multiply, turns add\\
+size & $\lvert\Pc7\rvert=7$\\
+the Plane & sheet 1; $\oc$ is the Plane's $+$, snapped
+\end{tabular}\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=0.3]
+  \tripod{5.6}{1.5pt}\ticks{5}{0.17}
+  \foreach \t in {-30,90,210}{\draw[guide] (\t:0.8) -- (\t:4.4);}
+  \node[lab, black!45] at (90:5.0) {empty};
+  \node[lab, cred, anchor=south west] at (30:5.6) {$+$};
+  \node[lab, cgrn, anchor=north west] at (-90:5.4) {$\vb$};
+  \node[lab, cblu, anchor=south east] at (150:5.6) {$-$};
+  \node[dot, fill=cred] at (30:3) {};  \node[lab, anchor=north west] at (30:3) {$+3$};
+  \node[dot, fill=cgrn] at (-90:3) {}; \node[lab, anchor=west, xshift=2pt] at (-90:3) {$\vb3$};
+  \node[dot, fill=cblu] at (150:3) {}; \node[lab, anchor=north east] at (150:3) {$-3$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}\par
+{\fontsize{7}{8.4}\selectfont\color{black!60} Each number sits on one arm. The dashed rays hold nothing.\par}
+\end{minipage}
+
+\vspace{10pt}
+% ---------------------------------------------------------------- operations
+\noindent\eyebrow{The basic operations}\vspace{2pt}
+\noindent
+\op{1\enspace Same arm}{%
+\begin{tikzpicture}[scale=0.3]
+  \tripod{5.6}{1.2pt}\ticks{5}{0.17}
+  \draw[vec,cgrn!75!black] (0.45,0) -- (0.45,-2);
+  \draw[vec,cgrn!75!black] (0.95,-2) -- (0.95,-5);
+  \node[lab, anchor=west] at (0.45,-1) {$\vb2$};
+  \node[lab, anchor=west] at (0.95,-3.5) {$\vb3$};
+  \node[dot, fill=cgrn] at (-90:5) {}; \node[lab, anchor=east, xshift=-2pt] at (-90:5) {$\vb5$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}}
+{Sizes add, the sign stays (Stipulation 2).}
+{$\Pc2\oc\Pc3=\Pc5$}\hfill
+\op{2\enspace Tug of war}{%
+\begin{tikzpicture}[scale=0.235]
+  \tripod{7.4}{1.2pt}\ticks{7}{0.17}
+  \draw[-{Stealth[length=5pt,width=4pt]}, gold, line width=1.2pt, line join=round]
+    ($(30:5)+(-60:0.42)$) -- (-30:0.485) -- ($(-90:2)+(0:0.42)$);
+  \node[dot, fill=cred] at (30:5) {}; \node[lab, anchor=south east] at (30:5) {$+5$};
+  \node[circle, draw=cgrn, fill=white, line width=0.8pt, inner sep=1.3pt] at (-90:7) {};
+  \node[lab, cgrn, anchor=east, xshift=-2pt] at (-90:7) {pull $\vb7$};
+  \node[dot, fill=cgrn] at (-90:2) {}; \node[lab, anchor=east, xshift=-2pt] at (-90:2) {$\vb2$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}}
+{Different arms pull toward $0$; the larger wins by the difference (Stipulation 3).}
+{$\Pp5\oc\Pc7=\Pc2$;\ \ $\Pc5\oc\Pp4=\Pc1$}\hfill
+\op{3\enspace Cancel}{%
+\begin{tikzpicture}[scale=0.95]
+  \tripod{1.5}{1.2pt}
+  \draw[gold, line width=0.8pt] (30:1) -- (-90:1) -- (150:1) -- cycle;
+  \foreach \t in {-30,90,210}{\node[lab, gold!80!black, fill=white, inner sep=0.8pt] at (\t:0.5) {$0$};}
+  \node[dot, fill=cred] at (30:1) {}; \node[lab, anchor=south east] at (30:1) {$+1$};
+  \node[dot, fill=cgrn] at (-90:1) {}; \node[lab, anchor=west, xshift=2pt] at (-90:1) {$\vb1$};
+  \node[dot, fill=cblu] at (150:1) {}; \node[lab, anchor=south west] at (150:1) {$-1$};
+  \fill[ink] (0,0) circle (1.4pt);
+\end{tikzpicture}}
+{Equal sizes on different arms give $0$. So each number has \emph{two} opposites.}
+{$\Pp4\oc\Pc4=\Pp4\oc\Pd4=0$}\hfill
+\op{4\enspace Snap}{%
+\begin{tikzpicture}[scale=0.245]
+  \begin{scope}\clip (0,0) circle (6.0);
+    \foreach \t/\c in {30/cred,-90/cgrn,150/cblu}{
+      \fill[\c!6] (0,0) -- (\t-60:7) arc[start angle=\t-60, end angle=\t+60, radius=7] -- cycle;
+      \foreach \k in {1,...,6}{\draw[\c!40, line width=0.45pt] ($(\t:\k)+(\t-60:9)$) -- (\t:\k) -- ($(\t:\k)+(\t+60:9)$);}
+      \draw[\c, line width=1.2pt] (0,0) -- (\t:6.0);}
+    \foreach \t in {-30,90,210}{\draw[guide, black!55] (0,0) -- (\t:6.0);}
+  \end{scope}
+  \node[circle, draw=gold, fill=white, line width=0.85pt, inner sep=1.3pt] (P) at (1.732,-3) {};
+  \node[circle, fill=gold, inner sep=1.6pt] (S) at (-90:2) {};
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt, shorten >=1.8pt] (P) -- (S);
+\end{tikzpicture}}
+{From the Plane: subtract the middle total, keep what sticks out. $x\oc y=\mathrm{snap}(x+y)$.}
+{$\cv{5,7,3}\to\cv{0,2,-2}\to\Pc2$}
+
+\vspace{8pt}\noindent
+\op{5\enspace Multiply}{%
+\begin{tikzpicture}[scale=0.24]
+  \tripod{6.8}{1.2pt}\ticks{6}{0.17}
+  \draw[-{Stealth[length=4.5pt,width=3.6pt]}, gold, line width=1pt, shorten <=3pt, shorten >=3pt] (-90:2) to[bend left=50] (150:6);
+  \node[dot, fill=cgrn] at (-90:2) {}; \node[lab, anchor=west, xshift=2pt] at (-90:2) {$\vb2$};
+  \node[dot, fill=cblu] at (150:6) {}; \node[lab, anchor=north east] at (150:6) {$-6$};
+  \node[lab, gold!80!black, anchor=north east] at (-140:3.6) {$\times\Pc3$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}}
+{Sizes multiply, turns add: $+$, $\vb$, $-$ turn by $0$, $\tfrac13$, $\tfrac23$.}
+{$\Pc2\times\Pc3=\Pd6$;\ \ $\Pd1\times\Pd1=\Pc1$}\hfill
+\op{6\enspace Distribute}{%
+\begin{tikzpicture}[scale=0.24]
+  \tripod{6.6}{1.2pt}\ticks{6}{0.15}
+  \draw[-{Stealth[length=4pt]}, gold, line width=1pt] (30:5) to[bend left=28] (-90:2);
+  \draw[-{Stealth[length=4pt]}, gold, line width=1pt, dash pattern=on 2.2pt off 1.4pt] (-90:5) to[bend left=28] (150:2);
+  \node[dot, fill=cred] at (30:5) {}; \node[dot, fill=cgrn] at (-90:2) {};
+  \node[dot, fill=cgrn] at (-90:5) {}; \node[dot, fill=cblu] at (150:2) {};
+  \node[lab, anchor=south] at (30:5.2) {$+5$};
+  \node[lab, anchor=west, xshift=2pt] at (-90:5) {$\vb5$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}}
+{Turn or stretch a whole tug of war and you get the tug of the turned numbers: $z(x\oc y)=zx\oc zy$.}
+{$\Pc1(\Pp5\oc\Pc7)=\Pc5\oc\Pd7=\Pd2$}\hfill
+\op{7\enspace Powers}{%
+\begin{tikzpicture}[scale=0.215]
+  \tripod{8.8}{1.2pt}
+  \draw[-{Stealth[length=4pt]}, gold, line width=0.95pt, shorten <=3pt, shorten >=3pt] (-90:2) to[bend left=40] (150:4);
+  \draw[-{Stealth[length=4pt]}, gold, line width=0.95pt, shorten <=3pt, shorten >=3pt] (150:4) to[bend left=30] (30:8);
+  \node[dot, fill=cgrn] at (-90:2) {}; \node[lab, anchor=west, xshift=2pt] at (-90:2) {$\vb2$};
+  \node[dot, fill=cblu] at (150:4) {}; \node[lab, anchor=north east] at (150:4) {$-4$};
+  \node[dot, fill=cred] at (30:8) {}; \node[lab, anchor=north west] at (30:8) {$+8$};
+  \fill[ink] (0,0) circle (6pt);
+\end{tikzpicture}}
+{Each power stretches and turns once more.}
+{$(\Pc2)^2=\Pd4$,\ \ $(\Pc2)^3=+8$}\hfill
+\op{8\enspace Roots}{%
+\begin{tikzpicture}[scale=0.3]
+  \tripod{4.6}{1.1pt}\ticks{4}{0.17}
+  \draw[-{Stealth[length=3.6pt]}, gold, line width=0.9pt, shorten >=2pt, shorten <=2pt] (-90:4) to[bend left=35] (150:2);
+  \node[dot, fill=cgrn] at (-90:4) {}; \node[lab, anchor=east, xshift=-2pt] at (-90:4) {$\vb4$};
+  \node[dot, fill=cblu] at (150:2) {}; \node[lab, anchor=south, yshift=2pt] at (150:2) {$-2$};
+  \foreach \t in {30,-90,150}{\node[open, inner sep=1.2pt] at (\t:2) {};}
+  \node[lab, anchor=south west] at (30:2) {$\sqrt[3]{8}$};
+  \fill[ink] (0,0) circle (5pt);
+\end{tikzpicture}}
+{Size $r^{1/n}$; $n$ copies of the turn give the number's turn. One root if $3\nmid n$, else three or none.}
+{$\sqrt{\Pc4}=\Pd2$;\ \ $\sqrt[3]{+8}=+2,\Pc2,\Pd2$;\ \ $\sqrt[3]{\Pc8}$: none}
+
+\vspace{12pt}
+% ---------------------------------------------------------------- tables
+\noindent\eyebrow{Tables}\vspace{2pt}
+\noindent
+\begin{card}[equal height group=mt]{0.34\linewidth}{}{Combining: row $\oc$ column}
+\centering\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{c|ccc}
+$\oc$ & \Pp7 & \Pc7 & \Pd7\\\hline
+\Pp5 & \Pp{12} & \Pc2 & \Pd2\\
+\Pc5 & \Pp2 & \Pc{12} & \Pd2\\
+\Pd5 & \Pp2 & \Pc2 & \Pd{12}
+\end{tabular}\par\vspace{4pt}\raggedright
+Same arm: add. Different arms: the larger wins by the difference.
+\end{card}\hfill
+\begin{card}[equal height group=mt]{0.25\linewidth}{}{Multiplying signs}
+\centering\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{c|ccc}
+$\times$ & \Pp{} & \Pc{} & \Pd{}\\\hline
+\Pp{} & \Pp{} & \Pc{} & \Pd{}\\
+\Pc{} & \Pc{} & \Pd{} & \Pp{}\\
+\Pd{} & \Pd{} & \Pp{} & \Pc{}
+\end{tabular}\par\vspace{4pt}\raggedright
+Turns add, as on sheet 1.
+\end{card}\hfill
+\begin{card}[equal height group=mt]{0.36\linewidth}{}{Solving $a\oc z=b$: one or two answers}
+\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\quad}l@{}}
+$\Pp5\oc z=\Pp7$ & $z=\Pp2$\\
+$\Pp5\oc z=\Pc2$ & $z=\Pc7$\\
+$\Pp5\oc z=\Pp2$ & $z=\Pc3$ \emph{or} $\Pd3$\\
+$\Pp5\oc z=0$ & $z=\Pc5$ \emph{or} $\Pd5$
+\end{tabular}\par\vspace{4pt}
+Never none, never more than two. Two answers is what makes subtraction ambiguous.
+\end{card}
+
+\vspace{3pt}
+% ---------------------------------------------------------------- the community's picture of combining
+\noindent\begin{card}{\linewidth}{}{The picture behind $\oc$ (after a community diagram)}
+\begin{minipage}[c]{0.30\linewidth}\centering
+\begin{tikzpicture}[scale=0.22]
+  \begin{scope}\clip (-6.3,-7.2) rectangle (5.2,5.6);
+    \foreach \k in {-9,...,9}{\draw[black!9, line width=0.35pt] (0.866025*\k,-12) -- (0.866025*\k,12);}
+    \foreach \k in {-16,...,16}{\draw[black!9, line width=0.35pt] ($(0,\k)+(-15,-8.660254)$) -- ($(0,\k)+(15,8.660254)$);
+                                \draw[black!9, line width=0.35pt] ($(0,\k)+(15,-8.660254)$) -- ($(0,\k)+(-15,8.660254)$);}
+  \end{scope}
+  \draw[cred, line width=1.1pt] (0,0) -- (30:6.4);
+  \draw[cgrn, line width=1.1pt] (0,0) -- (-90:7.1);
+  \draw[cblu, line width=1.1pt] (0,0) -- (150:7.2);
+  % a = +4, b = -5, c = |6 and their plane sums
+  \coordinate (a) at (30:4); \coordinate (b) at (150:5); \coordinate (c) at (-90:6);
+  \coordinate (ab) at (-0.866,4.5); \coordinate (ac) at (3.464,-4); \coordinate (bc) at (-4.330,-3.5);
+  \foreach \p/\q/\s/\col in {a/b/ab/magenta, a/c/ac/gold, b/c/bc/cyan!70!blue}{
+    \draw[\col, line width=0.6pt, dash pattern=on 1.6pt off 1.2pt] (\p) -- (\s) -- (\q);}
+  \draw[-{Stealth[length=4pt]}, magenta, line width=0.9pt, shorten >=2pt] (ab) -- (-0.866,0.5);
+  \draw[-{Stealth[length=4pt]}, gold, line width=0.9pt, shorten >=2pt] (ac) -- (0,-2);
+  \draw[-{Stealth[length=4pt]}, cyan!70!blue, line width=0.9pt, shorten >=2pt] (bc) -- (0,-1);
+  \foreach \s/\col in {ab/magenta, ac/gold, bc/cyan!70!blue}{\node[circle, draw=\col, fill=white, line width=0.8pt, inner sep=1.2pt] at (\s) {};}
+  \node[circle, fill=magenta, inner sep=1.5pt] at (-0.866,0.5) {};
+  \node[circle, fill=gold, inner sep=1.5pt] at (0,-2) {};
+  \node[circle, fill=cyan!70!blue, inner sep=1.5pt] at (0,-1) {};
+  \node[dot, fill=cred] at (a) {}; \node[lab, anchor=south east] at (a) {$a$};
+  \node[dot, fill=cblu] at (b) {}; \node[lab, anchor=south] at (b) {$b$};
+  \node[dot, fill=cgrn] at (c) {}; \node[lab, anchor=west] at (c) {$c$};
+  \node[lab, magenta, anchor=south] at (ab) {$a{+}b$};
+  \node[lab, gold!85!black, anchor=west] at (ac) {$a{+}c$};
+  \node[lab, cyan!60!blue, anchor=north east] at (bc) {$b{+}c$};
+  \fill[ink] (0,0) circle (4pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.68\linewidth}
+To combine two numbers, add them in the Plane (the dashed parallelogram), then slide parallel to the arm
+that is not involved until you reach an arm (the arrows). The slide is ``subtract the middle amount''.\\[4pt]
+With $a=\Pp4$, $b=\M5$, $c=\Pc6$:\quad $a\oc b=\M1$,\quad $a\oc c=\Pc2$,\quad $b\oc c=\Pc1$.\\[4pt]
+Each bracketing uses a different pair first, and lands somewhere different:
+$(a\oc b)\oc c=\Pc5$,\enspace $a\oc(b\oc c)=\Pp3$,\enspace $(a\oc c)\oc b=\M3$.\\[4pt]
+Totalling all three first ($4,6,5$) and sliding once gives $\Pc1$, the order-free answer from question B.
+\end{minipage}
+\end{card}
+
+% ===================================================================================== PAGE 2
+\newpage
+\sheettop{Pleccative numbers \textperiodcentered\ reference sheet 2 \textperiodcentered\ page 2 of 2}{Structure}
+  {What the Arms can and cannot do,\\ and the community's open questions.}
+
+\noindent\eyebrow{Classification}\vspace{3pt}
+\noindent\begin{card}{\linewidth}{}{The Arms at a glance}
+\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{25mm}>{\raggedright\arraybackslash}X>{\leavevmode\color{black!55}\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}p{31mm}@{}}
+\multicolumn{1}{@{}l}{\color{black!55}\footnotesize property} & \multicolumn{1}{l}{\color{black!55}\footnotesize the Arms, with $\oc$ and $\times$} & \multicolumn{1}{l}{\color{black!55}\footnotesize the Plane (sheet 1)} & \multicolumn{1}{l@{}}{\color{black!55}\footnotesize proved}\\\hline
+numbers & $0$, or a size on one of three rays & every lattice point & \\
+$\oc$ order & commutative: $x\oc y=y\oc x$; $0$ changes nothing & the same & \lean{oplus\_comm}, \lean{oplus\_zero}\\
+same arm & sizes add & the same & \lean{oplus\_same\_arm}\\
+opposites & two for each $x\ne0$ & exactly one & \lean{two\_inverses}\\
+brackets & matter exactly when all three arms occur & never matter & \lean{oplus\_not\_assoc}, \lean{assoc\_two\_arms}\\
+two arms & behave exactly like the number line, one arm as $+$, the other as $-$ & --- & \lean{line\_add}\\
+equations & $a\oc z=b$ always has a solution, and at most two & exactly one & \lean{solvable}; check\\
+cancelling & fails: $\Pp1\oc\Pc1=\Pp1\oc\Pd1$ but $\Pc1\ne\Pd1$ & holds & \lean{two\_inverses}\\
+$\times$ & sizes multiply, turns add; commutative, associative & a ring & \\
+distributive & $z(x\oc y)=zx\oc zy$ & the same & \lean{oplus\_distrib}\\
+relation & $x\oc y=\mathrm{snap}(x+y)$, with $\M r$ placed at the Plane's $\vb^2r$ & --- & definition of \lean{oplus}\\
+the sign $-$ & an opposite of $+$ in $\oc$, two thirds of a turn in $\times$ & no number does both & \\
+exponential & none: $E(x\oc y)=E(x)E(y)$ forces $E=1$ & multivalued & \lean{no\_exponential}\\
+snapping & no additive map from anything associative onto the arms & --- & \lean{no\_additive\_cover}\\
+three signs in a ring & impossible: a ring's signs come in an even number & --- & \lean{no\_three\_signs}
+\end{tabularx}\par\vspace{2pt}
+{\color{black!50}\fontsize{6.8}{8}\selectfont ``check'': verified exhaustively for sizes up to 7 by \texttt{code/arms\_check.py}. Everything else in the last column is a Lean theorem in \texttt{lean/Arms.lean}.\par}
+\end{card}
+
+\vspace{12pt}
+\noindent\eyebrow{The community's stipulations and open questions}\vspace{3pt}
+{\fontsize{7.4}{9}\selectfont\color{black!60}\noindent In this box $+$ between numbers means $\oc$, as in the stipulations.\par}\vspace{4pt}
+\noindent
+\begin{card}[equal height group=oq]{0.32\linewidth}{\color{cgrn}\ding{51}\enspace}{Stipulations 1--3}
+Exactly the Arms: one sign per number; same signs add; different signs tug. This is also the $s=3$ case of the \emph{multisign algebra} of Aliaga-Rojas et al.\ (arXiv:2512.05421, 2025).\\[3pt]
+Commutative, as stated. Not associative, as stated, and more precisely: brackets matter only when $+$, \M{} and $\vb$ all occur.\\[3pt]
+The example $\Pc5,\ 4,\ \M4$ gives $\M3$, $\Pc5$ or $3$ by order.
+\end{card}\hfill
+\begin{card}[equal height group=oq]{0.32\linewidth}{\color{cred}A\enspace}{Subtraction}
+Let $x-y$ be the $z$ with $y+z=x$.\\[3pt]
+$\Pc2-\Pc1=\Pc1$: the only answer.\\[3pt]
+$\Pc1-\Pc2$ has \emph{two} answers, $1$ and \M1: both pull $\Pc2$ down to $\Pc1$.\\[3pt]
+In general one or two answers, because every number has two opposites. A single-valued
+subtraction must choose between them.
+\end{card}\hfill
+\begin{card}[equal height group=oq]{0.32\linewidth}{\color{cblu}B\enspace}{An associative combination}
+No two-number operation can be associative, keep $0$ neutral, and let $1$ cancel both \M1 and $\Pc1$:
+\[\Pc1=\Pc1+(1+\M1)=(\Pc1+1)+\M1=\M1.\]
+What works: combine the whole list at once. Total each sign, subtract the smallest total, then tug.
+Order never matters, and for two numbers it is Stipulation 3.
+For $\Pc5,\,4,\,\M4$: totals $4,4,5$, so the answer is $\Pc1$. (\lean{no\_assoc\_combination})
+\end{card}
+
+\vspace{8pt}\noindent
+\begin{card}{\linewidth}{\color{gold}C\enspace}{Multiplication}
+Sizes multiply, signs turn: $+$ is neutral, $\vb\times\vb=\M{}$, $\vb\times\M{}=+$, $\M{}\times\M{}=\vb$.
+This keeps every product of non-negative numbers and distributes over combining.\\[3pt]
+The price is $\M{}\times\M{}=\vb$, not $+$, and it cannot be avoided: if three signs multiply associatively with
+$+$ neutral and $\M{}\times\M{}=+$, then $\vb$ swallows everything, $\vb\times\M{}=\vb\times\vb=\vb$ (\lean{bar\_absorbing}). The table is forced: three signs with $+$ neutral, each one undoable, form the only group of order~3, so turns add. It matches the table now favoured on the server.
+\end{card}
+
+\vspace{12pt}
+\noindent\eyebrow{Basic questions}\vspace{3pt}
+{\fontsize{8}{9.8}\selectfont
+\noindent\begin{minipage}[t]{0.31\linewidth}
+\qa{Why is $\Pp5\oc\Pc7=\Pc2$?}{$\Pc7$ pulls the count toward $0$ five steps, past $0$, and two more along its own arm.}
+\qa{Why do brackets matter?}{Pairing decides which arm a number fights. With all three arms present, a different pairing is a different fight.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\qa{Do the Arms and the Plane agree?}{For two numbers, always. For more, add in the Plane and snap once: that is the fair answer from question B.}
+\qa{Is $-$ here the usual minus?}{For combining, yes: $\Pp5\oc\M7=\M2$ as always. For multiplying, no: $\M1\times\M1=\Pc1$, and $\Pc1$ cancels $+1$ just as $\M1$ does.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\qa{Can I raise to a pleccative power?}{No. No $E$ turns $\oc$ into $\times$, so $2^{\vb1}$ has no meaning on the arms.}
+\qa{Is $-$ the Plane's $\vb^2$?}{No. They sit at the same point, but $\M1$ cancels $+1$ and $\vb^21$ does not ($1+\vb^21=-\vb1$ in the Plane). The Plane's own $-1=\cv{0,1,1}$ cancels $1$ but squares to $1$, not $\vb1$. The arms' $-$ is neither: an opposite when combining, two thirds of a turn when multiplying.}
+\qa{Then why use the Arms?}{Counting and display: one sign per number, as people first drew it. Compute in the Plane.}
+\end{minipage}\par}
+
+\vfill
+{\fontsize{7}{8.4}\selectfont\color{black!55} Proofs: \texttt{lean/Arms.lean} (Lean 4 + Mathlib, no \texttt{sorry}); exhaustive checks: \texttt{code/arms\_check.py}. Stipulations quoted from the community's starting-point draft. Related: Aliaga-Rojas, Landero-Sepúlveda, Inostroza-Ponta, \emph{The Multisign Algebra}, arXiv:2512.05421.\par}
+\end{document}

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+// Figures from the book. Click any picture to see it large; arrow keys step through them, Escape closes.
+const figs = [
+  ['v4/newton.png', 'Newton’s method for z³ = 1', 'Start anywhere and follow the tangent. You end at one of the three cube roots of 1, which are exactly the tips of the three arms. Each point is coloured by where it ends up: the basins are the arms, with fractal borders.', 'Ch. 8'],
+  ['v4/colour-z.png', 'Colouring z', 'Domain colouring: each point of the sheet coloured by its direction (red, green, blue near the arms) and brightness by size. This is the colour wheel itself.', 'Ch. 8'],
+  ['v4/colour-z2.png', 'Colouring z²', 'Squaring doubles every turn, so the colours go round twice, and in the opposite order to the arms.', 'Ch. 8'],
+  ['v4/colour-z3.png', 'Colouring z³', 'Cubing triples every turn: the colours go round three times, and every arm is sent to the red arm.', 'Ch. 8'],
+  ['v4/arms-race.png', 'The last word wins', 'Three numbers on three rays, coloured by where the tug of war lands. Whoever is combined last takes two thirds of the square. The fair total (right) treats all three alike.', 'Ch. 4'],
+  ['v4/primes-big.jpg', 'A million primes', 'Every Plane prime of norm up to a million, coloured by the nearest of the six signs: dark for an arm, light for its opposite.', 'Ch. 9'],
+  ['fig_primes.png', 'Primes and colours', 'Plane primes near 0; the colours of the remainders mod 31; and how colours add mod 103, fixed by a single Plane prime.', 'Ch. 10'],
+  ['fig_weil.png', 'A Riemann hypothesis, proved', 'Each primary prime shrunk to length one lands evenly on the circle; and the count of consecutive cubes never leaves Weil’s band.', 'Ch. 10'],
+  ['fig_race.png', 'The colour race', 'Red-dominated primes lead at all 400 checkpoints up to 10⁸, because of where certain L-functions vanish.', 'Ch. 10'],
+  ['mandel-classic.png', 'The Plane’s Mandelbrot set', 'z² + c, coloured by the arm nearest to c.', 'Ch. 11'],
+  ['mandel-mirror.png', 'The tricorn', 'The mirror version: three-fold symmetric, like the arms.', 'Ch. 11'],
+  ['mandel-quartic.png', 'z⁴ + c', 'Three lobes, one between each pair of arms; the arms run down its valleys.', 'Ch. 11'],
+  ['v4/zoom-strip.png', 'Down the red valley', 'Five frames of a zoom into the z⁴ + c set, each about 40 times closer than the last.', 'Ch. 11'],
+  ['fig_plate.png', 'Homes for a third sign', 'One recipe ⟨a, b, c⟩, read three ways: take away the smallest (the Plane), the middle (the Arms), or keep only the biggest (a hyperfield).', 'Ch. 12'],
+];
+---
+<Base title="Gallery" description="The pictures from On Pleccative Numbers."
+  eyebrow="Pleccative numbers · pictures" heading="Gallery" aside="Pictures from the book. Click one to see it large; use the arrow keys to step through.">
+  <div class="gal">
+    {figs.map(([src, t, d, ch], i) => (
+      <figure class="card gi">
+        <button class="open" data-i={i} aria-label={`Open ${t}`}><img src={`/figs/${src}`} alt={t} loading="lazy" /></button>
+        <figcaption><span class="eyebrow">{t} <span class="soft">· {ch}</span></span>{d}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <dialog id="lb" aria-label="Picture">
+    <img id="lbimg" alt="" />
+    <p id="lbcap"></p>
+    <div class="row lbnav"><button id="lbp">← previous</button><button id="lbn">next →</button><form method="dialog"><button>close</button></form></div>
+  </dialog>
+  <script is:inline define:vars={{ figs }}>
+    const lb = document.getElementById('lb'), img = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    let k = 0;
+    const show = (i) => { k = (i + figs.length) % figs.length; const f = figs[k]; img.src = '/figs/' + f[0]; img.alt = f[1]; cap.innerHTML = '<b>' + f[1] + '</b> · ' + f[2]; };
+    document.querySelectorAll('.gi .open').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.i); lb.showModal(); }));
+    document.getElementById('lbp').addEventListener('click', () => show(k - 1));
+    document.getElementById('lbn').addEventListener('click', () => show(k + 1));
+    lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(k - 1); if (e.key === 'ArrowRight') show(k + 1); });
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  </script>
+</Base>
+
+<style>
+  .gal { columns: 3 18rem; column-gap: 1.1rem; }
+  .gi { break-inside: avoid; margin: 0 0 1.1rem; padding: 0.7rem; }
+  .gi .open { padding: 0; border: 0; background: none; display: block; width: 100%; cursor: zoom-in; }
+  .gi img { border-radius: 3px; background: #fff; }
+  .gi figcaption { margin-top: 0.6rem; font-size: 0.85rem; }
+  .gi .eyebrow { margin-bottom: 0.2rem; }
+  dialog#lb { max-width: min(92vw, 1100px); border: 0; border-radius: 6px; background: var(--card); color: var(--ink); padding: 1rem; box-shadow: var(--shadow-up); }
+  dialog#lb::backdrop { background: rgba(0,0,0,0.6); }
+  #lbimg { max-height: 74vh; width: auto; margin: 0 auto; background: #fff; border-radius: 3px; }
+  #lbcap { font-size: 0.9rem; max-width: 50rem; }
+  .lbnav { justify-content: center; }
+</style>

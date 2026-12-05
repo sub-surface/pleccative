@@ -1,0 +1,208 @@
+% ================================================================ Chapter 7
+\chapter{Arithmetic in the Plane}\label{ch:plane}
+
+\section{Writing Plane numbers}
+
+A Plane number is a point of the triangular grid. Since one step of each colour is nothing, we never need all three colours: every point can be reached using only red and green steps. So every Plane number can be written
+\[
+  a+b\,\Pc1\qquad(a,b\text{ whole numbers, possibly negative}),
+\]
+meaning $a$ steps along $+$ and $b$ steps along $|$. A recipe converts by taking away the blue amount from all three colours: $\cv{a,b,c}=(a-c)+(b-c)\,\Pc1$.\Lean{Plec.recipe, recipe\_shift} For example $\cv{3,4,1}=2+\Pc3$, and the honest $-1=\cv{0,1,1}=-1+0\,\Pc1$, as it should be.
+
+\paragraph{Adding} is coordinate by coordinate: $(2+\Pc3)+(1-\Pc5)=3-\Pc2$.
+
+\paragraph{Multiplying} uses the one rule $\Pc1\times\Pc1=\Pd1=-1-\Pc1$ (from $1+\Pc1+\Pd1=0$). Multiply out as usual and replace:
+\[
+  (a+b\,\Pc1)(c+d\,\Pc1)=(ac-bd)+(ad+bc-bd)\,\Pc1 .
+\]
+For example, $(2+\Pc1)(1+\Pc1)=2+\Pc3+\Pd1=1+\Pc2$. Multiplying by $\Pc1$ itself simply turns a recipe's colours round: $\Pc1\cdot\cv{a,b,c}=\cv{c,a,b}$.\Lean{Plec.triplication} Lean checks that these rules satisfy every law of ordinary algebra: the Plane is a \emph{commutative ring}.\sidenote{A \emph{ring} is a number system with $+$, $-$ and $\times$ obeying the usual laws: brackets don't matter, order doesn't matter, multiplying spreads over adding, $0$ and $1$ behave. The whole numbers form a ring; the Plane is another.}
+
+\section{Norm}
+
+How far is $a+b\,\Pc1$ from $0$? Draw it: $a$ steps along $+$, then $b$ steps at $120^\circ$ to that. By Pythagoras (or the cosine rule), the square of the distance is
+\[
+  N(a+b\,\Pc1)=a^2-ab+b^2 .
+\]
+We call $N$ the \emph{norm}: it is the size (the distance from $0$) \emph{squared}. It is always a whole number, which is why we work with it rather than with the distance itself. So $\Pc3$ has size $3$ and norm $9$.\sidenote{Put $+$ along the $x$-axis. Then $a+b\,\Pc1$ is at $x=a-\tfrac b2$, $y=\tfrac{\sqrt3}{2}b$, and $x^2+y^2=a^2-ab+b^2$. Equivalently $4N=(2a-b)^2+3b^2$, so $N\geq0$, and $N=0$ only at $0$. In Lean: \lean{Plec.four\_norm}, \lean{norm\_eq\_zero}.} For example $N(2+\Pc3)=4-6+9=7$, so $2+\Pc3$ is $\sqrt7$ steps from $0$.
+
+
+\paragraph{Norms multiply.} The most useful fact about norms is that $N(xy)=N(x)\,N(y)$.\Lean{Plec.norm\_mul} In pictures: multiplying by $x$ turns and stretches, and the stretch factor is the length of $x$.
+
+\begin{marginfigure}[1.4cm]
+\centering
+\begin{tikzpicture}[scale=0.7]
+\begin{scope}[rotate=30]
+  \foreach \a in {-3,...,3}{\foreach \b in {-3,...,3}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathsetmacro{\n}{\a*\a-\a*\b+\b*\b}
+    \pgfmathparse{(\n<10)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!45] (\x,\y) circle (1.3pt);
+      \node[font=\scriptsize,text=ink] at (\x+0.2,\y+0.18) {\pgfmathprintnumber{\n}};\fi}}
+\end{scope}
+  \fill[ink] (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{The norm $N$ of each point near $0$. Norms $2$, $5$, $6$ and $8$ never appear.}
+\end{marginfigure}
+
+\paragraph{Which norms occur?} Not every whole number is a norm. Near $0$ the norms are
+\[
+  0,1,3,4,7,9,12,13,16,19,21,25,27,28,31,36,37,\dots
+\]
+and the numbers $2,5,6,8,10,11,\dots$ are missing. The rule is pretty: \emph{a number is a norm exactly when every prime that leaves remainder $2$ on division by $3$ divides it an even number of times} \led{V4, V4b}. So $2$ and $5$ are missing, $4=2^2$ is fine, and $10=2\times5$ is missing. These are called the \emph{L\"oschian numbers}, after the economist August L\"osch, who met them in hexagonal market areas; mobile phone networks use them to plan hexagonal cells. Even better, the number of Plane points of norm $N$ is exactly
+\[
+  6\times\bigl(\#\{\text{divisors of }N\text{ that are }1\bmod 3\}-\#\{\text{divisors that are }2\bmod 3\}\bigr).
+\]
+For $N=7$ the divisors are $1,7$, both $1\bmod3$, so there are $12$ points of norm $7$; for $N=49$ there are $18$ \led{V5}.
+
+\section{The six signs}
+
+The points of norm $1$ are the six \emph{signs} of the Plane:\Lean{Plec.norm\_eq\_one\_iff}
+\[
+  +1,\ \Pc1,\ \Pd1\quad\text{and their opposites}\quad -1,\ -\Pc1,\ -\Pd1 .
+\]
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \foreach \ang/\c/\l in {30/cpos/{+1},270/plc/{|1},150/cneg/{|^21}}{
+    \draw[arm,\c] (0,0) -- (\ang:1.2); \fill[\c] (\ang:1.2) circle (2pt);
+    \node[\c,font=\scriptsize] at (\ang:1.55) {$\l$};}
+  \foreach \ang/\c/\l in {210/cpos/{-1},90/plc/{-|1},330/cneg/{-|^21}}{
+    \draw[\c!70, dashed, thick] (0,0) -- (\ang:1.2); \draw[\c, thick, fill=white] (\ang:1.2) circle (2pt);
+    \node[\c,font=\scriptsize] at (\ang:1.6) {$\l$};}
+  \fill[ink] (0,0) circle (1.4pt);
+\end{tikzpicture}
+\caption{The six signs of the Plane, a sixth of a turn apart. The three arms and their three half turns.}
+\end{marginfigure}
+
+They are a sixth of a turn apart: the three arms and the three half turns between them.\gem{Push coins together on a table as tightly as they will go: their centres form the Plane, and each coin touches exactly six others, one in the direction of each sign. Lagrange showed in 1773 that no other \emph{grid} packs coins more tightly, and Thue and Fejes T\'oth later showed that no arrangement at all does.} They are exactly the Plane numbers you can divide by and stay in the Plane, like $\pm1$ among ordinary whole numbers.\Lean{Plec.isUnit\_iff\_norm\_one} So every nonzero Plane number has six ``versions'', one for each sign, just as every nonzero whole number has two, $n$ and $-n$. Some useful facts:
+\[
+  -\Pc1=1+\Pd1,\qquad -\Pd1=1+\Pc1,\qquad (\Pc1)^3=1 .
+\]
+
+\begin{tryit}[Hexagon rings]
+Using steps in the six sign directions, how many Plane points can you reach in at most $1$ step? At most $2$? At most $n$? \emph{(Answers: $7$, $19$, and $3n(n+1)+1$: the centred hexagonal numbers $1,7,19,37,61,\dots$. Ring $n$ has $6n$ points, one hexagon of side $n$.)}
+\end{tryit}
+
+\section{Multiplying is turning and stretching}
+
+Multiplying by a Plane number $x$ turns the whole grid by the direction of $x$ and stretches it by its length. It always sends grid points to grid points, so the grid is turned and stretched onto a coarser copy of itself.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.72]
+\begin{scope}[rotate=30]
+  \foreach \a in {-3,...,4}{\foreach \b in {-3,...,3}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<9.5)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!25] (\x,\y) circle (1.2pt);\fi}}
+  % unit triangle 0, 1, |1
+  \fill[gold!25] (0,0) -- (1,0) -- (-0.5,-0.866) -- cycle;
+  \draw[gold!80!black, thick] (0,0) -- (1,0) -- (-0.5,-0.866) -- cycle;
+  % image under x(2+|1): 0, 2+|1, -1+|1
+  \fill[cpos!15] (0,0) -- (1.5,-0.866) -- (-1.5,-0.866) -- cycle;
+  \draw[cpos, thick] (0,0) -- (1.5,-0.866) -- (-1.5,-0.866) -- cycle;
+  \fill[cpos] (1.5,-0.866) circle (2pt);
+  \node[font=\scriptsize,cpos] at (2.25,-0.95) {$2+|1$};
+  \node[font=\scriptsize,gold!70!black] at (0.75,0.32) {$1$};
+\end{scope}
+  \fill[ink] (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{Multiplying by $2+\Pc1$ (norm $3$) takes the small gold triangle $0,1,\Pc1$ to the red triangle $0,\ 2+\Pc1,\ -1+\Pc1$: turned by $30^\circ$ and stretched by $\sqrt3$.}
+\end{figure}
+
+\paragraph{The mirror.} Reflecting the grid in the red arm swaps $|$ and $|^2$. We call this the \emph{mirror}: $\overline{a+b\,\Pc1}=a+b\,\Pd1=(a-b)-b\,\Pc1$. A number times its mirror is its norm, a whole number:\Lean{Plec.mul\_mirror}
+\[
+  x\cdot\overline{x}=N(x).
+\]
+This is the trick for dividing, below and in Chapter~\ref{ch:ladder}.
+
+\section{Dividing with a remainder}
+
+Whole numbers can be divided with a remainder: $17=3\times5+2$, with a remainder smaller than the divisor. Plane numbers can too, and this is the engine of everything in Part~IV.
+
+\begin{theorem}[Division with remainder]
+For Plane numbers $x$ and $y\neq0$ there are Plane numbers $q$ and $r$ with $x=qy+r$ and $N(r)<N(y)$.\Lean{Plec.div\_rem}
+\end{theorem}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=1.15]
+\begin{scope}[rotate=30]
+  \foreach \a in {-1,...,2}{\foreach \b in {-1,...,2}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<2.2)?1:0}
+    \ifnum\pgfmathresult=1
+      \draw[black!25] (\x,\y) ++(30:0.577) -- ++(150:0.577) -- ++(210:0.577) -- ++(270:0.577) -- ++(330:0.577) -- ++(30:0.577) -- cycle;
+      \fill[black!45] (\x,\y) circle (1.1pt);\fi}}
+  \fill[gold] (0.5,-0.2887) circle (1.6pt);
+  \draw[gold, thick, ->] (0,0) -- (0.47,-0.27);
+\end{scope}
+  \node[font=\scriptsize,align=center] at (0,-1.55) {each grid point owns a hexagon;\\[-2pt]the corners are the farthest points};
+\end{tikzpicture}
+\caption{Round to the nearest grid point. The worst case is a hexagon corner (gold), at norm exactly $\frac13$.}
+\end{marginfigure}
+
+\begin{proof}[Why]
+Work out $x/y$ as a point of the sheet (it is usually between grid points), and let $q$ be the nearest grid point. Every point of the sheet is within a small hexagon around its nearest grid point, and the farthest a point can be from the centre of its hexagon is a corner, at norm exactly $\tfrac13$. So $N(x/y-q)\leq\tfrac13$, and multiplying by $y$ gives $N(r)\leq\tfrac13N(y)$ \led{V6, V6b}. Lean uses a simpler rounding, one coordinate at a time, which can leave up to $\tfrac34$; that is still less than $1$, which is all the theorem needs \led{V6c}.
+\end{proof}
+
+\begin{example}
+Divide $10$ by $3+\Pc1$ (norm $7$). Using the mirror, $10/(3+\Pc1)=10\,(2-\Pc1)/7\approx2.86-1.43\,\Pc1$. The nearest grid point is $q=3-\Pc1$, and
+\[
+  10=(3+\Pc1)(3-\Pc1)+(-\Pc1),
+\]
+with remainder $-\Pc1$ of norm $1$, much smaller than $7$.
+\end{example}
+
+Division with remainder gives Euclid's algorithm (keep dividing the divisor by the remainder until the remainder is $0$), and with it the two great consequences:\Lean{Plec.bezout}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item any two Plane numbers have a greatest common divisor, which is a combination $ux+vy$ of them;
+\item \textbf{unique factorisation}: every nonzero Plane number splits into primes in only one way, apart from the order and the six signs.\sidenote{In Lean this is the instance \lean{UniqueFactorizationMonoid P}, which Mathlib derives from division with remainder.}
+\end{itemize}
+Chapter~\ref{ch:primes} uses this to find the Plane's primes.
+
+\section{Squares}
+
+Which Plane numbers are perfect squares? Some answers are surprising.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item $-3$ \emph{is} a square: $(\Pc1-\Pd1)^2=-3$.\Lean{Plec.sqrt\_neg\_three} The arrow from $\Pd1$ to $\Pc1$ has length $\sqrt3$ and is at right angles to the red arm; squaring it points it backwards along the red arm.
+\item $-1$ is \emph{not} a square, and neither is $3$.\Lean{Plec.neg\_one\_not\_square, no\_sqrt\_three} So the Plane has $\sqrt{-3}$ but no $\sqrt{-1}$ and no $\sqrt3$: Chapter~\ref{ch:ladder} builds $\sqrt{-1}$ from $\sqrt{-3}$ by allowing $\sqrt3$.
+\item $\Pc1$ is a square: $\Pc1=(\Pd1)^2$.\Lean{Plec.blue\_sq} In fact the squares of the six signs are exactly $1,\Pc1,\Pd1$ \led{V7, V7b}: every turn of the tripod is a square, but the half turn is not.
+\end{itemize}
+
+\section{Which number is bigger?}
+
+``Is $|$ strictly less than $-$?'' This keeps coming up on the server, and the answers there were good: ``seems a matter of convention'', ``I don't think triple-axis math can have an order of the three signs''. Here is the precise version.
+
+\begin{theorem}[No order fits]
+There is no way to call some Plane numbers ``positive'' so that sums and products of positive numbers are positive, and every nonzero number is positive or has a positive opposite (but not both).\Lean{Plec.no\_ring\_order}
+\end{theorem}
+\begin{proof}
+In such an order, every nonzero square is positive: either $x$ or $-x$ is positive, and $x^2=x\cdot x=(-x)\cdot(-x)$ is a product of two positives. But $(\Pc1)^2+(\Pd1)^2=\Pd1+\Pc1=-1$, a sum of two squares, would then be positive, and so would $1=1^2$, and their sum $0$.\Lean{Plec.neg\_one\_sum\_sq}
+\end{proof}
+\noindent This also settles the ``trivial inequality'' that Kali raised on the server, that a sum of squares is never negative: in the Plane two squares add up to $-1$. A second argument rules out any order that is unchanged by turning: if $1>0$ then $\Pc1>0$ and $\Pd1>0$, and adding gives $0>0$.\Lean{Plec.no\_turn\_invariant\_order}
+
+What you \emph{can} do is ask a direction-specific question: how far does $x$ reach in the red direction? Score each number by its shadow on each arm. Then $\Pd2$ is ``more red'' than $\Pd6$, while $\Pc2$ is ``less green'' than $\Pc6$; both intuitions from the server are right, about different directions \led{O1, O2}.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.5]
+\begin{scope}[rotate=30]
+  \foreach \a in {-3,...,3}{\foreach \b in {-3,...,3}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<8)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!35] (\x,\y) circle (1.4pt);\fi}}
+  \draw[gold, thick, rounded corners=1pt, -{Stealth[length=4pt]}]
+    (0,0) -- (1,0) -- (0.5,-0.866) -- (-0.5,-0.866) -- (-1,0) -- (-0.5,0.866) -- (0.5,0.866) -- (1,0)
+    -- (2,0) -- (1.5,-0.866) -- (1,-1.732) -- (0,-1.732) -- (-1,-1.732) -- (-1.5,-0.866) -- (-2,0) -- (-1.5,0.866) -- (-1,1.732) -- (0,1.732) -- (1,1.732) -- (1.5,0.866) -- (2,0);
+\end{scope}
+\end{tikzpicture}
+\caption{Leppy's point: you can still \emph{list} all Plane numbers one after another, spiralling out. That is an order for counting, not for arithmetic.}
+\end{marginfigure}
+
+Leppy made a different point: even without an order that fits arithmetic, you can still put all Plane numbers in a list, spiralling out from $0$. That is true, and useful for counting, but the list order has nothing to do with adding or multiplying.
+
+\section{A famous equation}
+
+The Plane has a celebrated past. In 1770 Euler showed that $x^3+y^3=z^3$ has no solutions in positive whole numbers, the first hard case of Fermat's last theorem. The cleanest proofs, from Gauss onwards, work in exactly this number system: they factor $x^3+y^3=(x+y)(x+\Pc1\,y)(x+\Pd1\,y)$ and use unique factorisation. Lean's mathematics library contains such a proof, and our Lean file quotes it.\Lean{Plec.flt\_three}

@@ -1,0 +1,61 @@
+% ================================================================ Chapter 12
+\chapter{Other homes, and old friends}\label{ch:homes}
+
+The Arms and the Plane are not the only ways to give a number a third sign. Every home starts from the same recipe $\cv{a,b,c}$ and reads it differently: the Plane takes away the \emph{smallest} colour, the Arms take away the \emph{middle} one, and the systems below keep only the \emph{biggest}, or add more arms (Fig.~\ref{fig:plate}).
+
+\begin{figure*}[t]
+\includegraphics[width=\linewidth]{fig_plate}
+\caption{The homes. (a)~The original drawing, read as a graph, is the Coxeter diagram $Y_{444}$ (Section~\ref{sec:curiosities}). (b)~The Plane. (c)~The Arms: each point of the plane slides back onto the tripod. (d)~The tripod hyperfield. (e)~Six arms. (f)~One recipe, read three ways.}
+\flabel{figure}{fig:plate}
+\end{figure*}
+
+\section{The bigger number wins: a hyperfield}
+
+\begin{marginfigure}[2.6cm]
+\includegraphics[width=\linewidth]{doodle_bigwins}
+\caption{In the tripod hyperfield the bigger number wins, and two equal numbers blur into a set.}
+\end{marginfigure}
+
+Keep only the biggest colour. A big number then swallows a small one, and only a tie is uncertain; when it is, the answer is a \emph{set} of possibilities. Systems in which a sum may be a set are called \emph{hyperfields} \cite{krasner,viro}. On the tripod hyperfield the rules are short:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item the bigger number wins: $\Pp5$ plus $\Pc2$ is $\Pp5$;
+\item two different colours of the same size make the third: $\Pp3$ plus $\Pc3$ is $\Pd3$;
+\item a number added to itself gives $0$ or anything smaller.
+\end{itemize}
+This keeps the tripod and keeps brackets irrelevant, but gives up single answers. It also makes every number its own opposite, which is forced by the argument of Theorem~\ref{thm:nogo}.
+
+Hyperfields like this come straight out of Chapter~\ref{ch:colours}. Take the colours of remainders mod $p$ and ask: if $x$ is red and $y$ is green, what colours can $x+y$ have? The answer is a set, and the addition table says which. These are among the four-element hyperfields that Baker and Jin classified in 2021 \cite{bakerjin}. There are seven in all, and for every prime from $19$ on the Weil bound makes every entry of the table positive, so any colour is possible \led{H1--H4}.
+
+\section{Six arms, and infinitely small numbers}
+
+Give up the tripod and use six arms: the three arms and their opposites. Then every other wish can be kept, at the price of numbers that are infinitely small. Consider power series $3t^4-t^5+\cdots$, where $t$ is smaller than every positive real number, and give each series the sign of its leading term $a\,t^k$, read as a turn: a half turn if $a<0$, plus $k$ thirds of a turn. This gives six signs, and every wish except \ref{ax:tripod} and \ref{ax:cancel} holds \led{G3}. By Chapter~\ref{ch:turning}, six is the smallest number of arms that can carry a pleccative sign alongside an honest minus.
+
+\section{How many signs can a number system have?}
+
+Chapter~\ref{ch:turning} showed that the honest $-1$ is a sign that squares to ``no turn''. That is the only restriction.
+
+\begin{theorem}\label{thm:signgroups}
+A group of signs can belong to a number system with division (a \emph{division ring}) if and only if it contains a sign of order two that commutes with every sign. It can belong to a \emph{field} (where order of multiplication doesn't matter) if and only if it is commutative with a sign of order two. \led{G2--G5}
+\end{theorem}
+\noindent The proof builds the system from power series with exponents in an ordered group, as in the six-arm example \cite{hahn,malcev,neumann}. A consequence: the real numbers, and Conway's surreal numbers, have only the two ordinary signs, since every positive number in them has roots of every order.
+
+\section{Old friends}
+
+\paragraph{The Eisenstein integers.} The Plane is a classical object: the ring $\mathbb{Z}[\omega]$ of \emph{Eisenstein integers}, named after Gotthold Eisenstein, who used it in the 1840s to prove cubic reciprocity. Everything in Chapters~\ref{ch:plane}, \ref{ch:primes} and \ref{ch:colours} is in textbooks such as Ireland and Rosen \cite{irelandrosen}. What is new here is the route: arriving at it from a hand-drawn tripod, and reading its arithmetic in colours.
+
+\paragraph{PolySign numbers.} In the 2000s Tim Golden described \emph{polysign numbers} on the newsgroup sci.math: numbers with $n$ signs, in which one of each sign cancels. His three-signed system has the rule $\Pp1+\Pc1+\Pd1=0$ and behaves like the complex numbers, so it is close to our Plane filled in to the whole sheet. Hagen von Eitzen discussed similar constructions.\review{Check Golden's and von Eitzen's definitions against our Plane before final, and add exact references.}
+
+\paragraph{The multisign algebra.} Aliaga-Rojas, Landero-Sep\'ulveda and Inostroza-Ponta study numbers with $s$ signs in which different signs pull against each other \cite{multisign}. Their case $s=3$ is exactly the Arms' tug of war. They prove that each number has $s-1$ opposites; the snap picture, the fair total and the last-word theorem do not appear there.
+
+\section{Curiosities}\label{sec:curiosities}
+
+\begin{marginfigure}
+\includegraphics[width=\linewidth]{doodle_spider}
+\caption{Two spiders on one $Y$: Conway's spider relation, and Walsh's Brownian spider.}
+\end{marginfigure}
+
+\paragraph{The drawing is the Bimonster.} Read the hand-drawing as a graph: a centre and four marks on each arm, thirteen dots in a $Y$. This is the Coxeter diagram $Y_{444}$. Conway conjectured, and Ivanov and Norton proved, that the symmetry group described by this diagram, with one extra relation, is the \emph{Bimonster}: two copies of the Monster, the largest sporadic simple group, joined by a swap \cite{cns,norton,ivanov}. Cut the diagram down to one negative mark, two positive and four pleccative, and you get $E_8$ \led{X1}. The first picture of the subject is, by accident, a picture of the largest exceptional symmetry known.
+
+\paragraph{A random walk on the tripod.} A walker steps forwards or backwards along an arm at random and picks a fresh arm whenever it passes through $0$. You might expect it to spend about a third of its time on the green arm. Usually it does not: a typical walker spends almost all or almost none of its time there, following Lamperti's U-shaped law \cite{bpy,lamperti} \led{X2}.
+
+\paragraph{A third player is not a third sign.} Conway's numbers are games, and the sign of a game says who wins. It is tempting to look for a third sign in three-player games, but two players can gang up on the third, and nothing like $\Pp1+\Pc1+\Pd1=0$ survives \cite{propp,cincotti}.

@@ -1,0 +1,114 @@
+% ================================================================ Chapter 5
+\chapter{What the Arms can and cannot do}\label{ch:armscan}
+
+\section{Two opposites}
+
+On an ordinary number line, every number has exactly one opposite: the number that cancels it. On the Arms, every number has \emph{two}. The number $\Pp1$ cancels against $\Pc1$ and also against $\Am1$, because each pair lies on its own number line.\Lean{Arms.two\_inverses}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \armsdraw{1.8}
+  \fill[cpos] (30:1.2) circle (2pt) node[above left,font=\scriptsize]{$+1$};
+  \fill[plc] (270:1.2) circle (2pt) node[right,font=\scriptsize]{$|1$};
+  \fill[cneg] (150:1.2) circle (2pt) node[above,font=\scriptsize]{$-1$};
+  \draw[gold, thick, <->, shorten >=3pt, shorten <=3pt] (30:1.2) to[bend left=25] (270:1.2);
+  \draw[gold, thick, <->, shorten >=3pt, shorten <=3pt] (30:1.2) to[bend right=30] (150:1.2);
+  \node[gold,font=\scriptsize] at (0.2,-1.95) {both cancel $+1$};
+\end{tikzpicture}
+\caption{$\Pp1$ has two opposites.}
+\end{marginfigure}
+
+This one fact explains most of what follows. Undoing a sum means finding $z$ with $y\tug z=x$, and when every number has two opposites there can be two such $z$. For example, what is $\Pc1-\Pc2$? We want $z$ with $\Pc2\tug z=\Pc1$:
+\[
+  \Pc2\tug\Pp1=\Pc1\qquad\text{and}\qquad \Pc2\tug\Am1=\Pc1 .
+\]
+Both work. Asurix ran into exactly this on the server, trying to solve $z\tug\Pc1=0$: the answer is ``not determined'', because both $z=\Pp1$ and $z=\Am1$ work.
+
+\begin{theorem}[Undoing on the Arms]
+Every equation $y\tug z=x$ has a solution $z$, and it has either one or two.\Lean{Arms.solvable}
+\end{theorem}
+\begin{proof}[Why]
+Lean proves that a solution exists. To count them, say $y$ has size $r>0$ and sits on some ray, and think about where $z$ could be.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item If $x$ is on $y$'s ray and \emph{bigger}, $z$ must help $y$: it is on the same ray, with size the difference. One answer.
+\item If $x=y$, then $z=0$: anything on $y$'s ray makes it bigger, anything elsewhere makes it smaller. One answer.
+\item If $x$ is on $y$'s ray and \emph{smaller} (or $x=0$), $z$ must pull against $y$ and lose by exactly the right amount. It can do that from \emph{either} of the other two rays. Two answers.
+\item If $x$ is on a different ray, $z$ must beat $y$ from $x$'s ray, with size $r$ plus the size of $x$. One answer.
+\end{itemize}
+\end{proof}
+\noindent So there are two answers exactly when $x$ is on the same ray as $y$ and smaller, and never three: among any three solutions, two are equal.\Lean{Arms.at\_most\_two} Among all $484$ pairs of numbers with sizes up to $7$, $400$ equations have one solution and $84$ have two, as the four cases predict \led{arms\_check}.
+
+\section{Subtracting by turning: Leppy's rule}
+
+Leppy suggested another way to subtract, using multiplication: to take away $y$, turn it by the blue sign and pull, $x-y:=x\tug(\Am1\times y)$. It looks natural, but it picks a \emph{handedness}. Turning by two thirds always sends $y$ to the same one of its two opposites (for $\Pp y$ the blue one, for $\Pc y$ the red one, for $\Am y$ the green one), so the rule quietly prefers one direction round the tripod.
+
+The rule does not always undo the tug of war. Among the $484$ pairs with sizes up to $7$, adding $y$ and then ``subtracting'' it by Leppy's rule fails to give back $x$ in $147$ cases \led{V3}. The simplest failure is
+\[
+  \Pp1-\Am1=\Pp1\tug(\Am1\times\Am1)=\Pp1\tug\Pc1=0,
+\]
+so ``one minus minus one'' comes out as $0$.\Lean{Arms.leppy\_fails} Every rule for subtraction on the Arms has to choose between two opposites somehow, and every choice breaks something.
+
+In fact no rule at all can work. Suppose some subtraction $s$ always gave back $x$ from $x\tug y$ and $y$. Then $\Pp1\tug\Pc1=0$ and $\Am1\tug\Pc1=0$ would force $\Pp1=s(0,\Pc1)=\Am1$. The tug of war forgets which ray lost, and no rule can remember it for you.\Lean{Arms.no\_undo}
+
+\section{Which is bigger?}
+
+The server asked whether $\Pc1$ is bigger or smaller than $\Am1$. No order that respects the tug of war can say. If $\Pc1<\Am1$, pulling both sides with $\Pp1$ would give $\Pc1\tug\Pp1<\Am1\tug\Pp1$, that is $0<0$. The same goes for $\Am1<\Pc1$.\Lean{Arms.no\_ordered\_tug} On ordinary numbers, ``bigger'' is what survives adding the same thing to both sides; on the Arms nothing survives. The sizes can be compared, of course, but size forgets the sign.
+
+\section{Nothing associative hides underneath}
+
+Since snapping is what makes brackets matter, one might hope that the Arms are a ``shadow'' of some well-behaved system: an addition in which brackets do not matter, mapped onto the Arms in a way that turns it into the tug of war. There is no such system. If an associative addition could reach $\Pp1$, $\Pc1$ and $\Am1$ in this way, the tug of war itself would be associative, and it is not.\Lean{Arms.no\_additive\_cover} In the Plane this says something concrete: \emph{snapping must wait until the end of a sum}. Snap at every step and you are on the Arms, with brackets that matter; snap once at the end and you get the fair total.
+
+\section{No powers}
+
+There is one more thing the Arms cannot do: raise a number to a power with a pleccative exponent. Chapter~\ref{ch:ladder} explains the question properly. The short version is that the exponent law $2^{x\tug y}=2^{x}\times2^{y}$ cannot hold, because $\Pc1\tug\Pp1=0$ and $\Am1\tug\Pp1=0$ would both force $2^{\Pc1}=2^{\Am1}=\tfrac12$, while $\Pc1\tug\Am1=0$ would force their product to be $1$. In fact any rule turning the tug of war into multiplication, in any system at all, must send every number to $1$.\Lean{Arms.no\_exponential}
+
+\section{What the Arms do well}
+
+It would be wrong to leave the Arms with a list of failures. They have real strengths, and some are things the Plane cannot offer.
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{They are the drawing.} Every number has one sign and one size, exactly as the original post promised. Nothing ever lands between the rays.
+\item \textbf{They are easy.} You can add two numbers in your head: same ray, add; different rays, subtract and keep the winner's sign.
+\item \textbf{Each pair of rays is a number line}, so everything you know about ordinary addition works whenever only two signs are involved.
+\item \textbf{Multiplication is perfect.} The sign table is forced (Theorem~\ref{thm:table}), every nonzero number has one inverse, and multiplying spreads over the tug of war from both sides (Section~\ref{sec:armsmul}).
+\item \textbf{Square roots are honest.} Every number has exactly one, so \mbox{$\sqrt{xy}=\sqrt x\sqrt y$} always holds. Neither ordinary nor complex numbers can say that.
+\item \textbf{They are symmetric.} Turning every number by a third, or stretching every number by the same amount, never changes a sum.\Lean{Arms.oplus\_turn, oplus\_scale}
+\item \textbf{They are lean.} Within distance $10$ of $0$ there are $31$ whole-number points on the Arms, against $367$ in the Plane \led{V12}. The Arms are a skeleton, and a skeleton is easy to draw.
+\item \textbf{They have their own fractal.} The Arms version of the Mandelbrot set is three line segments, and the green and blue segments end at a new constant, $\tfrac14\sqrt{9+6\sqrt3}\approx1.1009$ (Chapter~\ref{ch:pictures}).
+\end{itemize}
+
+\section{Primes on the Arms}
+
+Can a number on the Arms be prime? Multiplying on the Arms multiplies the sizes and only turns the signs, so whether one Arms number divides another depends only on their sizes. A number is prime exactly when its size is an ordinary prime, on any of the three rays: $\Pp7$, $\Pc7$ and $\Am7$ are all prime, and each is the others turned by a sign, just as $7$ and $-7$ are both prime in ordinary arithmetic.
+
+That is a clean answer, but it is the ordinary primes again, three times over. The Plane sees more: in the Plane, $7$ is \emph{not} prime, because $7=(3+\Pc1)(3+\Pd1)$. The factors are points between the rays, which the Arms cannot see. Chapter~\ref{ch:primes} follows this up.
+
+\section{The scorecard}
+
+\begin{table*}[h]
+\centering\small
+\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+property & the Arms & the Plane & checked in Lean\\
+\midrule
+numbers & $0$, or a size on one of three rays & every point of the triangular grid & \\
+order of two numbers & does not matter & does not matter & \lean{oplus\_comm}\\
+same ray & sizes add & sizes add & \lean{oplus\_same\_arm}\\
+two rays & behave like the number line & --- & \lean{line\_add}\\
+brackets & matter exactly when all three rays occur & never matter & \lean{oplus\_not\_assoc}, \lean{assoc\_two\_arms}\\
+opposites & two for each number & exactly one & \lean{two\_inverses}\\
+undoing a sum & always possible; one or two answers & exactly one answer & \lean{solvable}, \lean{at\_most\_two}\\
+remembering & no rule recovers $x$ from $x\tug y$ and $y$ & subtraction does & \lean{no\_undo}\\
+order & cannot compare $\Pc1$ and $\Am1$ & no order either & \lean{no\_ordered\_tug}\\
+multiplying & sizes multiply, turns add & the same, extended to all points & \lean{sign\_table\_forced}\\
+dividing & one inverse for each nonzero number & needs fractions & \lean{mul\_inv\_arms}\\
+spreading & $z(x\tug y)=zx\tug zy$, both sides & $z(x+y)=zx+zy$ & \lean{mul\_oplus}, \lean{oplus\_mul}\\
+square roots & exactly one & two, or none in the grid & \lean{sqrt\_unique}\\
+cube roots & three for $\Pp r$, none off the $+$ ray & three & \lean{cube\_roots}\\
+powers & none & complex powers (Chapter~\ref{ch:ladder}) & \lean{no\_exponential}\\
+primes & the ordinary primes, on any ray & $7$ splits, $5$ does not (Chapter~\ref{ch:primes}) & \lean{Plec.split}, \lean{Plec.inert}\\
+\bottomrule
+\end{tabular}
+\caption{The two systems side by side. Lean names without a prefix are in \texttt{Arms.lean}.}
+\flabel{table}{tab:score}
+\end{table*}

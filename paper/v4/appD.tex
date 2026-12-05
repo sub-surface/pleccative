@@ -1,0 +1,29 @@
+% ================================================================ Appendix D
+\chapter{Number theory details}\label{app:nt}
+
+This appendix is for readers who know some algebraic number theory. It fills in Chapter~\ref{ch:colours}. We write $\omega$ for $\Pc1$, as is usual.
+
+\section*{The cubic residue symbol and Jacobi sums}
+Let $\pi$ be a primary prime of norm $p\equiv1\pmod3$. For $x$ not divisible by $\pi$, the \emph{cubic residue symbol} $\chi_\pi(x)$ is the element of $\{1,\omega,\omega^2\}$ with $\chi_\pi(x)\equiv x^{(p-1)/3}\pmod\pi$. Identifying $1,\omega,\omega^2$ with $\sP,\sC,\sD$ gives the colouring of Chapter~\ref{ch:colours}. The \emph{Jacobi sum} is
+\[
+J(\chi_\pi,\chi_\pi)=\sum_{x\bmod p}\chi_\pi(x)\,\chi_\pi(1-x),
+\]
+and a classical theorem says $J(\chi_\pi,\chi_\pi)=\pi$ \cite[Ch.~9]{irelandrosen}. The colour counts of Chapter~\ref{ch:colours}, classically the \emph{cyclotomic numbers of order three}, are linear combinations of $p$, $1$ and the coordinates of $J$. Writing $4p=L^2+27M^2$ with $L\equiv1\pmod3$, Gauss found $(\sP,\sP)_p=(p-8+L)/9$, and $L=2\operatorname{Re}\pi$. The curve $u^3+v^3=1$ has $p-2+2\operatorname{Re}J$ points mod $p$, so $|J|=\sqrt p$ is the Hasse--Weil bound. We verified $J=\pi$ and Gauss's formula for all $207$ primes $p<3000$ \led{P1, P2}.
+
+\section*{The two zeta functions}
+Summing over nonzero Plane numbers up to units,
+\[
+\tfrac16\sum_{z\neq0}N(z)^{-s}=\zeta(s)\,L(s,\chi_{-3}),
+\]
+where $\chi_{-3}(n)$ is $1$, $-1$ or $0$ according as $n\equiv1,2,0\pmod3$.
+
+\section*{Hecke characters and the explicit formula}
+Write each prime ideal coprime to $3$ as $(\alpha)$ with $\alpha\equiv1\pmod3$; such a generator is unique. Let $\varphi$ be the argument of $\alpha$ and $\lambda_m(\alpha)=e^{im\varphi}$. For each $m$ this is a Hecke character of conductor dividing $9$, and $L(s,\lambda_m)$ has an analytic continuation and a functional equation \cite{hecke}. Conjecture~\ref{conj:prh} says all of these satisfy the generalised Riemann hypothesis. For trigonometric test functions it is equivalent to square-root equidistribution of the angles $\varphi$.
+
+Let $G_m(X)=X^{-1/2}\sum\cos(m\varphi)\log N(\pi)$, summed over the split primes of norm at most $X$. The explicit formula gives
+\[
+G_m(X)=-(-1)^m-2r_m+(\text{other zeros})+o(1),
+\]
+where $r_m$ is the order of vanishing of $L(s,\lambda_m)$ at $s=\tfrac12$. The term $-(-1)^m$ comes from the inert primes, whose generators $-q\equiv1\pmod3$ all have $\varphi=\pi$. Averaging $G_m$ over $\log X\in[\log10^4,\log10^8]$ gives $\pm1$ to within $0.1$ for every $m\le12$, except that $m=5$, $9$ and $11$ give $-1$ where the inert primes alone predict $+1$ \led{P6}. PARI/GP (\texttt{gcharinit}, \texttt{lfunrootres}, \texttt{lfunorderzero}) confirms that $L(s,\lambda_m)$ has root number $-1$ and a simple central zero exactly for $m\equiv5,9,11\pmod{12}$, $m\le24$.
+
+Red dominates on an arc of width $120^\circ$ centred at $\varphi=0$, whose Fourier coefficients are $a_m=2\sin(m\pi/3)/(m\pi)$. The average normalised lead of red is therefore $\sum_m a_m\,\overline{G_m}$. The inert primes contribute $\tfrac13$, and each central zero at $m\equiv5\pmod6$ contributes $2\sqrt3/(\pi m)>0$. Since $\sum1/m$ over these $m$ diverges, the lead for a sharp sector should grow slowly with the number of harmonics the data can resolve. That would explain why the observed lead, about $1.9$ on average in units of $\sqrt X/\log X$, is well above the value $0.65$ that $m=5$ and $m=11$ give alone. We offer this as a heuristic only.

@@ -1,0 +1,74 @@
+% ================================================================ Chapter 9
+\chapter{Can a pleccative be prime?}\label{ch:primes}
+
+megvmi asked this on the server, and it is a better question than it looks. The answer depends on the system, and in the Plane it opens the door to two centuries of number theory.
+
+\section{What prime means}
+
+A whole number bigger than $1$ is \emph{prime} if it cannot be split as a product of two smaller ones: $7$ is prime, $6=2\times3$ is not. Signs do not count as splitting: $7=(-1)\times(-7)$ does not stop $7$ being prime, because $-1$ is a sign, a number you can divide by. So the honest definition is:
+\begin{quote}
+\emph{a number is prime if it is not $0$ or a sign, and whenever it is a product of two numbers, one of them is a sign.}
+\end{quote}
+This definition works in any number system. In the Plane, ``sign'' means one of the six signs of Chapter~\ref{ch:plane}.
+
+\section{On the Arms: the ordinary primes, three times}
+
+Chapter~\ref{ch:armscan} gave the Arms answer: a number is prime when its size is an ordinary prime, on any ray. So yes, a pleccative can be prime: $\Pc2$, $\Pc3$, $\Pc7$ are all prime on the Arms.
+
+\section{In the Plane: some primes split}
+
+In the Plane there are more numbers to multiply, so there are more ways to split. Norms help: since $N(xy)=N(x)N(y)$, a Plane number of prime norm cannot split (one factor would have norm $1$, a sign). And if an ordinary prime $p$ splits as $p=xy$ with neither a sign, then $N(x)N(y)=p^2$, so $N(x)=N(y)=p$: \emph{$p$ splits exactly when $p$ is a norm}.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.55]
+\begin{scope}[rotate=30]
+  \foreach \a in {-4,...,4}{\foreach \b in {-4,...,4}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<12.5)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!20] (\x,\y) circle (1pt);\fi}}
+  % 7 and its factors 3+|1 , 3+|^2 1 = 2 - |1
+  \fill[gold] (2.5,-0.866) circle (3pt);
+  \fill[gold] (2.5,0.866) circle (3pt);
+  \draw[gold, thick] (0,0) -- (2.5,-0.866);
+  \draw[gold, thick] (0,0) -- (2.5,0.866);
+\end{scope}
+  \fill[ink] (0,0) circle (1.4pt);
+  \node[font=\scriptsize] at (3.45,0.25) {$3+|1$};
+  \node[font=\scriptsize] at (1.55,2.5) {$3+|^21$};
+\end{tikzpicture}
+\caption{The two prime factors of $7$: mirror images, each of norm $7$.}
+\end{marginfigure}
+
+Since the norms are the L\"oschian numbers $0,1,3,4,7,9,12,13,\dots$, we can read off what happens to each ordinary prime:
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item \textbf{Remainder $2$ on division by $3$} ($2,5,11,17,\dots$): never a norm, so $p$ \emph{stays prime}.\Lean{Plec.inert, norm\_mod\_three} These primes sit on the arms: $\Pc5$ and $\Pd5$ are Plane primes. So \emph{yes, a pleccative can be prime in the Plane too}: $\Pc2,\Pc5,\Pc{11},\dots$ are prime.
+\item \textbf{Remainder $1$} ($7,13,19,31,\dots$): always a norm, so $p$ \emph{splits} into two mirror-image primes between the arms.\Lean{Plec.split} For example
+\[
+  7=(3+\Pc1)(3+\Pd1),\qquad 13=(4+\Pc1)(4+\Pd1).
+\]
+So $\Pc7$ is \emph{not} prime in the Plane: it is $\Pc1\cdot(3+\Pc1)(3+\Pd1)$.
+\item \textbf{The prime $3$} is special: $3=-\Pd1\,(1-\Pc1)^2$, a sign times the \emph{square} of one prime. Mathematicians say $3$ \emph{ramifies}; it is the only prime that does.
+\end{itemize}
+That a prime $p\ne3$ is a norm exactly when it leaves remainder $1$ is a theorem going back to Fermat and Euler \led{M1.2}. The ``only if'' half is easy: $a^2-ab+b^2$ never leaves remainder $2$ on division by $3$, as you can check for the nine cases of $a,b$.\Lean{Plec.norm\_mod\_three}
+
+\begin{tryit}
+Check $13=(4+\Pc1)(4+\Pd1)$ using $\Pc1+\Pd1=-1$ and $\Pc1\cdot\Pd1=1$. Then find the two prime factors of $19$. \emph{(Hint: $19$ has norm-$19$ factors $a+b\,\Pc1$ with $a^2-ab+b^2=19$; try $b=2$ or $b=3$.)}
+\end{tryit}
+
+\section{The Plane's primes, drawn}
+
+\gem{Gotthold Eisenstein (1823--1852), after whom mathematicians name the Plane, proved cubic reciprocity with it and died of tuberculosis at 29. Gauss is said to have ranked him with Archimedes and Newton.}Every Plane prime comes in a family of six, one for each sign, like $\pm7$ among the ordinary primes. Among ordinary primes we choose the positive member. Among Plane primes there is a standard choice too: the \emph{primary} member, the one that looks like $2$ on division by $3$.\sidenote{For $a+b\,\Pc1$ this means $a$ leaves remainder $2$ and $b$ leaves remainder $0$ on division by $3$. For example the primary prime of norm $7$ is $-1-3\,\Pc1$. Each family of six has exactly one primary member.} ``Primary'' does the job that ``positive'' does for ordinary primes, and it will matter in the next chapter.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{v4/primes-big.jpg}
+\caption{Every Plane prime of norm up to a million, each drawn as a dot coloured by the nearest of the six signs: dark for an arm, light for the opposite of an arm. At this distance the primes look like an even mist with a faint grain; the black specks are the gaps. The six-fold symmetry is the six signs, and the reflection symmetries come from the mirror.}
+\flabel{figure}{fig:primesbig}
+\end{figure*}
+
+There are infinitely many Plane primes, by Euclid's argument: if $q_1,\dots,q_k$ were all of them, $q_1\cdots q_k+1$ would have a prime factor that is none of them. Unique factorisation (Chapter~\ref{ch:plane}) says that every nonzero Plane number is a sign times a product of primes in only one way. That is the setting for the next chapter.
+
+\section{Primes in the other direction: Plane numbers mod a prime}
+
+Here is the turn that makes the third sign an old friend. Instead of factoring Plane numbers, start with an ordinary prime $p$, and look at the remainders $1,2,\dots,p-1$ on division by $p$. When $p$ leaves remainder $1$ on division by $3$, these remainders can be given \emph{three colours} that multiply exactly like the three signs. The next chapter shows how, and what the colours know about primes.

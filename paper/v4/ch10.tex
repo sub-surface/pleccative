@@ -1,0 +1,90 @@
+% ================================================================ Chapter 10
+\chapter{Colours of remainders, and a race}\label{ch:colours}
+
+\section{Every remainder has a colour}
+
+Fix a prime $p$ that leaves remainder $1$ on division by $3$, say $p=31$, and work with remainders mod $p$: the numbers $1,2,\dots,30$, multiplied and then reduced mod $31$.
+
+Some remainders are perfect cubes mod $p$ (for example $2^3=8$, and $4^3=64=2\times31+2$, so $2$ is a cube mod $31$). Exactly a third of the nonzero remainders are cubes, and the other two thirds split into two more classes of the same norm. So every nonzero remainder gets one of three colours, ten of each for $p=31$, and the colours multiply \emph{exactly} like the three signs:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item a cube times a cube is a cube (red times red is red);
+\item green times green is blue, and green times blue is red.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_primes}
+\caption{(a)~Plane primes near $0$. Each prime between the arms is painted in the mix of its two colours; the ringed prime in each family of six is the primary one, and the gold squares are primes lying on an arm. (b)~Every remainder mod $31$ gets a colour: red if it is a cube, green or blue if not, ten of each. (c)~How colours add mod $103$: the entry in row $i$ and column $j$ counts the remainders $x$ of colour $i$ for which $x+1$ has colour $j$. A single Plane prime fixes the whole table (Theorem~\ref{thm:jacobi}).}
+\flabel{figure}{fig:primes}
+\end{figure*}
+
+To find the colour of $x$, compute $x^{(p-1)/3}$ mod $p$. The answer is always one of the three cube roots of $1$ mod $p$, which play the parts of $+1$, $\Pc1$ and $\Pd1$.\sidenote{Its cube is $x^{p-1}$, which is $1$ by Fermat's little theorem. To decide which cube root counts as ``green'' you choose one of the two Plane primes of norm $p$; see Appendix~\ref{app:nt}.}\Lean{Plec.plecSign\_mul, plecSign\_cube}
+
+This colouring is the \emph{cubic residue symbol}, which Gauss, Jacobi and Eisenstein studied in the 1820s to 1840s.\sidenote{Lemmermeyer tells the story in \emph{Reciprocity Laws} \cite{lemmermeyer}.} So the third sign is not new. It has been part of number theory for two centuries under another name, and everything from Part~I applies to it. In particular Theorem~\ref{thm:nogo} says the colours cannot be closed under addition, and here you can see why: $-1=(-1)^3$ is a cube, so $1$ and $-1$ are both red, but they add up to $0$.\Lean{Plec.plec\_rays\_not\_closed}
+
+\begin{tryit}[Colour the remainders mod 7]
+Here $(p-1)/3=2$, so the colour of $x$ is decided by $x^2$ mod $7$. Work out $x^2$ for $x=1,\dots,6$ and sort the six remainders into three colours of two. \emph{(Answer: $x^2$ is $1,4,2,2,4,1$. The cubes, red, are $\{1,6\}$; the other two colours are $\{2,5\}$ and $\{3,4\}$. Check that $2\times3=6$ is red: the two non-red colours multiply to red.)}
+\end{tryit}
+
+\section{How colours add}
+
+Take a remainder $x$ and look at the colours of $x$ and $x+1$. Counting all nine combinations gives a $3\times3$ table, the \emph{addition table of colours mod $p$} (Fig.~\ref{fig:primes}c shows $p=103$). If the colours were scattered at random, every entry would be close to $p/9$, about $11$ for $p=103$. The actual entries are $9$, $12$ and $13$: close to $11$, but in a definite pattern, and a single number sets that pattern.
+
+\begin{theorem}[Gauss, Jacobi]\label{thm:jacobi}
+Let $p$ be a prime with remainder $1$ mod $3$. The addition table of colours mod $p$ is determined by the primary Plane prime $\pi$ of norm $p$. For example, the number of $x$ for which $x$ and $x+1$ are both cubes is
+\[
+  \frac{p-8+L}{9},
+\]
+where $L$ is a whole number read off from $\pi$ (twice its red coordinate minus its green one), lying between $-2\sqrt p$ and $2\sqrt p$. \led{P1, P2}
+\end{theorem}
+
+For $p=103$ the primary prime is $\pi=2-9\,\Pc1$, so $L=2\cdot2-(-9)=13$, and there are $(103-8+13)/9=12$ pairs of consecutive cubes, as in the table. The full statement uses a \emph{Jacobi sum}, which turns out to equal $\pi$ itself (Appendix~\ref{app:nt}). We checked the theorem for all $207$ such primes below $3000$.
+
+So \emph{the way colours mix under addition mod $p$ is recorded by one Plane prime}. Two more classical theorems read well in colours.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \emph{Cubic reciprocity} (Eisenstein, 1844). For two primary primes, the colour of the first modulo the second equals the colour of the second modulo the first \led{P3}.
+\item \emph{When is $2$ a cube?} (Gauss.) Exactly when $p$ can be written as $x^2+27y^2$. So $2$ is red mod $31=2^2+27$ and mod $43=4^2+27$, but not mod $7$, $13$ or $19$ \led{P4}.
+\end{itemize}
+
+\section{Three Riemann hypotheses}
+
+The Riemann hypothesis, the most famous open problem in mathematics, says roughly that the primes are as evenly spread as they could possibly be: count the primes up to $X$, compare with the expected number, and the error is never much bigger than $\sqrt X$.\sidenote[][2.9cm]{Precisely: the number of primes up to $X$ is $\mathrm{Li}(X)+O(X^{1/2+\varepsilon})$ for every $\varepsilon>0$. This is equivalent to all zeros of Riemann's zeta function in the strip $0<\operatorname{Re}s<1$ lying on the line $\operatorname{Re}s=\tfrac12$.} Pleccative numbers carry three versions of it, at three levels of difficulty.
+
+\paragraph{Colours mod $p$: proved.} Theorem~\ref{thm:jacobi} says each entry of the addition table differs from $p/9$ by at most about $\tfrac29\sqrt p$. This is exactly the bound Andr\'e Weil proved in the 1940s for curves over finite fields, here for the curve $u^3+v^3=w^3$; it is called the \emph{Riemann hypothesis for that curve}. For this curve the proof is short: $\pi$ has length $\sqrt p$ because it has norm $p$. Weil worked out the general case \cite{weil}. Figure~\ref{fig:weil} shows it for every prime up to $200\,000$.
+
+\begin{figure*}[t]
+\includegraphics[width=\linewidth]{fig_weil}
+\caption{(a)~Each primary prime, shrunk to length one, lands on the circle, and the angles are spread evenly: the grey histogram bars are flat. (b)~How often $x$ and $x+1$ are both cubes mod $p$, compared with the expected $p/9$ and measured in units of $\sqrt p$. The points never leave the gold band. They crowd its edges because an evenly spread angle, seen side-on, spends most of its time near the extremes.}
+\flabel{figure}{fig:weil}
+\end{figure*}
+
+\paragraph{Primes counted by norm: classical.} Count the Plane primes by norm. The resulting zeta function is Riemann's zeta function times one close relative, and its Riemann hypothesis is the classical one together with the same statement for the relative (Appendix~\ref{app:nt}). Nothing new is conjectured here.
+
+\paragraph{The colours of primes: open.} Every Plane prime has a \emph{dominant colour}: the arm it is closest to.\sidenote{We use the member of each family that leaves remainder $1$ on division by $3$, the negative of the primary one. With this choice the ordinary primes $2,5,11,\dots$ come out as a tie between green and blue, since $-5=\cv{0,5,5}$.} In 1918 Hecke proved that the directions of primes are spread evenly around the circle, so in the long run a third of the primes are dominated by each colour \cite{hecke}. How fast do the three colours even out?
+
+\begin{conjecture}[A pleccative Riemann hypothesis]\label{conj:prh}
+The directions of Plane primes are as evenly spread as they could possibly be: count the primes of norm up to $X$ whose direction falls in a fixed smooth window, and the error is never much bigger than $\sqrt X$.
+\end{conjecture}
+\noindent Technically this is the generalised Riemann hypothesis for a family of Hecke $L$-functions, one for each whole number $m$ (Appendix~\ref{app:nt}). Nobody knows how to prove it, but it makes a sharp prediction we can test.
+
+\section{The colour race: primes lean red}
+
+We computed the primary prime above every prime up to $10^8$ and sorted them by dominant colour:
+\[
+  \text{red: } 1\,921\,658,\qquad \text{green: } 1\,919\,688,\qquad \text{blue: } 1\,919\,688.
+\]
+Green and blue tie exactly, because the mirror swaps green and blue and sends primes to primes. Red is ahead by about $2000$. That is a small margin, but red is ahead at \emph{every} checkpoint between $10^4$ and $10^8$ (Fig.~\ref{fig:race}a). Effects like this are called \emph{Chebyshev biases}, after Chebyshev's observation in 1853 that primes of the form $4k+3$ usually outnumber those of the form $4k+1$ \cite{rubinsteinsarnak}.
+
+\begin{figure*}[t]
+\includegraphics[width=\linewidth]{fig_race}
+\caption{The colour race among the $5\,761\,034$ Plane primes of norm up to $10^8$. (a)~Primes dominated by red lead those dominated by green or blue at all $400$ checkpoints. The lead is measured in units of $\sqrt X/\log X$, the natural scale for such effects. (b)~Where the lead comes from. Each bar measures one harmonic of the race. Grey bars sit at $\pm1$, the value produced by the primes on the arms alone. The three gold bars are pushed down by $2$, the fingerprint of an $L$-function vanishing at the centre of its critical strip. \led{P5, P6}}
+\flabel{figure}{fig:race}
+\end{figure*}
+
+The lead has two causes.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item The ordinary primes $2,5,11,\dots$ lie on the arms, and in our normalisation they all point directly away from red. The other primes have to make up for them, which gives red a small head start.
+\item The rest comes from zeros. The race splits into harmonics, one for each $m=1,2,3,\dots$, and each harmonic is controlled by a Hecke $L$-function. When that function vanishes exactly at the centre of its critical strip, the harmonic shifts by a fixed amount. The data showed shifts at $m=5$, $9$ and $11$ (Fig.~\ref{fig:race}b). We then computed these $L$-functions directly with PARI/GP \cite{pari} and found central zeros at exactly $m=5,9,11,17,21,23$: the $m$ leaving remainder $5$, $9$ or $11$ on division by $12$ (we checked up to $m=24$). Every zero with $m$ of the form $6k+5$ pushes the race towards red.
+\end{enumerate}
+
+So \emph{primes lean slightly towards the red arm, because of where certain $L$-functions vanish}. Appendix~\ref{app:nt} gives the formula and the numbers. We have not found this colour race, or this explanation of it, in the literature; prime races in angular sectors and biases from central zeros are an active subject, though \cite{rubinsteinsarnak,devin,lintangguo}, and the vanishing of these $L$-functions follows from classical formulas. What we add is the computation and the reading in colours.\review{Novelty: a specialist in Chebyshev bias for Hecke characters should confirm this race has not been computed before.}

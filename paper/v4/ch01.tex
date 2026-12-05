@@ -1,0 +1,126 @@
+% ================================================================ Chapter 1
+\chapter{A third sign}\label{ch:third}
+
+\section{What a sign is}
+
+Every ordinary number other than $0$ has two parts: a \emph{size} and a \emph{sign}. The number $-3$ has size $3$ and sign $-$. The number $5$ has size $5$ and sign $+$. Zero has size $0$ and no sign at all.
+
+The number line shows what a sign really is: a \emph{direction}. Start at $0$. The sign says which way to face, and the size says how far to walk. So the familiar number line is really two \emph{arms}, a positive arm and a negative arm, joined at $0$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[arm,cpos] (0,0) -- (4.2,0);
+  \draw[arm,cneg] (0,0) -- (-4.2,0);
+  \foreach \k in {1,...,4}{
+    \fill[cpos] (\k,0) circle (1.5pt); \node[cpos,below,font=\small] at (\k,-0.08) {$\k$};
+    \fill[cneg] (-\k,0) circle (1.5pt); \node[cneg,below,font=\small] at (-\k,-0.08) {$-\k$};}
+  \fill[ink] (0,0) circle (2pt); \node[below,font=\small] at (0,-0.08) {$0$};
+  \draw[-{Stealth[length=5pt]}, gold, thick] (0,0.35) -- node[above,font=\scriptsize,text=ink]{sign: which way} (2.95,0.35);
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},ink!60] (0,-0.6) -- node[below=3pt,font=\scriptsize,text=ink]{size: how far} (3,-0.6);
+\end{tikzpicture}
+\caption{The ordinary number line is two arms joined at $0$. The number $3$ means: face along the red arm and walk $3$ steps.}
+\end{figure}
+
+With only two directions there is nothing much to say about signs: you are facing one way or the other. The drawing that started the subject asked a simple question. \emph{What if there were a third direction?}
+
+\section{The drawing}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \draw[doodle, cpos, line width=1.1pt] (0,0) -- (30:3.2);
+  \draw[doodle, plc, line width=1.1pt] (0,0) -- (270:3.2);
+  \draw[doodle, cneg, line width=1.1pt] (0,0) -- (150:3.2);
+  \foreach \k in {1,2,3,4}{
+    \fill[cpos] (30:0.72*\k) circle (1.5pt);
+    \fill[cneg] (150:0.72*\k) circle (1.5pt);
+    \fill[plc] (270:0.72*\k) circle (1.5pt);}
+  \node[cpos,font=\small] at (30:3.6) {$1,2,3,4$};
+  \node[cneg,font=\small] at (150:3.75) {$-1,\dots,-4$};
+  \node[plc,font=\small] at (270:3.6) {$|1,\dots,|4$};
+  \fill (0,0) circle (2pt);
+\end{tikzpicture}
+\caption{The drawing: a red arm, a blue arm and a new green arm, all joined at $0$.}
+\end{marginfigure}
+
+The post showed a dot in the middle and three arms: a red one marked $1,2,3,4$, a blue one marked $-1,-2,-3,-4$, and a new green one marked $|1,|2,|3,|4$. The new numbers were called \emph{pleccative}, and the new sign was written as a vertical bar, so that $|3$ is read ``pleccative three''.
+
+Within hours people were asking the questions this book is about. What is $\Pp2$ plus $\Pc3$? What is $\Pc1$ times $\Pc1$? Which is bigger, $\Pc2$ or $\Am6$? Can a pleccative number be prime? Is there a pleccative $\sqrt{-1}$? And people were solving puzzles like this one, which went round the server on the first day:
+\begin{equation}\label{eq:thread}
+  (4-x)\,|5 \;=\; |6 .
+\end{equation}
+We will solve it, in several ways, in Chapter~\ref{ch:arms}.
+
+\section{Two answers}
+
+Once you have three directions, the hard question is \emph{adding}. Multiplying turns out to be easy: Chapter~\ref{ch:turning} shows that there is essentially only one sensible rule, and everybody on the server agrees on it. But adding $\Pp2$ to $\Pc3$ forces a choice, and the community has made two.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[scale=0.82]
+  % the Arms
+  \begin{scope}
+    \armsdraw{2.6}
+    \foreach \k in {1,2,3}{\fill[cpos] (30:0.75*\k) circle (1.4pt); \fill[plc] (270:0.75*\k) circle (1.4pt); \fill[cneg] (150:0.75*\k) circle (1.4pt);}
+    \node[font=\small\scshape] at (0,2.3) {the Arms};
+    \node[note,align=center,text width=5.2cm] at (0,-3.4) {every number sits on one of the three rays;\\numbers on different rays pull against each other};
+  \end{scope}
+  % the Plane
+  \begin{scope}[xshift=8.2cm]
+    \begin{scope}[rotate=30]
+      \foreach \a in {-3,...,3}{\foreach \b in {-3,...,3}{
+        \pgfmathsetmacro{\x}{0.75*(\a-\b/2)}\pgfmathsetmacro{\y}{-0.75*0.8660*\b}
+        \pgfmathparse{(\x*\x+\y*\y<6.9)?1:0}
+        \ifnum\pgfmathresult=1 \fill[black!45] (\x,\y) circle (1.3pt);\fi}}
+    \end{scope}
+    \draw[arm,cpos!60] (0,0) -- (30:2.6);
+    \draw[arm,plc!60] (0,0) -- (270:2.6);
+    \draw[arm,cneg!60] (0,0) -- (150:2.6);
+    \fill[ink] (0,0) circle (1.4pt);
+    \node[font=\small\scshape] at (0,2.3) {the Plane};
+    \node[note,align=center,text width=5.2cm] at (0,-3.4) {the points between the rays count too;\\numbers add like arrows};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two systems of this book, side by side. On the left, only the dots on the three rays are numbers. On the right, every dot of the triangular grid is a number, and the rays are just three special directions in it.}
+\flabel{figure}{fig:two}
+\end{figure*}
+
+\begin{description}[leftmargin=1em,itemsep=3pt]
+\item[The Arms.] Keep the drawing exactly: every number is $0$ or lies on one of the three rays. To add numbers on different rays, let them pull against each other like a tug of war: the bigger one wins, by the difference. So $\Pp2$ and $\Pc3$ give $\Pc1$. This is the community's main system (Part~II).
+\item[The Plane.] Let numbers add like arrows, the way forces or walks add. Walking $2$ steps along the red arm and then $3$ along the green arm leaves you at a point \emph{between} the arms. That point is the answer, and it is a new kind of number. Several people on the server proposed this independently (Part~III).
+\end{description}
+
+Both are honest answers to the drawing. They are related in a precise way: an Arms sum is the Plane sum ``snapped back'' onto the rays (Chapter~\ref{ch:bridge}). Each keeps some things people want and gives up others, and a theorem in Chapter~\ref{ch:adding} shows that \emph{something} has to be given up. Finding out exactly what each system can do is most of this book.
+
+\section{Conventions}
+
+Here, once and for all, is how we write things. Everything in this box is explained again where it is first used.
+
+\begin{wishbox}
+\small
+\begin{tabular}{@{}p{0.3\linewidth}p{0.62\linewidth}@{}}
+colours & red for $+$, green for $|$, blue for the third arm, everywhere.\\
+the third arm & in the Arms we write it $-$, as the drawing does: $\Am3$. In the Plane we write it $|^2$, as in $\Pd3$, because the Plane also has an honest minus, and the two are \emph{different} (Chapter~\ref{ch:bridge}).\\
+pictures & $+$ points up and to the right; $|$ is a third of a turn \emph{clockwise} from it (pointing down); the blue arm points up and to the left.\\
+$\tug$ & the Arms' tug of war: $\Pp2\tug\Pc3=\Pc1$. Many people on the server just write $+$.\\
+size & how far a number is from $0$: $\Pc3$ has size $3$.\\
+norm $N$ & in the Plane, the size \emph{squared}, $N(\Pc3)=9$. We use it because it is always a whole number.\\
+recipe $\cv{a,b,c}$ & $a$ steps along $+$, $b$ along $|$, $c$ along the blue arm, in the Plane.\\
+\end{tabular}
+\end{wishbox}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \armsdraw{1.6}
+  \node[cpos,font=\small] at (30:1.95) {$+$};
+  \node[plc,font=\small] at (270:1.9) {$|$};
+  \node[cneg,font=\small,align=center] at (150:2.15) {$-$ \scriptsize(Arms)\\[-2pt]$|^2$ \scriptsize(Plane)};
+  \draw[-{Stealth[length=4pt]}, gold] (30:0.9) arc (30:-90:0.9);
+  \node[gold,font=\scriptsize] at (-15:1.25) {$\frac13$ turn};
+\end{tikzpicture}
+\caption{The picture convention used throughout: $|$ is a third of a turn clockwise from $+$.}
+\end{marginfigure}
+
+\paragraph{One warning before we begin.} It is tempting to say that the blue arm ``is'' minus, since it is labelled $-1,-2,-3$. In the Arms it does cancel $+$ like a minus. But it also behaves like two thirds of a turn when you multiply, which an ordinary minus never does. No single number can do both jobs at once, and keeping the two apart is the key to everything in Chapter~\ref{ch:bridge}.

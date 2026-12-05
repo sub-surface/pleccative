@@ -1,0 +1,25 @@
+// Copy the PDFs and figures from paper/ into public/ before each build.
+// A missing source keeps whatever copy is already in public/ (so the site still builds from a fresh clone).
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = join(here, '..');
+const paper = join(site, '..', 'paper');
+const pub = join(site, 'public');
+mkdirSync(join(pub, 'figs', 'v4'), { recursive: true });
+
+const pdfs = ['pleccative.pdf', 'foundations.pdf', 'primer.pdf', 'cheatsheet-arms.pdf', 'cheatsheet-plane.pdf',
+  'primes-poster.pdf', 'mandelbrot.pdf', 'exponents.pdf'];
+const figs = ['mandel-classic.png', 'mandel-mirror.png', 'mandel-quartic.png', 'mandel-snap.png',
+  'zoom-quartic.mp4', 'zoom-poster.jpg', 'og.png',
+  'v4/newton.png', 'v4/colour-z.png', 'v4/colour-z2.png', 'v4/colour-z3.png', 'v4/arms-race.png', 'v4/primes-big.jpg', 'v4/zoom-strip.png',
+  'fig_weil.png', 'fig_race.png', 'fig_primes.png', 'fig_plate.png'];
+
+const copy = (src, dst, label) => {
+  if (existsSync(src)) { copyFileSync(src, dst); console.log(`sync: ${label}`); }
+  else console.log(`sync: ${label} not found, keeping the existing copy`);
+};
+for (const f of pdfs) copy(join(paper, f), join(pub, f), `paper/${f}`);
+for (const f of figs) copy(join(paper, 'figs', f), join(pub, 'figs', f), `paper/figs/${f}`);

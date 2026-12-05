@@ -1,0 +1,173 @@
+% Pleccative numbers: poster of the primes in the Plane (2 pages).  Build: latexmk -pdf primes-poster.tex
+% Points: code/primes_poster.py (page 1), code/primes_poster_big.py (page 2 picture + counts),
+%         code/primes_windows.py (page 2 windows).
+\documentclass[9pt]{extarticle}
+\input{cs-style}
+\usepackage{graphicx}
+\input{primes-poster-pts}
+\input{primes-poster-big}
+\input{primes-poster-win}
+% circle radii are multiplied by the picture's scale (0.285 on page 1, 0.26 in the windows)
+\def\radLat{1.6pt}\def\radSplit{4.6pt}\def\radRam{5.6pt}\def\radWin{8pt}
+\tikzset{inert/.style={circle, draw=ink, fill=white, line width=0.75pt, inner sep=2.1pt},
+  callout/.style={font=\fontsize{7.2}{8.4}\selectfont, text=black!78, inner sep=1.6pt, fill=white, fill opacity=0.88, text opacity=1},
+  lead/.style={black!50, line width=0.4pt}}
+% leaders: always at a multiple of 45 degrees, then a short horizontal tail
+% \coR{point}{angle}{length}{tail}{text}  (label to the right);  \coL ... (label to the left)
+\newcommand{\coR}[5]{\draw[lead] #1 -- ++(#2:#3) -- ++(#4,0) node[callout, anchor=west] {#5};}
+\newcommand{\coL}[5]{\draw[lead] #1 -- ++(#2:#3) -- ++(-#4,0) node[callout, anchor=east] {#5};}
+\begin{document}
+% ===================================================================================== PAGE 1
+\noindent\begin{minipage}[b]{0.55\linewidth}
+{\fontsize{6.5}{8}\selectfont\caps{Pleccative numbers \textperiodcentered\ poster \textperiodcentered\ 1 of 2}}\\[2pt]
+{\fontsize{30}{32}\selectfont\itshape Primes in the Plane}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.42\linewidth}\raggedleft\small
+Every pleccative prime of size $N\le\nmax$:\\ \textbf{\nall} of them.
+\end{minipage}
+\par\vspace{3pt}{\color{black!80}\rule{\linewidth}{1pt}}\par\vspace{9pt}
+
+% ---------------------------------------------------------------- definitions (open, no boxes)
+\noindent\begin{minipage}[t]{0.475\linewidth}
+\eyebrow[cred]{Pleccative numbers}
+{\small Whole numbers with three signs instead of two: \Pp{}, \Pc{}, \Pd{}, each a third of a turn from the last.
+$\cv{a,b,c}$ means $a$ steps red, $b$ green, $c$ blue; one step of each walks you home, so $\cv{1,1,1}=0$.
+Adding is walking, and $\times\Pc1$ turns a third. The numbers are the dots of the triangular lattice, the
+Eisenstein integers $\mathbb{Z}[\omega]$.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.475\linewidth}
+\eyebrow[cblu]{Primes}
+{\small The \emph{units} are the six numbers that divide $1$: $\pm1,\pm\Pc1,\pm\Pd1$. A \emph{prime} is a non-unit
+that is not a product of two non-units. Size multiplies, $N(xy)=N(x)N(y)$ with $N\cv{a,b,c}=a^2{+}b^2{+}c^2-ab-bc-ca$,
+so $x$ is prime when $N(x)$ is an ordinary prime; the only others are the ordinary primes $q\equiv2\pmod3$ and their turns.\par}
+\end{minipage}
+\par\vspace{2pt}
+
+% ---------------------------------------------------------------- the disc
+\begin{center}
+\begin{tikzpicture}[scale=0.285]
+  \foreach \t in {30,90,150}{\draw[guide, black!22] (\t:\Rdisc+0.6) -- (\t+180:\Rdisc+0.6);}
+  \foreach \t in {0,60,120}{\draw[black!12, line width=0.35pt, dash pattern=on 0.8pt off 1.6pt] (\t:\Rdisc+0.6) -- (\t+180:\Rdisc+0.6);}
+  \foreach \r/\n in {10/100, 20/400}{\draw[black!12, line width=0.4pt] (0,0) circle (\r);
+    \node[font=\fontsize{6}{7}\selectfont, text=black!40, fill=white, inner sep=0.8pt] at (-112:\r) {$N=\n$};}
+  \draw[black!25, line width=0.5pt] (0,0) circle (\Rdisc+0.35);
+  \latpts
+  \draw[cred, line width=0.9pt, opacity=0.55] (0,0) -- (30:\Rdisc+0.35);
+  \draw[cgrn, line width=0.9pt, opacity=0.55] (0,0) -- (-90:\Rdisc+0.35);
+  \draw[cblu, line width=0.9pt, opacity=0.55] (0,0) -- (150:\Rdisc+0.35);
+  \node[font=\small, cred, anchor=south west] at (30:\Rdisc+0.4) {$+$};
+  \node[font=\small, cgrn, anchor=north] at (-90:\Rdisc+0.4) {$\vb$};
+  \node[font=\small, cblu, anchor=south east] at (150:\Rdisc+0.4) {$\vb^2$};
+  \splitpts
+  \rampts
+  \inertpts
+  \fill[ink] (0,0) circle (1.3pt);
+  % mirror partners
+  \draw[gold, line width=0.6pt, dash pattern=on 1.5pt off 1.2pt] (2.598,0.5) -- (1.732,2.0);
+  \draw[gold, line width=0.6pt, dash pattern=on 1.5pt off 1.2pt] (17.321,7) -- (14.722,11.5);
+  % ---- callouts, all on 45-degree leaders
+  \coR{(2.598,0.5)}{-45}{5}{1.4}{$7=\cv{3,1,0}\times\cv{3,0,1}$\,: \textbf{splits} into a mirror pair}
+  \coR{(0.866,-1.5)}{-45}{9}{1.4}{$3=-\cv{1,2,0}^2$\,: \textbf{ramifies}, the gold six}
+  \coR{(4.330,2.5)}{45}{5.5}{1.4}{$5$ \textbf{stays prime} (a ring)}
+  \coR{(17.321,7)}{-45}{3.2}{1.4}{$\cv{20,3,0}$ \& mirror: size $349$}
+  \coL{(0,-11)}{-135}{4}{1.4}{$\vb11$}
+  \coR{(-14.722,8.5)}{45}{3.2}{1.4}{$\vb^2 17$}
+  \coL{(-19.919,-11.5)}{-135}{2.8}{1.4}{$-23=\cv{0,23,23}$}
+\end{tikzpicture}
+\end{center}
+\vspace{2pt}
+
+% ---------------------------------------------------------------- cards
+\noindent
+\begin{card}[equal height group=k1]{0.235\linewidth}{\textcolor{cred}{\ding{108}}\,\textcolor{cgrn}{\ding{108}}\,\textcolor{cblu}{\ding{108}}\enspace}{Split}
+An ordinary prime $p\equiv1\pmod3$ breaks into a mirror pair, $p=x\,\mir x$.\\[2pt]
+Twelve dots per $p$. Colour: the nearest arm.
+\end{card}\hfill
+\begin{card}[equal height group=k1]{0.235\linewidth}{\ding{109}\enspace}{Inert}
+An ordinary prime $q\equiv2\pmod3$ stays prime.\\[2pt]
+These are the only primes on the six rays.
+\end{card}\hfill
+\begin{card}[equal height group=k1]{0.235\linewidth}{\textcolor{gold}{\ding{108}}\enspace}{Ramified}
+$3=-\cv{1,2,0}^2$ is a square, up to a unit.\\[2pt]
+Its root $\sqrt{-3}$ and the turns of it: six gold dots.
+\end{card}\hfill
+\begin{card}[equal height group=k1]{0.235\linewidth}{\textcolor{gold}{\ding{93}}\enspace}{Snowflake}
+Turn by a sixth, or mirror in any dashed line: primes go to primes.\\[2pt]
+Factorisation is unique (\lean{lean/Plane.lean}).
+\end{card}
+
+% ===================================================================================== PAGE 2
+\newpage
+\noindent\begin{minipage}[b]{0.55\linewidth}
+{\fontsize{6.5}{8}\selectfont\caps{Pleccative numbers \textperiodcentered\ poster \textperiodcentered\ 2 of 2}}\\[2pt]
+{\fontsize{30}{32}\selectfont\itshape Further out}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.42\linewidth}\raggedleft\small
+Every pleccative prime of size $N\le\bigN$:\\ \textbf{\bigall} dots, one per prime.
+\end{minipage}
+\par\vspace{3pt}{\color{black!80}\rule{\linewidth}{1pt}}\par\vspace{4pt}
+
+\begin{center}
+\begin{tikzpicture}[x=0.06773mm, y=0.06773mm]
+  \node[inner sep=0pt] at (0,0) {\includegraphics[width=136mm]{figs/primes-big.png}};
+  \node[font=\small, cred, anchor=south west] at (30:1030) {$+$};
+  \node[font=\small, cgrn, anchor=north] at (-90:1025) {$\vb$};
+  \node[font=\small, cblu, anchor=south east] at (150:1030) {$\vb^2$};
+  % page 1, to scale
+  \draw[gold, line width=0.8pt] (0,0) circle (27.5);
+  \coR{(19.4,19.4)}{45}{260}{40}{\textbf{page 1}, to scale}
+  % a quiet ray and an empty line
+  \coL{(0,780)}{135}{150}{40}{rays: only inert primes}
+  \coR{(450,779.4)}{45}{150}{40}{$0^\circ,60^\circ,\dots$: empty}
+  \coL{(-866,-500)}{-135}{70}{40}{softer colour: nearer an honest negative}
+\end{tikzpicture}
+\end{center}
+\vspace{0pt}
+
+% ---------------------------------------------------------------- three windows, far out along the red arm
+\noindent\eyebrow{Three equal windows on the red arm, further and further out: the primes thin out like $1.65/\ln N$}
+\vspace{2pt}
+\newcommand{\window}[1]{\begin{tikzpicture}[scale=0.24]
+  \fill[black!3] (0,0) circle (\winH+0.4);
+  \begin{scope}\clip (0,0) circle (\winH+0.4);
+    \draw[cred, line width=0.9pt, opacity=0.5] (-\winH-1,0) -- (\winH+1,0);
+    #1
+  \end{scope}
+\end{tikzpicture}}
+\noindent\begin{minipage}[t]{0.32\linewidth}\centering
+\window{\winA}\par\vspace{3pt}
+{\fontsize{7.6}{9}\selectfont\textbf{around $+10^3$, size $N\approx10^{6}$}\\ \winAn\ of \winAt\ dots are prime (about \winAe\ expected)\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\window{\winB}\par\vspace{3pt}
+{\fontsize{7.6}{9}\selectfont\textbf{around $+10^6$, size $N\approx10^{12}$}\\ \winBn\ of \winBt\ dots are prime (about \winBe\ expected)\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\window{\winC}\par\vspace{3pt}
+{\fontsize{7.6}{9}\selectfont\textbf{around $+10^{12}$, size $N\approx10^{24}$}\\ \winCn\ of \winCt\ dots are prime (about \winCe\ expected)\par}
+\end{minipage}
+\par\vspace{10pt}
+
+% ---------------------------------------------------------------- cards
+\noindent
+\begin{card}[equal height group=k2]{0.475\linewidth}{\color{cgrn}}{What happens to each ordinary prime}
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\enspace}l@{}}
+\textbf{stays prime} & $2,\,5,\,11,\,17,\,23,\,29,\,41,\,47,\dots$\\
+\textbf{ramifies} & $3=-\cv{1,2,0}^2$\\
+\textbf{splits} & $7=\cv{3,1,0}\cv{3,0,1}$, \ $13=\cv{4,1,0}\cv{4,0,1}$,\\
+ & $19=\cv{5,2,0}\cv{5,0,2}$, \ $31=\cv{6,1,0}\cv{6,0,1}$, \dots
+\end{tabular}
+\end{card}\hfill
+\begin{card}[equal height group=k2]{0.235\linewidth}{\color{gold!85!black}}{Tally to one million}
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\enspace}r@{}}
+split & \bigsplit\\ inert & \biginert\\ ramified & 6\\[1pt] \textbf{all} & \textbf{\bigall}
+\end{tabular}\\[2pt]
+Near $N=10^6$, \bigfrac\ of the dots are prime; $1.65/\ln N$ predicts \bigpred.
+\end{card}\hfill
+\begin{card}[equal height group=k2]{0.235\linewidth}{\color{cblu}}{Chebyshev's bias}
+Below $10^6$ there are \bigone\ primes $\equiv1$ and \bigtwo\ primes $\equiv2\pmod3$.\\[2pt]
+So slightly fewer ordinary primes split than stay prime, as Chebyshev noticed in 1853.
+\end{card}
+\end{document}

@@ -1,0 +1,132 @@
+% ================================================================ Chapter 2
+\chapter{Multiplying is turning}\label{ch:turning}
+
+\section{Why minus times minus is plus}
+
+At school, ``minus times minus is plus'' is usually a rule to memorise. There is a picture behind it, and the picture is the key to the whole subject.
+
+Multiplying by $2$ \emph{stretches} the number line: every number moves twice as far from $0$. Multiplying by $-1$ \emph{turns the line around}: $3$ goes to $-3$, $-5$ goes to $5$. It is a half turn about $0$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[arm,cpos] (0,0) -- (3.6,0);
+  \draw[arm,cneg] (0,0) -- (-3.6,0);
+  \fill[ink] (0,0) circle (1.8pt);
+  \fill[cpos] (3,0) circle (2pt) node[below,font=\small]{$3$};
+  \fill[cneg] (-3,0) circle (2pt) node[below,font=\small]{$-3$};
+  \draw[-{Stealth[length=6pt]}, gold, thick] (2.6,0.25) arc (5:175:2.6);
+  \node[gold,font=\small] at (0,2.95) {$\times(-1)$: half a turn};
+  \draw[-{Stealth[length=6pt]}, gold!60, thick, dashed] (-2.2,-0.25) arc (185:355:2.2);
+  \node[gold!80!black,font=\small] at (0,-2.55) {$\times(-1)$ again: home};
+\end{tikzpicture}
+\caption{Multiplying by $-1$ is half a turn. Doing it twice is a whole turn, which is the same as doing nothing. That is all ``$(-1)\times(-1)=+1$'' says.}
+\flabel{figure}{fig:halfturn}
+\end{figure}
+
+Now multiply by $-1$ twice. Two half turns make a whole turn, and a whole turn puts everything back where it was. So multiplying by $(-1)\times(-1)$ does nothing, which is what multiplying by $+1$ does:
+\[
+  (-1)\times(-1)=+1 .
+\]
+In general, to multiply two numbers you \emph{multiply their sizes and add their turns}. The sign $+$ is no turn, the sign $-$ is half a turn, and two half turns are a whole turn, which is no turn.
+
+\section{Three signs, three turns}
+
+With three arms spaced evenly around $0$, the natural turns are \emph{thirds}. Turning by a third takes the red arm to the green one, the green to the blue, and the blue back to the red. So we let each sign stand for a turn:
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$\sP$ & $\sC$ & blue sign ($\sM$ on the Arms, $\sD$ in the Plane)\\
+\midrule
+no turn & a third of a turn & two thirds of a turn\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \armsdraw{1.7}
+  \node[cpos,font=\small] at (30:2.0) {$+$};
+  \node[plc,font=\small] at (270:2.0) {$|$};
+  \node[cneg,font=\small] at (150:2.0) {$-$};
+  \draw[-{Stealth[length=5pt]}, gold, thick] (40:1.15) arc (40:-80:1.15);
+  \draw[-{Stealth[length=5pt]}, gold, thick] (-100:1.15) arc (-100:-220:1.15);
+  \draw[-{Stealth[length=5pt]}, gold, thick] (140:1.15) arc (140:20:1.15);
+  \node[gold,font=\scriptsize] at (0,0.6) {$\times|$};
+\end{tikzpicture}
+\caption{Multiplying by $|1$ turns every arm one step clockwise: red to green, green to blue, blue to red.}
+\end{marginfigure}
+
+Turns add, so the multiplication table of the signs is the table of adding thirds.\gem{It is a clock with three hours. Multiplying signs is adding hours: two hours past two o'clock is one o'clock, just as $\Pc1\times\Pc1\times\Pc1\times\Pc1=\Pc1$.}
+\begin{center}
+\begin{tabular}{@{}c|ccc@{}}
+$\times$ & $\sP$ & $\sC$ & $\sM$\\ \hline
+$\sP$ & $\sP$ & $\sC$ & $\sM$\\
+$\sC$ & $\sC$ & $\sM$ & $\sP$\\
+$\sM$ & $\sM$ & $\sP$ & $\sC$
+\end{tabular}
+\end{center}
+For example $\Pc1\times\Pc1$ is two thirds of a turn, so it is $\Am1$; and $\Am1\times\Am1$ is four thirds, which is one whole turn plus a third, so it is $\Pc1$. Sizes multiply as usual, so
+\[
+  \Pc2\times\Pc3=\Am6,\qquad \Am2\times\Am5=\Pc{10},\qquad \Pc4\times\Am3=\Pp{12}.
+\]
+
+\begin{tryit}
+Work out $\Pc3\times\Pc3\times\Pc3$, and $(\Am1)^4$. Which signs can be ``square roots'' of $\sP$, meaning $s\times s=\sP$? \emph{(Answers: $\Pp{27}$, because three thirds make a whole turn; $\Pc1$; only $\sP$ itself.)}
+\end{tryit}
+
+\section{The table is forced}
+
+The server settled on this table early (Leppy and wilkal wrote it up, and Kali checked the alternatives by brute force), but other tables were proposed, including one with $\sM\times\sM=\sM$. It is worth seeing why the table above is not just \emph{a} choice but the \emph{only} choice, once you ask for two simple things.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item \emph{$\sP$ means ``times one''}: multiplying by a $\sP$ number never changes a sign.
+\item \emph{Multiplying can be undone}: multiplying by a sign never sends two different signs to the same sign. (Otherwise you could not tell, after multiplying, where you started.)
+\end{enumerate}
+Rule (ii) says that every row and every column of the table uses each sign exactly once, like a sudoku.
+
+\begin{theorem}[The sign table is forced]\label{thm:table}
+There is exactly one multiplication table for three signs $\sP,\sC,\sM$ satisfying (i) and (ii), and it is the table above.
+\end{theorem}
+
+\begin{proof}
+By (i), the $\sP$ row and the $\sP$ column are filled in: $\sP\times s=s\times\sP=s$. Look at the $\sC$ row. It already contains $\sC$ (in the $\sP$ column), so its other two entries are $\sP$ and $\sM$ in some order. Now look at the $\sM$ column. It already contains $\sM$ (in the $\sP$ row), so $\sC\times\sM$ cannot be $\sM$. Hence $\sC\times\sM=\sP$ and $\sC\times\sC=\sM$. The same sudoku reasoning fills in the last row: $\sM\times\sC=\sP$ and $\sM\times\sM=\sC$. \led{V9}
+\end{proof}
+
+\noindent In particular $\sM\times\sM=\sM$ is impossible: the $\sM$ row already has its $\sM$, in the $\sP$ column. If signs can be undone, a sign that squares to itself must be ``times one''.\Lean{Arms.no\_idempotent\_sign}
+
+A more general version is proved in Lean: \emph{any} system of three signs in which multiplying can be undone (a \emph{group} of three elements) works exactly like the three turns.\Lean{Arms.sign\_table\_forced} The only freedom is the names: which of the two non-$\sP$ signs you call ``a third of a turn''. The community's choice is $\sC$, and we follow it.
+
+\begin{idea}
+\emph{A small puzzle solved.} Kali's computer search on the server found \emph{three} tables in which brackets and order don't matter and every sign can be undone, not one. Theorem~\ref{thm:table} explains the count: each of the three signs could be the one playing ``times one'', and once that choice is made the sudoku fills itself in. Only one of the three has $\sP$ as ``times one''.
+\end{idea}
+
+\section{The price of a third sign}
+
+So far we have treated signs on their own. Now remember that an ordinary number system also has a \emph{minus}: for every number $x$ there is a number $-x$ with $x+(-x)=0$. Call the minus of $1$ the \emph{honest} $-1$. The rules of algebra force $(-1)\times(-1)=+1$, for any system at all.\sidenote{From $1+(-1)=0$, multiply by $-1$: $(-1)+(-1)(-1)=0$. So $(-1)(-1)$ is the number that cancels $-1$, which is $1$.}
+
+Now ask: what is the \emph{sign} of the honest $-1$? Whatever turn it is, doing it twice must give no turn, because $(-1)\times(-1)=+1$. On a tripod the turns are $0$, $\tfrac13$ and $\tfrac23$, and doubling them gives $0$, $\tfrac23$ and $\tfrac43=\tfrac13$. Only ``no turn'' doubles to no turn. So the honest $-1$ would have to point along the \emph{red} arm, the same way as $+1$, even though it is the opposite of $+1$.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \armsdraw{1.7}
+  \draw[cpos!60, dashed, thick] (0,0) -- (210:1.7);
+  \draw[plc!60, dashed, thick] (0,0) -- (90:1.7);
+  \draw[cneg!60, dashed, thick] (0,0) -- (330:1.7);
+  \fill[cpos] (30:1.2) circle (2pt) node[above left,font=\scriptsize]{$1$};
+  \draw[ink, thick] (210:1.2) circle (2.4pt) node[below,font=\scriptsize,yshift=-2pt]{honest $-1$};
+\end{tikzpicture}
+\caption{The honest $-1$ needs a half turn. A tripod has none, so it needs three more directions (dashed): six in all.}
+\end{marginfigure}
+
+The way out is to admit that the honest $-1$ is \emph{half} a turn, pointing exactly away from $+1$, \emph{between} the green and blue arms. Then the directions come in opposite pairs and there are six of them, not three. This argument works for any number of arms, and it shows that a system with the ordinary rules of algebra always has an \emph{even} number of sign directions.\Lean{Arms.card\_even, no\_three\_signs}
+
+\begin{idea}
+\emph{The fork in the road.} A third sign and an honest minus cannot both live on a tripod. So one of them has to give:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{The Arms} keep the tripod. Their blue sign cancels $+$ in a tug of war, but it is \emph{not} the honest minus: it is two thirds of a turn. The price is paid when adding.
+\item \textbf{The Plane} keeps the honest minus, as a half turn between the arms. The price is that numbers leave the arms.
+\end{itemize}
+The next chapter shows both, starting from what adding means.
+\end{idea}

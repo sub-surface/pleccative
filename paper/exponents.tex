@@ -1,0 +1,529 @@
+\documentclass[a4paper,justified,nobib,notoc]{tufte-handout}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,array}
+\usepackage{xcolor,tikz}
+\usepackage[most]{tcolorbox}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true,linkcolor=black!70,citecolor=black!70,urlcolor=black!70}
+
+% ------------------------------------------------------------------ colours and notation
+\definecolor{cpos}{HTML}{D1453B}\definecolor{cneg}{HTML}{2B6CD4}\definecolor{plc}{HTML}{2E9A4E}
+\definecolor{gold}{HTML}{B8862B}\definecolor{paper}{HTML}{FBF7EE}
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\N}{\mathbb{N}}\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\vb}{\mathord{|}}
+\newcommand{\Pp}[1]{\ensuremath{\textcolor{cpos}{+#1}}}
+\newcommand{\Pc}[1]{\ensuremath{\textcolor{plc}{\vb#1}}}
+\newcommand{\Pd}[1]{\ensuremath{\textcolor{cneg}{\vb^2#1}}}
+\newcommand{\Am}[1]{\ensuremath{\textcolor{cneg}{-#1}}}
+\newcommand{\sP}{\ensuremath{\textcolor{cpos}{+}}}
+\newcommand{\sC}{\ensuremath{\textcolor{plc}{\vb}}}
+\newcommand{\sD}{\ensuremath{\textcolor{cneg}{\vb^2}}}
+\newcommand{\cv}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\tug}{\mathbin{\circledcirc}}
+\newcommand{\led}[1]{\textsf{\small[#1]}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\Lean}[1]{\marginnote{\textsf{Lean:} \lean{#1}}}
+\DeclareMathOperator{\Log}{Log}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtcolorbox{idea}{enhanced, colback=paper, colframe=paper, boxrule=0pt, arc=2pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt}
+\newtcolorbox{verdict}{enhanced, colback=paper, colframe=gold!60, boxrule=0.5pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+
+\makeatletter
+\newcommand{\flabel}[2]{{\edef\@currentlabel{\number\numexpr\value{#1}+1\relax}\label{#2}}}
+\makeatother
+
+% the sheets' picture convention: + up and to the right, | a third of a turn clockwise.
+% Inside \begin{scope}[rotate=30] a complex number x + iy is drawn at (x,-y).
+\tikzset{arm/.style={line width=0.9pt, line cap=round}}
+
+\title{Pleccative Powers}
+\author{Leon Patrick Morgan \& Claude}
+\date{Why raising a number to a pleccative power leads to the complex numbers}
+
+\begin{document}
+\maketitle
+\marginnote{Version 1, 4 December 2026. A companion to \emph{On Pleccative Numbers} \cite{plec} and its \emph{Foundations} \cite{found}. Theorems tagged \textsf{Lean} are checked in \lean{lean/Exponent.lean} or \lean{lean/Arms.lean}; numbers tagged \led{E$n$} are recomputed by \lean{code/exponents\_check.py}.}
+
+\begin{abstract}
+\noindent What is $2^{\Pc1}$? We answer this question carefully in both systems the pleccative community uses. On the Arms there is no answer: any rule that turns the tug of war into multiplication, in any group at all, is constant. In the Plane $\Z[\Pc1]$ there is no answer among the Plane's own numbers. A Plane-valued exponential exists only when all its values are signs, and even the Plane's fractions lack $\sqrt2=2^{1/2}$. The values have to leave. The place they go is forced as well. The Plane already contains a square root of $-3$, namely $\Pc1-\Pd1$, so once exponents bring in real sizes the result is exactly the complex numbers, $\C=\R+\R\cdot\Pc1$, with $i=(\Pc1-\Pd1)/\sqrt3$. Two natural conditions, that $2^{x}$ is positive on the $+$ arm and that turning the exponent turns its logarithm, single out $2^{z}=e^{z\ln2}$. That gives
+\[
+  2^{\Pc1}=2^{-1/2}\,e^{\,i(\sqrt3/2)\ln2}\approx0.5835+0.3994\,i .
+\]
+Its size is $1/\sqrt2$, and it is turned $34.4^\circ$ from $+$ towards $\vb$. We end with the three arms' own trigonometry, a cubic Pythagoras $F_0^3+F_1^3+F_2^3-3F_0F_1F_2=1$, and some open questions. Much of the mathematics is classical. What is new is the route from the community's drawing to $\C$, and that every step is checked.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+
+Once people can add and multiply a new kind of number, someone asks whether it can be an exponent. For pleccative numbers the first test case is
+\[
+  2^{\Pc1}\;=\;?
+\]
+For ordinary numbers we know how this story goes. Whole exponents mean repeated multiplication, negative exponents force fractions ($2^{-1}=\tfrac12$), fractional exponents force roots ($2^{1/2}=\sqrt2$), and real exponents force the exponential function. Each time the exponents grow, the values have to grow too. This paper follows the same story with a third sign. The answer depends on which pleccative numbers you mean, and the community uses two kinds.
+
+\begin{itemize}[leftmargin=1.2em]
+\item The \textbf{Arms} keep the original drawing \cite{snow}: every number sits on one of three rays $\sP,\sC,\Am{}$, and numbers on different rays combine by a tug of war $\tug$.
+\item The \textbf{Plane} keeps the points between the rays as well. It is the ring of Eisenstein integers $\Z[\Pc1]$, proposed independently on the community server by several people.
+\end{itemize}
+
+\marginnote{\emph{Notation.} The Arms' blue sign $\Am{}$ is \emph{not} the Plane's $\sD$. It is drawn where $\sD$ is drawn, but in the tug of war it cancels $\sP$ like a minus, while in multiplication it turns by two thirds, like $\sD$. No Plane number does both \cite{plec}.}
+
+\paragraph{Results.} In order:
+\begin{enumerate}[leftmargin=1.4em, itemsep=1pt]
+  \item The Arms have no exponential. Any map turning $\tug$ into multiplication, in any group, is constantly $1$ (Theorem~\ref{thm:arms}).
+  \item In the Plane, $2^{\Pc1}$ is not a Plane number. Every Plane-valued exponential takes only sign values (Theorems~\ref{thm:units} and~\ref{thm:signs}), and the Plane's fractions do not even contain $2^{1/2}$ (Proposition~\ref{prop:sqrt2}).
+  \item The Plane holds $\sqrt{-3}=\Pc1-\Pd1$, so the Plane with real sizes is exactly $\C$ (Theorem~\ref{thm:C}).
+  \item Positivity on the $+$ arm and compatibility with turning force $2^{z}=e^{z\ln 2}$ (Theorem~\ref{thm:forced}). Without the turning condition there is a whole family, including a mirror rule.
+  \item $2^{\Pc1}\cdot2^{\Pd1}\cdot2=1$, $|2^{\Pc1}|=1/\sqrt2$ (Theorem~\ref{thm:three}), and $\Pc1^{\Pc1}=-e^{-\pi/\sqrt3}\,\Pc1$ (Proposition~\ref{prop:ww}).
+  \item The arms' exponentials give three functions $F_0,F_1,F_2$ obeying a cubic Pythagoras, whose factors are the recipe size (Theorem~\ref{thm:pyth}).
+\end{enumerate}
+
+\paragraph{What is not new.} The Plane's numbers are complex numbers already: the Eisenstein integers are usually \emph{defined} inside $\C$. That $\C$ is the completion of $\Q(\sqrt{-3})$ is standard \cite{neukirch}, and the functions of order three are classical \cite{mu}. We claim the route, and the checking.
+
+% =====================================================================================
+\section{The two systems}
+
+\paragraph{The Arms.} A number is $0$, or a positive size on exactly one of three rays: $\Pp r$, $\Pc r$ or $\Am r$. Two numbers on the same ray add their sizes. Two numbers on different rays pull against each other: the larger size wins by the difference, and equal sizes cancel to $0$. Geometrically, $x\tug y$ is the honest sum of the two arrows, slid back onto a ray \cite{plec}. Brackets matter, and every number has two opposites: $\Pp1\tug\Pc1=0$ and $\Pp1\tug\Am1=0$.
+
+\paragraph{The Plane.} A number is $a+b\,\Pc1$ with $a,b$ whole, where $\Pc1$ is a third of a turn and $\Pd1=(\Pc1)^2$ is two thirds. One step along each arm cancels,
+\begin{equation}\label{eq:cancel}
+  1+\Pc1+\Pd1=0,
+\end{equation}
+and this one rule is all the arithmetic of the Plane. The \emph{size} of $a+b\,\Pc1$ is
+\[
+  N(a+b\,\Pc1)=a^2-ab+b^2,
+\]
+the square of its length. Sizes multiply, $N(xy)=N(x)N(y)$. The numbers of size $1$ are the six \emph{signs} $\pm1,\pm\Pc1,\pm\Pd1$. In the community's recipes, $\cv{a,b,c}$ means $a+b\,\Pc1+c\,\Pd1$, and $\cv{1,1,1}=0$.
+
+\begin{marginfigure}
+\begin{tikzpicture}[scale=1.15]
+\begin{scope}[rotate=30]
+  \foreach \a in {-2,...,2}{\foreach \b in {-2,...,2}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<5.2)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!25] (\x,\y) circle (0.9pt);\fi}}
+  \draw[arm,cpos] (0,0) -- (2.1,0) node[right,font=\small]{$+$};
+  \draw[arm,plc] (0,0) -- (-1.05,-1.8187) node[below,font=\small]{$\vb$};
+  \draw[arm,cneg] (0,0) -- (-1.05,1.8187) node[left,font=\small]{$\vb^2$};
+  \fill[plc] (-0.5,-0.8660) circle (1.5pt) node[right,font=\scriptsize,xshift=2pt]{$\vb1$};
+  \fill[cneg] (-0.5,0.8660) circle (1.5pt) node[above,font=\scriptsize]{$\vb^21$};
+  \draw[gold, very thick, -latex] (-0.5,0.8660) -- (-0.5,-0.80);
+  \node[gold,font=\scriptsize,align=center] at (-1.55,0.15) {$\vb1-\vb^21$\\$=\sqrt{-3}$};
+  \fill (0,0) circle (1pt);
+\end{scope}
+\end{tikzpicture}
+\caption{The arrow from $\vb^21$ to $\vb1$ is at right angles to the $+$ arm and has length $\sqrt3$. Its square is $-3$ (Proposition~\ref{prop:sqrtm3}).}
+\end{marginfigure}
+
+\paragraph{Pictures.} As on the community sheets, we draw $+$ up and to the right and $\vb$ a third of a turn \emph{clockwise} from it.\sidenote{This is the mirror image of the usual complex plane, where $e^{2\pi i/3}$ is a third of a turn anticlockwise. Mirroring swaps $i$ with $-i$. Nothing in this paper depends on which way round you draw it.}
+
+% =====================================================================================
+\section{What an exponential has to do}
+
+\begin{definition}
+Let $S$ be a set with an addition $\oplus$ and a number $1\in S$. An \emph{exponential with base $b$} on $S$, with values in a set $V$ with a multiplication, is a map $E\colon S\to V$ with
+\[
+  E(x\oplus y)=E(x)\,E(y)\quad\text{for all }x,y,\qquad E(1)=b.
+\]
+We write $b^{x}$ for $E(x)$ when $E$ is understood.
+\end{definition}
+
+The law alone already decides a lot. On $\N$, $E(n)=b^n$ is forced. On $\Z$, $E(0)E(0)=E(0)$ and $E(1)E(-1)=E(0)$ force $E(-1)=1/b$, so the values must include fractions. On $\Q$, $E(\tfrac12)^2=E(1)=b$ forces square roots, which are usually not fractions. On $\R$, the law plus continuity forces $E(x)=e^{x\ln b}$ for $b>0$. Every time the exponents grow, the values are pushed somewhere new. Here is where pleccative exponents push them.
+
+% =====================================================================================
+\section{The Arms: no exponential at all}
+
+\begin{theorem}\label{thm:arms}\Lean{Arms.no\_exponential}
+Let $G$ be any group and $E$ any map from the Arms to $G$ with $E(x\tug y)=E(x)E(y)$ for all $x,y$. Then $E(x)=1$ for every $x$.
+\end{theorem}
+
+\begin{proof}
+From $0\tug0=0$ we get $E(0)=E(0)E(0)$, so $E(0)=1$. Equal sizes on different rays cancel, so for every size $t$,
+\[
+  E(\Pp t)E(\Pc t)=1,\qquad E(\Pp t)E(\Am t)=1,\qquad E(\Pc t)E(\Am t)=1.
+\]
+The first two give $E(\Pc t)=E(\Am t)=E(\Pp t)^{-1}$, and the third then says $E(\Pp t)^{-2}=1$. The same argument on any ray shows that every value squares to $1$. Sizes on one ray add, so $E(\Pp t)=E(\Pp{\tfrac t2})^{2}=1$, and likewise on the other rays.
+\end{proof}
+
+In particular there is no $2^{\Pc1}$ on the Arms, not even a wrong one. With base $2$ the contradiction is easy to see: $\Pc1\tug\Pp1=0$ forces $2^{\Pc1}=\tfrac12$, $\Am1\tug\Pp1=0$ forces $2^{\Am1}=\tfrac12$, and then $\Pc1\tug\Am1=0$ demands $\tfrac12\cdot\tfrac12=1$.
+
+\begin{idea}
+\emph{Why it fails.} An exponent law turns ``$x$ and $y$ cancel'' into ``$b^x$ and $b^y$ are reciprocal''. A number with two different opposites would need two different reciprocals that are also reciprocal to each other. The Arms' two opposites, the very feature that makes subtraction ambiguous \cite{plec}, are what rule out powers.
+\end{idea}
+
+% =====================================================================================
+\section{The Plane, using only its own numbers}
+
+The Plane's addition is honest: it is associative, and every number has exactly one opposite. So the exponent law is $E(x+y)=E(x)E(y)$, and the only question is where the values live. First we try the Plane itself.
+
+\begin{theorem}\label{thm:units}\Lean{only\_units}
+Let $E$ be an exponential on the Plane with values in the Plane and base $b\neq0$. Then $N(b)=1$: the base is a sign.
+\end{theorem}
+
+\begin{proof}
+As before $E(0)E(0)=E(0)$, so $N(E(0))$ is $0$ or $1$. It cannot be $0$, because $E(1)=E(1)E(0)$ would make $N(b)=0$. So $N(E(0))=1$. Apply $E$ to \eqref{eq:cancel}:
+\[
+  E(0)=E(1)\,E(\Pc1)\,E(\Pd1),\qquad\text{so}\qquad 1=N(b)\cdot N(E(\Pc1))\,N(E(\Pd1)).
+\]
+All three sizes are whole numbers at least $0$, so $N(b)$ divides $1$.
+\end{proof}
+
+\begin{corollary}\Lean{no\_two\_pow}
+$2^{\Pc1}$ is not a Plane number: no Plane-valued exponential has base $2$, since $N(2)=4$.
+\end{corollary}
+
+The same argument applies to the turned map $x\mapsto E(\Pc1\cdot x)$, which is again an exponential because turning is additive. That gives more:
+
+\begin{theorem}\label{thm:signs}\Lean{exponential\_values\_are\_signs}
+If $E$ is a Plane-valued exponential with $E(1)\neq0$ and $E(\Pc1)\neq0$, then both $E(1)$ and $E(\Pc1)$ are signs.
+\end{theorem}
+
+Every Plane number is $a+b\,\Pc1$ in exactly one way, so such an $E$ is $E(a+b\,\Pc1)=u^{a}v^{b}$ for two signs $u,v$. Every choice works, which gives exactly $6\times6=36$ exponentials, and all of their values are signs. The Plane is far too small to hold $2^{\Pc1}$.
+
+Could the Plane's \emph{fractions} $\Q(\Pc1)$, the numbers $s+t\,\Pc1$ with $s,t$ fractions, do better? No, and for a reason that has nothing to do with the third sign:
+
+\begin{proposition}\label{prop:sqrt2}
+$\sqrt2$ is not in $\Q(\Pc1)$, so no exponential on $\Q$ with base $2$ takes values in the Plane's fractions.
+\end{proposition}
+
+\begin{proof}
+$(s+t\,\Pc1)^2=(s^2-t^2)+(2st-t^2)\,\Pc1$ by \eqref{eq:cancel}. For this to equal $2$ we need $t(2s-t)=0$. If $t=0$, then $s^2=2$ with $s$ a fraction, which is impossible. If $s=t/2$, then $s^2-t^2=-\tfrac34t^2<0$. \led{E19}
+\end{proof}
+
+So pleccative exponents, and even ordinary fractional ones, push the values out of the Plane and its fractions. What is left to decide is where they go.
+
+% =====================================================================================
+\section{The imaginary direction the Plane already has}
+
+\begin{proposition}\label{prop:sqrtm3}\Lean{sqrt\_neg\_three}
+$(\Pc1-\Pd1)^2=-3$.
+\end{proposition}
+
+\begin{proof}
+$(\Pc1-\Pd1)^2=\Pd1-2+\Pc1=-3$, using $(\Pc1)^3=1$ and \eqref{eq:cancel}. \led{E2}
+\end{proof}
+
+So the Plane is not a ``real'' system that happens to be drawn flat. It already contains a square root of a negative number, but only in whole steps of length $\sqrt3$. To get a square root of $-1$ we would have to divide by $\sqrt3$, which is neither a Plane number nor a fraction.
+
+Section~3 showed that exponents bring in real numbers anyway: $\sqrt2$, $\ln2$, and $\sqrt3$ with them. So from now on we allow \emph{real} multiples of the Plane's directions. These are the numbers $s+t\,\Pc1$ with $s,t$ real, added coordinate by coordinate and multiplied by the Plane's one rule \eqref{eq:cancel}, exactly as before. Nothing else is added. In particular we do \emph{not} assume a number $i$; we build it.
+
+\begin{definition}\label{def:i}
+$i:=\dfrac{\Pc1-\Pd1}{\sqrt3}$.
+\end{definition}
+
+\begin{proposition}\label{prop:isq}
+$i^2=-1$.
+\end{proposition}
+
+\begin{proof}
+$i^2=(\Pc1-\Pd1)^2/(\sqrt3)^2=-3/3=-1$ by Proposition~\ref{prop:sqrtm3}.
+\end{proof}
+
+So $i$ is not an extra ingredient. It is the gold arrow of Figure~1, from $\Pd1$ to $\Pc1$, shrunk to length $1$. It points at right angles to the $+$ arm. Writing the two other arms in terms of it takes one line:
+
+\begin{proposition}\label{prop:armsi}
+$\Pc1=-\tfrac12+\tfrac{\sqrt3}{2}\,i$ and $\Pd1=-\tfrac12-\tfrac{\sqrt3}{2}\,i$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:cancel}, $\Pc1+\Pd1=-1$. By Definition~\ref{def:i}, $\Pc1-\Pd1=\sqrt3\,i$. Add the two equations and halve to get $\Pc1$. Subtract them and halve to get $\Pd1$. \led{E3}
+\end{proof}
+
+\begin{theorem}\label{thm:C}\Lean{complex\_eq\_real\_plane, I\_from\_plane}
+Every number $s+t\,\Pc1$ ($s,t$ real) can be written as $x+y\,i$ ($x,y$ real) in exactly one way, and conversely:
+\[
+  s+t\,\Pc1=\bigl(s-\tfrac t2\bigr)+\tfrac{\sqrt3}{2}t\;i .
+\]
+So the Plane with real sizes allowed is exactly the complex numbers, $\C=\R+\R\cdot\Pc1$.
+\end{theorem}
+
+\begin{proof}
+Substitute Proposition~\ref{prop:armsi}. Going back, $t=2y/\sqrt3$ and $s=x+y/\sqrt3$.
+\end{proof}
+
+\marginnote{\emph{The Lean check runs the other way.} Mathlib's $\C$ comes with its own $i$ (\lean{Complex.I}). \lean{I\_from\_plane} proves that it equals our $(\vb1-\vb^21)/\sqrt3$, and \lean{complex\_eq\_real\_plane} that every complex number is $s+t\,\vb1$. So the $i$ built here is the usual one.}
+
+In words: \emph{the complex numbers are the Plane with real sizes allowed}. The imaginary unit is the Plane's own $\sqrt{-3}$, shrunk by the real number $\sqrt3$.
+
+\begin{remark}
+This is not a choice. The fractions $\Q(\Pc1)$ have, up to mirror image, exactly one way of measuring size that extends the ordinary size of fractions, and filling in its gaps gives $\C$ \cite{neukirch}. There are other, $p$-adic ways of measuring size. We come back to them in Question~\ref{q:padic}.
+\end{remark}
+
+\paragraph{The exponential, and where Euler's formula comes from.} For any number $z$ in $\C$, define
+\[
+  e^{z}=1+z+\frac{z^2}{2!}+\frac{z^3}{3!}+\cdots .
+\]
+The series always converges, because the factorials outgrow any power of the size of $z$. Multiplying two such series and collecting terms with the binomial theorem gives $e^{z+w}=e^{z}e^{w}$. On real numbers this is the ordinary exponential, and $\ln2$ is the real number with $e^{\ln2}=2$.
+
+Now take a real number $\theta$ and look at $e^{i\theta}$. Since $i^2=-1$ (Proposition~\ref{prop:isq}), the powers of $i$ cycle $1,i,-1,-i,\dots$. So the even terms of the series are real and the odd terms carry one factor of $i$:
+\[
+  e^{i\theta}=\Bigl(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\Bigr)+i\Bigl(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\Bigr)=\cos\theta+i\sin\theta .
+\]
+This is Euler's formula. Here it is a \emph{consequence}: of the series, and of $i^2=-1$, which came from the Plane. With $e^{z+w}=e^ze^w$ it says
+\begin{equation}\label{eq:euler}
+  e^{x+iy}=e^{x}\,(\cos y+i\sin y)\qquad(x,y\text{ real}).
+\end{equation}
+\emph{The real part of the exponent sets the size, and the $i$-part sets the turn, in radians.} For example, $e^{2\pi i/3}=\cos120^\circ+i\sin120^\circ=-\tfrac12+\tfrac{\sqrt3}{2}i=\Pc1$ by Proposition~\ref{prop:armsi}, and $e^{2\pi i}=1$.
+
+% =====================================================================================
+\section{Which exponential?}
+
+Inside $\C$ there is room for $2^{\Pc1}$, but the exponent law alone does not decide its value:
+
+\begin{proposition}\label{prop:family}
+The continuous maps $E\colon\C\to\C\setminus\{0\}$ with $E(z+w)=E(z)E(w)$ and $E(1)=2$ are exactly
+\[
+  E(s+t\,\Pc1)=e^{\,s\lambda+t\mu}\qquad(s,t\text{ real}),
+\]
+where $\lambda$ is one of the logarithms $\ln2+2\pi i k$ of $2$ and $\mu$ is \emph{any} complex number.
+\end{proposition}
+
+\begin{proof}[Sketch]
+Because $\C$ has no holes, a continuous $E$ that is never $0$ can be written $E=e^{\ell}$ with $\ell$ continuous. Then $\ell(z+w)-\ell(z)-\ell(w)$ is continuous, takes values in $2\pi i\Z$, and vanishes at $0$, so it is $0$. A continuous additive map is real-linear, so $\ell(s+t\,\Pc1)=s\,\ell(1)+t\,\ell(\Pc1)$, and $e^{\ell(1)}=2$.
+\end{proof}
+
+So $2^{\Pc1}=e^{\mu}$ could be any nonzero number at all! Two conditions, both natural for pleccatives, pin it down.
+
+\begin{itemize}[leftmargin=1.2em]
+\item[\textbf{(P)}] \textbf{Positive on the $+$ arm.} $2^{x}>0$ for real $x$, as on the ordinary number line.
+\item[\textbf{(T)}] \textbf{Turning.} Turning the exponent by a third turns its logarithm by a third: $\ell(\Pc1\cdot z)=\Pc1\cdot\ell(z)$. Equivalently, $E$ is complex-differentiable.
+\end{itemize}
+
+\begin{theorem}\label{thm:forced}
+The only exponential in Proposition~\ref{prop:family} satisfying (P) and (T) is $2^{z}=e^{z\ln2}$.
+\end{theorem}
+
+\begin{proof}
+On real $x$, $E(x)=e^{x\lambda}$. For this to be positive for every real $x$, the imaginary part of $x\lambda$ must be a multiple of $2\pi$ for every $x$, so $\lambda$ is real and equals $\ln 2$. Condition (T) gives $\mu=\ell(\Pc1)=\Pc1\,\ell(1)=\Pc1\ln2$.
+\end{proof}
+
+\begin{remark}[The mirror rule]
+Replacing (T) by its mirror image, $\ell(\Pc1 z)=\Pd1\,\ell(z)$, gives $E(z)=e^{\bar z\ln2}$, where $\bar z$ swaps $\Pc1$ and $\Pd1$. It sends $\Pc1$ to the value that $2^{z}$ gives $\Pd1$. \led{E11} This is the exponential behind the ``mirror'' Mandelbrot set $\bar z^2+c$ (the tricorn) on our Mandelbrot sheet. It is a legitimate choice, but it is not complex-differentiable.
+\end{remark}
+
+% =====================================================================================
+\section{The value of \texorpdfstring{$2^{\vb1}$}{2 to the |1}}
+
+By Proposition~\ref{prop:armsi}, the exponent splits into a real part and an $i$-part:
+\[
+  \Pc1\ln2=-\tfrac12\ln2+i\,\tfrac{\sqrt3}{2}\ln2 .
+\]
+By \eqref{eq:euler}, the real part $-\tfrac12\ln2$ gives the size $e^{-\frac12\ln2}=2^{-1/2}$, and the $i$-part gives a turn of $\tfrac{\sqrt3}{2}\ln2$ radians:
+\begin{equation}\label{eq:value}
+  2^{\Pc1}=e^{\Pc1\ln2}
+   =\underbrace{2^{-1/2}}_{\text{size}}\;\underbrace{e^{\,i(\sqrt3/2)\ln2}}_{\text{turn}}
+   \approx 0.5835+0.3994\,i. \qquad\led{E4}
+\end{equation}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[scale=2.25]
+\begin{scope}[rotate=30]
+  % lattice points
+  \foreach \a in {-3,...,3}{\foreach \b in {-3,...,3}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \pgfmathparse{(\x*\x+\y*\y<4.7)?1:0}
+    \ifnum\pgfmathresult=1 \fill[black!22] (\x,\y) circle (0.55pt);\fi}}
+  \draw[black!25, dashed] (0,0) circle (1);
+  \draw[black!25, dashed] (0,0) circle (0.7071);
+  \draw[arm,cpos!45] (0,0) -- (2.2,0) node[cpos!80!black,right,font=\small]{$+$};
+  \draw[arm,plc!45] (0,0) -- (-1.1,-1.905) node[plc!80!black,below,font=\small]{$\vb$};
+  \draw[arm,cneg!45] (0,0) -- (-1.1,1.905) node[cneg!80!black,left,font=\small]{$\vb^2$};
+  % images of the arms under z -> 2^z
+  \draw[cpos, very thick] (1,0) -- (2.15,0);
+  \draw[plc!70!black, thick, smooth] plot[domain=0:11, samples=260, variable=\t]
+     ({pow(2,-\t/2)*cos(34.3937*\t)}, {-pow(2,-\t/2)*sin(34.3937*\t)});
+  \draw[cneg!80!black, thick, smooth] plot[domain=0:11, samples=260, variable=\t]
+     ({pow(2,-\t/2)*cos(34.3937*\t)}, {pow(2,-\t/2)*sin(34.3937*\t)});
+  % marked powers
+  \foreach \n in {1,2,3,4}{
+    \fill[gold] ({pow(2,-\n/2)*cos(34.3937*\n)}, {-pow(2,-\n/2)*sin(34.3937*\n)}) circle (1.1pt);}
+  \fill[cpos] (1,0) circle (1.1pt) node[above,font=\scriptsize]{$1$};
+  \fill[cpos] (2,0) circle (1.1pt) node[above,font=\scriptsize]{$2$};
+  \fill[cneg!80!black] (0.5835,0.3994) circle (1.1pt);
+  \node[font=\scriptsize, gold!80!black, right] at (0.60,-0.42) {$2^{\vb1}$};
+  \node[font=\scriptsize, cneg!80!black, right] at (0.60,0.42) {$2^{\vb^21}$};
+  \draw[gold!80!black, -latex] (0.32,0) arc (0:-34.39:0.32);
+  \node[font=\tiny, gold!80!black] at (-17:0.45) {$34.4^\circ$};
+  \fill (0,0) circle (0.8pt);
+\end{scope}
+\end{tikzpicture}
+\caption{Where the three arms go under $z\mapsto2^{z}$. The $+$ arm goes to the real numbers $\geq1$ (red). The $\vb$ arm winds inwards on a logarithmic spiral (green), one step $\vb1$ shrinking by $1/\sqrt2$ and turning by $34.4^\circ$ towards $\vb$. The $\vb^2$ arm is its mirror image (blue). Gold dots: $2^{\vb n}=(2^{\vb1})^n$ for $n=1,\dots,4$; blue dot: $2^{\vb^21}$. Grey dots: Plane numbers. Dashed: sizes $1/\sqrt2$ and $1$.}
+\flabel{figure}{fig:spiral}
+\end{figure}
+
+Its size is $1/\sqrt2\approx0.7071$ \led{E5}, and it is turned $(\sqrt3/2)\ln2\approx0.6003$ radians, $34.39^\circ$, from $+$ towards $\vb$ \led{E6}. It lies on no arm and on no Plane point. Figure~\ref{fig:spiral} shows where the whole $\vb$ arm goes: the powers $2^{\Pc t}$ run along a logarithmic spiral, and each whole step multiplies by the same complex number. The $\vb^2$ arm goes to the mirror-image spiral, since $2^{\Pd1}=\overline{2^{\Pc1}}$ \led{E7}.
+
+\begin{theorem}\label{thm:three}\Lean{three\_arms, two\_pow\_arms, norm\_two\_pow\_w}
+For every complex $z$, $e^{z}\,e^{\Pc1 z}\,e^{\Pd1 z}=1$. In particular
+\[
+  2\cdot2^{\Pc1}\cdot2^{\Pd1}=1\qquad\text{and}\qquad |2^{\Pc1}|^2=\tfrac12 .
+\]
+\end{theorem}
+
+This is the exponent law applied to $1+\Pc1+\Pd1=0$, the same equation that ruled out Plane values in Theorem~\ref{thm:units}. Off the lattice it is no obstacle: the two turned powers have size $1/\sqrt2$ each, and $2\cdot\tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2}=1$. \led{E8}
+
+\paragraph{Other branches.} If condition (P) is dropped, $\lambda=\ln2+2\pi i k$ gives
+\[
+  2^{\Pc1}_{(k)}=(-1)^k e^{-\pi\sqrt3\,k}\cdot 2^{\Pc1},\qquad e^{\pi\sqrt3}\approx230.8 . \qquad\led{E9, E10}
+\]
+These are the same direction (or its half-turn) at very different sizes. Equation~\eqref{eq:value} is the principal value, $k=0$.
+
+\begin{table}
+\centering\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+$z$ & $2^{z}$ & size & turn from $+$ \\ \midrule
+$\Pp1$ & $2$ & $2$ & $0$ \\
+$\Pc1$ & $0.5835+0.3994\,i$ & $1/\sqrt2$ & $34.39^\circ$ towards $\vb$ \\
+$\Pd1$ & $0.5835-0.3994\,i$ & $1/\sqrt2$ & $34.39^\circ$ towards $\vb^2$ \\
+$-1=\Pc1+\Pd1$ & $\tfrac12$ & $\tfrac12$ & $0$ \\
+$\Pc1-\Pd1=\sqrt{-3}$ & $e^{\,i\sqrt3\ln2}$ & $1$ & $68.79^\circ$ towards $\vb$ \\ \bottomrule
+\end{tabular}
+\caption{Some pleccative powers of $2$ (principal values). The honest $-1$ of the Plane behaves as it should, and $2^{\sqrt{-3}}$ is a pure turn. \led{E4--E8, E22}}
+\end{table}
+
+\paragraph{A turn to the power of a turn.} The best-known complex power is $i^{\,i}=e^{-\pi/2}\approx0.2079$, a real number. Its pleccative cousin is $\Pc1^{\Pc1}$. Since $e^{2\pi i/3}=\Pc1$ (end of Section~6), the principal logarithm is $\Log\Pc1=2\pi i/3$:
+
+\begin{proposition}\label{prop:ww}
+$\Pc1^{\Pc1}=e^{\Pc1\cdot2\pi i/3}=-e^{-\pi/\sqrt3}\cdot\Pc1\approx-0.1630\,\Pc1$. \led{E12, E13}
+\end{proposition}
+
+So a third of a turn, raised to a third of a turn, lands on the half-turn direction $-\Pc1$, exactly between the $+$ and $\vb^2$ arms, at size $e^{-\pi/\sqrt3}$. With the other arms, $\Pc1^{\Pd1}=-e^{\pi/\sqrt3}\,\Pc1$, and the three-arm law holds again: $\Pc1^{1}\cdot\Pc1^{\Pc1}\cdot\Pc1^{\Pd1}=1$. \led{E14}
+
+\paragraph{Power towers.} The tower $i^{i^{i^{\cdots}}}$ famously converges, to $\approx0.4383+0.3606\,i$. The pleccative tower $\Pc1^{\Pc1^{\Pc1^{\cdots}}}$ does not. Its only possible limit, the solution $z^\ast\approx0.3597+0.3375\,i$ of $z=\Pc1^{z}$ (via Lambert's $W$), is repelling: there $|\tfrac{d}{dz}\Pc1^{z}|\approx1.033$, just over $1$. The tower wanders forever near a point it can never settle on. \led{E20, E21}
+
+% =====================================================================================
+\section{Going further: trigonometry with three arms}
+
+With two signs, the exponentials $e^{x}$ and $e^{-x}$ average to $\cosh x$ and $\sinh x$, and $\cosh^2-\sinh^2=1$ puts the point $(\cosh x,\sinh x)$ on a hyperbola. With three arms there are three exponentials, $e^{x}$, $e^{\Pc1x}$ and $e^{\Pd1x}$. Averaging them against the three turns gives
+\begin{align*}
+F_0(x)&=\tfrac13\bigl(e^{x}+e^{\Pc1x}+e^{\Pd1x}\bigr)=\sum_{n\ge0}\frac{x^{3n}}{(3n)!},\\
+F_1(x)&=\tfrac13\bigl(e^{x}+\Pd1\,e^{\Pc1x}+\Pc1\,e^{\Pd1x}\bigr)=\sum_{n\ge0}\frac{x^{3n+1}}{(3n+1)!},\\
+F_2(x)&=\tfrac13\bigl(e^{x}+\Pc1\,e^{\Pc1x}+\Pd1\,e^{\Pd1x}\bigr)=\sum_{n\ge0}\frac{x^{3n+2}}{(3n+2)!}.
+\end{align*}
+Each series keeps every third term of $e^{x}$, because $1+\Pc{k}+\Pd{k}$ (with $\vb k$ meaning $(\Pc1)^k$) is $3$ when $3$ divides $k$ and $0$ otherwise. For real $x$,
+\[
+  F_k(x)=\tfrac13\Bigl(e^{x}+2e^{-x/2}\cos\bigl(\tfrac{\sqrt3}{2}x-\tfrac{2\pi k}{3}\bigr)\Bigr),
+\]
+so all three are real. They chase each other round under differentiation, $F_0'=F_2$, $F_1'=F_0$, $F_2'=F_1$, just as $\cosh$ and $\sinh$ swap. \led{E16, E17}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[x=1.15cm,y=0.75cm]
+  \draw[black!30] (-4.2,0) -- (2.3,0);
+  \draw[black!30] (0,-2.6) -- (0,4.2);
+  \foreach \x in {-4,-3,-2,-1,1,2} \draw[black!30] (\x,0.08) -- (\x,-0.08) node[below,font=\tiny,black!60]{$\x$};
+  \foreach \y in {-2,2,4} \draw[black!30] (0.06,\y) -- (-0.06,\y) node[left,font=\tiny,black!60]{$\y$};
+  \begin{scope}
+  \clip (-4.2,-2.6) rectangle (2.3,4.2);
+  \draw[cpos, thick, smooth] plot[domain=-4.2:2.3, samples=160, variable=\x]
+     (\x, {(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660254*\x)))/3});
+  \draw[plc!80!black, thick, smooth] plot[domain=-4.2:2.3, samples=160, variable=\x]
+     (\x, {(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660254*\x-2.0943951)))/3});
+  \draw[cneg, thick, smooth] plot[domain=-4.2:2.3, samples=160, variable=\x]
+     (\x, {(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660254*\x+2.0943951)))/3});
+  \end{scope}
+  \node[cpos,font=\small] at (-2.05,-2.25) {$F_0$};
+  \node[plc!80!black,font=\small] at (-3.65,3.7) {$F_1$};
+  \node[cneg,font=\small] at (-3.0,3.05) {$F_2$};
+\end{tikzpicture}
+\caption{The three arms' functions $F_0,F_1,F_2$. To the right all three follow $e^{x}/3$. To the left the turned exponentials take over and the three oscillate, a third of a cycle apart.}
+\flabel{figure}{fig:F}
+\end{figure}
+
+\begin{theorem}[Cubic Pythagoras]\label{thm:pyth}\Lean{circulant, cubic\_pythagoras}
+For every $x$, $F_0^3+F_1^3+F_2^3-3F_0F_1F_2=1$. The reason is the factorisation
+\[
+  a^3+b^3+c^3-3abc=(a+b+c)\,(a+\Pc1 b+\Pd1 c)\,(a+\Pd1 b+\Pc1 c),
+\]
+whose three factors, for $a,b,c=F_0,F_1,F_2$, are exactly $e^{x}$, $e^{\Pc1x}$ and $e^{\Pd1x}$, with product $1$ by Theorem~\ref{thm:three}.
+\end{theorem}
+
+So $(F_0,F_1,F_2)$ traces a curve on the cubic surface $a^3+b^3+c^3-3abc=1$, the three-arm analogue of the hyperbola. Numerically, at $x=0.7$ the point is $(1.0573,\,0.7100,\,0.2464)$, and the cubic expression is $1$ to all digits computed \led{E16}.
+
+\paragraph{Back to recipes.} The factorisation has a pleccative reading. For a recipe $\cv{a,b,c}=a+b\,\Pc1+c\,\Pd1$, the last two factors multiply to
+\[
+  (a+\Pc1 b+\Pd1 c)(a+\Pd1 b+\Pc1 c)=a^2+b^2+c^2-ab-bc-ca,
+\]
+which is the recipe's size $N$ \led{E18}. It does not change when one step is added to every arm, $\cv{a+n,b+n,c+n}$. The first factor, $a+b+c$, is the total count of steps, which is exactly what the rule $\cv{1,1,1}=0$ throws away. So the cubic surface is the set of recipes for which \emph{count} $\times$ \emph{size} $=1$, and the arms' trigonometry lives on it. These functions of order three are classical \cite{mu}. What is new is reading them through the three arms.
+
+\paragraph{A curiosity.} Since $i=(\Pc1-\Pd1)/\sqrt3$, a third of a turn is itself an exponential of Plane numbers:
+\[
+  \Pc1=\exp\Bigl(\tfrac{2\pi}{3\sqrt3}\,(\Pc1-\Pd1)\Bigr). \qquad\led{E15}
+\]
+
+% =====================================================================================
+\section{Discussion}
+
+\begin{verdict}
+\textbf{Did we discover the complex numbers?} Not as something new: the Plane is a piece of $\C$ to begin with. What the pleccative route shows is \emph{why you are forced there}, and that nothing bigger is needed.
+\begin{enumerate}[leftmargin=1.4em, itemsep=1pt]
+  \item The Arms cannot have exponents at all, because of their two opposites.
+  \item The Plane cannot keep $2^{\Pc1}$, or even $2^{1/2}$, among its own numbers and fractions.
+  \item The Plane already holds $\sqrt{-3}=\Pc1-\Pd1$. Once exponents bring in real sizes, the result is exactly $\C=\R+\R\cdot\Pc1$.
+  \item Positivity and turning then fix $2^{z}=e^{z\ln2}$, so $2^{\Pc1}\approx0.5835+0.3994\,i$.
+\end{enumerate}
+The complex numbers are the natural home of pleccative exponents: the smallest place where $2^{\Pc1}$ makes sense.
+\end{verdict}
+
+\begin{question}
+Theorem~\ref{thm:arms} uses the exponent law for every pair. Which weaker laws can the Arms support? For example, the law only for pairs on the same ray allows a separate exponential on each ray. What is the largest family of pairs for which a non-constant exponential exists?
+\end{question}
+
+\begin{question}\label{q:padic}
+In the Plane, $3=-\Pd1(1-\Pc1)^2$. Measuring size by divisibility by $1-\Pc1$ gives a $3$-adic home for $\Q(\Pc1)$ instead of $\C$. There $4\equiv1$ is close to $1$, and the series $\exp(\Pc1\log4)$ should converge \cite{robert}, giving a $4^{\Pc1}$ that is not a complex number at all. What do the pleccative powers look like in that home, and how do they compare with~\eqref{eq:value}?
+\end{question}
+
+\begin{question}
+Theorem~\ref{thm:forced} needs condition (T). Is there a pleccative reason, from the drawing or the community's rules, to prefer (T) over its mirror? The Mandelbrot pictures suggest the two give genuinely different worlds.
+\end{question}
+
+% =====================================================================================
+\section*{Appendix: what is checked, and how}
+
+\begin{table*}[h]
+\centering\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Lean name & statement \\ \midrule
+\lean{Arms.no\_exponential} & a map turning $\tug$ into a group's multiplication is constant (Thm \ref{thm:arms}) \\
+\lean{PlecExp.only\_units}, \lean{no\_two\_pow} & a Plane-valued exponential has a sign as base; no $2^{\vb1}$ (Thm \ref{thm:units}) \\
+\lean{PlecExp.exponential\_values\_are\_signs} & $E(1)$ and $E(\vb1)$ are both signs (Thm \ref{thm:signs}) \\
+\lean{PlecExp.w\_rel}, \lean{sqrt\_neg\_three} & $\omega^2+\omega+1=0$ in $\C$; $(\vb1-\vb^21)^2=-3$ (Prop \ref{prop:sqrtm3}) \\
+\lean{PlecExp.complex\_eq\_real\_plane}, \lean{I\_from\_plane} & $\C=\R+\R\,\vb1$; $i=(\vb1-\vb^21)/\sqrt3$ (Thm \ref{thm:C}) \\
+\lean{PlecExp.three\_arms}, \lean{two\_pow\_arms}, \lean{norm\_two\_pow\_w} & $e^{z}e^{\vb1z}e^{\vb^21z}=1$; $2\cdot2^{\vb1}2^{\vb^21}=1$; $|2^{\vb1}|^2=\frac12$ (Thm \ref{thm:three}) \\
+\lean{PlecExp.circulant}, \lean{cubic\_pythagoras} & the factorisation; $F_0^3+F_1^3+F_2^3-3F_0F_1F_2=1$ (Thm \ref{thm:pyth}) \\ \bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent The Lean files use Mathlib \cite{mathlib}. They contain no \texttt{sorry}, and the only axioms are Lean's standard three (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}), as \lean{lean/lean-output.txt} records. Proposition~\ref{prop:sqrt2}, Proposition~\ref{prop:family} and Theorem~\ref{thm:forced} are pen-and-paper (the second is standard). The count of $36$ exponentials follows from Theorem~\ref{thm:signs} by hand. Every decimal in the paper, labelled \led{E1}--\led{E22}, is recomputed to 30 digits by \lean{code/exponents\_check.py}, which ends \texttt{all ok}.
+
+\paragraph{Acknowledgements.} To the pleccative community: Snowval for the drawing, and everyone on the server who argued out the Arms and proposed the Plane. The question of $2^{\vb1}$ came out of those conversations.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{found} L.~P.~Morgan and Claude, \emph{Foundations of pleccative numbers}, 2026 (this repository, \texttt{paper/foundations.tex}).
+\bibitem{ireland} K.~Ireland and M.~Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., GTM \textbf{84}, Springer, 1990.
+\bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proc.\ CPP 2020, 367--381.
+\bibitem{mu} M.~E.~Muldoon and A.~A.~Ungar, \emph{Beyond sin and cos}, Math.\ Magazine \textbf{69} (1996), 3--14.
+\bibitem{neukirch} J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren \textbf{322}, Springer, 1999.
+\bibitem{plec} L.~P.~Morgan and Claude, \emph{On pleccative numbers}, version 3, 2026 (this repository, \texttt{paper/pleccative.tex}).
+\bibitem{robert} A.~M.~Robert, \emph{A Course in $p$-adic Analysis}, GTM \textbf{198}, Springer, 2000.
+\bibitem{snow} Snowval (@kittenfacerb), \emph{i made a third type of number}, 1 December 2026.
+\end{thebibliography}
+
+\end{document}

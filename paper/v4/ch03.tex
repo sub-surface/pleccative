@@ -1,0 +1,180 @@
+% ================================================================ Chapter 3
+\chapter{Adding: walking or pulling}\label{ch:adding}
+
+\section{Adding is walking}
+
+On the ordinary number line, $2+3$ means: walk $2$ steps forwards, then $3$ more. And $2+(-3)$ means: walk $2$ forwards, then $3$ back, ending at $-1$. Each number is an \emph{arrow}, its sign saying which way it points and its size how long it is, and adding means putting the arrows head to tail.
+
+With three arms, the arrows can point in three directions. Walk $2$ steps along the red arm, then $3$ steps parallel to the green arm, and see where you end up (Fig.~\ref{fig:walk}). You are not on any of the arms. You are at a point \emph{between} the red and green arms.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.82]
+\begin{scope}[rotate=30]
+  \foreach \a in {-2,...,4}{\foreach \b in {-1,...,4}{
+    \pgfmathsetmacro{\x}{\a-\b/2}\pgfmathsetmacro{\y}{-0.8660*\b}
+    \fill[black!20] (\x,\y) circle (1pt);}}
+\end{scope}
+  \draw[arm,cpos!40] (0,0) -- (30:3.8);
+  \draw[arm,plc!40] (0,0) -- (270:3.6);
+  \draw[arm,cneg!40] (0,0) -- (150:1.8);
+  \draw[-{Stealth[length=6pt]}, cpos, very thick] (0,0) -- (30:2);
+  \draw[-{Stealth[length=6pt]}, plc, very thick] (30:2) -- ++(270:3);
+  \draw[-{Stealth[length=6pt]}, plc!50, thick, dashed] (0,0) -- (270:3);
+  \draw[-{Stealth[length=6pt]}, cpos!50, thick, dashed] (270:3) -- ++(30:2);
+  \draw[gold, ultra thick] ($(30:2)+(270:3)$) circle (3.5pt);
+  \node[font=\small,cpos] at ($(30:1)+(120:0.3)$) {$\Pp2$};
+  \node[font=\small,plc] at ($(30:2)+(270:1.5)+(0.35,0)$) {$\Pc3$};
+  \node[font=\small,align=left,anchor=west] at ($(30:2)+(270:3)+(0.25,-0.15)$) {$\Pp2+\Pc3$\\[-1pt]\scriptsize\textcolor{ink!70}{between the arms}};
+  \fill[ink] (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{Walking: $2$ steps along $+$, then $3$ along $|$. Doing it in the other order (dashed) gives the same point. The four arrows make a parallelogram.}
+\flabel{figure}{fig:walk}
+\end{figure}
+
+Walking has two pleasant features you already know from the number line. The \emph{order} does not matter: $3$ green steps then $2$ red ones end at the same point, because the walks are two sides of a parallelogram. And \emph{brackets} do not matter: in a long walk, it makes no difference which steps you think of as ``done first''.
+
+\section{One of each colour cancels}
+
+Now walk one step along each arm: one red, one green, one blue. The three arrows have the same length and point in directions a third of a turn apart, so they form an equilateral triangle, and you are back where you started.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[-{Stealth[length=5pt]}, cpos, very thick] (0,0) -- (30:1.6);
+  \draw[-{Stealth[length=5pt]}, plc, very thick] (30:1.6) -- ++(270:1.6);
+  \draw[-{Stealth[length=5pt]}, cneg, very thick] ($(30:1.6)+(270:1.6)$) -- ++(150:1.6);
+  \fill[ink] (0,0) circle (1.8pt) node[left,font=\scriptsize]{start = finish};
+  \node[cpos,font=\scriptsize] at ($(30:0.8)+(120:0.25)$) {$+1$};
+  \node[plc,font=\scriptsize] at ($(30:1.6)+(270:0.8)+(0.3,0)$) {$|1$};
+  \node[cneg,font=\scriptsize] at ($(30:1.6)+(270:1.6)+(150:0.8)+(210:0.3)$) {$|^21$};
+\end{tikzpicture}
+\caption{One step along each arm walks you home: $\Pp1+\Pc1+\Pd1=0$.}
+\end{marginfigure}
+
+\begin{equation}\label{eq:cancel}
+  \Pp1+\Pc1+\Pd1=0 .
+\end{equation}
+This single equation is the whole of the Plane's addition. It says that colours cancel \emph{in threes}, not in pairs.
+
+It suggests a good way to write numbers, which the community invented: a \emph{recipe}. The recipe $\cv{a,b,c}$ means ``$a$ steps along red, $b$ along green, $c$ along blue''. To add, add recipes colour by colour. Because one step of each colour is nothing, many recipes give the same point:
+\[
+  \cv{2,3,0}=\cv{3,4,1}=\cv{4,5,2}=\cdots
+\]
+Every recipe can be simplified by taking away the \emph{smallest} amount from all three colours. What is left has a $0$ in it, and that is the simplest recipe.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.42]
+  \fill[cpos!70] (0,0) rectangle (1,3); \fill[plc!70] (1.2,0) rectangle (2.2,4); \fill[cneg!70] (2.4,0) rectangle (3.4,1);
+  \draw[ink, dashed] (-0.2,1) -- (3.6,1);
+  \node[font=\scriptsize] at (1.7,-0.6) {$\cv{3,4,1}$};
+  \node[font=\small] at (4.4,2) {$=$};
+  \fill[cpos!70] (5.4,0) rectangle (6.4,2); \fill[plc!70] (6.6,0) rectangle (7.6,3); \draw[cneg!70] (7.8,0) -- (8.8,0);
+  \node[font=\scriptsize] at (7.1,-0.6) {$\cv{2,3,0}$};
+\end{tikzpicture}
+\caption{Taking one of each colour away changes nothing. Cut at the smallest bar to get the simplest recipe.}
+\end{marginfigure}
+
+\paragraph{Where is the honest $-1$?} Chapter~\ref{ch:turning} said the honest $-1$ is half a turn from $+1$, between the green and blue arms. Recipes find it at once: $-1$ is whatever cancels $\cv{1,0,0}$, and by \eqref{eq:cancel} that is
+\[
+  -1=\cv{0,1,1}=\Pc1+\Pd1 .
+\]
+One green step and one blue step: a point exactly opposite $+1$. It is a perfectly good number, and in the Plane it is the honest $-1$, with $(-1)\times(-1)=+1$. It is \emph{not} on the blue arm. This is the first sign that the blue arm and the honest minus are different things.
+
+\section{Adding is pulling}
+
+The drawing promised that every number sits on one of the arms, and walking breaks that promise. The community's main answer is a different picture: numbers on different arms \emph{pull against each other}.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item Two numbers on the same arm join forces: $\Pc2\tug\Pc3=\Pc5$.
+\item Two numbers on different arms pull in a tug of war. The bigger one wins, by the difference: $\Pp5\tug\Pc3=\Pp2$, and $\Pp2\tug\Pc3=\Pc1$.
+\item Two equal sizes on different arms cancel: $\Pc4\tug\Am4=0$.
+\end{itemize}
+We write $\tug$ for this way of adding, to keep it apart from walking. On the server it is usually just written $+$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[doodle, ink!70, line width=1.3pt] (-3.1,0) -- (3.1,0);
+  \node[cpos, font=\small] at (-3.6,0.0) {$+5$};
+  \node[plc, font=\small] at (3.6,0.0) {$|3$};
+  \foreach \x in {-2.9,-2.6,-2.3,-2.0,-1.7} \draw[cpos, line width=1.2pt] (\x,-0.25) -- (\x+0.1,0.25);
+  \foreach \x in {2.0,2.3,2.6} \draw[plc, line width=1.2pt] (\x,-0.25) -- (\x-0.1,0.25);
+  \fill[gold] (-0.6,0) circle (3pt);
+  \draw[-{Stealth[length=5pt]}, gold] (0,0.45) -- (-0.6,0.45);
+  \node[gold,font=\scriptsize] at (-0.3,0.75) {red wins by 2};
+\end{tikzpicture}
+\caption{The tug of war: five red against three green. Red wins, by two: $\Pp5\tug\Pc3=\Pp2$.}
+\end{figure}
+
+\section{Snap: how the two pictures meet}
+
+The two ways of adding are not rivals. They are the same thing seen at different moments, as CooCoo333 put it on the server: \emph{add as arrows, then project back}.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.56]
+  \draw[arm,cpos!45] (0,0) -- (30:5.6);
+  \draw[arm,plc!45] (0,0) -- (270:3.4);
+  \draw[arm,cneg!45] (0,0) -- (150:1.4);
+  \draw[-{Stealth[length=4pt]}, cpos, thick] (0,0) -- (30:5);
+  \draw[-{Stealth[length=4pt]}, plc, thick] (30:5) -- ++(270:3);
+  \draw[-{Stealth[length=5pt]}, gold, very thick] ($(30:5)+(270:3)$) -- ++(150:3);
+  \fill[gold] (30:2) circle (3pt);
+  \node[font=\scriptsize] at ($(30:2)+(120:0.5)$) {$\Pp2$};
+  \fill[ink] (0,0) circle (2pt);
+\end{tikzpicture}
+\caption{Snap: walk to $\Pp5+\Pc3$, then slide parallel to the blue arm (gold) until you hit a ray. You land on $\Pp2=\Pp5\tug\Pc3$.}
+\end{marginfigure}
+
+To pull $\Pp5$ against $\Pc3$, first walk: $5$ red steps, then $3$ green ones. You land between the red and green arms. Now \emph{snap}: slide back onto the tripod, moving parallel to the arm that was not involved, the blue one. Each blue step is the same as one red step back and one green step back (by \eqref{eq:cancel}), so three blue steps take you to recipe $\cv{2,0,0}$, which is $\Pp2$. That is exactly the tug of war.
+
+In recipe language, snapping a point keeps only its biggest colour: take away the \emph{middle} amount from all three colours. For two numbers on different arms this is the same as ``the bigger one wins by the difference''. So:
+\begin{equation}\label{eq:snap}
+  x\tug y=\snap(x+y).
+\end{equation}
+The Arms are the Plane, snapped back onto the rays after every addition. Chapter~\ref{ch:bridge} makes this precise, and it explains both what the Arms gain (they stay on the drawing) and what they lose (snapping forgets where you were, so brackets start to matter).
+
+\begin{tryit}
+(a)~Find the simplest recipe for $\cv{5,2,7}$. (b)~Snap it onto the tripod. (c)~Which Plane point is $\cv{1,1,0}$, and where does it snap? \emph{(Answers: (a)~take away $2$: $\cv{3,0,5}$. (b)~Keep the biggest colour minus the middle one: blue, $7-5=2$, so $\Am2$. (c)~It is $-\Pd1$, the half turn opposite the blue arm; the two biggest colours tie, so it snaps to $0$.)}
+\end{tryit}
+
+\section{What we would like, and what we cannot have}
+
+Here is a wish list: familiar properties of signs and adding, written for three arms.
+
+\begin{wishbox}
+\begin{enumerate}[label=\textbf{(W\arabic*)},leftmargin=2.6em,itemsep=3pt]
+\item\label{ax:rays} \emph{Arms are closed.} Two numbers on the same arm add to a number on that arm: $\Pc2+\Pc3=\Pc5$.
+\item\label{ax:single} \emph{One answer.} A sum is a single number, and every nonzero number has one sign.
+\item\label{ax:assoc} \emph{Brackets don't matter.} $(x+y)+z=x+(y+z)$.
+\item\label{ax:tripod} \emph{Three arms.} Every number is $0$ or lies on one of the three arms.
+\item\label{ax:group} \emph{Signs multiply like turns}, as in Chapter~\ref{ch:turning}.
+\item\label{ax:cancel} \emph{Opposites cancel in pairs.} Every number cancels against a number of the same size on another arm.
+\item\label{ax:dist} \emph{Multiplying spreads over adding.} $x(y+z)=xy+xz$.
+\end{enumerate}
+\end{wishbox}
+
+\begin{theorem}[Three signs cannot have everything]\label{thm:nogo}
+No number system satisfies \ref{ax:rays}, \ref{ax:single}, \ref{ax:assoc}, \ref{ax:tripod}, \ref{ax:group} and \ref{ax:dist} together.
+\end{theorem}
+
+\begin{proof}
+With brackets not mattering, a number $x$ that cancels $1$ is unique and behaves like the honest $-1$: if $1+x=0$ and $1+y=0$ then $x=x+(1+y)=(x+1)+y=y$. Distributing and regrouping gives $x\times x=1$, as in Chapter~\ref{ch:turning}. So the sign of $x$ doubles to no turn, and on a tripod that means $x$ is on the red arm, with $1$. Then \ref{ax:rays} makes $1+x$ a nonzero red number, but it is $0$.\sidenote{The careful version of this proof, for any system with the usual rules of algebra (a \emph{ring}), is in Lean as \lean{Arms.no\_three\_signs}.}
+\end{proof}
+
+So every system with three signs gives something up, and the two systems give up different things:
+
+\begin{center}
+\small
+\begin{tabular}{@{}l ccccccc@{}}
+\toprule
+ & \ref{ax:rays} & \ref{ax:single} & \ref{ax:assoc} & \ref{ax:tripod} & \ref{ax:group} & \ref{ax:cancel} & \ref{ax:dist}\\
+\midrule
+the Arms (pulling) & \ok & \ok & \no & \ok & \ok & \ok & \ok\\
+the Plane (walking) & \ok & \ok & \ok & \no & \ok & \no & \ok\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Arms keep the drawing and lose brackets. The Plane keeps brackets and loses the drawing: numbers fill the space between the arms, and colours cancel in threes. Chapter~\ref{ch:arms} starts with the Arms.

@@ -1,0 +1,458 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{microtype,graphicx,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{curio}[1]{enhanced, breakable=false, colback=white, colframe=black!18, boxrule=0.5pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt, fonttitle=\small\scshape, coltitle=black!70,
+  colbacktitle=black!4, title={Curiosity: #1}, before skip=10pt, after skip=10pt}
+\newcommand{\doodle}[2]{\begin{minipage}[c]{#1\linewidth}\centering\includegraphics[width=\linewidth]{#2}\end{minipage}}
+
+\definecolor{pos}{HTML}{D1453B}\definecolor{neg}{HTML}{2B6CD4}\definecolor{plc}{HTML}{2E9A4E}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\N}{\mathbb{N}}\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}\newcommand{\C}{\mathbb{C}}\newcommand{\M}{\mathbb{M}}
+\newcommand{\hp}{\boxplus}
+\newcommand{\Pl}{\mathrel{|}}           % pleccative sign
+\newcommand{\Y}{\mathsf{Y}}
+\newcommand{\p}[1]{\textcolor{pos}{#1}}\newcommand{\n}[1]{\textcolor{neg}{#1}}\newcommand{\pl}[1]{\textcolor{plc}{#1}}
+
+\title[On Pleccative Numbers]{On Pleccative Numbers:\\ three signs, six rays, a hyperfield on the tripod,\\ and the Bimonster}
+\author{Leon}
+\author{Claude}
+\address{Claude: Anthropic}
+\date{3 December 2026}
+\dedicatory{In memory of John Horton Conway (1937--2020), who would have played with this.}
+
+\begin{document}
+
+\begin{abstract}
+A recent viral proposal adjoins to the real line a third ray of \emph{pleccative} numbers, $\pl{|1},\pl{|2},\dots$, so that the number line becomes a tripod $\Y$ with positive, negative and pleccative arms. We take the proposal seriously. We prove that no ring admits a partition of its nonzero elements into additively closed sign classes multiplied according to a group of odd order; in particular three signs are impossible. The sign table circulated with the proposal is the totally symmetric quasigroup $x\circ y = 2-x-y$ on $\Z/3$, and it admits no multiplicative identity at all. For fields, Becker's signatures of higher level show that the possible finite sign groups are exactly the cyclic groups of even order. So the smallest honest extension of the sign has \emph{six} rays, realised by $\R((t))$, while real-closed fields, including $\R$ and Conway's surreal numbers, admit only the classical sign. Weakening the axioms instead, we construct three consistent models: \textup{(I)}~colour-singlet cancellation, which completes the tripod to the Eisenstein lattice $\Z[\omega]$ and solves an equation the proposal's authors showed to be impossible on the tripod; \textup{(II)}~hyperfield structures on the tripod itself, notably $\F_4\rtimes\R$, the leading-term quotient of Hahn series over $\F_4$, in which positive plus pleccative is negative; and \textup{(III)}~the six-ray signature. An exhaustive search finds exactly seven hyperfields with multiplicative group $\mu_3$, and every one has $-1=1$. Using the Hasse--Weil bound for the Fermat cubic and a theorem of Bergelson and Shapiro, we decide which of them are Krasner quotients of a field: five are, and two are not quotients of \emph{any} field. Along the way we meet pleccative primes, a colour norm that cannot tell $x$ from $-x$, confinement as divisibility by $\sqrt{-3}$, and a drunkard on the tripod who obeys Lamperti's arcsine law. Finally, the original drawing, with four marks per arm, is the Coxeter diagram $Y_{444}$, which with Conway's spider relation presents the Bimonster $(\M\times\M){:}2$.
+\end{abstract}
+
+\maketitle
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_plate.pdf}
+\caption{Four readings of the pleccative tripod. (a)~The original drawing is a graph with $13$ nodes, the Coxeter diagram $Y_{444}$ (\S\ref{sec:conway}). (b)~Model~I: three-colour cancellation completes the tripod to $\Z[\omega]$, and points are coloured by their reduced coordinates (\S\ref{sec:modelI}). (c)~Model~III: a signature of $\R((t))$ with six values (\S\ref{sec:six}). (d)~Model~II: the tripod as the hyperfield $\F_4\rtimes\R$ (\S\ref{sec:modelII}).}
+\label{fig:plate}
+\end{figure}
+
+\section{Introduction}
+
+On 1 December 2026 the user @kittenfacerb posted a hand-drawn number line with three arms: \p{positive}, \n{negative} and a new \pl{pleccative} ray, marked $\pl{|1},\pl{|2},\pl{|3},\pl{|4}$ \cite{snowval}. Within two days the post had collected several million views, a ``pleccative chemistry'' with neutrons promoted to a third charge \cite{mari}, and a small cottage industry of equation solving. That industry produced: a Cayley table for multiplying signs (Fig.~\ref{fig:tables}(i)); composite operators $\pm$, $\dashv$, $\ddagger$ for mixed colours; and a careful demonstration that the equation
+\begin{equation}\label{eq:thread}
+(4-x)\Pl 5 \;=\; \Pl 6
+\end{equation}
+has no solution.
+
+Mathematics has a long tradition of taking such proposals seriously. Hamilton spent years hunting for ``triplets'' before settling for quaternions, and Conway built an entire number system out of the question of who wins a game. In that spirit, this note asks: \emph{what is the best possible sense in which a third sign can exist?}
+
+The answers come in two kinds.
+
+\smallskip\noindent\textbf{Obstructions} (\S\S\ref{sec:nogo}--\ref{sec:six}). Two things cannot hold together: rays closed under addition, and signs that multiply according to a group of order three (Theorem~\ref{thm:nogo}). The proposal's own table fails even earlier, because it has no unit (Proposition~\ref{prop:quasigroup}). For fields, the sign groups that can occur are exactly the cyclic groups of even order (Theorem~\ref{thm:six}), so the minimal honest pleccative structure has six rays and not three. Conway's surreal numbers carry no such structure (Corollary~\ref{cor:surreal}).
+
+\smallskip\noindent\textbf{Constructions} (\S\S\ref{sec:modelI}--\ref{sec:modelII}). Dropping one axiom at a time yields three consistent models: the Eisenstein integers, tropical hyperfields on the tripod, and the six-ray signature. We classify the possible sign hyperfields by computer and determine exactly which of them come from finite fields.
+
+\smallskip
+Section~\ref{sec:conway} explains why the drawing is secretly a presentation of the Bimonster, and \S\ref{sec:open} lists problems. Throughout we write $\p{+}$, $\n{-}$, $\pl{|}$ for the three signs, in the colours of the original post.
+
+\section{The no-go theorem}\label{sec:nogo}
+
+Here are the informal axioms implicit in the thread:
+\begin{enumerate}[label=(A\arabic*)]
+\item\label{ax:rays} \emph{Rays are closed}: $\p{+2}+\p{+2}=\p{+4}$, and likewise on each arm.
+\item\label{ax:mult} \emph{Signs multiply}: the sign of a product depends only on the signs of its factors.
+\item\label{ax:three} \emph{There are three signs.}
+\end{enumerate}
+
+\begin{theorem}[No odd sign groups]\label{thm:nogo}
+Let $R$ be a ring with $1\neq 0$, and let $G$ be a group. Suppose $R\setminus\{0\}=\bigsqcup_{g\in G} C_g$ with
+\[
+\text{(i)}\ \ C_g\,C_h\subseteq C_{gh}, \qquad\text{(ii)}\ \ C_g+C_g\subseteq C_g \quad\text{for all } g,h\in G.
+\]
+Then $-1\in C_h$ for an element $h\in G$ of order exactly $2$. In particular, if $G$ is finite, then $|G|$ is even, and $G\not\cong \Z/3$.
+\end{theorem}
+
+\begin{proof}
+Say $1\in C_g$. Then $1=1\cdot 1\in C_{g^2}$, and since the classes are disjoint, $g^2=g$, so $g=e$. Say $-1\in C_h$. Then $1=(-1)(-1)\in C_{h^2}$, so $h^2=e$. If $h=e$, then $1,-1\in C_e$, and by (ii), $0=1+(-1)\in C_e\subseteq R\setminus\{0\}$, which is absurd. Hence $h$ has order $2$.
+\end{proof}
+
+Condition (ii) is exactly axiom \ref{ax:rays}, and (i) is \ref{ax:mult}. Condition (i) forces $R$ to be a domain, but nothing more: no ordering, no topology, no commutativity. The proof is three lines long, and the culprit is the oldest identity in the subject, $(-1)^2=1$.
+
+\begin{proposition}[The thread's table has no unit]\label{prop:quasigroup}
+Encode $\p{+}=0$, $\n{-}=1$, $\pl{|}=2$. The sign table of the thread (Fig.~\ref{fig:tables}(i)) is
+\[
+x\circ y \;=\; 2-x-y \pmod 3 .
+\]
+It is commutative, medial and totally symmetric ($x\circ(x\circ y)=y$), and it has no idempotent. Consequently there is no map $\sigma$ from any monoid $M$ to $(\Z/3,\circ)$ with $\sigma(ab)=\sigma(a)\circ\sigma(b)$. In particular, no ring has this sign rule.
+\end{proposition}
+
+\begin{proof}
+The formula agrees with all nine entries of the table. Total symmetry holds because $2-x-(2-x-y)=y$. An idempotent would satisfy $x=2-2x$, that is $3x=2$, which has no solution modulo $3$. If $\sigma$ existed, then $\sigma(1)=\sigma(1\cdot1)=\sigma(1)\circ\sigma(1)$ would be an idempotent.
+\end{proof}
+
+\begin{remark}
+Laws of the form $x\circ y=c-x-y$ on an abelian group are the ``third point on the line'' laws familiar from plane cubics. The thread's sign rule is therefore the chord law of $\Z/3$, displaced by $2$. Under the corrected rule, where $\p{+}$ is the identity (Fig.~\ref{fig:tables}(ii)), Theorem~\ref{thm:nogo} forces the casualty to be \n{$-\cdot-=+$}: in $\mu_3$ we get $\n{-}\cdot\n{-}=\pl{|}$.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_tables.pdf}
+\caption{Sign tables. (i)~As circulated: a totally symmetric quasigroup with no unit. (ii)~The group $\mu_3$ used in Models I and II. (iii)~Addition in $\F_4=\{0\}\cup\mu_3$: equal signs cancel, and two distinct signs make the third.}
+\label{fig:tables}
+\end{figure}
+
+\section{Six rays: signatures of higher level}\label{sec:six}
+
+For fields, the right language is Becker's theory of orderings and signatures of higher level \cite{becker, powers}.
+
+\begin{definition}
+A \emph{signature} of a field $K$ is a homomorphism $\sigma\colon K^\times\to\mu_n\subset\C^\times$, for some $n$, whose kernel is additively closed.
+\end{definition}
+
+A classical ordering is exactly a signature onto $\mu_2=\{\pm1\}$, and its kernel is the positive cone. The fibres of a signature are the cosets of an additively closed group, so they satisfy (i) and (ii) of Theorem~\ref{thm:nogo}.
+
+\begin{theorem}[Six-ray theorem]\label{thm:six}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Every signature satisfies $\sigma(-1)=-1$, and its image is $\mu_n$ for some even $n$.
+\item Conversely, for every even $n$ the field $\R((t))$ carries a signature onto $\mu_n$.
+\end{enumerate}
+Hence the finite groups that occur as sign groups of fields are exactly the cyclic groups of even order. The smallest one containing a ``pleccative'' sign of order three is $\mu_6$.
+\end{theorem}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:nogo}, $\sigma(-1)$ has order $2$, so $\sigma(-1)=-1$. A finite subgroup of $\C^\times$ is cyclic, and this one contains $-1$, so its order is even.
+
+(b) Write each nonzero $f\in\R((t))$ uniquely as $f=a\,t^k(1+g)$ with $a\in\R^\times$, $k\in\Z$ and $g\in t\R[[t]]$. Let $\eta$ be a primitive $n$-th root of unity, and put $\sigma(f)=\operatorname{sgn}(a)\,\eta^{k}$. Leading terms multiply, so $\sigma$ is a homomorphism, and its image is $\mu_n$ because $\eta=\sigma(t)$. The kernel consists of the $f$ with either $a>0$ and $k\equiv 0$, or $a<0$ and $k\equiv n/2 \pmod n$. So inside the kernel, the residue of $k$ modulo $n$ determines the sign of $a$.
+
+Now take $f_1,f_2$ in the kernel. If $v(f_1)\neq v(f_2)$, the leading term of $f_1+f_2$ is the leading term of one of them, so $f_1+f_2$ lies in the kernel. If $v(f_1)=v(f_2)=k$, both leading coefficients have the sign dictated by $k$. Their sum then has the same sign and is nonzero, so the leading term of $f_1+f_2$ is again of kernel type.
+\end{proof}
+
+For $n=6$ one can equally take $\sigma(a t^k+\cdots)=\operatorname{sgn}(a)\,\omega^{k}$ with $\omega=e^{2\pi i/3}$, as drawn in Fig.~\ref{fig:plate}(c). We checked this signature on $2\times10^4$ random products and on $662$ sums of kernel elements, and found no violations. In this model a \emph{pleccative number} is a Laurent series whose leading term is $a\,t^{3j+1}$ with $a>0$: a positive infinitesimal of a particular order class. The thread's $\Y$ is the solid half of a hexagram. The dashed half, its negative, cannot be removed.
+
+\begin{corollary}[No pleccatives among the surreals]\label{cor:surreal}
+A real-closed field has exactly one signature, the classical sign. In particular this holds for $\R$ and for Conway's field $\mathbf{No}$ of surreal numbers \cite{onag}.
+\end{corollary}
+
+\begin{proof}
+Let $\sigma\colon K^\times\to\mu_n$ be a signature. Every $a>0$ has a positive $n$-th root $b$, so $\sigma(a)=\sigma(b)^n=1$. Hence $\sigma$ factors through $K^\times/K_{>0}\cong\{\pm1\}$, and $\sigma(-1)=-1$ by Theorem~\ref{thm:six}(a).
+\end{proof}
+
+The surreals are too divisible to be pleccative. The Hahn series $\R((t))$ sit happily inside $\mathbf{No}$, but the pleccative signature of $\R((t))$ does not extend to it.
+
+\section{Model I: colour cancellation and the Eisenstein plane}\label{sec:modelI}
+
+The chemistry sheet \cite{mari} cites quantum chromodynamics, and this is the right instinct. Colours do not cancel in pairs. They cancel in \emph{triples}.
+
+\begin{lemma}\label{lem:pairwise}
+In any group, if $a+b=0=a+c$ then $b=c$. Hence pairwise cancellation $\p{+1}\n{-1}=0=\p{+1}\pl{|1}$ forces $\n{-1}=\pl{|1}$.
+\end{lemma}
+
+\begin{proposition}[Colour completion]\label{prop:eisenstein}
+Let $\Y_\N$ be the free commutative monoid on $\p{+1},\n{-1},\pl{|1}$, modulo the single relation $\p{+1}+\pl{|1}+\n{-1}=0$. Then $\Y_\N$ is already a group, and
+\[
+\Y_\N \;\cong\; \Z^3/\Z(1,1,1) \;\cong\; \Z[\omega],\qquad (a,b,c)\mapsto a+b\,\omega+c\,\omega^2 ,
+\]
+with $\pl{|}\leftrightarrow\omega$ and $\n{-}\leftrightarrow\omega^2$. Every element has a unique reduced representative $(a,b,c)\in\N^3$ with $\min(a,b,c)=0$. That is, every pleccative integer uses at most two colours. The tripod consists of the elements that use at most one colour.
+\end{proposition}
+
+\begin{proof}
+The inverse of $\p{+1}$ is $\pl{|1}+\n{-1}$, and similarly for the other generators, so $\Y_\N$ is a group. It is therefore the quotient of $\Z^3$ by the subgroup generated by $(1,1,1)$. The map to $\Z[\omega]$ is surjective with kernel $\Z(1,1,1)$, because $1+\omega+\omega^2=0$ and $1,\omega$ are a basis. For uniqueness, subtract $\min(a,b,c)\cdot(1,1,1)$.
+\end{proof}
+
+Multiplication in $\Z[\omega]$ makes this a ring with sign group $\mu_3$ (Fig.~\ref{fig:tables}(ii)). The three unit vectors of the tripod sum to zero at $120^\circ$, and they are exactly the weights of the quark triplet $\mathbf 3$ of $SU(3)$. So $\Y_\N$ is the weight lattice of $SU(3)$, and the chemistry sheet's QCD inspiration lands exactly here (Proposition~\ref{prop:confine}). Fig.~\ref{fig:plate}(b) colours each point by mixing the colours of its reduced coordinates. The three two-colour sectors reproduce the thread's composite operators: purple $\pm$, teal $\dashv$ and olive $\ddagger$.
+
+\begin{example}[The impossible equation]\label{ex:thread}
+Read \eqref{eq:thread} as $4+\omega^2x+5\omega=6\omega$. Then $\omega^2 x=\omega-4$, so
+\[
+x \;=\; \omega^2-4\omega \;=\; 4+5\,\omega^2 \;=\; \p{+4}\,\n{-5}.
+\]
+This solution is unique. It is not on the tripod, since its reduced form uses two colours. So the thread was right: \eqref{eq:thread} has no solution on $\Y$. The unique solution lives in a two-colour sector of the Eisenstein plane, at the circled point of Fig.~\ref{fig:plate}(b). In this model $\p{+4}\,\n{-5}$ is \emph{not} $-1$. Positive and negative quantities coexist without annihilating, as quarks of different colours do.
+\end{example}
+
+\begin{curio}{the honest minus one}
+\doodle{0.33}{doodle_units.pdf}\hfill
+\begin{minipage}[c]{0.63\linewidth}\small
+$\Z[\omega]$ has six units, the powers of $\p{+1}\,\pl{|1}=1+\omega$, which turn the tripod by $60^\circ$ at a time. In this model the thread's $\n{-1}$ is $\omega^2$, a cube root of unity. The number that squares to $\p{+1}$ is the two-coloured unit
+\[
+-1 \;=\; \pl{|1}\,\n{-1}, \qquad (\pl{|1}\,\n{-1})^2=\p{+1}.
+\]
+The thread's sign rules become charmingly cyclic: $(\n{-1})^2=\pl{|1}$ and $(\pl{|1})^2=\n{-1}$, so \emph{pleccative is the square of negative, and negative is the square of pleccative}. There is no $i$, but $\sqrt{-3}=1+2\omega=\p{+1}\,\pl{|2}$, and $(\p{+1}\,\pl{|2})^2=\pl{|3}\,\n{-3}$.
+\end{minipage}
+\end{curio}
+
+\begin{proposition}[Pleccative primes]\label{prop:primes}
+An element $m\cdot\epsilon$ of the tripod, with $m\geq1$ and $\epsilon\in\{\p{+1},\pl{|1},\n{-1}\}$, is prime in $\Z[\omega]$ if and only if $m$ is a rational prime with $m\equiv2\pmod3$. For example, $\pl{|2}$ and $\n{-5}$ are prime, while
+\[
+\p{+7}=(\p{+3}\,\pl{|1})(\p{+3}\,\n{-1}),\qquad \p{+3}=(\p{+2}\,\n{-1})(\p{+2}\,\pl{|1}).
+\]
+\end{proposition}
+
+\begin{proof}
+Units do not affect primality, and a composite $m$ factors already in $\Z$. A rational prime $p$ stays prime in $\Z[\omega]$ exactly when $p\equiv2\pmod3$. It splits when $p\equiv1$, as $p=\pi\bar\pi$ with $N(\pi)=p$, and $3=-\omega^2(1-\omega)^2$ ramifies. The displayed factorisations are checked by expanding, using $\omega^2=-1-\omega$.
+\end{proof}
+
+\begin{curio}{size is not symmetric}
+\begin{minipage}[c]{0.63\linewidth}\small
+Define the \emph{colour norm} $\|z\|=a+b+c$ of the reduced form. It is subadditive and vanishes only at $0$, but $\|{-z}\|\neq\|z\|$ in general: $\|\p{+1}\|=1$ while $\|{-(\p{+1})}\|=\|\pl{|1}\,\n{-1}\|=2$. Its balls are \emph{triangles}, and exactly $3n$ pleccative integers have norm $n\geq1$ (compositions of $n$ into three parts, minus those with all parts positive: $\binom{n+2}{2}-\binom{n-1}{2}=3n$). Symmetrising recovers the hexagonal geometry:
+\[
+\|z\|+\|{-z}\| \;=\; 3\max(a,b,c) \;=\; 3\,d_{\mathrm{hex}}(0,z).
+\]
+\end{minipage}\hfill
+\doodle{0.33}{doodle_balls.pdf}
+\end{curio}
+
+\begin{proposition}[Confinement is divisibility by $\sqrt{-3}$]\label{prop:confine}
+Let $\lambda=1-\omega=\p{+2}\,\n{-1}$, the prime above $3$. The map $\tau(a+b\omega+c\omega^2)=a+b+c \bmod 3$ is reduction $\Z[\omega]\to\Z[\omega]/(\lambda)\cong\F_3$. Every pure colour $\p{+1},\pl{|1},\n{-1}$ has $\tau=1$, and every anticolour has $\tau=2$. The kernel $\lambda\Z[\omega]$ is the root lattice of $SU(3)$, of index $3$, and its elements are the configurations of zero \emph{triality}.
+\end{proposition}
+
+\begin{proof}
+The ring map $\Z[\omega]\to\F_3$ sending $\omega\mapsto1$ is well defined, because $1+1+1=0$ in $\F_3$. Its kernel contains $\lambda$, and since $N(\lambda)=3$ the kernel is exactly $(\lambda)$. The quotient of the weight lattice by the root lattice is the centre $\Z/3$ of $SU(3)$, and the class of a weight there is its triality.
+\end{proof}
+
+Physically, only triality-zero combinations are seen in isolation. So in Model~I the observable pleccative integers are the multiples of $\sqrt{-3}$, the filled points of Fig.~\ref{fig:primes}(a). The anticolour of red is green-plus-blue, $-(\p{+1})=\pl{|1}\,\n{-1}$: this is the representation-theoretic fact $\bar{\mathbf 3}\cong\Lambda^2\mathbf 3$, and also the reason a screen draws ``anti-red'' as cyan.
+
+\begin{curio}{pleccative hadrons}
+\doodle{0.42}{doodle_hadrons.pdf}\hfill
+\begin{minipage}[c]{0.54\linewidth}\small
+A \emph{baryon} is $\p{+1}\,\pl{|1}\,\n{-1}=0$, the relation defining Model~I. A \emph{meson} is a colour with its anticolour, $\p{+1}+(\pl{|1}\,\n{-1})$, which is the same relation read differently. Both have triality $0$. The chemistry sheet's ``quaternion'' ion $^{13}\mathrm{CH}_4^{\,|}$ has triality $1$, so in this model it cannot exist on its own: it is confined.
+\end{minipage}
+\end{curio}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_primes.pdf}
+\caption{Model I in colour. (a)~Triality: filled points lie in the root lattice $\lambda\Z[\omega]$, and hollow points carry net colour. (b)~Eisenstein primes coloured by colour content. Ringed points are the primes on the tripod itself, at magnitudes $2$ and $5$ (Proposition~\ref{prop:primes}).}
+\label{fig:primes}
+\end{figure}
+
+\section{Model II: hyperfields on the tripod}\label{sec:modelII}
+
+The thread's ``$x\overset{?}{=}5,3$'' answers ask for multivalued arithmetic. A \emph{hyperfield} \cite{krasner, viro, bakerbowler} is a field whose addition $\hp$ takes values in nonempty subsets. It satisfies commutativity, associativity, a neutral $0$, unique negatives (the unique $-x$ with $0\in x\hp(-x)$), reversibility, and distributivity of an honest multiplication.
+
+\begin{lemma}\label{lem:hyperodd}
+If $H$ is a hyperfield whose multiplicative group has no element of order $2$, then $-1=1$. Equivalently, $0\in x\hp x$ for all $x$. In particular this holds for every hyperfield with $H^\times\cong\mu_3$ or $H^\times\cong\mu_3\times\R_{>0}$.
+\end{lemma}
+
+\begin{proof}
+In any hyperfield $(-1)^2=1$. Indeed, $0\in(-1)\cdot(1\hp(-1))=(-1)\hp(-1)^2$, so $(-1)^2$ is the negative of $-1$, which is $1$. Therefore $-1$ has order dividing $2$, and so $-1=1$.
+\end{proof}
+
+So on the tripod every number is its own antinumber. Here is the flagship example.
+
+\begin{theorem}[The tripod hyperfield]\label{thm:tripod}
+Let $K=\F_4((t^\R))$ be the field of Hahn series with exponents in $\R$, with valuation $v$ and $\mathfrak m=\{v>0\}$. Then the Krasner quotient
+\[
+\mathbb{T}_\Y \;=\; K/(1+\mathfrak m) \;\cong\; \F_4\rtimes\R
+\]
+is a hyperfield whose underlying set is the tripod $\{0\}\cup\big(\{\p{+},\pl{|},\n{-}\}\times\R_{>0}\big)$, with magnitude $|x|=e^{-v(x)}$. Its operations are as follows. Multiplication multiplies magnitudes and multiplies signs in $\mu_3$. Addition is given by
+\[
+x\hp y=\{x\}\ \text{ if } |x|>|y|,\qquad
+\p{+r}\hp\pl{|r}=\n{-r},\quad \pl{|r}\hp\n{-r}=\p{+r},\quad \n{-r}\hp\p{+r}=\pl{|r},
+\]
+\[
+x\hp x=\{0\}\cup\{\,y:|y|<|x|\,\}.
+\]
+\end{theorem}
+
+\begin{proof}
+The group $1+\mathfrak m$ is a subgroup of $K^\times$, and Krasner's theorem \cite{krasner} says that the quotient of a field by any multiplicative subgroup is a hyperfield, with $[x]\hp[y]=\{[x'+y']\}$ as $x',y'$ range over the two cosets. Each $x\neq0$ is uniquely $a\,t^{\gamma}(1+m)$ with $a\in\F_4^\times=\mu_3$, $\gamma\in\R$ and $m\in\mathfrak m$, so the classes are the leading terms. When the valuations differ, the leading term of the smaller valuation survives. When the valuations are equal and $a\neq a'$, the leading coefficient is $a+a'$, which in $\F_4$ is the third element of $\mu_3$. When $a=a'$, the leading terms cancel, because $a+a=0$ in characteristic $2$. Then $a t^\gamma(m-m')$ ranges over $0$ and every element of valuation $>\gamma$, since $m-m'$ ranges over all of $\mathfrak m$.
+\end{proof}
+
+In $\mathbb{T}_\Y$ both QCD rules hold at once: $\p{+r}\hp\pl{|r}\hp\n{-r}\ni0$, and like cancels like. It is the tropical extension of $\F_4$ by $\R$ in the sense of \cite{maxwellsmith}, and its residue hyperfield is $\F_4$. Replacing $\F_4$ by any hyperfield $H$ with $H^\times\cong\mu_3$ yields a tropical extension $H\rtimes\R$, also supported on the tripod. This raises the question of how many such $H$ there are.
+
+\begin{theorem}[Classification by exhaustion]\label{thm:seven}
+There are exactly $9$ hyperfield structures on $\{0\}\cup\mu_3$ extending the multiplication of $\mu_3$. Up to isomorphism there are exactly $7$, listed in Table~\ref{tab:seven}. All have $-1=1$.
+\end{theorem}
+
+\begin{proof}[Proof (computer-assisted)]
+By distributivity a hyperaddition is determined by the sets $S_k=1\hp\zeta^k$, and commutativity forces $S_{-k}=\zeta^{-k}S_k$. We enumerated all $15^2$ admissible pairs $(S_0,S_1)$ and checked every axiom exhaustively. Isomorphism classes were taken under $\mathrm{Aut}(\mu_3)=\Z/2$. The same search gives $2,5,9,22,43,489$ structures, and $2,5,7,16,16,277$ isomorphism classes, for $H^\times\cong\mu_1,\dots,\mu_6$ (Fig.~\ref{fig:hyper}, left). The code accompanies this note.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+\# & $1\hp1$ & $1\hp\pl{|}$ & $1\hp\n{-}$ & realised as a quotient $K/G$ \\
+\midrule
+0 & $\{0\}$ & $\{\n{-}\}$ & $\{\pl{|}\}$ & $\F_4$ only (the field itself) \\
+1 & $\{0,\pl{|}\}$ & $\{\p{+},\n{-}\}$ & $\{\pl{|},\n{-}\}$ & $\F_7/(\F_7^\times)^3$ only \\
+2 & $\{0,\p{+},\pl{|}\}$ & $\{\p{+},\n{-}\}$ & $\{\pl{|},\n{-}\}$ & \textbf{no field} (Thm.~\ref{thm:quotients}) \\
+3 & $\{0,\pl{|},\n{-}\}$ & $\{\p{+},\pl{|}\}$ & $\{\p{+},\n{-}\}$ & \textbf{no field} (Thm.~\ref{thm:quotients}) \\
+4 & $\{0,\pl{|},\n{-}\}$ & $\{\p{+},\pl{|},\n{-}\}$ & $\{\p{+},\pl{|},\n{-}\}$ & $\F_{13},\F_{16}$ only \\
+5 & $\{0,\p{+},\pl{|},\n{-}\}$ & $\{\p{+},\pl{|}\}$ & $\{\p{+},\n{-}\}$ & $\mathbb{Q}_p/(p^{3\Z}\Z_p^\times)$, $\R((t))/\cdots$ \\
+6 & $\{0,\p{+},\pl{|},\n{-}\}$ & $\{\p{+},\pl{|},\n{-}\}$ & $\{\p{+},\pl{|},\n{-}\}$ & $\F_q$, $q\geq19$; $\mathbb{Q}_p$, $p\geq19$ \\
+\bottomrule
+\end{tabular}
+\caption{The seven pleccative sign hyperfields, in canonical labelling (up to swapping $\pl{|}\leftrightarrow\n{-}$). Each gives a tripod hyperfield $H\rtimes\R$. The last column is Theorems~\ref{thm:krasner} and~\ref{thm:quotients}.}
+\label{tab:seven}
+\end{table}
+
+\begin{theorem}[Finite-field realisations]\label{thm:krasner}
+Let $q\equiv1\pmod 3$ be a prime power and $G=(\F_q^\times)^3$, the subgroup of index $3$. The Krasner quotient $\F_q/G$ is of type \#0, \#1, \#4, \#4 for $q=4,7,13,16$ respectively, and of type \#6 for every $q\geq19$. In particular types \#2, \#3 and \#5 never arise this way.
+\end{theorem}
+
+\begin{proof}
+The four small cases were computed directly (Fig.~\ref{fig:hyper}, right). Now let $q>16$, let $g$ generate $\F_q^\times$, and fix $j,k$. The projective curve $C\colon u^3+g^k v^3=g^j w^3$ is smooth of genus $1$ (here $3\nmid q$), so the Hasse--Weil bound gives $\#C(\F_q)\geq q+1-2\sqrt q$. At most $9$ of these points have $uvw=0$, at most three on each coordinate line. Since $(\sqrt q-1)^2>9$ exactly when $q>16$, there is a point with $uvw\neq0$. Setting $x=(u/w)^3\in G$ and $y=g^k(v/w)^3\in g^kG$ gives $x+y=g^j$. So $[1]\hp[g^k]$ contains every nonzero class. Finally, $0\in[1]\hp[g^k]$ exactly when $-1\in g^kG$, which happens exactly when $k\equiv0$, because $-1=(-1)^3$ is a cube. This is type \#6.
+\end{proof}
+
+The finite fields leave types \#2, \#3 and \#5 unrealised. Infinite fields are much more constrained.
+
+\begin{theorem}[Which pleccative hyperfields are quotients]\label{thm:quotients}
+Let $K$ be an infinite field and $G\le K^\times$ a subgroup of index $3$. Then $K/G$ is of type \#5 or \#6. Both occur: $\mathbb{Q}_p/(p^{3\Z}\Z_p^\times)$ is of type \#5 for every $p$, and $\mathbb{Q}_p/(p^{\Z}\,U_3)$ is of type \#6 for $p\equiv1\pmod 3$ with $p\geq19$, where $U_3$ is the group of units whose residue is a cube. Consequently:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item types \#0, \#1 and \#4 are quotient hyperfields of finite fields only;
+\item types \#2 and \#3 are \emph{not} Krasner quotients of any field.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $K^\times/G$ has odd order, $-1\in G$, so $-G=G$. Bergelson and Shapiro proved that $G-G=K$ for every finite-index subgroup $G$ of the multiplicative group of an infinite field \cite{bergelsonshapiro}. Hence $G+G=K$, so $[1]\hp[1]$ is all of $H$. Only types \#5 and \#6 have this property (Table~\ref{tab:seven}).
+
+For $\mathbb{Q}_p/(p^{3\Z}\Z_p^\times)$, the class of an element is its valuation modulo $3$. Representatives of $[1]$ and $[p]$ have valuations in different residue classes, so the smaller valuation wins and $[1]\hp[p]=\{[1],[p]\}$. The same holds for $[1]\hp[p^2]$, and this is type \#5.
+
+For $p^\Z U_3$, the class of an element is the cube class of the residue of its unit part. For units $x,y$, the classes in $[x]\hp[y]$ include the classes of residue sums $\bar x'+\bar y'\neq0$. By Hensel's lemma, every residue is attained by suitable lifts, and by the proof of Theorem~\ref{thm:krasner} (with $p\geq19$) these residue sums already hit all three classes. Moreover $0\notin[1]\hp[g]$, because $-1\in G$. So $[1]\hp[g]$ and $[1]\hp[g^2]$ are $H^\times$, and this is type \#6.
+
+Parts (i) and (ii) follow by comparison with Theorem~\ref{thm:krasner}.
+\end{proof}
+
+A direct computation with $3$-digit $7$-adic arithmetic agrees: of the four index-$3$ subgroups of $\mathbb{Q}_7^\times$ containing the cubes, one gives type \#5 and three give type \#6. The two exceptional types are therefore \emph{non-quotient} hyperfields with four elements. They are honest hyperfields on the tripod's sign set that no field produces. In type \#3, for instance, the sum of two positive numbers is never positive.
+
+\begin{remark}
+For $q=p$ prime, the type is controlled by the cyclotomic numbers of order $3$, which Gauss computed in terms of the representation $4p=L^2+27M^2$. Types \#1 and \#4 are exactly the primes for which some of these numbers still vanish.
+\end{remark}
+
+\begin{example}[An archimedean tripod]\label{ex:arch}
+If one insists that $\p{+2}\hp\p{+2}\ni\p{+4}$, take $K=\R((t))$ and $G=\{\pm1\}\cdot t^{3\Z}\cdot(1+t\R[[t]])$. Then $K^\times/G\cong\Z/3\times\R_{>0}$, so $K/G$ is again a hyperfield supported on the tripod, with phase $v\bmod 3$ and magnitude $|a|$. Computing as in Theorem~\ref{thm:tripod}, one finds that $x\hp y=\{x,y\}$ for different colours, that $\p{+a}\hp\p{+b}=\{\p{+a},\p{+b},\p{+(a+b)},\p{+|a-b|}\}$ for $a\neq b$, and that $x\hp x$ is the whole tripod. The rays now add, but the price is the one named in Lemma~\ref{lem:hyperodd}: the classical sign has been quotiented away, because $-1\in G$. Forgetting magnitudes, the signs of this tripod form the hyperfield of type \#5.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_hyper.pdf}
+\caption{Left: hyperfields with multiplicative group $\mu_n$, found by exhaustive search. Right: the type of the Krasner quotient $\F_q/(\F_q^\times)^3$ for all $q\equiv1\pmod3$ with $q\leq256$. Every $q\geq19$ gives type \#6 (Theorem~\ref{thm:krasner}).}
+\label{fig:hyper}
+\end{figure}
+
+\section{Interlude: a drunkard on the tripod}\label{sec:spider}
+
+Let a walker take unit steps on the integer tripod $\Y_\Z$, stepping forwards or backwards along its arm with equal probability, and choosing a fresh arm uniformly whenever it passes through $0$. Its distance from home is an ordinary reflected random walk, and each excursion is painted on an arm chosen at random. In the scaling limit this is \emph{Walsh's Brownian motion}, also called the \emph{Brownian spider} \cite{bpy}.
+
+\begin{proposition}[Pleccative arcsine law]\label{prop:arcsine}
+Let $A_T$ be the fraction of the first $T$ steps that the walker spends on the pleccative arm. As $T\to\infty$, $A_T$ converges in law to Lamperti's distribution with index $\alpha=\tfrac12$ and $p=\tfrac13$, whose density is
+\[
+f(x)\;=\;\frac{2}{9\pi}\,\frac{1}{\sqrt{x(1-x)}\,\big(\tfrac49x+\tfrac19(1-x)\big)},\qquad 0<x<1 .
+\]
+\end{proposition}
+
+\begin{proof}[Sketch]
+The time spent on any set of legs of a Brownian spider has the law of the time a skew Brownian motion, with skewness the total weight of those legs (here $\tfrac13$), spends on the positive half-line \cite{bpy}. That time follows Lamperti's law \cite{lamperti}, and Donsker's invariance principle transfers this to the walk.
+\end{proof}
+
+The law is U-shaped and lopsided (Fig.~\ref{fig:spider}). A typical walker is either almost never pleccative or almost always pleccative, and the mean is $\tfrac13$ (simulated: $0.324$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_spider.pdf}
+\caption{(a)~One walk of $4000$ steps. After an early visit to the positive arm, this walker spent most of its time on the pleccative arm. (b)~Fraction of time on the pleccative arm over $4000$ walks of $20000$ steps, against Lamperti's density (Proposition~\ref{prop:arcsine}).}
+\label{fig:spider}
+\end{figure}
+
+\section{What Conway would have seen}\label{sec:conway}
+
+\subsection*{The drawing is the Bimonster}
+Read the original drawing as a graph. It has a central node and four marks on each arm, so $13$ nodes in all, arranged as the Coxeter diagram $Y_{444}$ (Fig.~\ref{fig:plate}(a)). Conway conjectured that the Coxeter group of this diagram, modulo a single extra ``spider'' relation, is the Bimonster $\M\wr2=(\M\times\M){:}2$, where $\M$ is the Monster. Ivanov and Norton proved the conjecture \cite{allcock, cns, bimonster}. Bray gives a $13$-generator presentation of $(\M\times\M){:}2$ on exactly this diagram \cite{bray}. If one adds the fifth marks, the diagram becomes $Y_{555}$, the usual form of the presentation \cite{allcock, kitazume}. The pleccative line, drawn by hand just before 1\,a.m., is a presentation of the Bimonster missing one relation.
+
+\begin{curio}{two spiders on one Y}
+\doodle{0.27}{doodle_spider.pdf}\hfill
+\begin{minipage}[c]{0.69\linewidth}\small
+The extra relation that cuts $Y_{444}$ down to the Bimonster is Conway's \emph{spider} relation. The random walk of \S\ref{sec:spider} is Walsh's Brownian \emph{spider}. As far as we know the two spiders have never been introduced, although both live on the same three-legged graph. The pleccative line is where they meet: one is the algebra of reflections along the legs, the other is a drunk walking along them.
+\end{minipage}
+\end{curio}
+
+\subsection*{Truncations and $E_8$}
+Keep $p$ negative marks, $q$ positive marks and $r$ pleccative marks. The resulting diagram $Y_{pqr}$ generates a finite reflection group if and only if
+\[
+\frac{1}{p+1}+\frac{1}{q+1}+\frac{1}{r+1}>1,
+\]
+and an affine one at equality. This is the classical $ADE$ trichotomy. We checked it numerically from the least eigenvalue of the Cartan matrix for all $p\le q\le r\le8$ (Fig.~\ref{fig:coxeter}). Thus $Y_{11r}=D_{r+3}$, and $Y_{12r}=E_{r+4}$ for $r=2,3,4$. In particular, the pleccative line truncated to $\n{-1}$; $\p{+1},\p{+2}$; and $\pl{|1},\dots,\pl{|4}$ is $E_8$ \cite{bimonster}, the gold nodes in Fig.~\ref{fig:plate}(a). The affine diagrams $\tilde E_6,\tilde E_7,\tilde E_8$ are $Y_{222},Y_{133},Y_{125}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_coxeter.pdf}
+\caption{Every truncation $Y_{pqr}$ of the pleccative line. The least eigenvalue of the Cartan matrix changes sign exactly at $\sum 1/(\cdot+1)=1$.}
+\label{fig:coxeter}
+\end{figure}
+
+\subsection*{A pleccative player}
+Conway's numbers come from two-player games, and the sign of a game records who wins. Even there, a fourth outcome already exists beside $>0$, $<0$ and $=0$: games like $\ast$, which are \emph{confused with} zero. A genuinely third sign should come from a third player. Cincotti's theory of three-player partizan games is ``both a theory of games and a theory of numbers'' \cite{cincotti}, and Propp treated the impartial case \cite{propp}. Tellingly, three-player games under sum form a commutative monoid in which the natural candidate for additive inverses fails \cite{brown}. This is a game-theoretic shadow of Lemma~\ref{lem:pairwise} and Theorem~\ref{thm:nogo}.
+
+\section{Open problems}\label{sec:open}
+
+\begin{question}
+Theorem~\ref{thm:quotients} shows that types \#2 and \#3 are non-quotient hyperfields with four elements. Which of the $16$, $16$ and $277$ hyperfields with $H^\times\cong\mu_4,\mu_5,\mu_6$ are quotients? The argument extends verbatim: an infinite field forces $1\hp1=H$ whenever $-1\in G$.
+\end{question}
+
+\begin{curio}{whose move is it?}
+\doodle{0.32}{doodle_hackenbush.pdf}\hfill
+\begin{minipage}[c]{0.64\linewidth}\small
+In two-colour Hackenbush, a position with only Left's edges is a positive number, the number of free moves Left has banked. With three players, a position with only green edges should be a pleccative number. The difficulty is that, unlike in Conway's two-player theory, the other two players may gang up on Green.
+\end{minipage}
+\end{curio}
+
+\begin{question}[Pleccative Hackenbush]
+Colour Hackenbush edges \p{red}, \n{blue} and \pl{green} for three players. For which positions does Cincotti's value lie on one arm of the tripod, and do these values form one of the structures above?
+\end{question}
+
+\begin{question}[The surreal tripod]
+The Hahn field $\F_4((t^{\mathbf{No}}))$ is a proper class, and its leading-term quotient is a tripod whose arms are indexed by surreal magnitudes. Does Conway's simplicity ordering (``birthdays'') induce a natural genetic definition of pleccative numbers, $x=\{L\mid C\mid R\}$?
+\end{question}
+
+\begin{question}[Triplication]
+The thread proposes a third-level operation $\Y$, ``triplication'', not yet defined. In Model~I, is there a natural trilinear operation $\Z[\omega]^3\to\Z[\omega]$ that restricts to the tripod? One candidate is the norm form of a cubic extension of $\mathbb{Q}(\omega)$, such as $\mathbb{Q}(\omega,\sqrt[3]{2})$.
+\end{question}
+
+\subsection*{Acknowledgements}
+We thank @kittenfacerb for the tripod, @boundless\_boi for pleccative chemistry, and the anonymous equation-solvers of the thread for the composite operators and the impossible equation \eqref{eq:thread}.
+
+\begin{thebibliography}{99}\small
+\bibitem{allcock} D.~Allcock, \emph{A monstrous proposal}, arXiv:math/0606043.
+\bibitem{bakerbowler} M.~Baker and N.~Bowler, \emph{Matroids over partial hyperstructures}, Adv.\ Math.\ \textbf{343} (2019), 821--863.
+\bibitem{becker} E.~Becker, \emph{Hereditarily Pythagorean fields and orderings of higher level}, IMPA Lecture Notes \textbf{29}, Rio de Janeiro, 1978.
+\bibitem{bergelsonshapiro} V.~Bergelson and D.~B.~Shapiro, \emph{Multiplicative subgroups of finite index in a ring}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{116} (1992), 885--896.
+\bibitem{bpy} M.~T.~Barlow, J.~W.~Pitman and M.~Yor, \emph{On Walsh's Brownian motions}, S\'eminaire de Probabilit\'es XXIII, Lecture Notes in Math.\ \textbf{1372}, Springer, 1989, 275--293.
+\bibitem{bimonster} Bimonster group, \emph{Wikipedia}, accessed 3 Dec.\ 2026.
+\bibitem{bray} J.~N.~Bray, \emph{Presentations of the Monster group $\M=F_1$}, web page, Queen Mary University of London.
+\bibitem{brown} M.~C.~Brown, \emph{Three-player combinatorial games}, Bachelor thesis, Leiden University, 2025.
+\bibitem{cincotti} A.~Cincotti, \emph{Three-player partizan games}, Theoret.\ Comput.\ Sci.\ \textbf{332} (2005), 367--389.
+\bibitem{cns} J.~H.~Conway, S.~P.~Norton and L.~H.~Soicher, \emph{The Bimonster, the group $Y_{555}$, and the projective plane of order 3}, in: Computers in Algebra, Dekker, 1988.
+\bibitem{onag} J.~H.~Conway, \emph{On Numbers and Games}, Academic Press, 1976.
+\bibitem{kitazume} M.~Kitazume, \emph{$Y_{555}$ and related topics}, RIMS K\^oky\^uroku \textbf{867} (1994), 65--72.
+\bibitem{krasner} M.~Krasner, \emph{A class of hyperrings and hyperfields}, Int.\ J.\ Math.\ Math.\ Sci.\ \textbf{6} (1983), 307--311.
+\bibitem{lamperti} J.~Lamperti, \emph{An occupation time theorem for a class of stochastic processes}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{88} (1958), 380--387.
+\bibitem{mari} mari (@boundless\_boi), \emph{Pleccative chemistry and physics, or: how to give a scientist a heart attack}, image post, Dec.\ 2026.
+\bibitem{maxwellsmith} J.~Maxwell and B.~Smith, \emph{Geometry of tropical extensions of hyperfields}, arXiv:2309.17302.
+\bibitem{powers} V.~Powers, \emph{Characterizing reduced Witt rings of higher level}, Pacific J.\ Math.\ \textbf{128} (1987), 333--347.
+\bibitem{propp} J.~Propp, \emph{Three-player impartial games}, Theoret.\ Comput.\ Sci.\ \textbf{233} (2000), 263--278.
+\bibitem{snowval} Snowval (@kittenfacerb), \emph{i made a third type of number}, post on X, 1 Dec.\ 2026.
+\bibitem{viro} O.~Viro, \emph{Hyperfields for tropical geometry I. Hyperfields and dequantization}, arXiv:1006.3034.
+\end{thebibliography}
+
+\end{document}

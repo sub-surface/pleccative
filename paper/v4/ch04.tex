@@ -1,0 +1,126 @@
+% ================================================================ Chapter 4
+\chapter{The Arms}\label{ch:arms}
+
+The Arms are the community's system, and they are the drawing taken literally. This chapter sets out the rules and shows how to compute with them. The next chapter takes stock of what they can and cannot do.
+
+\section{The rules}
+
+\begin{server}[The rules of the Arms]
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item A number is $0$, or a positive size on exactly one of three rays: $\Pp r$, $\Pc r$ or $\Am r$.
+\item Two numbers on the same ray add their sizes: $\Pc2\tug\Pc3=\Pc5$.
+\item Two numbers on different rays pull against each other: the bigger size wins, by the difference, and equal sizes cancel to $0$.
+\item To multiply, multiply the sizes and add the turns (Chapter~\ref{ch:turning}): $\sP$ is no turn, $\sC$ a third, $\sM$ two thirds.
+\end{enumerate}
+\end{server}
+
+\begin{marginfigure}
+\centering\small
+\begin{tabular}{@{}r@{\;}c@{\;}l@{}}
+$\Pp5\tug\Pc3$ &$=$& $\Pp2$\\
+$\Pp2\tug\Pc3$ &$=$& $\Pc1$\\
+$\Pc7\tug\Am2$ &$=$& $\Pc5$\\
+$\Am4\tug\Pp4$ &$=$& $0$\\
+$\Pc2\tug\Pc3$ &$=$& $\Pc5$\\
+$\Pc2\times\Am3$ &$=$& $\Pp6$\\
+$\Am2\times\Am3$ &$=$& $\Pc6$\\
+\end{tabular}
+\caption{Some sums and products on the Arms. Try them on the interactive page at \texttt{pleccative.subsurfaces.net/arms}.}
+\end{marginfigure}
+
+In Lean, the Arms are modelled exactly as Chapter~\ref{ch:adding} described: a number is a recipe with at most one nonzero colour, and $x\tug y$ is defined as \emph{add the recipes, then snap}, that is, subtract the middle colour and keep what stays positive. Lean then proves that this definition obeys the server's rules 2 and 3 to the letter.\Lean{Arms.oplus\_same\_arm, tug, tug', cancel} So the snap picture is not an analogy: it \emph{is} the tug of war.
+
+\section{Two rays at a time make a number line}
+
+Take any two of the three rays, say $+$ and $|$, and stand them end to end through $0$: $+$ to the right, $|$ to the left. On that line, the tug of war is \emph{exactly ordinary addition}, with $|$ playing the role of minus. For example $\Pp5\tug\Pc3=\Pp2$ is $5+(-3)=2$, and $\Pc4\tug\Pp1=\Pc3$ is $-4+1=-3$.\Lean{Arms.line\_add}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.78]
+  \foreach \ang/\ca/\cb in {30/cpos/plc, 270/plc/cneg, 150/cneg/cpos}{
+    \draw[\ca, arm] (0,0) -- (\ang:2.6);}
+  \draw[ink!40, dashed] (210:2.6) -- (30:2.6);
+  \draw[ink!40, dashed] (90:2.6) -- (270:2.6);
+  \draw[ink!40, dashed] (330:2.6) -- (150:2.6);
+  \fill[ink] (0,0) circle (1.6pt);
+  \node[font=\scriptsize,align=center] at (3.9,0.6) {each pair of rays,\\[-2pt]opened out straight,\\[-2pt]is the number line};
+  \node[cpos,font=\small] at (30:2.95) {$+$};
+  \node[plc,font=\small] at (270:2.95) {$|$};
+  \node[cneg,font=\small] at (150:2.95) {$-$};
+\end{tikzpicture}
+\caption{The Arms are three number lines glued together at $0$: the $+/|$ line, the $|/-$ line and the $-/+$ line. Any two numbers lie on one of these lines, and the tug of war adds them exactly as you would on that line.}
+\flabel{figure}{fig:lines}
+\end{figure}
+
+This is the best way to think about the Arms, and it explains a lot.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item Any \emph{two} numbers are on a common line, so adding two numbers is always easy and has one answer.
+\item If three numbers use only two of the rays, they all lie on one line, and brackets do not matter.\Lean{Arms.assoc\_two\_arms}
+\item The trouble only starts when all three rays are involved, because then no single line holds all three numbers. We will see this in a moment.
+\end{itemize}
+Turned around, this is a recipe for the whole rule: since any two numbers lie on a common line, ``add as you would on that line'' already tells you every sum. So the tug of war is the \emph{only} addition on a tripod that agrees with ordinary addition on all three lines \led{M0.1, M0.2}. (Earlier versions of this paper called it \texttt{add360}.)
+
+\section{Multiplying, and how it spreads}
+
+Multiplying on the Arms is the turning of Chapter~\ref{ch:turning}: sizes multiply and turns add. It fits beautifully with the tug of war. Multiplying by a size stretches the whole picture, and multiplying by a sign turns it, and neither changes who wins a tug of war. So multiplication spreads over the tug of war, just as it spreads over ordinary addition:\Lean{Arms.oplus\_distrib, oplus\_turn, oplus\_scale}
+\[
+  z\times(x\tug y)=(z\times x)\tug(z\times y).
+\]
+For example, $\Pc2\times(\Pp5\tug\Am3)=\Pc2\times\Pp2=\Pc4$, and on the other side $\Pc{10}\tug\Pp6=\Pc4$.
+
+\paragraph{The first-day puzzle.} Equation~\eqref{eq:thread}, $(4-x)\,|5=|6$, uses only the $+$ and $-$ rays inside the brackets, so it lives on one number line. Multiplying by $|5$ turns by a third and stretches by $5$; to get $|6$ the bracket must be $\Pp{\tfrac65}$. So $4-x=\tfrac65$ and $x=\tfrac{14}{5}$, an ordinary fraction. In whole numbers there is no solution. The Plane gives the same answer (Chapter~\ref{ch:plane}).
+
+\section{Multiplication on its own}\label{sec:armsmul}
+
+The tug of war is awkward, but multiplication on the Arms is as good as multiplication gets. It does not care about order or brackets, $\Pp1$ changes nothing, and a product is $0$ only when one factor is.\Lean{Arms.mul\_comm', mul\_assoc', one\_mul', mul\_eq\_zero\_arms} Every number other than $0$ can be undone: the inverse of a size $r$ on some ray is the size $1/r$ turned back by the same amount, so $\Pc2\times\Am{\tfrac12}=\Pp1$. It is the only inverse.\Lean{Arms.mul\_inv\_arms, inv\_unique} In the language of Chapter~\ref{ch:homes}, the nonzero Arms numbers form a \emph{group} under multiplication: positive sizes, times three turns.
+
+Multiplication also spreads from \emph{both} sides, and over the fair total of the next section. The reason is a single picture: multiplying by an Arms number stretches and turns the whole plane, and the snap slide of Chapter~\ref{ch:adding} is stretched and turned with it. Snapping and multiplying can be done in either order.\Lean{Arms.retract\_mul, mul\_oplus, oplus\_mul, mul\_fair} Put together, the Arms keep every law of ordinary arithmetic but one: the brackets law for the tug of war, and with it the uniqueness of opposites.
+
+\paragraph{Roots.} Turns add when you multiply, so squaring doubles a turn and cubing triples one. That has three consequences, each a small surprise.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Every number has exactly one square root.} To halve a third of a turn, note that two thirds doubled is four thirds, which is one third again. So the square root of a number on the $|$ ray is on the $-$ ray, and vice versa: $\sqrt{\Pc4}=\Am2$ and $\sqrt{\Am1}=\Pc1$. There is never a second root, because halving is possible in only one way when there are three turns.\Lean{Arms.sqrt\_arms, sqrt\_unique} So the rule \mbox{$\sqrt{xy}=\sqrt x\,\sqrt y$}, which fails for complex numbers, \emph{always} holds on the Arms.
+\item \textbf{There is no minus.} Only $\Pp1$ squares to $\Pp1$. In particular \mbox{$\Am1\times\Am1=\Pc1$}: the blue ray cancels like a minus sign but does not multiply like one.\Lean{Arms.sq\_eq\_one\_arms, neg\_one\_sq\_arms}
+\item \textbf{Every cube lies on the $+$ ray.} Three thirds of a turn is a whole turn. So $\Pp8$ has three cube roots, $\Pp2$, $\Pc2$ and $\Am2$, while $\Pc8$ has none at all.\Lean{Arms.cube\_arms, no\_cube\_root, cube\_roots}
+\end{itemize}
+Finally, swapping the $|$ and $-$ rays respects both the tug of war and multiplication. Nothing in the rules can tell green from blue.\Lean{Arms.mirror\_oplus, mirror\_mul}
+
+\section{Three or more numbers}
+
+Now add three numbers, one on each ray. The two ways of bracketing can disagree:
+\[
+  (\Pc1\tug\Pp1)\tug\Am1=0\tug\Am1=\Am1,\qquad\text{but}\qquad \Pc1\tug(\Pp1\tug\Am1)=\Pc1\tug0=\Pc1 .
+\]
+Which pair you combine first decides which number is left standing.\Lean{Arms.oplus\_not\_assoc}
+
+The community found the natural cure: the \emph{fair total}. Instead of combining two at a time, total each colour separately, take the smallest total away from all three, and then pull the remaining two against each other. For $\Pc5,\Pp4,\Am4$ the totals are $4,5,4$; taking $4$ away leaves $\Pc1$. This is exactly the snap of the whole walk, $\snap(x+y+z+\cdots)$, so it does not depend on the order at all \led{arms\_check}.
+
+\begin{tryit}
+Add $\Pp3$, $\Pc5$ and $\Am4$ in three ways: $(\Pp3\tug\Pc5)\tug\Am4$, then $\Pp3\tug(\Pc5\tug\Am4)$, then the fair total. \emph{(Answers: $\Pc2\tug\Am4=\Am2$; $\Pp3\tug\Pc1=\Pp2$; totals $3,5,4$, take away $3$ to leave $\cv{0,2,1}$, so $\Pc1$. Three different answers, one for each colour!)}
+\end{tryit}
+
+Could some cleverer two-at-a-time rule avoid the problem altogether? No. The server's rule 3 says that $\Pp1$ cancels \emph{both} $\Pc1$ and $\Am1$. Any rule with $0$ as ``nothing'' in which brackets never matter would then force $\Pc1=\Am1$:
+\[
+  \Pc1=\Pc1\,\tug\,(\Pp1\tug\Am1)=(\Pc1\tug\Pp1)\tug\Am1=\Am1 .
+\]
+So there is no order-free way to combine two at a time; the fair total, which looks at everything at once, is the right rule.\Lean{Arms.no\_assoc\_combination}
+
+\section{The last word wins}
+
+On the server, Claud drew the tug of war in three dimensions: one axis for each of three numbers $\Pp x$, $\Am y$, $\Pc z$, each point coloured by the arm the answer lands on. The picture came out lopsided: ``the positive area takes more space'', when combining $\Pp x$ with the pair $(\Am y\tug\Pc z)$. There is a clean reason.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{v4/arms-race.png}
+\caption{Three numbers $\Pp x$, $\Am y$ and $\Pc{\tfrac12}$, coloured by where the answer lands. Left: combine $\Pp x$ with $\Am y$ first; the last number, green, takes most of the square. Middle: combine $\Am y$ with $\Pc{\tfrac12}$ first; now red, the number left until last, takes most of it. Right: the fair total treats all three alike.}
+\flabel{figure}{fig:race3}
+\end{figure*}
+
+\begin{theorem}[The last word wins]\label{thm:lastword}
+Take three numbers on the three different rays, with sizes chosen at random between $0$ and $1$, and combine two of them first. Then the number combined \emph{last} wins with probability exactly $\tfrac23$. The two possible bracketings give the same answer with probability $\tfrac16$.
+\end{theorem}
+
+\begin{proof}[Why]
+Combining the first two leaves a size equal to their \emph{difference}. Two random sizes are usually close, so their difference is usually small: it is below $t$ with probability $1-(1-t)^2$. The third number wins whenever its size beats that difference, which happens with probability $\int_0^1 2(1-t)(1-t)\,dt=\tfrac23$. \led{V1, V1b, V2}
+\end{proof}
+
+So on the Arms, \emph{the order of a sum is a strategy}: whoever is combined last has the advantage, because the first two spend their strength fighting each other. That is the lopsidedness in Claud's picture, and it is another reason the fair total is the right way to add three or more numbers.

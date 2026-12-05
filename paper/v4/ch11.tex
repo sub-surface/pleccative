@@ -1,0 +1,95 @@
+% ================================================================ Chapter 11
+\chapter{Pleccative pictures}\label{ch:pictures}
+
+The Mandelbrot set is the most famous picture in mathematics, and it is made with nothing but adding and multiplying: start at $z=0$, apply $z\mapsto z^2+c$ over and over, and colour $c$ black if $z$ never runs away. Since both our systems can add and multiply, both have Mandelbrot sets. They are very different, and the difference is the whole book in one picture.
+
+\section{The Plane's Mandelbrot set}
+
+In the Plane, filled in to the whole sheet, $z^2+c$ is the ordinary complex Mandelbrot set. We draw it in the arms' colours: each point is coloured by the arm nearest to $c$ (Fig.~\ref{fig:mandel}a). Its famous spike points along the half turn $-1$, between the green and blue arms. Along $+$ it reaches $\tfrac14$; along $|$ and $|^2$ about $0.77$. The picture is honest, and not new.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0] (a) at (0,0) {\includegraphics[width=0.235\linewidth]{mandel-classic.png}};
+  \node[inner sep=0] (b) at (0.25\linewidth,0) {\includegraphics[width=0.235\linewidth]{mandel-mirror.png}};
+  \node[inner sep=0] (c) at (0.5\linewidth,0) {\includegraphics[width=0.235\linewidth]{mandel-quartic.png}};
+  \node[inner sep=0] (d) at (0.75\linewidth,0) {\includegraphics[width=0.235\linewidth]{mandel-snap.png}};
+  \foreach \n/\l in {a/a,b/b,c/c,d/d} \node[font=\small, anchor=north west] at (\n.north west) {(\l)};
+\end{tikzpicture}
+
+\vspace{4pt}\includegraphics[width=\linewidth]{v4/zoom-strip.png}
+\caption{Four Mandelbrot sets, coloured by the arm nearest to $c$. (a)~$z^2+c$: the classical set. (b)~$\overline z^{\,2}+c$: the tricorn. (c)~$z^4+c$. (d)~$\snap(z^2+c)$. Bottom: a zoom down the red valley of (c), each frame about $40$ times closer.}
+\flabel{figure}{fig:mandel}
+\end{figure*}
+
+\section{The mirror and the fourth power}
+
+Chapter~\ref{ch:ladder} found two consistent ways to raise numbers to pleccative powers, one the mirror of the other. Squaring has the same choice: square $z$, or square its mirror $\overline z$. \gem{The name \emph{tricorn}, after the three-cornered hat, is due to John Milnor, who met the set while studying cubic polynomials.}The mirror version gives the \emph{tricorn} (Fig.~\ref{fig:mandel}b), which has the full symmetry of the three arms: turning it by a third gives it back. The ordinary set does not have this symmetry, because squaring doubles turns and so cannot respect thirds.
+
+Another way to get three-fold symmetry is a higher power. The set for $z^d+c$ has $d-1$ equal lobes, so $d=4$ has three, one between each pair of arms (Fig.~\ref{fig:mandel}c). The arms run down its three valleys.
+
+
+
+\section{The Arms' Mandelbrot set}
+
+On the Arms, ``$z^2+c$'' means $(z\times z)\tug c$. Everything stays on the rays, so the set is three line segments, and it is genuinely new.
+
+
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item On the red ray it is ordinary: $c=\Pp r$ stays bounded exactly when $r\leq\tfrac14$, as in the classical set.
+\item On the green and blue rays it reaches exactly
+\[
+  \tfrac14\sqrt{9+6\sqrt3}\approx1.1009,
+\]
+a root of $256r^4-288r^2-27=0$ \led{V8, V8b}. There, the orbit hops between the green and blue rays in a cycle of two steps, and the constant is exactly where that cycle vanishes.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+  \draw[arm,cpos!30] (0,0) -- (30:1.4);
+  \draw[arm,plc!30] (0,0) -- (270:1.4);
+  \draw[arm,cneg!30] (0,0) -- (150:1.4);
+  \draw[cpos, line width=2.6pt] (0,0) -- (30:0.25);
+  \draw[plc, line width=2.6pt] (0,0) -- (270:1.1009);
+  \draw[cneg, line width=2.6pt] (0,0) -- (150:1.1009);
+  \node[cpos,font=\scriptsize] at ($(30:0.25)+(120:0.2)$) {$\tfrac14$};
+  \node[plc,font=\scriptsize,anchor=west] at ($(270:1.1009)+(0.08,0)$) {$1.1009$};
+  \node[cneg,font=\scriptsize] at ($(150:1.1009)+(60:0.22)$) {$1.1009$};
+  \fill[ink] (0,0) circle (0.9pt);
+\end{tikzpicture}
+
+{\small\itshape The Arms' Mandelbrot set: three segments. The red one is the ordinary set's $[0,\tfrac14]$; the green and blue ones end at $\tfrac14\sqrt{9+6\sqrt3}$.}
+\end{center}
+
+Snapping after every step (Fig.~\ref{fig:mandel}d) shows what happens off the rays: a $c$ pointing along a half turn snaps to $0$, so whole bands never move. Snapping \emph{flattens} where squaring \emph{folds}, and the fractal edge disappears.
+
+\begin{verdict}
+The fractal needs an addition that can be undone and ignores brackets. That is the Plane, and there the picture is the classical one. The tug of war gives something genuinely pleccative but one-dimensional, with its own constant.
+\end{verdict}
+
+\section{Towers}
+
+What is $\Pc1^{\Pc1^{\Pc1^{\cdots}}}$? Define a tower by $t_1=\Pc1$ and $t_{n+1}=\Pc1^{t_n}$, using the powers of Chapter~\ref{ch:ladder}. For comparison, the classical tower $i^{i^{i^{\cdots}}}$ settles down: it spirals into a fixed point near $0.438+0.361\,i$.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=2.2]
+  \draw[ink!20] (-0.9,0) -- (0.9,0); \draw[ink!20] (0,-0.9) -- (0,0.9);
+  \foreach \x/\y in {0/1, 0.2079/0, 0.9472/0.3208, 0.0501/0.6021, 0.3872/0.0305, 0.7823/0.5446, 0.1426/0.4005, 0.5198/0.1184, 0.5686/0.6051, 0.2424/0.3012, 0.5785/0.2315} \fill[cneg] (\x,\y) circle (0.55pt);
+  \fill[gold] (0.438,0.361) circle (0.9pt);
+  \node[font=\tiny,anchor=west] at (0.46,0.38) {fixed point};
+  \node[font=\scriptsize] at (0,-0.75) {$i^{i^{i^{\cdots}}}$ spirals in};
+\end{tikzpicture}
+\caption{The first few steps of the $i$-tower, in the usual complex-plane picture.}
+\end{marginfigure}
+
+The pleccative tower does not settle. It has a fixed point, a number $z$ with $\Pc1^{z}=z$, at about $0.3597+0.3375\,i$, but the fixed point \emph{repels}: nearby values are pushed away by a factor of about $1.033$ each step \led{V10, E20}. The $i$-tower's fixed point attracts \led{E21}. So $i$ builds a tower and $\Pc1$ cannot, by a margin of three per cent.
+
+\section{Doodles}
+
+Not every picture needs a computer. Here are three to draw by hand.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item Draw the grid and mark every point of norm $7$: there are twelve, forming two hexagons turned against each other: the six sign-versions of $3+\Pc1$, and their mirror images.
+\item Draw the hexagons around grid points (the division picture of Chapter~\ref{ch:plane}). It is a honeycomb, and its corners are the deepest holes, at size $\tfrac13$.
+\item Draw the snap: shade each point of the sheet by the arm it snaps to. You get three $120^\circ$ wedges, each centred on an arm, and every point of a half-turn line snaps to $0$.
+\end{itemize}

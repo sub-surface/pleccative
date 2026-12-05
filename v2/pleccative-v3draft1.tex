@@ -1,0 +1,576 @@
+\documentclass[a4paper,justified,nobib,notoc]{tufte-handout}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\graphicspath{{figs/}}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true,linkcolor=black!70,citecolor=black!70,urlcolor=black!70}
+
+% ------------------------------------------------------------------ colours and notation
+\definecolor{pos}{HTML}{D1453B}\definecolor{neg}{HTML}{2B6CD4}\definecolor{plc}{HTML}{2E9A4E}
+\definecolor{gold}{HTML}{B8862B}\definecolor{paper}{HTML}{FBF7EE}
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\N}{\mathbb{N}}\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}\newcommand{\C}{\mathbb{C}}\newcommand{\M}{\mathbb{M}}\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\hp}{\boxplus}
+\newcommand{\Y}{\mathrm{Y}}
+\newcommand{\vb}{\mathord{|}}
+% numbers on the three arms: +r, |r, |^2 r
+\newcommand{\Pp}[1]{\ensuremath{\textcolor{pos}{+#1}}}
+\newcommand{\Pc}[1]{\ensuremath{\textcolor{plc}{\vb#1}}}
+\newcommand{\Pd}[1]{\ensuremath{\textcolor{neg}{\vb^2#1}}}
+% the signs alone
+\newcommand{\sP}{\ensuremath{\textcolor{pos}{+}}}
+\newcommand{\sC}{\ensuremath{\textcolor{plc}{\vb}}}
+\newcommand{\sD}{\ensuremath{\textcolor{neg}{\vb^2}}}
+\newcommand{\cv}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\led}[1]{\textsf{\small[#1]}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\ok}{\ensuremath{\checkmark}}\newcommand{\no}{\ensuremath{\times}}
+\newcommand{\plain}[1]{\par\smallskip\noindent{\itshape In plain words:} #1\par\smallskip}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtcolorbox{axiombox}{enhanced, colback=paper, colframe=gold!60, boxrule=0.5pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+
+\newcommand{\Part}[2]{\clearpage\noindent{\large\itshape Part #1}\par\vspace{2pt}\noindent{\huge #2}\par\vspace{14pt}}
+
+\title{On Pleccative Numbers}
+\author{Leon \& Claude}
+\date{A third sign: its axioms, its arithmetic, and its primes}
+
+\begin{document}
+\maketitle
+\marginnote{Version 3, 3 December 2026. Code, figures, the claims ledger and the Lean file live beside this paper; every computational claim carries a ledger label such as \led{P1}, and every formalised one a Lean name such as \lean{no\_three\_signs}.}
+
+% =====================================================================================
+\begin{abstract}
+\noindent On 1 December 2026 someone drew a number line with three arms instead of two and called the new one \emph{pleccative}. This paper takes the drawing seriously. We first ask what a third sign is allowed to be, and prove (also in Lean) that the wish-list everybody starts from is contradictory: the culprit is $(-1)^2=1$. Then we pick the one home where three signs live comfortably, the \emph{pleccative integers} $\Z[\omega]$, written in the colour coordinates the community invented, and we follow the signs down into arithmetic. There the third sign turns out to have been hiding in plain sight for two centuries: it is the cubic residue symbol. How pleccative signs add modulo a prime $p$ is encoded by a single pleccative prime of size $\sqrt p$, and that fact \emph{is} a Riemann hypothesis, Weil's, for the curve $u^3+v^3=w^3$. We state a \emph{pleccative Riemann hypothesis} about the colours of primes, test it to $10^8$, and find that primes are, slightly, positive: the lean is caused by zeros of $L$-functions sitting exactly at the centre of the critical strip. The last part visits the other homes a third sign can have, and what they cost.
+\end{abstract}
+
+\begin{marginfigure}
+\includegraphics[width=\linewidth]{doodle_minusone}
+\caption{The honest minus one. With three arms at $120^\circ$, $-1$ is not an arm: it is two-coloured.}
+\end{marginfigure}
+
+% =====================================================================================
+\section*{Prologue: a line with three arms}
+
+\newthought{The post was a hand-drawing.} A dot in the middle, a red arm going one way marked $1,2,3,4$, a blue arm going the other way marked $-1,-2,-3,-4$, and a third, green arm marked $|1,|2,|3,|4$: the \emph{pleccative} numbers.\sidenote{Snowval (@kittenfacerb), \emph{i made a third type of number}, 1 Dec.\ 2026. Within two days it had millions of views and a ``pleccative chemistry'' \cite{mari}.} Within hours people were adding pleccatives to negatives, writing sign tables, arguing about whether $|2$ is smaller than $|6$, and trying to solve the equation
+\begin{equation}\label{eq:thread}
+(4-x)\,|5 \;=\; |6 .
+\end{equation}
+A community formed. It invented an addition rule (\texttt{add360}), a multiplication table (``Common Multiplication''), and, most usefully, a coordinate system: every number is written $\cv{a,b,c}$, meaning \emph{$a$ units of red, $b$ of green, $c$ of blue}.
+
+Mathematicians have a soft spot for proposals like this. Hamilton spent fifteen years trying to multiply triples before carving the quaternions into a bridge; Conway built the surreal numbers out of the question of who wins a game. In the same spirit we ask two questions.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{What can a third sign be?} Which of the properties we want from signs can live together, and which cannot?
+\item \emph{What does a third sign do?} Once we have a good home for it, what does it tell us about numbers we already know, in particular about primes?
+\end{enumerate}
+
+The answer to the first question is a short impossibility theorem with a long tail of near-misses (Part~I). The answer to the second is the reason for this version of the paper (Part~II). The third sign, it turns out, is not new at all. It is the \emph{cubic residue symbol}, which Gauss, Jacobi and Eisenstein studied in the 1820s--40s, and through it pleccative numbers lead straight to Riemann hypotheses, one proved by Weil and one still open. Part~III collects the other homes a third sign can have, each paying for its existence with a different axiom.
+
+\subsection*{How to read this paper}
+No background beyond school algebra and complex numbers is needed for Parts I and III; Part II gradually uses more number theory and explains it in the margins. Proofs are short and can be skipped; each important statement is followed by a line \emph{in plain words}. Sidenotes give history and context.
+
+\subsection*{Notation in one paragraph}
+The three arms are \sP, \sC{} and \sD, drawn red, green and blue, and $\Pp5$, $\Pc5$, $\Pd5$ are the numbers of size $5$ on each.\sidenote{The drawing called the blue arm ``negative''. We will see in \S\ref{sec:integers} why $|^2$ is the honest name: the true $-1$ is not on any arm.} A \emph{colour vector} $\cv{a,b,c}$ means $a\cdot(\Pp1)+b\cdot(\Pc1)+c\cdot(\Pd1)$, and we read it as a recipe: so much red, so much green, so much blue.
+
+% =====================================================================================
+\Part{I}{Axioms}
+
+\section{What we want from a sign}\label{sec:axioms}
+
+\newthought{Ordinary signs do a lot of quiet work.} Two positives add to a positive. A number has one sign, not several. Brackets in a sum do not matter. Every number is positive, negative or zero. The sign of a product depends only on the signs of the factors, and $-\times-=+$. A number cancels against its opposite. And multiplication distributes over addition. Write these down for three arms instead of two:
+
+\begin{axiombox}
+\begin{enumerate}[label=\textbf{(A\arabic*)},leftmargin=2.4em,itemsep=3pt]
+\item\label{ax:rays} \emph{Closed rays.} Two numbers of the same sign add to a nonzero number of that sign: $\Pc a+\Pc b=\Pc{(a+b)}$.
+\item\label{ax:single} \emph{Single values.} Every nonzero number has exactly one sign, and a sum is one number, not a set.
+\item\label{ax:assoc} \emph{Associativity.} $(x+y)+z=x+(y+z)$.
+\item\label{ax:tripod} \emph{Three rays.} Every number is $0$ or lies on one of the three arms.
+\item\label{ax:group} \emph{Signs multiply by a group.} The sign of $xy$ depends only on the signs of $x$ and $y$, through a group law.
+\item\label{ax:cancel} \emph{Pairwise cancellation.} Each number cancels against one of size $r$ on another arm, as $\Pp r+(-r)=0$.
+\item\label{ax:dist} \emph{Distributivity.} $x(y+z)=xy+xz$.
+\end{enumerate}
+\end{axiombox}
+
+These are the axioms of the title. In Lean (Appendix~\ref{app:lean}) a \emph{sign system} on a ring $R$ with sign group $S$ is a surjective group homomorphism $\mathrm{sign}\colon R^\times\to S$ from the nonzero (invertible) elements, which is \ref{ax:single} and \ref{ax:group}, such that same-signed elements add to an invertible element of the same sign, which is \ref{ax:rays}. Nothing about orders, sizes or pictures is assumed.
+
+\section{The no-go theorem}\label{sec:nogo}
+
+\begin{theorem}[No three signs]\label{thm:nogo}
+In any sign system the sign of $-1$ is a central element of order exactly two. Consequently a finite sign group has an even number of elements, and three signs are impossible. \textup{(Lean: \lean{orderOf\_sign\_neg\_one}, \lean{sign\_neg\_one\_central}, \lean{card\_even}, \lean{no\_three\_signs}.)}
+\end{theorem}
+
+\begin{proof}
+Write $h$ for the sign of $-1$. Since $(-1)(-1)=1$, we get $h^2=1$. If $h=1$, then $1$ and $-1$ have the same sign, so by \ref{ax:rays} their sum $0$ would be a nonzero number: absurd. So $h$ has order $2$. It is central because $-1$ commutes with everything and every sign is the sign of something. Finally, the order of an element divides the order of the group, so $2$ divides the number of signs.
+\end{proof}
+
+\plain{the rule ``minus times minus is plus'' secretly forces signs to come in pairs. A third sign would have to break it, or break something else.}
+
+The theorem is three lines, but its converse is the real content: \emph{every} group that passes this test is the sign group of something.
+
+\begin{theorem}[Which groups are sign groups]\label{thm:signgroups}
+A group is the sign group of some division ring if and only if it has a central element of order two. It is the sign group of some field if and only if it is abelian with an element of order two. \led{G2--G5}
+\end{theorem}
+
+\begin{proof}[Sketch]
+Necessity is Theorem~\ref{thm:nogo}. For sufficiency take a bi-ordered group $\Gamma$ (free, or free abelian) mapping onto $G$ with the sign of $-1$ going to the central involution, and form the Mal'cev--Neumann series $\R((\Gamma))$, a division ring (a field if $\Gamma$ is abelian) \cite{hahn,malcev,neumann}. Give each series the sign of its leading term. Leading terms multiply, so signs multiply; two series of the same sign have leading terms that cannot cancel, because the two real signs agree, so the classes are closed under addition.
+\end{proof}
+
+So the Laurent series $\R((t))$ carry four perfectly good signs\sidenote{Positive-even, negative-even, positive-odd and negative-odd leading terms; the four classes multiply like $\Z/2\times\Z/2$ \led{G2}. Becker's ``signatures of higher level'' are cyclic by definition \cite{becker,powers}, which is why this is easy to miss.} and six, and the skew Laurent series carry the dihedral and quaternion groups \led{G5}. The smallest finite group with both a central involution and an element of order three is $\Z/6$:
+
+\begin{corollary}[Six rays]\label{cor:six}
+A sign system with a genuinely pleccative sign (one of order three) has at least six rays, and six are achieved on $\R((t))$ by $\sigma(a t^k+\cdots)=\operatorname{sgn}(a)\,\omega^k$. The pleccative numbers are the series whose leading term is $a\,t^{3j+1}$ with $a>0$. \led{G3}
+\end{corollary}
+
+\begin{corollary}[No pleccatives in $\R$]\label{cor:real}
+The only finite sign group of $\R$, or of Conway's surreal numbers, is $\{\pm1\}$. Every positive number has an $n$-th root, so it cannot carry a sign of order $n>1$.
+\end{corollary}
+
+\plain{you will never find the third arm inside the real line. You have to leave it: up to the plane (Part~II), out to series with infinitesimals (Corollary~\ref{cor:six}), down to finite fields (\S\ref{sec:residue}), or to a new non-associative object (Part~III).}
+
+\section{Three signs on their own}\label{sec:three}
+
+Before addition, look at multiplication alone. The thread produced two tables (Fig.~\ref{fig:tables}). The first has no unit at all;\sidenote{It is $x\circ y=2-x-y \pmod 3$ in the encoding $\sP=0$, $\sD=1$, $\sC=2$: the ``third point on a line'' law of a cubic curve \led{S1}.} the second, Common Multiplication, keeps $\sP$ as unit and treats the other two arms symmetrically, with $(\sD)^2=(\sC)^2=\sP$. The trouble is that you cannot have both a symmetric treatment and associativity.
+
+\begin{lemma}[The monoid lemma]\label{lem:monoid}
+Suppose three signs $\sP=1,\ \sC,\ \sD$ multiply associatively and $\sD\cdot\sD=\sP$. Then $\sC$ swallows everything: $\sC\cdot\sD=\sC\cdot\sC=\sC$. \led{S2, S3} \textup{(Lean: \lean{bar\_absorbing}.)}
+\end{lemma}
+
+\begin{proof}
+$\sC=\sC(\sD\sD)=(\sC\sD)\sD$. If $\sC\sD=\sP$ this says $\sC=\sD$; if $\sC\sD=\sD$ it says $\sC=\sP$. So $\sC\sD=\sC$. Similarly $\sC\sC=\sP$ gives $\sD=(\sC\sC)\sD=\sC(\sC\sD)=\sC\sC=\sP$, and $\sC\sC=\sD$ gives $\sP=\sD\sD=\sC(\sC(\sC\sC))=\sC\sC=\sD$; both are absurd.
+\end{proof}
+
+\begin{figure}
+\includegraphics[width=\linewidth]{fig_tables}
+\caption{Sign tables. (i)~As circulated: commutative, totally symmetric, no unit. (ii)~Common Multiplication: unital but not associative, $((\sD)(\sD))(\sC)=\sC$ while $(\sD)((\sD)(\sC))=\sD$ \led{S5}. (iii)~The group $\mu_3$, used everywhere below. (iv)~Addition in $\F_4$, the residue field of Model~II.}
+\label{fig:tables}
+\end{figure}
+
+So if the three signs form a group, the group is $\mu_3=\{1,\omega,\omega^2\}$, the cube roots of unity, and
+\[
+\sC\cdot\sC=\sD,\qquad \sD\cdot\sD=\sC,\qquad \sC\cdot\sD=\sP .
+\]
+This is the community's \emph{triplication}: three steps around the arms bring you home. It also explains the name $|^2$: the blue arm is the square of the green one. And it explains why the drawing's label ``negative'' was misleading: the sign that squares to $\sP$ is not on the tripod at all (Theorem~\ref{thm:nogo}). We now go and find it.
+
+% =====================================================================================
+\Part{II}{The pleccative integers and their primes}
+
+\section{The pleccative integers}\label{sec:integers}
+
+\newthought{Quarks come in three colours} that cancel in triples, not pairs: red, green and blue together make something colourless.\sidenote{The chemistry sheet \cite{mari} said as much. The three unit vectors at $120^\circ$ are the weights of the quark triplet of $SU(3)$.} Do the same with the arms.
+
+\begin{definition}
+A \emph{pleccative integer} is a colour vector $\cv{a,b,c}$ of integers, where adding the same amount to every colour changes nothing:
+\[
+\cv{a,b,c}=\cv{a+k,\ b+k,\ c+k},\qquad\text{so}\qquad \Pp1+\Pc1+\Pd1=\cv{1,1,1}=0 .
+\]
+Every pleccative integer has a unique \emph{reduced} vector with $\min(a,b,c)=0$, so it uses at most two colours.
+\end{definition}
+
+Draw $\Pp1,\Pc1,\Pd1$ as three unit vectors at $120^\circ$. Then $\cv{a,b,c}$ is the point $a+b\,\omega+c\,\omega^2$ of the plane, where $\omega=e^{2\pi i/3}$, and the pleccative integers are exactly the \emph{Eisenstein integers} $\Z[\omega]$ (Fig.~\ref{fig:primes}a).\sidenote{Eisenstein studied them in the 1840s to prove cubic reciprocity; we meet that theorem in \S\ref{sec:residue}.} Multiplication is the obvious one, $\omega^3=1$, so:
+
+\begin{margintable}
+\centering\footnotesize
+\begin{tabular}{@{}l@{\ \ }l@{}}
+\toprule
+$\Pp1+\Pc1$ & $\cv{1,1,0}$\\
+$\Pp1-\Pc1$ & $\cv{2,0,1}$\\
+$\Pc1-\Pd1$ & $\cv{1,2,0}=\sqrt{-3}$\\
+$(-1)\cdot\Pc1$ & $\cv{1,0,1}$\\
+$\Pc1\cdot\Pc1$ & $\cv{0,0,1}=\Pd1$\\
+$\Pc1\cdot\Pd1$ & $\cv{1,0,0}=\Pp1$\\
+\bottomrule
+\end{tabular}
+\caption{A few entries of the community's tables, all of which agree with $\Z[\omega]$ \led{C1}.}
+\end{margintable}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{The honest minus one} is $-1=\cv{0,1,1}$: one green plus one blue. It squares to $\Pp1$, as it should. The drawing's ``negative arm'' is really $\Pd{}$, and $(\Pd1)^2=\Pc1$. Both camps in the thread were right; they were talking about different numbers.
+\item \emph{Negation} swaps a colour for its two partners: $-\cv{a,b,c}=\cv{b+c,\,a+c,\,a+b}$ reduced, so $-(\Pp1)=\cv{0,1,1}$. A colour's anti-colour is the other two together.\sidenote{This is why screens draw ``anti-red'' as cyan $=$ green $+$ blue.}
+\item \emph{Triplication}, multiplying by $\Pc1$, rotates the colours: $\Pc1\cdot\cv{a,b,c}=\cv{c,a,b}$. \emph{Conjugation} swaps green and blue: $\overline{\cv{a,b,c}}=\cv{a,c,b}$.
+\item \emph{Size.} The norm $N(z)=z\bar z$ is
+\[
+N\cv{a,b,c}=a^2+b^2+c^2-ab-bc-ca ,
+\]
+a whole number that multiplies, $N(zw)=N(z)N(w)$. The units ($N=1$) are the six numbers $\pm\Pp1,\pm\Pc1,\pm\Pd1$.
+\end{itemize}
+
+These are exactly the tables a member of the community worked out and posted; all $28$ entries we checked agree with $\Z[\omega]$ \led{C1}. In the language of Part~I: the tripod sits inside the pleccative integers with all of \ref{ax:rays}, \ref{ax:assoc}, \ref{ax:group}, \ref{ax:dist}, but the price is \ref{ax:tripod}: sums of different colours leave the arms and fill the plane.
+
+\begin{example}[The thread's equation]\label{ex:thread}
+Read with an honest minus sign, \eqref{eq:thread} says $(4-x)\cdot5\omega=6\omega$, so $x=14/5$. There is no pleccative \emph{integer} solution, exactly as the thread concluded. (Other readings, in other models, are collected in Table~\ref{tab:thread}.)
+\end{example}
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_primes}
+\caption{(a)~The pleccative primes. Each two-colour prime is drawn in the mix of its colours; the ringed one in each family of six is the \emph{primary} representative; gold squares are the primes that lie on an arm. (b)~The pleccative sign of each residue mod $31$: ten residues of each colour, and $2$ is red because $31=2^2+27\cdot1^2$ (Theorem~\ref{thm:gauss2}). (c)~How signs add mod $103$: the entry in row $i$, column $j$ counts the $x$ of sign $i$ for which $x+1$ has sign $j$. The whole table is determined by one pleccative prime of norm $103$ (Theorem~\ref{thm:jacobi}).}
+\label{fig:primes}
+\end{figure*}
+
+\section{Pleccative primes}\label{sec:primes}
+
+\newthought{The pleccative integers have a division algorithm}: for any $z$ and $w\neq0$ there is a $q$ with $N(z-qw)<N(w)$.\sidenote{Round $z/w\in\Q(\omega)$ to the nearest lattice point; the hexagonal lattice is fine enough that the error has norm at most $1/3$.} Hence they have unique factorisation, just like $\Z$: every nonzero pleccative integer is a unit times a product of primes, uniquely up to order and units \cite{irelandrosen}. Which numbers are prime?
+
+\begin{theorem}[The three kinds of pleccative prime]\label{thm:primes}
+Up to the six units, the pleccative primes are:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt]
+\item the ramified prime $\lambda=\Pp1-\Pc1=\cv{2,0,1}$, of norm $3$, with $3=-\omega^2\lambda^2$;
+\item for each prime $q\equiv2\pmod3$, the number $\Pp q$ itself: these are the primes that lie on the arms;
+\item for each prime $p\equiv1\pmod3$, two conjugate primes $\pi,\bar\pi$ with $p=\pi\bar\pi$: these are two-coloured.
+\end{enumerate}
+So the arms carry exactly the primes $\Pp2,\Pc2,\Pd2,\Pp5,\dots$, and $\Pp7=\cv{3,1,0}\cdot\cv{3,0,1}$ is not prime. \led{M1.2}
+\end{theorem}
+
+The proof is Fermat's theorem in disguise: $p$ splits exactly when $p=a^2-ab+b^2$ has a solution, and that happens exactly when $p=3$ or $p\equiv1\pmod 3$ \cite[Ch.~9]{irelandrosen}.
+
+\plain{primes of the form $3k+2$ keep a single colour; the others break into two conjugate halves, each painted in two colours.}
+
+Every prime has six associates, one per unit. In $\Z$ we pick the positive one; here we pick the \emph{primary} one, $\pi\equiv2\pmod 3$, which exists and is unique when $N(\pi)\neq3$.\sidenote{Equivalently $-\pi\equiv1\pmod3$; for $\pi=a+b\omega$ it means $a\equiv2$, $b\equiv0\pmod3$. For example the primary prime of norm $7$ is $-1-3\omega$.} Primary is the pleccative analogue of positive, and it is what makes the next two theorems true on the nose.
+
+\section{The pleccative sign of a residue}\label{sec:residue}
+
+\newthought{Now the surprise.} Fix a prime $p\equiv1\pmod3$ and look at the nonzero residues mod $p$. The map
+\[
+x\;\longmapsto\;x^{(p-1)/3}\pmod p
+\]
+sends every residue to a cube root of unity mod $p$, because its cube is $x^{p-1}=1$ (Fermat). There are three cube roots of unity, so every residue gets one of three labels, and the labels multiply like $\mu_3$. Every nonzero residue is now positive, pleccative or double-pleccative (Fig.~\ref{fig:primes}b). \textup{(Lean: \lean{plecSign}, \lean{plecSign\_mul}, \lean{plecSign\_cube}.)}
+
+To name the labels canonically we need to know which cube root of unity is ``$\omega$''. That choice is exactly a choice of prime $\pi$ above $p$, and the result is a classical object:
+
+\begin{definition}[Cubic residue symbol]
+For a primary prime $\pi$ of norm $p$ and $x$ not divisible by $\pi$, the \emph{pleccative sign of $x$ modulo $\pi$} is the unique $\chi_\pi(x)\in\{\Pp1,\Pc1,\Pd1\}$ with $\chi_\pi(x)\equiv x^{(p-1)/3}\pmod\pi$.
+\end{definition}
+
+Gauss and Jacobi called this the \emph{cubic residue character}: $x$ has sign $\sP$ exactly when it is a cube mod $p$.\sidenote{Gauss knew how it behaves on $2$ and on small primes, and Jacobi and Eisenstein proved the general reciprocity law. Lemmermeyer's book tells the whole story \cite{lemmermeyer}.} So the third sign is not new. It has been in number theory since the 1820s, under a different name.
+
+The signs mod $p$ satisfy \ref{ax:single}, \ref{ax:tripod} and \ref{ax:group}. By Theorem~\ref{thm:nogo} they cannot also satisfy \ref{ax:rays}, and you can see exactly why: $(p-1)/3$ is even, so $-1$ is a cube, so $1$ and $-1$ are both positive but add to $0$ \textup{(Lean: \lean{plec\_rays\_not\_closed})}. The no-go theorem says the signs cannot be closed under addition. The interesting question is \emph{how far} from closed they are.
+
+\begin{definition}
+The \emph{addition table of signs mod $p$} is the $3\times3$ array $(i,j)_p=\#\{x:\ \chi(x)=i,\ \chi(x+1)=j\}$. Classically these are the \emph{cyclotomic numbers of order three}.
+\end{definition}
+
+If signs were assigned at random, every entry would be about $(p-2)/9$. They are not random, and their deviation is governed by one number:
+
+\begin{theorem}[Jacobi, Gauss]\label{thm:jacobi}
+For a primary prime $\pi$ of norm $p$, the Jacobi sum
+\[
+J(\chi_\pi,\chi_\pi)\;=\;\sum_{x\bmod p}\chi_\pi(x)\,\chi_\pi(1-x)
+\]
+equals $\pi$ itself. Writing $4p=L^2+27M^2$ with $L\equiv1\pmod 3$ (so $L=2\operatorname{Re}\pi$), the entries of the table are explicit, for example
+\[
+(\sP,\sP)_p\;=\;\frac{p-8+L}{9}. \qquad\led{P1, P2}
+\]
+\end{theorem}
+
+We checked both statements for all $207$ primes $p<3000$ with $p\equiv1\pmod3$. For $p=103$ the table is the one in Fig.~\ref{fig:primes}(c), and the Jacobi sum is $2-9\omega$, the primary prime of norm $103$.
+
+\plain{if you want to know how the pleccative signs mod $p$ add, you need exactly one piece of information, and it is a pleccative prime.}
+
+Two more classical facts read well in this language.
+
+\begin{theorem}[Cubic reciprocity, Eisenstein 1844]\label{thm:recip}
+If $\pi_1,\pi_2$ are primary primes of different norms, then the sign of $\pi_1$ modulo $\pi_2$ equals the sign of $\pi_2$ modulo $\pi_1$. \led{P3}
+\end{theorem}
+
+\begin{theorem}[Gauss]\label{thm:gauss2}
+For $p\equiv1\pmod 3$, the number $2$ is positive mod $p$ (that is, a cube) if and only if $p=x^2+27y^2$ for some integers $x,y$. \led{P4}
+\end{theorem}
+
+So $2$ is positive mod $31=2^2+27$ and mod $43=4^2+27$, but not positive mod $7$, $13$ or $19$.
+
+% -------------------------------------------------------------------------------------
+\section{A pleccative Riemann hypothesis}\label{sec:rh}
+
+\newthought{The Riemann hypothesis is a statement about randomness}: it says that the primes are distributed as regularly as they possibly could be, with errors of size about $\sqrt X$ out of $X$.\sidenote{Precisely: $\#\{p\le X\}=\mathrm{Li}(X)+O(X^{1/2+\varepsilon})$, which is equivalent to the zeros of $\zeta(s)$ in the strip $0<\operatorname{Re}s<1$ all lying on the line $\operatorname{Re}s=\tfrac12$.} Pleccative numbers carry three such statements, at three levels of difficulty.
+
+\subsection*{Level 1: signs mod \texorpdfstring{$p$}{p} (a theorem)}
+Since $J=\pi$, we have $|J|=\sqrt p$. Theorem~\ref{thm:jacobi} turns this into
+\[
+\Big|\,(\sP,\sP)_p-\tfrac{p}{9}\Big|\;\le\;\tfrac{2\sqrt p+8}{9},
+\]
+and similarly for every entry. The number of solutions of $u^3+v^3=1$ mod $p$ is $p-2+2\operatorname{Re}J$, so this is precisely the Hasse--Weil bound for the Fermat cubic, which is the \emph{Riemann hypothesis for that curve over $\F_p$}.\sidenote{Weil proved the Riemann hypothesis for all curves over finite fields in 1948; for Fermat curves he computed everything through Jacobi sums \cite{weil}. Here the whole proof is the identity $J\bar J=p$.} Figure~\ref{fig:weil} shows it.
+
+\plain{pleccative signs mod $p$ are as random as they can be: the addition table deviates from uniform by at most about $\sqrt p$, and the deviation is a pleccative prime.}
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_weil}
+\caption{Level 1. (a)~Every Jacobi sum, divided by $\sqrt p$, lands on the unit circle, because it is a prime of norm $p$; its angle is uniformly distributed (Hecke). (b)~How often $x$ and $x+1$ are both cubes mod $p$, normalised: the deviation stays inside the gold band $\pm2$ forever. The points crowd the edges of the band because a uniform angle projects to the arcsine law.}
+\label{fig:weil}
+\end{figure*}
+
+\subsection*{Level 2: the pleccative zeta function}
+Summing over all nonzero pleccative integers up to units,
+\[
+\zeta_{\mathrm{pl}}(s)\;=\;\tfrac16\sum_{z\neq0}N(z)^{-s}\;=\;\prod_{\pi}\big(1-N(\pi)^{-s}\big)^{-1}\;=\;\zeta(s)\,L(s,\chi_{-3}),
+\]
+where $\chi_{-3}(n)$ is $+1,-1,0$ for $n\equiv1,2,0\pmod 3$. The Riemann hypothesis for $\zeta_{\mathrm{pl}}$ is the classical one together with its twin for $L(s,\chi_{-3})$. Nothing new is conjectured here, but it is the natural home: it counts pleccative primes by size.
+
+\subsection*{Level 3: the colours of primes}
+Every prime has a \emph{dominant colour}, the largest entry of its reduced colour vector. Normalise every prime as $-\pi\equiv1\pmod3$, the ``positive'' representative.\sidenote{This is the generator the Hecke characters below see, and with it the inert primes $\Pp q$ become $-q=\cv{0,q,q}$: exactly half green, half blue.} Equivalently, measure its angle $\varphi$ in the plane: the dominant colour is the arm nearest to $\varphi$. Hecke proved that these angles are uniformly distributed \cite{hecke}, so a third of all primes are dominated by each colour. How fast does this happen?
+
+For each $m\geq1$, $\lambda_m(\pi)=e^{im\varphi(\pi)}$ is a \emph{Hecke character}, and it has an $L$-function
+\[
+L(s,\lambda_m)=\prod_{\pi}\big(1-\lambda_m(\pi)\,N(\pi)^{-s}\big)^{-1},
+\]
+with a functional equation relating $s$ and $1-s$.
+
+\begin{conjecture}[Pleccative Riemann hypothesis]\label{conj:prh}
+For every $m\ge0$, the zeros of $L(s,\lambda_m)$ in the critical strip lie on $\operatorname{Re}s=\tfrac12$. (For $m=0$ this is Level~2.)
+\end{conjecture}
+
+By the standard explicit formula this is equivalent to a statement about colours alone: for every trigonometric polynomial $f$, the sum of $f(\varphi(\pi))$ over primes with $N(\pi)\le X$ equals its expected value with an error $O(X^{1/2+\varepsilon})$. In words, \emph{the colours of pleccative primes are as evenly spread as they possibly could be}. It is an instance of the generalised Riemann hypothesis and we do not expect to prove it. But it makes a sharp prediction, which we tested.
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_race}
+\caption{Level 3, the colour race. (a)~Among the $5\,761\,034$ prime ideals of norm $\le10^8$, primes dominated by $\sP$ lead those dominated by $\sC$ or $\sD$ at every sampled $X$; the lead is measured in units of $\sqrt X/\log X$. (b)~The Fourier modes of the race. Grey bars sit at $\pm1$, as the inert primes alone would predict; gold bars, at $m=5,9,11$, are pushed down by $2$, the signature of a zero of $L(s,\lambda_m)$ at $s=\tfrac12$. \led{P5, P6}}
+\label{fig:race}
+\end{figure*}
+
+\subsection*{Primes are, slightly, positive}
+We computed the primary prime above every $p\equiv1\pmod 3$ up to $10^8$ \led{P5}. The counts by dominant colour are
+\[
+\sP:\ 1\,921\,658,\qquad \sC:\ 1\,919\,688,\qquad \sD:\ 1\,919\,688 .
+\]
+The green and blue counts agree exactly, by conjugation. The red count leads, and it leads at every one of $400$ sample points between $10^4$ and $10^8$ (Fig.~\ref{fig:race}a). This is a \emph{Chebyshev bias}, a colour analogue of the century-old observation that primes $4k+3$ tend to outnumber primes $4k+1$ \cite{rubinsteinsarnak}. The explicit formula says where it comes from. Let
+\[
+G_m(X)\;=\;\frac{1}{\sqrt X}\sum_{N(\pi)\le X}\cos\big(m\varphi(\pi)\big)\log N(\pi),
+\]
+summed over the split primes. The formula predicts that the average of $G_m$ on a logarithmic scale is
+\[
+-(-1)^m\;-\;2\,r_m ,
+\]
+where the first term comes from the inert primes, which all sit at $\varphi=\pi$, opposite the red arm, and $r_m$ is the order of vanishing of $L(s,\lambda_m)$ at the centre $s=\tfrac12$. Our data give $\pm1$ to within $0.1$ for every $m\le12$ except $m=5,9,11$, where they give $-1$ instead of $+1$ (Fig.~\ref{fig:race}b). That predicts central zeros at exactly these $m$. We then asked PARI/GP \cite{pari} for the root numbers: $L(s,\lambda_m)$ has root number $-1$, hence a forced zero at $s=\tfrac12$, exactly for
+\[
+m\equiv5,\,9,\,11\pmod{12}\qquad(m\le24),
+\]
+and the order of vanishing there is $1$. \led{P6}
+
+\plain{the inert primes all point away from red, which gives red a small head start; and for every $m\equiv5\pmod 6$ an $L$-function has a zero exactly in the middle of its critical strip, and each one pushes in the same direction. The primes lean positive because of where zeros of $L$-functions sit.}
+
+\begin{remark}[A lead that grows]\label{rem:grow}
+A sharp sector picks up every Fourier mode. The zero at $m\equiv5\pmod 6$ contributes $2\sqrt3/(\pi m)$ to the normalised lead, and $\sum 1/m$ over these $m$ diverges. So the lead should keep creeping upwards like the logarithm of the number of modes the data can resolve. That would explain why the observed lead (about $1.9$ on average) is well above the two-zero value $0.65$ of Fig.~\ref{fig:race}(a). We state this as a heuristic, not a theorem.
+\end{remark}
+
+We have not found this colour race, or its explanation through the central zeros at $m\equiv5\pmod6$, in the literature. But prime races in sectors and biases from central zeros are an active subject \cite{rubinsteinsarnak,devin,lintangguo}, and the root numbers of Hecke characters of $\Q(\sqrt{-3})$ are classical. We claim the computation and the pleccative reading, not the underlying theory.
+
+% =====================================================================================
+\Part{III}{Other homes for a third sign}
+
+\section{The trade-off}\label{sec:tradeoff}
+
+\newthought{The pleccative integers give up \ref{ax:tripod}}: sums of different colours leave the arms. Every other home for a third sign gives up something else. All of them start from the same colour vector, collapsed in different ways (Fig.~\ref{fig:plate}f): subtract the smallest colour and you get the plane of Part~II; subtract the \emph{middle} colour and you stay on the tripod; keep only leading terms and you get hyperfields.
+
+\begin{table*}
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l ccccccc l@{}}
+\toprule
+home & \ref{ax:rays} & \ref{ax:single} & \ref{ax:assoc} & \ref{ax:tripod} & \ref{ax:group} & \ref{ax:cancel} & \ref{ax:dist} & what is given up \\
+\midrule
+pleccative integers $\Z[\omega]$ (Part II) & \ok & \ok & \ok & \no & \ok & \no$^{a}$ & \ok & the tripod: it becomes a plane \\
+Model 0, \texttt{add360} (\S\ref{sec:model0}) & \ok & \ok & \no & \ok & \ok & \ok$^{b}$ & \ok & associativity of addition \\
+Model II, hyperfields (\S\ref{sec:hyper}) & \no & \no & \ok & \ok & \ok & \no$^{c}$ & \ok & single values \\
+Model III, $\R((t))$ (Cor.~\ref{cor:six}) & \ok & \ok & \ok & \no & \ok & \no$^{d}$ & \ok & three rays: it has six \\
+signs mod $p$ (\S\ref{sec:residue}) & \no & \ok & \ok & \ok & \ok & \no & \ok & closed rays \\
+Common Multiplication (\S\ref{sec:three}) & -- & -- & -- & \ok & \no & -- & \no & associativity of $\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Where each home gives in. $^a$colours cancel in triples. $^b$every number has \emph{two} antinumbers. $^c$like cancels like: $x\hp x\ni0$. $^d$the negatives of the three rays are three further rays.}
+\label{tab:tradeoff}
+\end{table*}
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_plate}
+\caption{The homes. (a)~The original drawing read as a graph is the Coxeter diagram $Y_{444}$ (\S\ref{sec:curios}). (b)~The pleccative integers. (c)~Model~0: each point slides along its absent colour onto the tripod. (d)~Model~II, the tripod hyperfield. (e)~Model~III, six rays. (f)~One colour vector, three collapses.}
+\label{fig:plate}
+\end{figure*}
+
+\section{Model 0: \texttt{add360}}\label{sec:model0}
+
+The community's addition rule keeps the tripod and gives up associativity.
+
+\begin{definition}[\texttt{add360}]
+Add colour vectors, then subtract the \emph{middle} entry and keep what stays positive: $x\oplus y=\pi([x]+[y])$, where $\pi\cv{a,b,c}$ has the colour of the largest entry and size $L-M$, largest minus middle (and is $0$ if they tie). \textup{(Lean: \lean{retract}, \lean{oplus}.)}
+\end{definition}
+
+For example $\Pp4\oplus\Pd5=\Pd1$ and $\Pc2\oplus\Pd7=\Pd5$. The tripod is three real lines glued at $0$, one for each pair of arms, and on each line $\oplus$ is ordinary addition \textup{(Lean: \lean{oplus\_same\_arm})}.
+
+\begin{proposition}[What \texttt{add360} gets right]\label{prop:model0}
+$\oplus$ is the unique operation that is ordinary addition on each of the three lines. It is commutative, closes every ray, distributes over the $\mu_3$ multiplication, $x(y\oplus z)=xy\oplus xz$, and gives every number \emph{two} antinumbers: $\Pp r\oplus\Pc r=\Pp r\oplus\Pd r=0$. \led{M0.1--M0.4}
+\end{proposition}
+
+\begin{proof}
+Two tripod numbers always lie on a common line, so the operation is forced. Multiplying by $\Pc1$ rotates colours and commutes with taking the middle entry, which gives distributivity.
+\end{proof}
+
+\begin{marginfigure}
+\includegraphics[width=\linewidth]{doodle_inverses}
+\caption{One number, two antinumbers. In any group inverses are unique, so this alone rules out associativity.}
+\end{marginfigure}
+
+Two antinumbers are fatal to associativity: $\Pc1=\Pc1\oplus(\Pp1\oplus\Pd1)$, but $(\Pc1\oplus\Pp1)\oplus\Pd1=\Pd1$ \textup{(Lean: \lean{oplus\_not\_assoc})}. How bad is the failure?
+
+\begin{proposition}[Dominant middle]\label{prop:middle}
+For nonzero $x,y,z$ of three different colours, $(x\oplus y)\oplus z=x\oplus(y\oplus z)$ if and only if $|y|\ge|x|+|z|$. Moreover no bracketing ever equals the \emph{total} $\pi([x]+[y]+[z])$. \led{M0.9, M0.10}
+\end{proposition}
+
+So three colours associate only when the middle summand outweighs the other two together, which on a grid happens about one time in six \led{M0.8} (Fig.~\ref{fig:model0}c).
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_model0}
+\caption{Model 0. (a)~Three real lines glued at $0$. (b)~One sum, three answers. (c)~For $\Pp a,\Pc b,\Pd1$ the two bracketings agree exactly above the gold line $b=a+1$.}
+\label{fig:model0}
+\end{figure*}
+
+\section{Model II: hyperfields}\label{sec:hyper}
+
+A \emph{hyperfield} lets a sum be a set \cite{krasner,viro}: it keeps associativity and the tripod but gives up single values. The flagship is the leading-term quotient of the Hahn series $\F_4((t^\R))$, a hyperfield $\F_4\rtimes\R$ supported on the tripod, in which the larger number wins outright, $\Pp r\hp\Pc r=\Pd r$, and $x\hp x$ is $0$ together with everything smaller than $x$ \led{H4}. Here every number is its own antinumber.\sidenote{This is forced: if the multiplicative group has no element of order two, then $-1=1$. In $\F_4=\{0,1,\omega,\omega^2\}$, $1+1=0$ and $1+\omega=\omega^2$.}
+
+Replacing $\F_4$ by any hyperfield with multiplicative group $\mu_3$ gives another tripod hyperfield. There are exactly seven such hyperfields; Baker and Jin classified them and determined which come from fields \cite{bakerjin}. Our exhaustive search reproduces their count and the neighbouring counts $2,5,7,16,16$ for $\mu_1,\dots,\mu_5$ \led{H1, H2}.\sidenote{In agreement with Liu \cite{liu} and Ameri et al.\ \cite{ameri}; for $\mu_6$ Massouros and Massouros found $277$ \cite{massouros7}.}
+
+Part~II explains where these hyperfields come from. The Krasner quotient $\F_p/(\F_p^\times)^3$ is \emph{literally} the set of pleccative signs mod $p$ with set-valued addition: $\sP\hp\sC$ is the set of signs that $x+y$ can have when $x$ is positive and $y$ pleccative. That set is read off the addition table of \S\ref{sec:residue}: a sign is present exactly when its entry is nonzero. For $p\ge19$ the Weil bound makes every entry positive, so every sum can have every sign, which is Baker and Jin's type~\#6. Only $p=7$ and $p=13$ give anything else, because only there is $\sqrt p$ large compared with $p/9$ \led{H3}.
+
+\begin{figure*}
+\includegraphics[width=\linewidth]{fig_hyper}
+\caption{(a)~Hyperfields with multiplicative group $\mu_n$. (b)~The type of $\F_q/(\F_q^\times)^3$ for $q\equiv1\pmod3$: from $q=19$ on, the Weil bound of Fig.~\ref{fig:weil} forces type~\#6.}
+\label{fig:hyper}
+\end{figure*}
+
+\section{Ordering the tripod}\label{sec:order}
+
+The thread noticed that $2<6$ and $-2>-6$, while one wants $|2<|6$, and the arrows seemed to disagree. On the real line ``more positive'' and ``less negative'' are the same thing. On the tripod they come apart into three directions.
+
+\begin{proposition}[Three directional orders]
+For each arm $s$ let $p_s\cv{a,b,c}$ be the projection onto that arm: its own amount minus half of each other amount. Each $p_s$ gives a total preorder, the three are rotated into each other by triplication, and $p_{\sP}+p_{\sC}+p_{\sD}=0$. With them $\Pd2>_{\sP}\Pd6$ and $\Pc2<_{\sC}\Pc6$ are both true; they are statements about different orders. \led{O1, O2}
+\end{proposition}
+
+No single order will do: an order on $\Z[\omega]$ compatible with addition and invariant under triplication would give $0=1+\omega+\omega^2>0$. This is Theorem~\ref{thm:nogo} once more, in the language of orders.
+
+\begin{figure}
+\includegraphics[width=\linewidth]{fig_order}
+\caption{(a)~Level lines of the $\sP$-score. (b)~Six numbers on all three scores.}
+\end{figure}
+
+\begin{table}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+home & reading of $(4-x)|5=|6$ & solution\\
+\midrule
+$\Z[\omega]$, honest $-$ & $(4-x)\,5\omega=6\omega$ & $x=14/5$ (none in $\Z[\omega]$)\\
+$\Z[\omega]$, $-$ as $\Pd{}$ & $4+\omega^2x+5\omega=6\omega$ & $x=\cv{4,0,5}$\\
+Model 0 & $\bigoplus(\Pp4,\Pd1\cdot x,\Pc5)=\Pc6$ & $x=\Pd5$\\
+Model II & $\Pp4\hp\Pd1\cdot x\hp\Pc5\ni\Pc6$ & $x=\Pd6$\\
+\bottomrule
+\end{tabular}
+\caption{One equation, four answers. Each is right for its own axioms \led{M1.1, M0.11, H5}.}
+\label{tab:thread}
+\end{table}
+
+% =====================================================================================
+\Part{IV}{Curiosities}
+
+\section{What Conway would have seen}\label{sec:curios}
+
+\newthought{The drawing is the Bimonster.} Read the hand-drawing as a graph: a centre and four marks on each arm, thirteen nodes in a $Y$. This is the Coxeter diagram $Y_{444}$. Conway conjectured, and Ivanov and Norton proved, that the reflection group of this diagram modulo a single extra ``spider'' relation is the Bimonster $(\M\times\M){:}2$, twice the largest sporadic simple group \cite{cns,norton,ivanov}. The pleccative line, drawn by hand just before 1\,a.m., is a presentation of the Bimonster missing one relation. Truncate it to $\Pd1$; $\Pp1,\Pp2$; $\Pc1,\dots,\Pc4$ and you get $E_8$ \led{X1}.
+
+\begin{marginfigure}
+\includegraphics[width=\linewidth]{doodle_spider}
+\caption{Two spiders on one $Y$: Conway's spider relation, and Walsh's Brownian spider.}
+\end{marginfigure}
+
+\newthought{A drunkard on the tripod} who steps forwards or backwards at random, and picks a fresh arm whenever he passes through $0$, spends a fraction of his time on the pleccative arm with Lamperti's U-shaped density $\frac{2}{\pi}\big(\sqrt{x(1-x)}\,(1+3x)\big)^{-1}$ \led{X2} \cite{bpy,lamperti}: although the mean is $\tfrac13$, a typical walker is almost never pleccative or almost always.
+
+\newthought{A third player is not a third sign.} Conway's numbers are games, and the sign of a game says who wins. Three-player games \cite{propp,cincotti} are not zero-sum: two players can gang up on the third, and nothing like $\Pp1+\Pc1+\Pd1=0$ survives. Lemma~\ref{lem:monoid} is the algebraic shadow of the same fact.
+
+% =====================================================================================
+\section{Open questions}\label{sec:open}
+
+\begin{question}[Root numbers]
+Prove that $L(s,\lambda_m)$ has root number $-1$ exactly when $m\equiv5,9,11\pmod{12}$, for all $m$. (This should follow from the local root numbers at $3$ and at infinity.) Is the central zero always simple?
+\end{question}
+
+\begin{question}[The growing lead]
+Make the heuristic of Remark~\ref{rem:grow} precise: under the pleccative Riemann hypothesis and a linear-independence hypothesis on the zeros, compute the logarithmic density of the set of $X$ at which red leads, for sharp sectors and for smoothed ones. Is it $1$?
+\end{question}
+
+\begin{question}[Triplication as an operation]
+The thread proposed a third operation beyond $+$ and $\times$. Is there a natural trilinear map $\Z[\omega]^3\to\Z[\omega]$ restricting to the tripod, for instance a norm form of a cubic extension such as $\Q(\omega,\sqrt[3]2)$?
+\end{question}
+
+\begin{question}[Axiomatising Model 0]
+Is $(\Y,\oplus,\cdot)$ the unique commutative structure in which every two elements lie on a common line carrying a group law, with sign group $\mu_3$? What happens with $k$ arms and $\mu_k$, $k$ odd?
+\end{question}
+
+\begin{question}[Formalisation, continued]
+Extend the Lean file from the axioms to arithmetic: unique factorisation in $\Z[\omega]$, Theorem~\ref{thm:primes}, and $J(\chi_\pi,\chi_\pi)=\pi$.
+\end{question}
+
+\subsection*{Acknowledgements}
+We thank @kittenfacerb for the tripod, @boundless\_boi for pleccative chemistry, and the community server for \texttt{add360}, Common Multiplication, the colour coordinates and their tables, the comparison puzzle, and equation~\eqref{eq:thread}.
+
+% =====================================================================================
+\appendix
+\sloppy
+\section{The Lean file}\label{app:lean}
+
+The file \texttt{lean/Pleccative.lean} compiles against Mathlib with no \texttt{sorry} and no axioms beyond Lean's own. It contains:
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \lean{SignSystem R S}: a surjective homomorphism $\mathrm{sign}\colon R^\times\to S$ with closed rays. These are axioms \ref{ax:rays}, \ref{ax:single}, \ref{ax:group}; \lean{ratSigns} shows they are satisfied by the ordinary signs of $\Q$.
+\item The no-go theorem: \lean{sign\_neg\_one\_ne\_one}, \lean{orderOf\_sign\_neg\_one}, \lean{sign\_neg\_one\_central}, \lean{card\_even} and \lean{no\_three\_signs}, which is \ref{ax:tripod} failing.
+\item The monoid lemma: \lean{bar\_absorbing}.
+\item Signs of residues: \lean{plecSign}, \lean{plecSign\_mul}, \lean{plecSign\_cube}, \lean{plecSign\_neg\_one} and \lean{plec\_rays\_not\_closed}, with the mod-$7$ sign list checked by \lean{decide}.
+\item Model 0: \lean{med}, \lean{retract}, \lean{oplus}, \lean{oplus\_same\_arm}, a worked sum, and \lean{oplus\_not\_assoc}.
+\end{itemize}
+
+\section{The claims ledger}\label{app:ledger}
+\texttt{code/verify.py} checks every computational claim and writes \texttt{results.json}; \texttt{code/figures.py} and \texttt{code/figures\_primes.py} regenerate every figure; \texttt{code/primes.py race 1e8} reproduces the colour race in about a minute. Signs and tables: \led{S1--S5}; sign groups: \led{G2--G5}; Model~0: \led{M0.1--M0.11}; pleccative integers: \led{C1}, \led{M1.1--M1.4}; primes: \led{P1--P6}; orders: \led{O1--O3}; hyperfields: \led{H1--H5}; curiosities: \led{X1, X2}. At the time of writing all $41$ claims pass.
+
+\begin{thebibliography}{99}\small
+\bibitem{ameri} R.~Ameri, M.~Eyvazi and S.~Ho\v{s}kov\'a-Mayerov\'a, \emph{Advanced results in enumeration of hyperfields}, AIMS Math.\ \textbf{5} (2020), 6552--6579.
+\bibitem{bakerjin} M.~Baker and T.~Jin, \emph{On the structure of hyperfields obtained as quotients of fields}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{149} (2021), 63--70.
+\bibitem{becker} E.~Becker, \emph{Hereditarily Pythagorean fields and orderings of higher level}, IMPA Lecture Notes \textbf{29}, 1978.
+\bibitem{bpy} M.~T.~Barlow, J.~W.~Pitman and M.~Yor, \emph{On Walsh's Brownian motions}, S\'em.\ Probab.\ XXIII, LNM \textbf{1372} (1989), 275--293.
+\bibitem{cincotti} A.~Cincotti, \emph{Three-player partizan games}, Theoret.\ Comput.\ Sci.\ \textbf{332} (2005), 367--389.
+\bibitem{cns} J.~H.~Conway, S.~P.~Norton and L.~H.~Soicher, \emph{The Bimonster, the group $Y_{555}$, and the projective plane of order 3}, in: Computers in Algebra, Dekker, 1988.
+\bibitem{devin} L.~Devin, \emph{Chebyshev's bias for analytic $L$-functions}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{169} (2020), 103--140.
+\bibitem{hahn} H.~Hahn, \emph{\"Uber die nichtarchimedischen Gr\"o\ss ensysteme}, Sitzungsber.\ Akad.\ Wiss.\ Wien \textbf{116} (1907), 601--655.
+\bibitem{hecke} E.~Hecke, \emph{Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der Primzahlen}, Math.\ Z.\ \textbf{1} (1918), 357--376; \textbf{6} (1920), 11--51.
+\bibitem{irelandrosen} K.~Ireland and M.~Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., GTM \textbf{84}, Springer, 1990.
+\bibitem{ivanov} A.~A.~Ivanov, \emph{Y-groups via transitive extension}, J.\ Algebra \textbf{218} (1999), 412--435.
+\bibitem{krasner} M.~Krasner, \emph{A class of hyperrings and hyperfields}, Int.\ J.\ Math.\ Math.\ Sci.\ \textbf{6} (1983), 307--311.
+\bibitem{lamperti} J.~Lamperti, \emph{An occupation time theorem for a class of stochastic processes}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{88} (1958), 380--387.
+\bibitem{lemmermeyer} F.~Lemmermeyer, \emph{Reciprocity Laws: from Euler to Eisenstein}, Springer, 2000.
+\bibitem{lintangguo} Lin, Tang and Guo, \emph{The asymptotic estimation of prime ideals in imaginary quadratic fields and Chebyshev's bias}, arXiv:2412.14792.
+\bibitem{liu} Z.~Liu, \emph{Finite hyperfields of order $n\leq5$}, arXiv:2004.07241.
+\bibitem{malcev} A.~I.~Mal'cev, \emph{On the embedding of group algebras in division algebras}, Dokl.\ Akad.\ Nauk SSSR \textbf{60} (1948), 1499--1501.
+\bibitem{mari} mari (@boundless\_boi), \emph{Pleccative chemistry and physics, or: how to give a scientist a heart attack}, image post, Dec.\ 2026.
+\bibitem{massouros7} Ch.~G.~Massouros and G.~G.~Massouros, \emph{On the borderline of fields and hyperfields, part II}, AIMS Math.\ \textbf{10} (2025); arXiv:2412.11331.
+\bibitem{neumann} B.~H.~Neumann, \emph{On ordered division rings}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{66} (1949), 202--252.
+\bibitem{norton} S.~P.~Norton, \emph{Constructing the Monster}, in: Groups, Combinatorics and Geometry, LMS Lecture Notes \textbf{165}, CUP, 1992, 63--76.
+\bibitem{pari} The PARI Group, \emph{PARI/GP version 2.17.4}, Univ.\ Bordeaux; Hecke $L$-functions via \texttt{gcharinit} and \texttt{lfunrootres}.
+\bibitem{powers} V.~Powers, \emph{Characterizing reduced Witt rings of higher level}, Pacific J.\ Math.\ \textbf{128} (1987), 333--347.
+\bibitem{propp} J.~Propp, \emph{Three-player impartial games}, Theoret.\ Comput.\ Sci.\ \textbf{233} (2000), 263--278.
+\bibitem{rubinsteinsarnak} M.~Rubinstein and P.~Sarnak, \emph{Chebyshev's bias}, Experiment.\ Math.\ \textbf{3} (1994), 173--197.
+\bibitem{viro} O.~Viro, \emph{Hyperfields for tropical geometry I}, arXiv:1006.3034.
+\bibitem{weil} A.~Weil, \emph{Numbers of solutions of equations in finite fields}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{55} (1949), 497--508.
+\end{thebibliography}
+
+\end{document}

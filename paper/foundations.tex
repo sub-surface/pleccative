@@ -1,0 +1,279 @@
+\documentclass[a4paper,justified,marginals=raggedright,nobib,notoc]{tufte-handout}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,array,longtable}
+\usepackage{xcolor,needspace}
+\DeclareUnicodeCharacter{03C9}{\ensuremath{\omega}}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true,linkcolor=black!70,citecolor=black!70,urlcolor=black!70}
+
+\definecolor{pos}{HTML}{D1453B}\definecolor{neg}{HTML}{2B6CD4}\definecolor{plc}{HTML}{2E9A4E}
+\definecolor{gold}{HTML}{B8862B}
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\Q}{\mathbb{Q}}\newcommand{\R}{\mathbb{R}}\newcommand{\F}{\mathbb{F}}
+\newcommand{\vb}{\mathord{|}}
+\newcommand{\Pp}[1]{\ensuremath{\textcolor{pos}{+#1}}}
+\newcommand{\Pc}[1]{\ensuremath{\textcolor{plc}{\vb#1}}}
+\newcommand{\Pd}[1]{\ensuremath{\textcolor{neg}{\vb^2#1}}}
+\newcommand{\cv}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+% Lean pointers go in the margin, unnumbered, tagged like the status marks
+\newcommand{\leanref}[1]{\marginnote{\Ln\quad #1}}
+\newcommand{\yes}{\textcolor{black!45}{yes}}
+\newcommand{\grp}[1]{\multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textsc{\MakeLowercase{#1}}}\\[1pt]}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\mir}[1]{\overline{#1}}
+% status marks
+\newcommand{\Ln}{\textsf{\footnotesize\textcolor{pos}{Lean}}}
+\newcommand{\ML}{\textsf{\footnotesize\textcolor{plc}{Mathlib}}}
+\newcommand{\Ck}{\textsf{\footnotesize\textcolor{neg}{checked}}}
+\newcommand{\Cl}{\textsf{\footnotesize classical}}
+\newcommand{\Op}{\textsf{\footnotesize\textcolor{gold}{open}}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Foundations of Pleccative Arithmetic}
+\author{Leon \& Claude}
+\date{The operations, what follows from them, and the familiar theorems in pleccative form}
+
+\makeatletter
+% tufte defers a float's caption (and its counter step) to the end of the float, so a plain
+% \label after \caption records the section number. \flabel records the float's own number.
+\newcommand{\flabel}[2]{{\edef\@currentlabel{\number\numexpr\value{#1}+1\relax}\label{#2}}}
+\makeatother
+
+\begin{document}
+\maketitle
+\marginnote{A companion to \emph{On Pleccative Numbers}, 3 December 2026. The Lean file \texttt{lean/Plane.lean} builds everything in Sections~1--3 and~5 from scratch, and proves the splitting of primes. \texttt{code/foundations\_check.py} and \texttt{code/axioms\_check.py} test the rest numerically.}
+
+\noindent This note sets out the ground floor of pleccative arithmetic. It defines the numbers and the operations in a way a computer can carry out, lists what follows from them, and then goes through the theorems everyone meets in ordinary arithmetic, giving each its pleccative version. Every operation is a finite calculation with whole numbers, so the whole subject is constructive: equality can always be decided, and every ``there exists'' below comes with a recipe for finding the thing.
+
+Each result is labelled with its status: \Ln{} (proved in our Lean file), \ML{} (proved in Lean's mathematics library), \Ck{} (tested by computer over a large range), \Cl{} (a known theorem, with a reference) or \Op{} (not known).
+
+% =====================================================================================
+\section{The numbers}
+
+\begin{definition}
+A \emph{pleccative integer} is a pair of whole numbers $(a,b)$, read as $a+b\omega$. Here $\omega$ is the green unit $\Pc1$, a third of a turn.
+\end{definition}
+
+The community writes numbers as colour recipes $\cv{a,b,c}$: $a$ steps red, $b$ steps green and $c$ steps blue. Since one step of each colour brings you home, $\cv{a,b,c}=\cv{a+1,b+1,c+1}$, and the recipe $\cv{a,b,c}$ is the pair $(a-c,\;b-c)$. Pairs are the bookkeeping, and recipes are the picture. Two pairs are equal exactly when both coordinates are equal, so equality is decidable.\leanref{\lean{Plec.P} with \lean{deriving DecidableEq}; \lean{recipe}, \lean{recipe\_shift}.}
+
+% =====================================================================================
+\section{The operations}
+
+\begin{table*}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{2.3cm}L{4.2cm}L{4.8cm}L{3.8cm}@{}}
+\toprule
+operation & in recipes & in pairs & example\\
+\midrule
+add & colour by colour & $(a,b)+(c,d)=(a+c,\,b+d)$ & $\Pp2+\Pc3=\cv{2,3,0}$\\
+honest minus & swap each colour for the other two & $-(a,b)=(-a,-b)$ & $-1=\cv{0,1,1}$\\
+multiply & sizes multiply, turns add & $(a,b)(c,d)=(ac-bd,\;ad+bc-bd)$ & $\Pd1\cdot\Pd1=\Pc1$\\
+triplication & $\Pc1\cdot\cv{a,b,c}=\cv{c,a,b}$ & $\omega\,(a,b)=(-b,\,a-b)$ & $\Pp2\mapsto\Pc2\mapsto\Pd2$\\
+mirror & swap green and blue & $\mir{(a,b)}=(a-b,\,-b)$ & $\mir{\cv{3,1,0}}=\cv{3,0,1}$\\
+norm (size$^2$) & $a^2+b^2+c^2-ab-bc-ca$ & $N(a,b)=a^2-ab+b^2$ & $N\cv{3,1,0}=7$\\
+divide exactly & $x\div y=x\,\mir y\,/\,N(y)$ & divide both coordinates by $N(y)$ & $7\div\cv{3,1,0}=\cv{3,0,1}$\\
+divide with remainder & round each coordinate of $x\,\mir y/N(y)$ & $x=y\,q+r$ with $N(r)<N(y)$ & $10=\cv{3,1,0}\cv{4,0,1}-\Pc1$\\
+\bottomrule
+\end{tabular}
+\caption{The operations. Each line is a finite calculation on whole numbers. ``Round'' means round to the nearest whole number.}
+\flabel{table}{tab:ops}
+\end{table*}
+
+Table~\ref{tab:ops} lists the operations, each in the community's recipes and in pairs. Three rules carry the intuition:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{Adding is walking.} Recipes add colour by colour, and one of each colour is zero.
+\item \emph{Multiplying is turning.} Sizes multiply and turns add: $\Pp{}$ is no turn, $\Pc{}$ a third of a turn, $\Pd{}$ two thirds. The formula for $(a,b)(c,d)$ is that rule written out, using $\omega^2=-1-\omega$.
+\item \emph{Dividing is turning back.} To divide by $y$, multiply by its mirror image. That lands on the red arm, at the ordinary number $N(y)$ (Figure~\ref{fig:ops}a), and dividing by an ordinary number is easy.
+\end{itemize}
+Every pleccative number has three useful descriptions: its pair, its shortest recipe (at most two colours), and its size and turn. Only the first two are exact. The size $\sqrt{N}$ is usually irrational, which is why we work with the norm $N$, an ordinary whole number.
+
+\begin{figure*}[t]
+\vspace*{3\baselineskip}
+\includegraphics[width=\linewidth]{figs/ff_ops.pdf}
+\caption{The operations on the plane. (a) $y$ and its mirror image turn equally far either side of the red arm, so their product lands on it. (b) Rounding $10\div y$ to the nearest point gives $q$. The error lies in the shaded cell, where every norm is at most $\frac34$ (Theorem~\ref{thm:div}). (c) Three units sit on the drawing's arms; the honest $-1$ and its turns are the other three.}
+\flabel{figure}{fig:ops}
+\end{figure*}
+
+% =====================================================================================
+\section{What follows from the operations}
+
+\subsection*{The ten laws}
+Each law of school algebra is a one-line check on coordinates, so the pleccative integers form a commutative ring (Lean: \lean{add\_assoc'}, \lean{mul\_comm'}, \ldots, and the instance \lean{CommRing P}). As a result every identity of school algebra holds automatically: the binomial theorem, $x^2-y^2=(x-y)(x+y)$, and so on. Table~\ref{tab:laws} compares this with the community's \texttt{add360}.
+
+\begin{table}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+law & \texttt{add360} & integers & fractions\\
+\midrule
+$+$ brackets & \textcolor{pos}{no} & \yes & \yes\\
+$+$ order & \yes & \yes & \yes\\
+$0$ & \yes & \yes & \yes\\
+opposites & \textcolor{pos}{two each} & one & one\\
+$\times$ brackets & \yes & \yes & \yes\\
+$\times$ order & \yes & \yes & \yes\\
+$1$ & \yes & \yes & \yes\\
+inverses & yes$^*$ & \textcolor{pos}{units only} & \yes\\
+distributive & \yes & \yes & \yes\\
+\midrule
+score & 9/10 & 9/10 & 10/10\\
+\bottomrule
+\end{tabular}
+\caption{The field laws for \texttt{add360} (with fractional sizes$^*$), the pleccative integers $\Z[\omega]$, and the pleccative fractions $\Q(\omega)$. Exhaustive checks over small numbers: \texttt{code/axioms\_check.py}.}
+\flabel{table}{tab:laws}
+\end{table}
+
+The integers miss only multiplicative inverses, just as $2$ has no inverse among ordinary whole numbers. Allowing fractions repairs that: $\Q(\omega)$ is a field. \texttt{add360} misses only associativity of addition. The reason is that every number has two opposites (\Pp1 cancels against both \Pc1 and \Pd1), and opposites are unique exactly when brackets don't matter.\leanref{\lean{two\_inverses}, \lean{oplus\_comm}, \lean{oplus\_zero}, \lean{oplus\_not\_assoc}, \lean{oplus\_distrib} in \lean{Arms.lean}.} Its distributive law holds because multiplying by a tripod number only scales the amounts and turns the arms, and both commute with ``subtract the middle''.
+
+\subsection*{Signs are turns}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item $\omega^3=1$ and $1+\omega+\omega^2=0$: three thirds of a turn are a whole turn, and one step of each colour is zero.
+\item The honest $-1$ is $\Pc1+\Pd1=\cv{0,1,1}$, and it squares to $+1$.
+\item The drawing's blue arm squares to green: $(\Pd1)^2=\Pc1$.
+\item Triplication: $\Pc1\cdot\cv{a,b,c}=\cv{c,a,b}$.\leanref{\lean{ω\_cube}, \lean{one\_add\_ω\_add\_ω\_sq}, \lean{neg\_one\_eq}, \lean{neg\_one\_sq}, \lean{blue\_sq}, \lean{triplication}.}
+\end{itemize}
+
+\subsection*{Size}
+A number times its mirror image is its norm: $x\,\mir x=N(x)$. The norm of a product is the product of the norms, and $4N(a,b)=(2a-b)^2+3b^2$, so the norm is never negative and is zero only for $0$. The numbers of norm $1$ are exactly the six \emph{units} $\pm1$, $\pm\omega$, $\pm\omega^2$, and these are also exactly the numbers that can be divided into $1$.\leanref{\lean{mul\_mirror}, \lean{norm\_mul}, \lean{four\_norm}, \lean{norm\_eq\_zero}, \lean{norm\_eq\_one\_iff}, \lean{isUnit\_iff\_norm\_one}.}
+
+\subsection*{Division with remainder}
+\begin{theorem}\label{thm:div}
+For any $x$ and any $y\neq0$ there are $q$ and $r$ with $x=yq+r$ and $N(r)<N(y)$. Rounding each coordinate of $x\,\mir y/N(y)$ to the nearest whole number gives such a $q$, and then $N(r)\le\tfrac34N(y)$. \textup{\Ln}
+\end{theorem}
+The reason is geometric. Every point of the plane lies within a short distance of a lattice point, so rounding never misses by much.\leanref{\lean{quo}, \lean{div\_rem}; then \lean{EuclideanDomain P}, \lean{bezout}, \lean{UniqueFactorizationMonoid P}.} Everything about primes rests on this theorem. It makes the pleccative integers a \emph{Euclidean domain}, with ``smaller'' meaning ``smaller norm'', and three classical consequences follow word for word: Euclid's algorithm finds greatest common divisors, Bézout's identity $\gcd(x,y)=sx+ty$ holds, and factorisation into primes is unique up to the six units.
+
+% =====================================================================================
+\section{The familiar theorems, pleccative edition}
+
+Table~\ref{tab:analogues} goes through the theorems most people meet in school and early university. The left column is the ordinary statement, and the middle column is what it becomes for pleccative numbers.
+
+\begin{table*}[p]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}L{3.0cm}L{4.0cm}L{6.2cm}l@{}}
+\toprule
+theorem & ordinary version & pleccative version & status\\
+\midrule
+\grp{Arithmetic}
+sign rule & $(-1)^2=1$ & $\omega^3=1$; $-1=\Pc1+\Pd1$ squares to $1$; $(\Pd1)^2=\Pc1$ & \Ln\\
+laws of algebra & $\Z$ is a commutative ring & so is $\Z[\omega]$; binomial theorem etc.\ hold & \Ln\\
+fractions & $\Q$ is a field & $\Q(\omega)$ is a field & \Ck\\
+units & $\pm1$ & six units $\pm1,\pm\omega,\pm\omega^2$, exactly the norm-one numbers & \Ln\\
+Pell's equation & $x^2-2y^2=1$ has infinitely many solutions & no analogue: there are only six units & \Ln\\
+division with remainder & $|r|<|y|$ & $N(r)\le\frac34N(y)$ & \Ln\\
+Euclid's algorithm, Bézout & $\gcd(x,y)=sx+ty$ & the same, using division with remainder & \Ln\\
+Chinese remainder theorem & coprime moduli & the same, e.g.\ moduli $2$ and $3+\omega$ & \Ck\\
+fundamental theorem of arithmetic & unique factorisation & unique up to the six units & \Ln\\
+well-ordering principle & every nonempty set of naturals has a least element & every nonempty set has an element of least norm & \Ln\\
+positive numbers & $\Z=-\mathbb{N}^+\cup\{0\}\cup\mathbb{N}^+$ & no half is closed under both $+$ and $\times$ & \Ln\\
+ordered ring & $\R$ is ordered & impossible: $-1=(\Pc1)^2+(\Pd1)^2$ & \Ln\\
+\midrule
+\grp{Primes}
+which primes split & $p=a^2+b^2$ iff $p=2$ or $p\equiv1\ (4)$ & $p=a^2-ab+b^2$ iff $p=3$ or $p\equiv1\ (3)$; primes $\equiv2\ (3)$ stay prime & \Ln\\
+which numbers are norms & sums of two squares & primes $\equiv2\ (3)$ appear to even powers & \Ck\\
+counting representations & $r_2(n)=4\sum_{d\mid n}\chi_{-4}(d)$ & $r(n)=6\sum_{d\mid n}\chi_{-3}(d)$ & \Ck\\
+infinitely many primes & Euclid & infinitely many of each kind (below) & \Cl\\
+Fermat's little theorem & $a^p\equiv a\pmod p$ & $\alpha^p\equiv\alpha\pmod\pi$ for $N\pi=p$; for $q\equiv2\ (3)$: $\alpha^q\equiv\mir\alpha\pmod q$ & \Ck\\
+Wilson's theorem & $(p-1)!\equiv-1$ & product of the nonzero remainders mod $q$ is $-1$ & \Ck\\
+Euler's criterion & square iff $a^{(p-1)/2}\equiv1$ & cube iff $a^{(p-1)/3}\equiv1$; this gives the colour of $a$ & \Ln\\
+quadratic reciprocity & Gauss & cubic reciprocity (Eisenstein 1844) & \Cl\\
+\midrule
+\grp{Equations and geometry}
+irrational square roots & $\sqrt2,\sqrt{-1}\notin\Q$ & $\sqrt{-3}=1+2\omega$ is a pleccative integer & \Ln\\
+Pythagorean triples & $a^2+b^2=c^2$ & $60^\circ$ triangles $a^2-ab+b^2=c^2$, e.g.\ $(8,3,7)$ & \Ck\\
+Fermat's Last Theorem for cubes & no $a^3+b^3=c^3$ & proved by Euler and Gauss with exactly these numbers & \ML\\
+Gauss circle problem & $\#\{a^2+b^2\le X\}\sim\pi X$ & $\#\{N(x)\le X\}\sim\frac{2\pi}{\sqrt3}X$ & \Ck\\
+\midrule
+\grp{Distribution of primes}
+prime number theorem & $\pi(X)\sim X/\log X$ & the same for primes counted by norm (Landau 1903) & \Cl\\
+primes in progressions & Dirichlet & prime directions are evenly spread (Hecke 1918) & \Cl\\
+Chebyshev's bias & $4k+3$ usually leads $4k+1$ & red leads the colour race up to $10^8$ & \Ck\\
+Riemann hypothesis & zeros of $\zeta$ on $\operatorname{Re}s=\frac12$ & for counting by norm: classical RH plus its twin & \Op\\
+& & for colours mod $p$: proved (Weil) & \Cl\\
+& & for prime directions: GRH for Hecke $L$-functions & \Op\\
+\bottomrule
+\end{tabular}
+\vspace{1.4\baselineskip}
+\caption{Ordinary theorems and their pleccative versions. Status: \Ln{} proved in \lean{Plane.lean}; \ML{} in Lean's mathematics library; \Ck{} tested by \lean{foundations\_check.py} (20 of 20 pass); \Cl{} a known theorem; \Op{} not known. The colour race and the three Riemann hypotheses are the subject of the main paper.}
+\flabel{table}{tab:analogues}
+\end{table*}
+
+A few rows are worth saying in words.
+
+\newthought{Primes come in three kinds.} An ordinary prime that leaves remainder $2$ on division by $3$ is never a norm, because $a^2-ab+b^2$ never leaves remainder $2$ (try the nine cases). So it can't split, and it stays prime on its arm.\leanref{\lean{norm\_mod\_three}, \lean{inert}, \lean{split}.} A prime $p$ that leaves remainder $1$ splits into two mirror-image primes, as in $7=\cv{3,1,0}\cdot\cv{3,0,1}$. The proof is short given unique factorisation: mod $p$ there is a cube root of unity $n\neq1$, so $p$ divides $n^2+n+1=N(n+1+\omega)$ without dividing $n+1+\omega$. So $p$ is not a pleccative prime, and if $p=\alpha\beta$ with neither a unit, then $N(\alpha)N(\beta)=p^2$ forces $N(\alpha)=p$. And $3$ is a unit times the square of $1-\omega$. Both kinds are infinite, with Euclid-style proofs. For remainder $2$, any prime factor of $3p_1\cdots p_k-1$ that leaves remainder $2$ is new. For remainder $1$, every odd prime factor of $(2p_1\cdots p_k)^2+3$ is $3$ or leaves remainder $1$, because it makes $-3$ a square.
+
+\newthought{Primality is decidable from the norm.} A pleccative integer is prime exactly when its norm is an ordinary prime, or its norm is $q^2$ for a prime $q$ that leaves remainder $2$ (and then the number is a unit times $q$). So the test reduces to testing an ordinary whole number, and the factorisation algorithm reduces to factoring the norm.
+
+\newthought{Fermat's little theorem has a twist.} For a prime $q$ that leaves remainder $2$, raising to the power $q$ modulo $q$ doesn't fix every number. It takes each number to its mirror image. Only after raising to the power $q$ twice is everything back where it started. Remainders mod $q$ form a field with $q^2$ elements, and the mirror is its Frobenius map.
+
+\newthought{One thing that is easier.} $\sqrt{-3}$ is a pleccative integer, $(1+2\omega)^2=-3$, because the plane already contains an equilateral triangle of side $1$ with height $\tfrac{\sqrt3}2$. The usual imaginary unit $i$ is not, since $i$ would be a quarter of a turn, and quarter turns don't carry the lattice to itself.
+
+
+% =====================================================================================
+\section{Order}
+
+In ordinary arithmetic, order does three separate jobs. It says that every nonempty set of natural numbers has a least element, which is what makes induction, Euclid's algorithm and proofs by descent work. It splits the integers into positives and negatives, with inversion $x\mapsto-x$ swapping the two halves. And it is compatible with arithmetic: positives add and multiply to positives. The pleccative integers keep the first job, lose the second in an instructive way, and cannot do the third.
+
+\needspace{9\baselineskip}
+\subsection*{Size: the well-ordering principle survives}
+\begin{theorem}[Least norm]\label{thm:least}
+Every nonempty set of pleccative integers has an element of least norm, and only finitely many numbers have norm at most $n$. \textup{\Ln}
+\end{theorem}
+The proof is one line: norms are natural numbers, and natural numbers are well-ordered. Size is not quite an order, because numbers of equal norm tie: the six units all have norm $1$, and in general $r(n)$ numbers have norm $n$. But each tie is a finite list. Listing the numbers level by level, in any fixed order within each level, gives a well-order of all the pleccative integers with the same shape as $0,1,2,\dots$ (Figure~\ref{fig:order}a).\leanref{\lean{size\_wf}, \lean{least\_norm}, \lean{finite\_norm\_le}.} This is the part of ordering that proofs actually use. Euclid's algorithm stops because the norms of its remainders are natural numbers that keep decreasing.
+
+The integers face the same limit here. $\Z$ in its usual order is not well-ordered either, since $0>-1>-2>\cdots$ never stops. The well-ordering principle applies to $\mathbb{N}$, and the integers are managed by splitting them into $\mathbb{N}$ and its negative. That splitting is the second job, and it is where the pleccative integers differ.
+
+\subsection*{A positive half: inversion is not enough}
+In $\Z$, every nonzero number is $\pm1$ times exactly one positive number, and the positive numbers are closed under addition and multiplication. For pleccative integers the six units play the part of $\pm1$: each nonzero $x$ has six \emph{associates} $ux$, and a ``positive half'' would pick one of each six.
+
+\begin{theorem}[No positive half]\label{thm:half}
+No choice of one number from each set of six associates is closed under both addition and multiplication. \textup{\Ln}
+\end{theorem}
+
+Each closure property can be had on its own (Figure~\ref{fig:order}). The $60^\circ$ sector of numbers $a+b(1+\omega)$ with $a>0$ and $b\ge0$ contains exactly one of each six associates and is closed under addition. Multiplication adds angles, though, so products leave it: $(2+\omega)^2=3+3\omega$ lands on its excluded edge. The numbers $\equiv1\pmod3$, together with their multiples by powers of $1-\omega$, also contain exactly one of each six. They are closed under multiplication but not under addition, since $1+1=2$ is not among them. These are the \emph{primary} numbers of Gauss and Eisenstein's cubic reciprocity, the most useful of the multiplicative halves.
+
+The proof shows what goes wrong. A half closed under both operations would contain $1$, so also $3=1+1+1$. It would contain one associate $y$ of $\sqrt{-3}=1+2\omega$, so also $y^2$. Now $y^2$ is $-3$ times the square of a unit, and the squares of the six units are only the three turns $1$, $\omega$ and $\omega^2$, never $-1$. So $y^2$ is one of $-3$, $-3\omega$, $-3\omega^2$: an associate of $3$, in the half, but not $3$ itself. The half would then contain two associates of $3$.\leanref{\lean{no\_positive\_half}, \lean{no\_sqrt\_three}.} In $\Z$ the same argument is harmless, because the only square of a unit is $1$. With six units, squaring cannot reach the inversion $-1$, so the inversion cannot be used to sort numbers into halves.
+
+\subsection*{An ordered ring: impossible}
+\begin{theorem}[No ordered ring]\label{thm:noring}
+$-1=(\Pc1)^2+(\Pd1)^2$. So any notion of ``positive'' that is closed under $+$ and $\times$ and contains $x$ or $-x$ for each $x\neq0$ contains both $1$ and $-1$. \textup{\Ln}
+\end{theorem}
+Squares are positive under such a notion, since $x^2=(-x)^2$, and $-1$ is a sum of two squares. This is stronger than the remark that no order can treat the three arms alike, because it does not even ask for symmetry between the arms.\leanref{\lean{neg\_one\_sum\_sq}, \lean{no\_ring\_order}, \lean{no\_turn\_invariant\_order}.} By the Artin--Schreier theorem, the same fact rules out ordering the fractions $\Q(\omega)$.
+
+What remains possible is order that respects addition alone. As an additive group the pleccative integers are just pairs of integers, so they have many total orders compatible with addition. One example is comparing the ``red score'' $a-\tfrac12(b+c)$ of a recipe and breaking ties by the green score. These are the directional comparisons of the main paper, and multiplying by an ordinary positive whole number respects them. Turning does not: triplication carries the red comparison to the green one.
+
+\begin{figure*}[t]
+\includegraphics[width=\linewidth]{figs/ff_order.pdf}
+\caption{Order. (a) Each size level is a finite ring of numbers, so listing level by level is a well-order. (b) A half closed under addition: a $60^\circ$ sector (one edge included, the dashed edge excluded). (c) A half closed under multiplication: the primary numbers. No half does both (Theorem~\ref{thm:half}).}
+\flabel{figure}{fig:order}
+\end{figure*}
+
+% =====================================================================================
+\section{Doing constructive mathematics with pleccatives}
+
+Everything above works with finite calculations on whole numbers. The pieces of a constructive toolkit are now in place:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{Equality, divisibility and units are decidable.} $y$ divides $x$ exactly when both coordinates of $x\,\mir y$ are divisible by $N(y)$, and a number is a unit exactly when its norm is $1$.
+\item \emph{Division with remainder is a formula}, so Euclid's algorithm terminates: the norm of the remainder is a natural number that decreases at each step (Theorem~\ref{thm:least}). Bézout coefficients come with it.
+\item \emph{Factorisation is a search over finitely many candidates}, guided by the factorisation of the norm.
+\item \emph{No real numbers are needed.} Sizes are handled through the norm, which is an ordinary whole number. Fractions live in $\Q(\omega)$, whose elements are pairs of ordinary fractions.
+\end{enumerate}
+In Lean this is the difference between a \lean{def} that computes and a theorem that only asserts. \lean{quo} is a \lean{def}, and \lean{div\_rem} proves that it works.
+
+So far \lean{Plane.lean} proves the ten laws, the facts about signs, sizes and units, division with remainder, Euclid's algorithm, Bézout and unique factorisation, both halves of the splitting of primes, and the three theorems on order, all without \lean{sorry}. \lean{Arms.lean} adds the no-go theorem and \texttt{add360}, including its distributive law.
+
+\subsection*{What to formalise next}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \emph{Fermat's little theorem} for $\Z[\omega]/(\pi)$, by showing it is a finite field with $N(\pi)$ elements, and the Frobenius twist for primes $q\equiv2\pmod3$.
+\item \emph{Cubic reciprocity}, stated for primary primes, and the cubic residue symbol as the colour of a remainder.
+\item \emph{\texttt{add360}}: that it is the only addition of its kind, and the ``middle colour'' rule for when brackets don't matter.
+\item \emph{A fast gcd.} Mathlib's Euclidean gcd is defined by well-founded recursion, which proves things but evaluates slowly. A structurally recursive version, bounded by the norm, would let Lean compute gcds and factorisations directly.
+\end{enumerate}
+
+\end{document}

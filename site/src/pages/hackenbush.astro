@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Three-player Hackenbush" description="Conway's Hackenbush for three players, online: fair symmetric positions, rotating turn order, clocks, and a shared analysis board with an exact solver."
+  eyebrow="A game" heading="Three-player Hackenbush"
+  aside="Cut an edge of your colour; whatever loses touch with the ground falls. Nothing left to cut on your turn and you are out. <span class='r'>Red</span> → <span class='g'>Green</span> → <span class='b'>Blue</span>, the way × | turns the arms.">
+
+  <!-- ============================================================ lobby -->
+  <section id="lobby" class="hb-lobby">
+    <div class="grid g2">
+      <div class="card hb-intro">
+        <span class="eyebrow">How it plays</span>
+        <video src="/figs/hackenbush-replay.mp4" muted playsinline controls preload="metadata" poster="/figs/hackenbush-poster.png"></video>
+        <p>While no edge holds up another colour, the position <em>is</em> a pleccative number: the recipe of edge counts,
+          with one of each colour worth nothing, because a round of play uses one of each. Stack the colours and that breaks:
+          one player can choose which of the others goes out, a <em>kingmaker</em>. When one player is out, the last two play
+          Conway’s Hackenbush, and the position is a number again.</p>
+      </div>
+      <div class="card hb-make">
+        <span class="eyebrow">Play</span>
+        <label class="hb-field">Your name <input id="hb-name" type="text" maxlength="20" autocomplete="nickname" /></label>
+        <div class="hb-opts">
+          <label>Tree <select id="hb-size">
+            <option value="3">small · 9 edges</option><option value="4">compact · 12</option>
+            <option value="5" selected>medium · 15</option><option value="6">large · 18</option>
+            <option value="7">big · 21</option><option value="8">huge · 24</option></select></label>
+          <label>Clock <select id="hb-clock">
+            <option value="1+2">1 min + 2 s</option><option value="3+2" selected>3 min + 2 s</option>
+            <option value="5+5">5 min + 5 s</option><option value="none">no clock</option></select></label>
+          <label>Match <select id="hb-games">
+            <option value="3" selected>3 games, rotating</option><option value="1">1 game</option></select></label>
+          <label class="hb-check"><input id="hb-private" type="checkbox" /> private (not listed)</label>
+        </div>
+        <div class="hb-buttons">
+          <button id="hb-create" class="on">Create a game room</button>
+          <button id="hb-analyse">Open an analysis board</button>
+        </div>
+        <div class="hb-join">
+          <input id="hb-code" type="text" placeholder="room code or link" spellcheck="false" />
+          <button id="hb-join">Join</button>
+        </div>
+        <p class="note hb-fair">Fair by construction: every match uses one position that looks the same after a third of a turn,
+          played three times so that each player moves first, second and third once. Moving first is a real handicap: in a symmetric
+          position the other two can copy the first player’s cuts round the tripod and force them out.</p>
+      </div>
+    </div>
+    <h2>Open rooms</h2>
+    <div id="hb-rooms" class="hb-rooms"><p class="note">Looking…</p></div>
+  </section>
+
+  <!-- ============================================================ room -->
+  <section id="room" class="hb-room" hidden>
+    <div class="hb-bar">
+      <span class="eyebrow" id="hb-roomname"></span>
+      <span class="hb-tabs" role="tablist">
+        <button data-view="game" role="tab">Game</button>
+        <button data-view="analysis" role="tab">Analysis</button>
+      </span>
+      <span class="hb-spacer"></span>
+      <button id="hb-copylink" class="ghost">copy link</button>
+      <button id="hb-leave" class="ghost">leave</button>
+    </div>
+    <div class="hb-main">
+      <div class="hb-boardwrap card">
+        <div class="hb-status" id="hb-status" aria-live="polite"></div>
+        <svg id="hb-board" class="hb-board keep" aria-label="the Hackenbush tree; click an edge of your colour to cut it"></svg>
+        <div class="hb-antools" id="hb-antools" hidden>
+          <button data-an="first" title="start (Home)">⏮</button>
+          <button data-an="prev" title="back (←)">◀</button>
+          <span id="hb-ply" class="hb-ply"></span>
+          <button data-an="next" title="forward (→)">▶</button>
+          <button data-an="last" title="end (End)">⏭</button>
+          <span class="sep"></span>
+          <button data-an="pass" title="hand the move to the next player">pass</button>
+          <button data-an="engine" title="exact analysis on/off (e)">engine</button>
+          <button data-an="new" title="a new fair position">new</button>
+          <button data-an="copy" title="copy the position code and moves">copy</button>
+          <button data-an="load" title="paste a position code">load</button>
+        </div>
+      </div>
+      <aside class="hb-side">
+        <div class="card hb-players" id="hb-players"></div>
+        <div class="hb-actions" id="hb-actions"></div>
+        <div class="card hb-value" id="hb-value"></div>
+        <div class="card hb-engine" id="hb-engine" hidden></div>
+        <div class="card hb-settings" id="hb-settings" hidden></div>
+        <div class="card hb-moves"><span class="eyebrow">Moves</span><ol id="hb-moves"></ol></div>
+        <div class="card hb-chat">
+          <span class="eyebrow">Room <span id="hb-people" class="hb-people"></span></span>
+          <ul id="hb-chatlog" class="hb-chatlog"></ul>
+          <input id="hb-chatin" type="text" maxlength="240" placeholder="say something" />
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { boot } from '../scripts/hb-client.js';
+  boot();
+</script>
+
+<style is:global>
+  body.hb-in-room .sheettop { display: none; }
+  .hb-lobby[hidden], .hb-room[hidden], .hb-room [hidden] { display: none !important; }
+  .hb-intro video { width: 100%; border-radius: 3px; margin: 0.4rem 0 0.2rem; background: #fafaf8; display: block; }
+  .hb-make { display: flex; flex-direction: column; gap: 0.7rem; }
+  .hb-field { display: flex; align-items: center; gap: 0.6rem; }
+  .hb-field input { flex: 1; }
+  .hb-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.9rem; font-size: 0.9rem; }
+  .hb-opts label { display: flex; flex-direction: column; gap: 0.15rem; }
+  .hb-opts .hb-check { flex-direction: row; align-items: center; gap: 0.4rem; }
+  .hb-buttons, .hb-join { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .hb-join input { flex: 1; min-width: 8rem; }
+  .hb-fair { margin: 0; }
+  .hb-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.8rem; }
+  .hb-rooms .card { display: flex; flex-direction: column; gap: 0.25rem; cursor: pointer; }
+  .hb-rooms .card:hover { box-shadow: var(--shadow-up); }
+  .hb-rooms .seats { display: flex; gap: 0.3rem; }
+  .hb-rooms .seats i { width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--soft); border-radius: 50%; display: inline-block; }
+  .hb-rooms .seats i.on { background: var(--ink); border-color: var(--ink); }
+
+  .hb-bar { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+  .hb-spacer { flex: 1; }
+  .hb-tabs { display: inline-flex; gap: 0.2rem; }
+  .hb-tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); }
+  .hb-main { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; align-items: start; }
+  @media (max-width: 900px) { .hb-main { grid-template-columns: 1fr; } }
+  .hb-boardwrap { padding: 0.8rem; position: relative; }
+  .hb-board { width: 100%; height: min(72vh, 44rem); display: block; touch-action: manipulation; }
+  :root[data-theme="dark"] .hb-board { filter: var(--diagram-filter); }
+  .hb-status { min-height: 1.6rem; font-style: italic; text-align: center; }
+  .hb-antools { display: flex; align-items: center; justify-content: center; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.4rem; }
+  .hb-antools .sep { width: 0.8rem; }
+  .hb-ply { min-width: 5.5rem; text-align: center; font-variant-numeric: lining-nums tabular-nums; font-size: 0.85rem; }
+  .hb-side { display: flex; flex-direction: column; gap: 0.8rem; }
+  .hb-side .card { padding: 0.8rem 0.9rem; }
+  .hb-players { display: flex; flex-direction: column; gap: 0.35rem; }
+  .hb-seat { display: grid; grid-template-columns: 0.9rem 1fr auto auto; align-items: center; gap: 0.55rem; padding: 0.25rem 0.35rem; border-radius: 3px; }
+  .hb-seat.turn { background: var(--paper); box-shadow: inset 3px 0 0 var(--gold); }
+  .hb-seat .sw { width: 0.9rem; height: 0.9rem; border-radius: 2px; background: var(--faint); }
+  .hb-seat .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb-seat .nm small { color: var(--soft); }
+  .hb-seat .clk { font-variant-numeric: lining-nums tabular-nums; font-size: 0.9rem; }
+  .hb-seat .clk.low { color: var(--r); }
+  .hb-seat .pts { font-variant-numeric: lining-nums; font-size: 0.8rem; color: var(--soft); min-width: 2.2rem; text-align: right; }
+  .hb-seat.off .nm { color: var(--soft); font-style: italic; }
+  .hb-seat.out .nm { text-decoration: line-through; color: var(--soft); }
+  .hb-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .hb-actions:empty { display: none; }
+  .hb-value .big { font-size: 1.5rem; font-variant-numeric: lining-nums; }
+  .hb-value .mini { float: right; width: 6.5rem; height: 6.5rem; margin: -0.2rem -0.2rem 0 0.4rem; }
+  .hb-value p { clear: both; }
+  .hb-value p, .hb-engine p { margin: 0.25rem 0; font-size: 0.92rem; }
+  .hb-engine dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.7rem; margin: 0.3rem 0 0; font-size: 0.92rem; }
+  .hb-engine dt { color: var(--soft); }
+  .hb-engine dd { margin: 0; }
+  .hb-moves ol { margin: 0.3rem 0 0; padding-left: 1.6rem; max-height: 12rem; overflow: auto; font-size: 0.9rem; font-variant-numeric: lining-nums; }
+  .hb-moves li { cursor: default; }
+  .hb-moves li.here { background: var(--sel); }
+  .hb-moves li.can { cursor: pointer; }
+  .hb-chatlog { list-style: none; margin: 0.3rem 0; padding: 0; max-height: 10rem; overflow: auto; font-size: 0.9rem; }
+  .hb-chatlog li b { font-weight: 400; font-style: italic; }
+  .hb-chatlog li.sys { color: var(--soft); font-style: italic; }
+  .hb-chat input { width: 100%; }
+  .hb-people { text-transform: none; letter-spacing: 0; color: var(--soft); }
+  .hb-settings .hb-opts { margin-top: 0.4rem; }
+</style>

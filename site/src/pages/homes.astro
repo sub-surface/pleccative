@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Other homes" description="The Arms’ tug of war, hyperfields, six arms and orders: other homes for a third sign, and what each costs." eyebrow="Arms, Plane and others" heading="Other homes for a third sign" aside={`No system can have three closed arms, single answers and signs that multiply like turns all at once. The reason is that (−1)² = +1. So every home for a third sign gives something up. Here are the main ones to play with.`}>
+
+  <h2>The Arms’ tug of war ◎: subtract the middle</h2>
+  <div class="idea">Stay on the tripod at all costs. To add, pile up the colours, then remove the middle amount from all three. Whatever sticks out is the answer.</div>
+  <div class="toy">
+    <div class="panel">
+      <p class="hint">Pick three numbers on the tripod.</p>
+      <div class="row" id="pick"></div>
+      <div id="m0out" class="out"></div>
+    </div>
+    <div class="panel">
+      <h3>The two bracketings</h3>
+      <div id="m0br" class="out"></div>
+      <svg id="m0svg" viewBox="0 0 360 170" style="width:100%;margin-top:0.5rem"></svg>
+    </div>
+  </div>
+  <div class="col">
+    <p>A good way to picture add360 is as three ordinary number lines glued together at 0: red–green, green–blue and blue–red. Any two numbers on the tripod share one of these lines, and add360 adds them as you would on that line. It is the only addition that does this. The price is that every number has <em>two</em> opposites: <span class="r">+1</span> cancels against both <span class="g">|1</span> and <span class="b">|²1</span>. In ordinary arithmetic that is impossible, and here it makes brackets matter.<span class="note">With three different colours, the two bracketings agree exactly when the middle number is at least as big as the other two together. The proof is in the paper's Appendix A.</span></p>
+  </div>
+
+  <h2>Hyperfields: the bigger number wins</h2>
+  <div class="idea">Keep only the biggest colour. A big number swallows a small one, so only a tie is uncertain, and then the answer is a set.</div>
+  <div class="toy">
+    <div class="panel">
+      <div class="row"><input type="text" id="hx" value="+3" /> ⊞ <input type="text" id="hy" value="|3" /></div>
+      <div class="chips" id="hchips"></div>
+      <div class="out" id="hout"></div>
+    </div>
+    <div class="col" style="max-width:none">
+      <p>In a <em>hyperfield</em> a sum may be a set of possible answers. On the tripod hyperfield the bigger number wins, two different colours of the same size make the third, and a number added to itself blurs into “0 or anything smaller”. Brackets stop mattering, but sums no longer have single answers, and every number is its own opposite.</p>
+      <p>These hyperfields come straight out of the primes page. If <em>x</em> is red and <em>y</em> is green mod <em>p</em>, the colours <em>x</em> + <em>y</em> can have are a set, read off the addition table. Baker and Jin classified the seven possible tables in 2021. From <em>p</em> = 19 on, Weil's bound says every colour is possible.</p>
+    </div>
+  </div>
+
+  <h2>Six arms: the leading term decides</h2>
+  <div class="idea">Give up three arms and use six. Then every other wish can be kept, at the price of numbers that are infinitely small.</div>
+  <div class="col">
+    <p>Take power series like 3<em>t</em>⁴ − <em>t</em>⁵ + …, where <em>t</em> is smaller than every positive real number. Give each series the sign of its leading term <em>a t<sup>k</sup></em>, read as a turn: half a turn if <em>a</em> is negative, plus <em>k</em> thirds of a turn. That gives six signs, the three arms and their opposites, and every wish except “three arms” and “opposites cancel in pairs” holds. Six is the smallest number of arms that can carry a pleccative sign, because the sign of −1 has to be exactly half a turn.</p>
+  </div>
+
+  <h2>Which number is bigger?</h2>
+  <div class="idea">On a line, “more positive” and “less negative” mean the same thing. On a tripod they become three questions: more red, more green, or more blue?</div>
+  <div class="toy">
+    <div class="panel">
+      <div class="row"><input type="text" id="ox" value="|²2" /> vs <input type="text" id="oy" value="|²6" /></div>
+      <div class="out" id="oout"></div>
+    </div>
+    <div class="col" style="max-width:none">
+      <p>Score a number in each direction by how far it reaches that way: its amount of that colour, minus half of each other colour. The three scores always add up to 0. So <span class="b">|²2</span> is “more red” than <span class="b">|²6</span>, while <span class="g">|2</span> is “less green” than <span class="g">|6</span>. Both of the thread's intuitions are right; they are about different directions. No single order can serve all three arms.</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import * as P from '../scripts/plec.js';
+  const $ = (id) => document.getElementById(id);
+  const ARMC = ['#E5262D', '#12A150', '#1F5FFF'];
+  const G = ['+', '|', '|²'];
+  const tri = (i, n) => { const v = [0, 0, 0]; v[i] = n; return v; };
+  // tripod number = {i, n}; n = 0 means 0
+  const show = ({ i, n }) => (n === 0 ? '0' : `<span style="color:${ARMC[i]}">${G[i]}${n}</span>`);
+  const retract = (v) => { // add360's π: colour of the largest entry, size largest − middle
+    const s = [...v].map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]);
+    const n = s[0][0] - s[1][0];
+    return { i: s[0][1], n };
+  };
+  const vec = ({ i, n }) => tri(i, n);
+  const oplus = (x, y) => retract([0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]));
+
+  // ---------- add360 playground
+  const state = [{ i: 1, n: 1 }, { i: 0, n: 1 }, { i: 2, n: 1 }];
+  const pick = $('pick');
+  state.forEach((s, k) => {
+    const wrap = document.createElement('span');
+    wrap.innerHTML = `<select data-k="${k}">${G.map((g, i) => `<option value="${i}" ${i === s.i ? 'selected' : ''}>${g}</option>`).join('')}</select><input type="number" min="0" max="20" value="${s.n}" data-k="${k}" style="width:4rem" />`;
+    pick.appendChild(wrap);
+  });
+  pick.addEventListener('input', (e) => {
+    const k = +e.target.dataset.k;
+    if (e.target.tagName === 'SELECT') state[k].i = +e.target.value; else state[k].n = Math.max(0, +e.target.value || 0);
+    renderM0();
+  });
+  function bars(x, y, ox, title) {
+    const v = [0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]);
+    const mid = [...v].sort((a, b) => a - b)[1];
+    const mx = Math.max(1, ...v);
+    const H = 110, bw = 26;
+    let s = `<text x="${ox + 45}" y="14" font-size="12" text-anchor="middle" fill="#5f5f66">${title}</text>`;
+    v.forEach((t, k) => {
+      const h = (t / mx) * H, x0 = ox + k * (bw + 6);
+      s += `<rect x="${x0}" y="${130 - h}" width="${bw}" height="${h}" fill="${ARMC[k]}" opacity="0.55"/>`;
+      if (t > mid) s += `<rect x="${x0}" y="${130 - h}" width="${bw}" height="${((t - mid) / mx) * H}" fill="${ARMC[k]}"/>`;
+      s += `<text x="${x0 + bw / 2}" y="148" font-size="12" text-anchor="middle" fill="${ARMC[k]}">${G[k]}</text>`;
+    });
+    const my = 130 - (mid / mx) * H;
+    s += `<line x1="${ox - 4}" x2="${ox + 3 * (bw + 6)}" y1="${my}" y2="${my}" stroke="#111113" stroke-dasharray="3 3"/>`;
+    return s;
+  }
+  function renderM0() {
+    const [x, y, z] = state;
+    const xy = oplus(x, y), yz = oplus(y, z);
+    const L = oplus(xy, z), R = oplus(x, yz);
+    const same = L.n === R.n && (L.n === 0 || L.i === R.i);
+    $('m0out').innerHTML = `<p>${show(x)} ⊕ ${show(y)} = ${show(xy)}</p><p class="hint">Recipe ${P.recipe([0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]))}: take away the middle amount, keep what sticks out.</p>`;
+    $('m0br').innerHTML = `<p>(${show(x)} ⊕ ${show(y)}) ⊕ ${show(z)} = <b>${show(L)}</b></p><p>${show(x)} ⊕ (${show(y)} ⊕ ${show(z)}) = <b>${show(R)}</b></p><p>${same ? '<span class="g">They agree.</span>' : '<span class="r">They disagree: brackets matter.</span>'}</p>`;
+    $('m0svg').innerHTML = bars(x, y, 20, `${G[x.i]}${x.n} ⊕ ${G[y.i]}${y.n}`) + bars(xy, z, 200, `then ⊕ ${G[z.i]}${z.n}`);
+  }
+
+  // ---------- hyperfield
+  const asTripod = (v) => { if (!v) return null; const r = P.reduce(v); const nz = [0, 1, 2].filter((k) => r[k]); if (nz.length > 1) return 'off'; return nz.length ? { i: nz[0], n: r[nz[0]] } : { i: 0, n: 0 }; };
+  function hsum(x, y) {
+    if (x.n === 0) return show(y); if (y.n === 0) return show(x);
+    if (x.n !== y.n) return show(x.n > y.n ? x : y);
+    if (x.i !== y.i) return show({ i: 3 - x.i - y.i, n: x.n });
+    return `{ 0, or anything of size smaller than ${x.n} } <span class="hint">(the blur)</span>`;
+  }
+  const hchips = [['+5', '|2'], ['+3', '|3'], ['|²4', '|²4'], ['+1', '|²1']];
+  hchips.forEach(([a, b]) => { const bt = document.createElement('button'); bt.textContent = `${a} ⊞ ${b}`; bt.onclick = () => { $('hx').value = a; $('hy').value = b; renderH(); }; $('hchips').appendChild(bt); });
+  function renderH() {
+    const x = asTripod(P.parse($('hx').value)), y = asTripod(P.parse($('hy').value));
+    if (!x || !y) { $('hout').innerHTML = '<p class="err">I can\'t read one of those.</p>'; return; }
+    if (x === 'off' || y === 'off') { $('hout').innerHTML = '<p class="err">The hyperfield lives on the tripod: use one colour per number.</p>'; return; }
+    $('hout').innerHTML = `<p class="big" style="font-size:1.2rem">${show(x)} ⊞ ${show(y)} = ${hsum(x, y)}</p>`;
+  }
+  $('hx').oninput = renderH; $('hy').oninput = renderH;
+
+  // ---------- orders
+  function renderO() {
+    const x = P.parse($('ox').value), y = P.parse($('oy').value);
+    if (!x || !y) { $('oout').innerHTML = '<p class="err">I can\'t read one of those.</p>'; return; }
+    const score = (v, k) => { const r = P.reduce(v); return r[k] - (r[(k + 1) % 3] + r[(k + 2) % 3]) / 2; };
+    const names = ['more red', 'more green', 'more blue'];
+    const rows = [0, 1, 2].map((k) => {
+      const a = score(x, k), b = score(y, k);
+      const verdict = a === b ? 'tie' : a > b ? `${P.html(x)} is ${names[k]}` : `${P.html(y)} is ${names[k]}`;
+      return `<tr><th style="color:${ARMC[k]}">${G[k]}</th><td>${a}</td><td>${b}</td><td style="text-align:left">${verdict}</td></tr>`;
+    }).join('');
+    $('oout').innerHTML = `<table class="tbl"><tr><th>score</th><th>${P.html(x)}</th><th>${P.html(y)}</th><th></th></tr>${rows}</table>`;
+  }
+  $('ox').oninput = renderO; $('oy').oninput = renderO;
+
+  renderM0(); renderH(); renderO();
+</script>

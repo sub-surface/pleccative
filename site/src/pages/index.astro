@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+const cards = [
+  ['/play', 'r', 'Playground', 'One full-screen sandbox for both systems. Type anything, drag the numbers, watch each step drawn: tugs, undoing, turns, roots, primes.'],
+  ['/arms', 'g', 'Arms & Plane', 'The two systems side by side: what the Arms can and cannot do, what multiplying is, and what we proved in Lean.'],
+  ['/primes', 'gold', 'Primes', 'On the Arms they are the ordinary primes. In the Plane, 7 splits and 5 doesn’t. Factorise anything.'],
+  ['/race', 'r', 'The colour race', 'Up to 10⁸, Plane primes lean towards the positive ray. The reason is where certain L-functions vanish.'],
+  ['/mandelbrot', 'b', 'Mandelbrot', 'z² + c with a pleccative operator, and a 200,000× zoom into the threefold z⁴ + c.'],
+  ['/homes', 'g', 'Other homes', 'Hyperfields, six rays, orders: what each home for a third sign gives up.'],
+  ['/gallery', 'r', 'Gallery', 'Newton fractals, domain colouring, a million primes, the colour race: the book’s pictures, large.'],
+  ['/library', 'gold', 'Library', 'The book, the start-here sheet, both reference sheets, posters and papers, as PDFs.'],
+];
+---
+<Base eyebrow="A third sign" heading="Pleccative numbers"
+  aside="Two ways to make a third sign work: the community’s <em>Arms</em>, and the <em>Plane</em>. What each can do, and what they say about primes.">
+
+  <div class="intro">
+    <div class="col">
+      <p>On 1 December 2026 someone posted a hand-drawn number line with three arms: a red arm 1, 2, 3, a blue arm −1, −2, −3, and a new green arm
+      |1, |2, |3. The new numbers were called <em>pleccative</em>.<span class="note">Snowval (@kittenfacerb), <em>i made a third type of number</em>.
+      A Discord server grew up around it within a day.</span> A community formed to work out the rules, and two systems came out of it.</p>
+      <p><b>The Arms</b> keep the drawing exactly: every number sits on one of three rays, and numbers on different rays cancel by a tug of war.
+      It is the community’s main system. It is easy to picture, but it costs something: brackets matter, undoing can have two answers, and
+      there is no exponential. We proved each of these in Lean.</p>
+      <p><b>The Plane</b> keeps the points <em>between</em> the rays. It is the ring of Eisenstein integers, proposed on the server by several
+      people independently, and there everything works: one answer to every subtraction, unique prime factorisation, even a Riemann hypothesis.
+      The Arms are the Plane, snapped back onto the rays after every step.</p>
+    </div>
+    <div class="side">
+      <a class="card start" href="/primer.pdf">
+        <span class="eyebrow"><span class="n r">→</span>Start here</span>
+        <p>New to this? A two-page sheet: the basic operations slowly, the usual slips, exercises with answers, and what “prime” means on each system.</p>
+        <p class="hint">PDF · 2 pages</p>
+      </a>
+      <a class="card start book" href="/pleccative.pdf">
+        <span class="eyebrow"><span class="n g">■</span>The book</span>
+        <p><em>On Pleccative Numbers</em>: the whole story, slowly, with proofs, pictures and exercises. For the community, from the community.</p>
+        <p class="hint">PDF · 65 pages</p>
+      </a>
+    </div>
+  </div>
+
+  <h2>A gem</h2>
+  <div class="card gem" aria-live="polite">
+    <span class="eyebrow"><span class="n gold">★</span><span id="gemt"></span></span>
+    <p id="gemd"></p>
+    <p class="hint"><button id="gemnext" type="button">another gem</button> <span id="gemc"></span></p>
+  </div>
+  <script is:inline>
+    const G = [
+      ['Coins', 'Push coins together as tightly as they go. Their centres form the Plane, and each coin touches exactly six others, one in the direction of each of the six signs.', 'Ch. 7'],
+      ['Missing norms', 'The norm a² − ab + b² never equals 2, 5, 6, 8, 10 or 11. A number is a norm exactly when every prime ≡ 2 (mod 3) in it appears an even number of times.', 'Ch. 7'],
+      ['Hexagon rings', 'Within n unit steps of 0 there are 3n(n+1)+1 Plane points: 1, 7, 19, 37, 61, … the centred hexagonal numbers.', 'Ch. 7'],
+      ['The last word wins', 'Combine three random numbers on three rays two at a time, and the one combined last wins exactly two thirds of the time.', 'Ch. 4'],
+      ['Three tables, one rule', 'A computer search on the server found three sign tables that work. They are the same table, with each of the three signs taking a turn as “times one”.', 'Ch. 2'],
+      ['2 to the power |1', 'It is about 0.5835 + 0.3994i: length exactly 1/√2, because 2 · 2^|1 · 2^|²1 = 2^(1+|1+|²1) = 2⁰ = 1.', 'Ch. 8'],
+      ['|1 to the power |1', 'It equals −e^(−π/√3) |1 ≈ −0.163 |1: a short arrow pointing exactly away from the green arm.', 'Ch. 8'],
+      ['A new constant', 'The Arms’ Mandelbrot set is three segments. The green and blue ones end at ¼√(9 + 6√3) ≈ 1.1009.', 'Ch. 11'],
+      ['Newton’s arms', 'Solve z³ = 1 by Newton’s method and colour each start by the root it reaches: the three basins are the three arms.', 'Ch. 8'],
+      ['The drawing is the Bimonster', 'Read the original drawing (four marks on each arm) as a graph: it is the Coxeter diagram Y₄₄₄, which with one extra relation gives two copies of the Monster group.', 'Ch. 12'],
+      ['Seven splits', '7 = (3 + |1)(3 + |²1), but 5 stays prime. A prime splits in the Plane exactly when it leaves remainder 1 on division by 3.', 'Ch. 9'],
+      ['−1 is a sum of two squares', '(|1)² + (|²1)² = |²1 + |1 = −1. So no ordering of the Plane can make every square positive.', 'Ch. 7'],
+      ['Cubic Pythagoras', 'Split eᵗ into three series by the power mod 3. They satisfy F₀³ + F₁³ + F₂³ − 3F₀F₁F₂ = 1, the three-armed cousin of cos² + sin² = 1.', 'Ch. 8'],
+      ['Primes lean red', 'Among the 5,761,034 Plane primes of norm up to 10⁸, those nearest the red arm lead at every one of 400 checkpoints.', 'Ch. 10'],
+      ['Eisenstein', 'Gotthold Eisenstein, after whom the Plane is named, proved cubic reciprocity with it in 1844 and died at 29.', 'Ch. 9'],
+    ];
+    let gi = Math.floor(Math.random() * G.length);
+    const put = () => { const [t, d, c] = G[gi]; document.getElementById('gemt').textContent = t; document.getElementById('gemd').textContent = d;
+      document.getElementById('gemc').textContent = 'from the book, ' + c; };
+    put();
+    document.getElementById('gemnext').addEventListener('click', () => { gi = (gi + 1) % G.length; put(); });
+  </script>
+
+  <h2>Explore</h2>
+  <div class="grid g4">
+    {cards.map(([href, c, t, d]) => (
+      <a class="card" href={href}><span class="eyebrow"><span class={`n ${c}`}>■</span>{t}</span><p>{d}</p></a>
+    ))}
+  </div>
+
+  <h2>The short version</h2>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow"><span class="n r">1</span>Multiplying is turning</span>
+      <p><span class="r">+</span> is no turn, <span class="g">|</span> a third of a turn, the third ray two thirds. Turns add, so the third ray
+      times itself is <span class="g">|</span>, not +. That table is forced: it is the only one that works.</p></div>
+    <div class="card"><span class="eyebrow"><span class="n g">2</span>Adding is a choice</span>
+      <p>Tug of war (the Arms) or walking in the plane (the Plane). The tug of war is the walk, snapped back onto the rays. Snapping is what
+      makes brackets matter.</p></div>
+    <div class="card"><span class="eyebrow"><span class="n b">3</span>Three signs, not a ring</span>
+      <p>A sign that undoes itself is half a turn, so in any ring the signs come in pairs. Three rays can’t be closed under everything at once:
+      every home for a third sign gives something up.</p></div>
+    <div class="card"><span class="eyebrow"><span class="n gold">4</span>The third sign is old</span>
+      <p>In the Plane it is the cubic residue symbol. It leads to a Riemann hypothesis Weil proved and to one still open. Up to 10⁸, primes
+      lean towards the positive ray.</p></div>
+    <div class="card"><span class="eyebrow"><span class="n r">5</span>Checked three ways</span>
+      <p>Theorems in Lean 4 with Mathlib (no <code>sorry</code>), every number in the documents rechecked by script, and every number on this
+      site computed live in your browser.</p></div>
+    <div class="card"><span class="eyebrow"><span class="n g">6</span>With the community</span>
+      <p>The Arms, their stipulations and the sign table are the community’s. The Plane was proposed there by Jimmy, James Pagán,
+      Olivia Maxwell, forsnel, angerberry and others; snap is CooCoo333’s picture.</p></div>
+  </div>
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: start; }
+  .intro .col { max-width: 40rem; }
+  @media (max-width: 1099px) { .intro { grid-template-columns: 1fr; } }
+  @media (min-width: 1100px) { .intro .col .note { margin-right: 0; float: none; display: block; width: auto; margin: 0.3rem 0 0.6rem;
+    padding-left: 0.7rem; border-left: 2px solid var(--faint); } }
+  .side { position: sticky; top: 5rem; display: grid; gap: 1rem; }
+  .start { border-top: 3px solid var(--r); }
+  .start.book { border-top-color: var(--g); }
+  .gem { border-left: 3px solid var(--gold); max-width: 46rem; }
+  .gem button { font-size: 0.8rem; padding: 0.1rem 0.6rem; border-radius: 999px; }
+</style>

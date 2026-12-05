@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+const t = (deg, r) => [Math.cos((deg * Math.PI) / 180) * r, -Math.sin((deg * Math.PI) / 180) * r];
+---
+<Base title="Mandelbrot" description="The Mandelbrot set with a pleccative operator: the Plane, the Arms, the mirror and the fourth power."
+  eyebrow="Pleccative numbers · pictures" heading="Mandelbrot"
+  aside="Repeat z ↦ z² + c from z = 0, and keep c if z stays small. What changes when the + is pleccative?">
+
+  <figure class="card hero">
+    <video src="/figs/zoom-quartic.mp4" poster="/figs/zoom-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+    <figcaption>A zoom of 200,000× into z⁴ + c, the power whose set has the rays’ threefold symmetry. It runs down the + ray into the
+      valley at the cusp c = ¾·4<sup>−1/3</sup> ≈ 0.4725, through spirals, to a complete small copy of the whole set, slightly turned.</figcaption>
+  </figure>
+
+  <div class="col">
+    <p>The recipe uses one multiplication and one addition, so a pleccative version has to say which ones. Multiplication is settled:
+    sizes multiply, turns add. Addition is the real choice: the Plane’s honest +, or the Arms’ tug of war ◎. They give very different pictures.</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:1.2rem">
+    <figure class="card"><span class="eyebrow"><span class="n b">A</span>The Plane: <span class="f">z² + c</span></span>
+      <img src="/figs/mandel-classic.png" alt="the Mandelbrot set with the three rays drawn on top" loading="lazy" />
+      <figcaption>The Plane fills out to the complex numbers, so this is <em>the</em> Mandelbrot set with the rays on top. Its spike points along
+        the half-turn −1, between two rays. Along + it reaches ¼; along | and |², about 0.77. Honest, and not new.</figcaption></figure>
+    <figure class="card"><span class="eyebrow"><span class="n g">B</span>The Arms: <span class="f">(z × z) ◎ c</span></span>
+      <svg viewBox="-110 -80 220 175" class="tripod" role="img" aria-label="three segments on the three rays">
+        {[[30, '#E5262D', 0.25], [-90, '#12A150', 1.1009], [150, '#1F5FFF', 1.1009]].map(([d, c, L]) => {
+          const [ex, ey] = t(d, 95), [lx, ly] = t(d, 60 * L);
+          return <g><line x1="0" y1="0" x2={ex} y2={ey} stroke={c} stroke-opacity="0.3" stroke-width="1.5" />
+            <line x1="0" y1="0" x2={lx} y2={ly} stroke={c} stroke-width="6" stroke-linecap="round" /></g>;
+        })}
+        <circle r="3" fill="#222" />
+        <text x="22" y="-14" font-size="11" fill="#222">¼</text>
+        <text x="8" y="72" font-size="10" fill="#12A150">|1.1009</text>
+        <text x="-100" y="-20" font-size="10" fill="#1F5FFF">−1.1009</text>
+      </svg>
+      <figcaption>Everything stays on the rays, so the set is three segments. On + it is ordinary: c ≤ ¼. On | and − it reaches exactly
+        ¼√(9 + 6√3) ≈ 1.1009, a root of 256r⁴ − 288r² − 27. The orbit hops between the | and − rays in a two-step cycle that vanishes there.</figcaption></figure>
+    <figure class="card"><span class="eyebrow"><span class="n r">C</span>The mirror: <span class="f">z̄² + c</span></span>
+      <img src="/figs/mandel-mirror.png" alt="the tricorn, with spikes between the rays" loading="lazy" />
+      <figcaption>Swap the | and |² directions before squaring. The set gains the full symmetry of the rays: its spikes point along the
+        three half-turns, reaching 2, while each ray reaches ¼. Known as the tricorn.</figcaption></figure>
+    <figure class="card"><span class="eyebrow"><span class="n gold">D</span>Fourth power: <span class="f">z⁴ + c</span></span>
+      <img src="/figs/mandel-quartic.png" alt="the z^4 + c set with threefold symmetry" loading="lazy" />
+      <figcaption>z<sup>d</sup> + c has d − 1 equal lobes, so d = 4 matches the three rays. The valleys run along the rays, each reaching ≈ 0.4725.
+        The zoom above goes down the + valley.</figcaption></figure>
+    <figure class="card"><span class="eyebrow"><span class="n b">E</span>Snap every step: <span class="f">snap(z² + c)</span></span>
+      <img src="/figs/mandel-snap.png" alt="flat bands: snapping destroys the fractal" loading="lazy" />
+      <figcaption>Let c be any Plane point but snap after each step. On the rays this is B. Off them, a c pointing along a half-turn snaps to 0,
+        so whole bands never move. Snap flattens instead of folding: no fractal edge.</figcaption></figure>
+    <div class="card"><span class="eyebrow">What this says</span>
+      <p>The fractal needs an addition that can be undone and ignores brackets: that is the Plane, and there the picture is the classical one.
+      The tug of war gives something genuinely pleccative but one-dimensional, with a new constant ¼√(9 + 6√3) on the | and − rays.</p>
+      <p><a href="/mandelbrot.pdf">The one-page sheet (PDF)</a></p></div>
+  </div>
+</Base>
+
+<style>
+  .hero { padding: 0.8rem; margin-bottom: 1.6rem; }
+  .hero video { width: 100%; max-height: 78vh; aspect-ratio: 1 / 1; object-fit: contain; display: block; background: #1b1d26; border-radius: 3px; }
+  .tripod { width: 100%; max-height: 22rem; display: block; margin: 0.5rem auto; font-family: var(--serif); }
+  figure.card img { border-radius: 3px; }
+</style>

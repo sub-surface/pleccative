@@ -1,0 +1,192 @@
+% ================================================================ Chapter 8
+\chapter{How complete is the Plane?}\label{ch:ladder}
+
+Ordinary numbers grew in stages. Counting numbers could not subtract, so people added negatives. Whole numbers could not divide, so they added fractions. Fractions could not take $\sqrt2$, so they added the real numbers; and the reals could not take $\sqrt{-1}$, so they added the complex numbers. Each step was forced by a question the old numbers could not answer.
+
+This chapter climbs the same ladder with the Plane. At each rung we ask a question the server has asked, say what the Plane can already do, and say what it takes to do more. The ladder ends somewhere surprising: the complex numbers, built out of pleccatives.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.82, every node/.style={font=\small}]
+  \foreach \y/\t/\q in {0/{whole Plane numbers}/{add, take away, multiply},
+                         1.1/{Plane fractions}/{divide},
+                         2.2/{Plane with $\sqrt3$}/{find $i=\sqrt{-1}$},
+                         3.3/{all points of the sheet}/{limits, $e^x$, powers like $2^{|1}$},
+                         4.4/{complex numbers}/{every equation has a root}}{
+    \draw[ink!60, thick] (-0.2,\y) -- (8.4,\y);
+    \node[anchor=south west] at (-0.2,\y) {\t};
+    \node[anchor=south east, text=ink!60, font=\scriptsize\itshape] at (8.4,\y) {\q};}
+  \draw[ink!60, thick] (-0.2,0) -- (-0.2,4.4); \draw[ink!60, thick] (8.4,0) -- (8.4,4.4);
+\end{tikzpicture}
+\caption{The ladder of this chapter. Each rung answers a question the one below cannot.}
+\end{figure}
+
+\section{Rung 1: fractions}
+
+The whole Plane numbers cannot always divide: $1\div2$ is not a grid point. But division can be done once fractions are allowed, using the mirror. Since $x\cdot\overline x=N(x)$ is an ordinary whole number,
+\[
+  \frac1x=\frac{\overline x}{N(x)} .
+\]
+For example $\dfrac1{2+\Pc1}=\dfrac{2+\Pd1}{3}=\dfrac{1-\Pc1}{3}$. Check: $(2+\Pc1)(1-\Pc1)=2-\Pc1-\Pd1=3$. So \emph{Plane fractions} $a+b\,\Pc1$ with $a,b$ ordinary fractions can divide by anything except $0$: they form a \emph{field}, as the ordinary fractions do.\sidenote{Mathematicians call it $\mathbb{Q}(\omega)$, ``the rationals with $\omega$ added'', where $\omega$ is their name for $|1$.}
+
+\section{Rung 2: roots}
+
+Square roots are where things get interesting. Chapter~\ref{ch:plane} found that the Plane already has $\sqrt{-3}=\Pc1-\Pd1$, but not $\sqrt{-1}$ and not $\sqrt3$. Even Plane fractions do not help: $\sqrt2$, $\sqrt3$ and $\sqrt{-1}$ are all missing.\sidenote{Plane fractions are the numbers $a+b\sqrt{-3}$ with $a,b$ ordinary fractions. If $(a+b\sqrt{-3})^2=-1$ then $2ab=0$; $b=0$ gives $a^2=-1$ and $a=0$ gives $3b^2=1$, both impossible for fractions. The same check rules out $\sqrt2$ and $\sqrt3$.} But notice:
+\[
+  \sqrt{-1}=\frac{\sqrt{-3}}{\sqrt3}.
+\]
+So as soon as we allow the ordinary number $\sqrt3$, we get a square root of $-1$ for free. Define
+\begin{equation}\label{eq:i}
+  i:=\frac{\Pc1-\Pd1}{\sqrt3}.
+\end{equation}
+Then $i^2=\dfrac{(\Pc1-\Pd1)^2}{3}=\dfrac{-3}{3}=-1$ \led{E2, E3}.\Lean{PlecExp.I\_from\_plane, sqrt\_neg\_three}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \armsdraw{1.4}
+  \fill[plc] (270:1) circle (1.8pt) node[right,font=\scriptsize]{$|1$};
+  \fill[cneg] (150:1) circle (1.8pt) node[above,font=\scriptsize]{$|^21$};
+  \draw[-{Stealth[length=5pt]}, gold, very thick] (150:1) -- (270:1);
+  \node[gold,font=\scriptsize,align=center] at (-1.05,-0.55) {$|1-|^21$\\[-2pt]length $\sqrt3$};
+  \draw[ink!40, dashed] (210:1.5) -- (30:1.5);
+\end{tikzpicture}
+\caption{The arrow from $|^21$ to $|1$ has length $\sqrt3$ and is at right angles to the red line. Shrink it to length $1$ and you have $i$.}
+\end{marginfigure}
+
+In the picture, $i$ is the unit arrow at right angles to the red arm, pointing from the blue arm towards the green one. Nothing about it was assumed: it was built from the three arms and one ordinary square root. And with $i$ in hand, the arms can be written in the familiar way:
+\[
+  \Pc1=-\tfrac12+\tfrac{\sqrt3}{2}\,i,\qquad \Pd1=-\tfrac12-\tfrac{\sqrt3}{2}\,i .
+\]
+\noindent\emph{A note on pictures.} We draw $|$ a third of a turn \emph{clockwise} from $+$, so in our pictures $i$ points a quarter turn clockwise. Mathematicians usually draw it anticlockwise. This is a choice of picture only; every formula is the same.\Lean{PlecExp.three\_arms}
+
+\section{Rung 3: the whole sheet}
+
+Now let the coordinates $a$ and $b$ in $a+b\,\Pc1$ be any real numbers, not just whole numbers or fractions. This fills in the whole sheet: every point is a number. Since $\Pc1$ involves $i$, and $i$ involves $\Pc1$, these are exactly the complex numbers in different clothes:
+\[
+  \mathbb{R}+\mathbb{R}\,\Pc1=\mathbb{R}+\mathbb{R}\,i=\mathbb{C}.
+\]
+\Lean{PlecExp.complex\_eq\_real\_plane}So the complex numbers are the ``real pleccatives''. Every complex number is $a+b\,\Pc1$ for exactly one pair of real numbers $(a,b)$, and the triangular grid sits inside them as the points with whole-number coordinates.
+
+\section{Powers}
+
+Can we raise a number to a pleccative power? What is $2^{\Pc1}$? This was asked on the server early, and it is a genuinely good question.
+
+\paragraph{Inside the Plane: almost nothing.} A power rule should turn adding into multiplying: $2^{x+y}=2^x\cdot2^y$. Suppose $f$ is any rule sending whole Plane numbers to whole Plane numbers with $f(x+y)=f(x)f(y)$. Then
+\[
+  f(1)\,f(\Pc1)\,f(\Pd1)=f(1+\Pc1+\Pd1)=f(0)=1,
+\]
+and the same trick shows every value of $f$ can be divided by. So every value of $f$ is one of the six signs.\Lean{PlecExp.only\_units, exponential\_values\_are\_signs} There are exactly $36$ such rules (choose a sign for $f(1)$ and one for $f(\Pc1)$), and none of them has $f(1)=2$.\Lean{PlecExp.no\_two\_pow} So $2^{\Pc1}$ is not a whole Plane number. We need the whole sheet.
+
+\paragraph{On the sheet: exactly one answer.} Ask for a rule $z\mapsto2^z$ on the whole sheet with $2^{x+y}=2^x2^y$, which agrees with the ordinary $2^x$ for real $x$ and changes smoothly. One more choice is needed. Should $2^{t\,\Pc1}$ turn as $t$ grows, or stay on one arm? We ask for two natural conditions:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item[(P)] \emph{positive on the $+$ arm}: $2^t>0$ for real $t$, as on the ordinary number line;
+\item[(T)] \emph{turning}: turning the exponent by a third turns its logarithm by a third.
+\end{itemize}
+Together with continuity (no sudden jumps), these force $2^z=e^{z\ln2}$, using the series $e^z=1+z+\tfrac{z^2}{2!}+\tfrac{z^3}{3!}+\cdots$, which makes sense for every point of the sheet. The companion paper \emph{Pleccative Powers} gives the proof.\sidenote{Without continuity there are wild solutions, as for the ordinary equation $f(x+y)=f(x)f(y)$. Replacing (T) by its mirror image gives a second, equally consistent rule, $e^{\overline z\ln2}$, which reappears in Chapter~\ref{ch:pictures} as the tricorn \led{E11}.}
+
+Then
+\[
+  2^{\Pc1}\approx0.5835+0.3994\,i,
+\]
+a point of length exactly $1/\sqrt2$, turned by $34.39^\circ$ \led{E4, E5, E6}.\Lean{PlecExp.norm\_two\_pow\_w, two\_pow\_arms} Why $1/\sqrt2$? Because $2\cdot2^{\Pc1}\cdot2^{\Pd1}=2^{1+\Pc1+\Pd1}=2^0=1$, and $2^{\Pd1}$ is the mirror image of $2^{\Pc1}$, with the same length. So the length $r$ satisfies $2r^2=1$ \led{E7, E8}.
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=1.25]
+  \draw[arm,cpos!40] (0,0) -- (30:1.6);
+  \draw[arm,plc!40] (0,0) -- (270:1.4);
+  \draw[arm,cneg!40] (0,0) -- (150:1.2);
+  \draw[gold, thick, domain=-3.2:6, samples=160, smooth, variable=\t]
+    plot ({30-34.39*\t}:{exp(-0.34657*\t)});
+  \fill[cpos] (30:1) circle (1.6pt) node[above left,font=\scriptsize]{$1=2^0$};
+  \fill[ink] ({30-34.39}:0.7071) circle (1.6pt) node[right,font=\scriptsize]{$2^{|1}$};
+  \fill[ink] ({30-2*34.39}:0.5) circle (1.3pt) node[below right,font=\scriptsize]{$2^{|2}$};
+  \fill[ink] (0,0) circle (1pt);
+\end{tikzpicture}
+\caption{The powers $2^{t\,|1}$ for real $t$ trace a spiral, turning clockwise and shrinking towards $0$.}
+\end{marginfigure}
+
+As $t$ grows, $2^{t\,\Pc1}$ turns steadily and shrinks, tracing a spiral into $0$. Going the other way, it grows and turns back. That is the honest answer to ``what is $2^{|1}$'': not a number on an arm, but a point on a spiral.
+
+\gem{Euler's identity $e^{i\pi}=-1$ in pleccative clothes: $\exp\!\bigl(\tfrac{\pi}{\sqrt3}(\Pc1-\Pd1)\bigr)=-1$. Half a turn is the exponential of $\pi$ times the unit arrow at right angles to the red arm.}\paragraph{Euler's formula, from the arms.} The same series gives one of the prettiest facts in mathematics in pleccative form. Since $i\sqrt3=\Pc1-\Pd1$,
+\[
+  \Pc1=\exp\!\Bigl(\frac{2\pi}{3\sqrt3}\,(\Pc1-\Pd1)\Bigr)
+\]
+\led{E15}. Read it aloud: \emph{a third of a turn is the exponential of $\frac{2\pi}{3}$ times the unit arrow at right angles to the red arm}. That is Euler's $e^{i\theta}$, turning by angle $\theta$, with $\theta=\frac{2\pi}3$. Taking it to a whole turn gives $e^{2\pi i}=1$, and halfway gives $e^{i\pi}=-1$.
+
+\paragraph{A pleccative to a pleccative power.} With the same rule, $\Pc1^{\Pc1}=e^{\Pc1\cdot\log\Pc1}$, using the logarithm $\log\Pc1=\frac{2\pi}{3\sqrt3}(\Pc1-\Pd1)$ from above. It comes out as
+\[
+  \Pc1^{\Pc1}=-e^{-\pi/\sqrt3}\;\Pc1\approx-0.1630\,\Pc1,
+\]
+a short arrow pointing exactly opposite the green arm \led{E12, E13}. Compare the classical $i^i=e^{-\pi/2}\approx0.2079$, a real number. Like all logarithms on the sheet, $\log\Pc1$ has many values (add any whole turn), and we have used the simplest.
+
+\section{Order-three trigonometry}
+
+\begin{marginfigure}
+\centering
+\begin{tikzpicture}[scale=0.7]
+  \draw[->, ink!50] (-2.2,0) -- (1.9,0) node[right,font=\scriptsize]{$t$};
+  \draw[->, ink!50] (0,-1.3) -- (0,2.4);
+  \draw[cpos, thick, domain=-2.1:1.6, samples=80, smooth] plot (\x,{(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660*\x)))/3});
+  \draw[plc, thick, domain=-2.1:1.6, samples=80, smooth] plot (\x,{(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660*\x)+240))/3});
+  \draw[cneg, thick, domain=-2.1:1.6, samples=80, smooth] plot (\x,{(exp(\x)+2*exp(-\x/2)*cos(deg(0.8660*\x)+120))/3});
+  \node[cpos,font=\scriptsize] at (0.35,1.3) {$F_0$};
+  \node[plc,font=\scriptsize] at (-1.75,-0.95) {$F_1$};
+  \node[cneg,font=\scriptsize] at (-1.75,1.75) {$F_2$};
+\end{tikzpicture}
+\caption{The three order-three cousins of $\cos$ and $\sin$.}
+\end{marginfigure}
+
+Cosine and sine come from splitting the series for $e^t$ into even and odd terms. With three arms it is natural to split it into \emph{three}, by the remainder of the power on division by $3$:
+\[
+  F_0(t)=1+\tfrac{t^3}{3!}+\tfrac{t^6}{6!}+\cdots,\quad F_1(t)=t+\tfrac{t^4}{4!}+\cdots,\quad F_2(t)=\tfrac{t^2}{2!}+\tfrac{t^5}{5!}+\cdots.
+\]
+Then $e^{t\,\Pc1}=F_0(t)+F_1(t)\,\Pc1+F_2(t)\,\Pd1$: the three functions are the \emph{recipe} of $e^{t|1}$. Each is the slope of the next, $F_0'=F_2$, $F_1'=F_0$, $F_2'=F_1$ \led{E17}, so they chase each other round in a cycle of three, as $\cos$ and $\sin$ do in a cycle of four.\Lean{PlecExp.F0, F1, F2}
+
+Instead of $\cos^2+\sin^2=1$ they satisfy a \emph{cubic Pythagoras}:\Lean{PlecExp.cubic\_pythagoras}
+\[
+  F_0^3+F_1^3+F_2^3-3F_0F_1F_2=1 .
+\]
+The left side is the norm of the recipe $\cv{F_0,F_1,F_2}$ times $F_0+F_1+F_2=e^t$, and the norm of $e^{t|1}$ is $e^{-t}$. In general, the norm of a recipe is a beautifully symmetric expression \led{E18}:\Lean{PlecExp.circulant}
+\[
+  N\cv{a,b,c}=a^2+b^2+c^2-ab-bc-ca .
+\]
+These functions have a long history; Muldoon and Ungar give a friendly survey.\sidenote{M.~E.~Muldoon and A.~A.~Ungar, \emph{Beyond sin and cos}, Math.\ Mag.\ \textbf{69} (1996), 3--14.}
+
+\section{Rung 4: every equation has a root}
+
+With the whole sheet, every polynomial equation has a solution. This is the \emph{fundamental theorem of algebra}, proved by Gauss, and since the sheet is the complex numbers it applies directly. Whole Plane numbers are far from this: $z^2=-1$ and $z^3=2$ have no whole solutions, and $z^2=2$ has none even among Plane fractions.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{v4/newton.png}
+\caption{Newton's method for $z^3=1$. Start anywhere and follow the tangent; you end at one of the three cube roots of $1$, which are exactly $+1$, $\Pc1$ and $\Pd1$. Each point is coloured by where it ends up. The three basins are the three arms, with fractal borders between them; start on an arm and you stay on it \led{V11}.}
+\flabel{figure}{fig:newton}
+\end{figure}
+
+The equation $z^3=1$ is especially pleccative: its three roots are the tips of the three arms. Newton's method for finding a root (guess, follow the tangent line to where it crosses zero, repeat) shows how the sheet is shared between them (Fig.~\ref{fig:newton}). The basins are coloured exactly like the arms, and their borders are a famous fractal.
+
+\section{Infinity}
+
+The server discussed ``pleccative-extended reals'': can we add infinities? On the ordinary line there are two, $+\infty$ and $-\infty$, one at the end of each arm. Two natural choices follow the two systems.
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{On the Arms}, add three infinities, one at the end of each ray: $\Pp\infty$, $\Pc\infty$, $\Am\infty$. The tug of war extends as you would expect ($\Pc\infty$ beats any finite number), and $\Pp\infty\tug\Pc\infty$ is undefined, like $\infty-\infty$.
+\item \textbf{On the sheet}, the most useful choice is a \emph{single} infinity, reached by going far away in any direction. Then $1/0=\infty$ and $1/\infty=0$ make sense, and the sheet curls up into a sphere, the \emph{Riemann sphere}. This is the choice that makes division and the pictures of Chapter~\ref{ch:pictures} work smoothly.
+\end{itemize}
+Neither is ``the'' answer; they are tools for different jobs.\review{Is there a server proposal for pleccative infinities we should cite by name (stathx, JanStastny, mrsus\_)?}
+
+\section{Drawing functions}
+
+BenBoi pointed out a real problem: to graph a function from the sheet to itself you need two dimensions for the input and two for the output, four in all. The standard way round it is \emph{domain colouring}. Draw only the input sheet, and colour each point by the output: the \emph{hue} says which direction the output points (red, green or blue near each arm, and the mixtures in between), and the \emph{brightness} says how big it is.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.32\linewidth]{v4/colour-z.png}\hfill
+\includegraphics[width=0.32\linewidth]{v4/colour-z2.png}\hfill
+\includegraphics[width=0.32\linewidth]{v4/colour-z3.png}
+\caption{Domain colouring of $z$, $z^2$ and $z^3$, with the arms' colours for directions. Left: $z$ itself, the colour wheel. Middle: $z^2$ turns each direction twice as far, so the colours go round twice, and in the \emph{opposite} order to the arms (red, blue, green). Right: $z^3$ goes round three times; every arm is sent to the red arm, since $(\Pc1)^3=(\Pd1)^3=1$.}
+\flabel{figure}{fig:colour}
+\end{figure*}
+
+In these pictures, multiplying by $\Pc1$ simply turns the colours one step, and each power wraps the colour wheel round once more. The way colours swirl around a point tells you whether the function has a zero there, and how many times.

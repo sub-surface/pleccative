@@ -1,0 +1,53 @@
+% ================================================================ Appendix B
+\chapter{The Lean files}\label{app:lean}
+\begingroup\raggedright
+
+The proofs tagged \textsf{Lean} are in three files in the folder \texttt{lean/}. All compile against Mathlib with no \texttt{sorry} (no skipped steps) and use only Lean's standard axioms; the output of \texttt{\#print axioms} for every theorem is in \texttt{lean/lean-output.txt}. The script \texttt{code/lean\_refs.py} checks that every Lean name cited in this book exists in these files.
+
+\paragraph{\texttt{Arms.lean}} (namespace \texttt{Arms}): signs and the Arms.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \emph{Signs} (Ch.~\ref{ch:turning}): \lean{SignSystem}, \lean{ratSigns}, \lean{sign\_neg\_one\_ne\_one}, \lean{sign\_neg\_one\_sq}, \lean{orderOf\_sign\_neg\_one}, \lean{sign\_neg\_one\_central}, \lean{card\_even}, \lean{no\_three\_signs}, \lean{bar\_absorbing}, \lean{sign\_table\_forced}, \lean{no\_idempotent\_sign}.
+\item \emph{The tug of war} (Ch.~\ref{ch:arms}--\ref{ch:armscan}): \lean{med}, \lean{retract}, \lean{oplus}, \lean{pt}, \lean{tug}, \lean{tug'}, \lean{cancel}, \lean{oplus\_same\_arm}, \lean{oplus\_comm}, \lean{oplus\_zero}, \lean{oplus\_not\_assoc}, \lean{two\_inverses}, \lean{oplus\_scale}, \lean{oplus\_turn}, \lean{oplus\_distrib}, \lean{line\_add}, \lean{assoc\_two\_arms}, \lean{solvable}, \lean{no\_assoc\_combination}, \lean{no\_additive\_cover}, \lean{no\_exponential}.
+\item \emph{Multiplying on the Arms} (Ch.~\ref{ch:arms}, \S\ref{sec:armsmul}): \lean{mul}, \lean{IsArms}, \lean{mul\_comm'}, \lean{mul\_assoc'}, \lean{one\_mul'}, \lean{mul\_eq\_zero\_arms}, \lean{mul\_inv\_arms}, \lean{inv\_unique}, \lean{turn\_eq\_mul}, \lean{retract\_mul}, \lean{mul\_oplus}, \lean{oplus\_mul}, \lean{sqrt\_arms}, \lean{sqrt\_unique}, \lean{sq\_eq\_one\_arms}, \lean{neg\_one\_sq\_arms}, \lean{cube\_arms}, \lean{no\_cube\_root}, \lean{cube\_roots}, \lean{mirror\_oplus}, \lean{mirror\_mul}.
+\item \emph{Undoing on the Arms} (Ch.~\ref{ch:armscan}): \lean{oplus\_pt}, \lean{at\_most\_two}, \lean{no\_undo}, \lean{leppy\_fails}, \lean{fair}, \lean{mul\_fair}, \lean{no\_ordered\_tug}.
+\end{itemize}
+
+\paragraph{\texttt{Plane.lean}} (namespace \texttt{Plec}): the Plane, built from scratch as pairs of whole numbers.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \emph{Basics} (Ch.~\ref{ch:plane}): \lean{recipe}, \lean{recipe\_shift}, \lean{\ensuremath{\omega}\_cube}, \lean{one\_add\_\ensuremath{\omega}\_add\_\ensuremath{\omega}\_sq}, \lean{neg\_one\_eq}, \lean{neg\_one\_sq}, \lean{blue\_sq}, \lean{triplication}, \lean{recipe\_add}, \lean{recipe\_mul}, \lean{mirror}, \lean{mul\_mirror}.
+\item \emph{Size}: \lean{norm\_mul}, \lean{norm\_mirror}, \lean{four\_norm}, \lean{norm\_nonneg}, \lean{norm\_eq\_zero}, \lean{norm\_eq\_one\_iff}, \lean{isUnit\_iff\_norm\_one}, \lean{finite\_norm\_le}, \lean{least\_norm}.
+\item \emph{Division}: \lean{div\_rem}, \lean{bezout}, and Mathlib's \texttt{EuclideanDomain} and \texttt{UniqueFactorizationMonoid} instances.
+\item \emph{Squares and order}: \lean{sqrt\_neg\_three}, \lean{no\_sqrt\_three}, \lean{neg\_one\_not\_square}, \lean{neg\_one\_sum\_sq}, \lean{no\_ring\_order}, \lean{no\_turn\_invariant\_order}, \lean{no\_positive\_half}.
+\item \emph{Primes} (Ch.~\ref{ch:primes}): \lean{norm\_mod\_three}, \lean{inert}, \lean{split}, \lean{flt\_three}.
+\item \emph{Powers}: \lean{pow\_add\_rule}, \lean{pow\_mul\_rule}, \lean{mul\_pow\_rule}, \lean{norm\_pow}.
+\item \emph{Colours mod $p$} (Ch.~\ref{ch:colours}): \lean{plecSign}, \lean{plecSign\_mul}, \lean{plecSign\_cube}, \lean{plecSign\_neg\_one}, \lean{plec\_rays\_not\_closed}.
+\end{itemize}
+
+\paragraph{\texttt{Exponent.lean}} (namespace \texttt{PlecExp}): powers and the complex numbers (Ch.~\ref{ch:ladder}).
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \emph{Inside the Plane}: \lean{only\_units}, \lean{no\_two\_pow}, \lean{mul\_\ensuremath{\omega}\_add}, \lean{exponential\_values\_are\_signs}.
+\item \emph{On the sheet}: \lean{w\_rel}, \lean{w\_cube}, \lean{sqrt\_neg\_three}, \lean{two\_w\_add\_one}, \lean{I\_from\_plane}, \lean{complex\_eq\_real\_plane}, \lean{three\_arms}, \lean{two\_pow\_arms}, \lean{norm\_two\_pow\_w}.
+\item \emph{Order-three trigonometry}: \lean{F0}, \lean{F1}, \lean{F2}, \lean{circulant}, \lean{cubic\_pythagoras}.
+\end{itemize}
+
+\endgroup
+\chapter{The ledger}\label{app:ledger}
+
+Every number tagged like \led{V1} is recomputed by a script in \texttt{code/}. Each prints one line per claim, \texttt{ok} or \texttt{FAIL}.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+labels & script & what it checks\\
+\midrule
+V1--V12 & \texttt{v4\_check.py} & new in this book: last word wins, Leppy's rule, L\"oschian\\
+ & & numbers, division remainders, squares, the Arms' constant,\\
+ & & the sign table, towers, Newton, Arms vs Plane counts\\
+E1--E22 & \texttt{exponents\_check.py} & $i$, $2^{|1}$, $|1^{|1}$, order-three trigonometry, towers\\
+S, G, M0, M1, & \texttt{verify.py} & sign tables, sign groups, the tug of war, the Plane,\\
+P, O, H, X & & primes and colours, orders, hyperfields, curiosities\\
+arms\_check & \texttt{arms\_check.py} & exhaustive checks of the Arms up to size $7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The figures are redrawn by \texttt{figures.py}, \texttt{figures\_basics.py}, \texttt{figures\_primes.py}, \texttt{figures\_v4.py} and \texttt{primes\_poster\_big.py}, and \texttt{primes.py race 1e8} reruns the colour race in about a minute.
