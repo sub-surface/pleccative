@@ -16,6 +16,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import * as H from '../src/scripts/hb.js';
 import { fairPosition, botMove } from '../src/scripts/hb-solve.js';
+import { playerId, BOT_RATING } from './hb-ratings.js';
 
 const ROOM_TTL_MS = 45 * 60 * 1000;
 const SEAT_GRACE_MS = 90 * 1000;          // between games, a seat empty this long is freed
@@ -145,6 +146,7 @@ export class HackenRoom extends DurableObject {
 
     const claimed = cleanToken(url.searchParams.get('token'));
     const name = cleanName(url.searchParams.get('name'));
+    const uid = await playerId(url.searchParams.get('pid'));
     let role = this.kind === 'analysis' ? 'A' : 'S', token = null;
     if (this.kind === 'game') {
       const mine = this.seats.findIndex((s) => s && !s.bot && claimed && s.token === claimed);
@@ -154,7 +156,7 @@ export class HackenRoom extends DurableObject {
       else if (free >= 0 && !this.live()) {
         role = String(free);
         token = crypto.randomUUID().replace(/-/g, '');
-        this.seats[free] = { token, name, discAt: null };
+        this.seats[free] = { token, name, discAt: null, uid };
         this.ready[free] = false;
       }
     }
@@ -165,7 +167,8 @@ export class HackenRoom extends DurableObject {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     const id = crypto.randomUUID().slice(0, 8);
-    server.serializeAttachment({ role, token, name, id, rateAt: now, rateCount: 0 });
+    server.serializeAttachment({ role, token, name, id, uid, rateAt: now, rateCount: 0 });
+    if (/^[012]$/.test(role)) await this.loadRatings();
     if (token) {
       // A reconnect fences an older tab holding the same seat.
       for (const s of this.sockets()) {
@@ -259,7 +262,8 @@ export class HackenRoom extends DurableObject {
         const s = Number.isInteger(m.seat) && !this.seats[m.seat] ? m.seat : this.seats.findIndex((x) => !x);
         if (s < 0 || s > 2 || this.seats[s]) return this.sendError(socket, 'no free seat');
         const token = crypto.randomUUID().replace(/-/g, '');
-        this.seats[s] = { token, name: at.name, discAt: null };
+        this.seats[s] = { token, name: at.name, discAt: null, uid: at.uid || null };
+        void this.loadRatings().then(() => this.broadcast());
         at.role = String(s); at.token = token;
         socket.serializeAttachment(at);
         this.match = null; this.game = null;
@@ -409,6 +413,7 @@ export class HackenRoom extends DurableObject {
       this.match = {
         seed: fair.seed, code: H.encode(fair.pos), open: fair.open, symmetric: H.isSymmetric(fair.pos),
         perm: randomPerm(), gameNo: 0, total: this.settings.games, scores: [0, 0, 0], games: [], until: this.settings.until,
+        rated: this.ratable(),
       };
     } else {
       this.match.gameNo++;
@@ -448,6 +453,46 @@ export class HackenRoom extends DurableObject {
     else this.planBot(now);
   }
 
+  /**
+   * Rated: a generated (fair) position, a clock, at least one person, and every person with a player id of
+   * their own (two seats with the same id would be someone playing themselves).
+   */
+  ratable() {
+    if (this.settings.code || !CLOCKS[this.settings.clock]) return false;
+    const people = this.seats.filter((x) => x && !x.bot);
+    const ids = people.map((x) => x.uid);
+    return people.length > 0 && ids.every(Boolean) && new Set(ids).size === ids.length;
+  }
+
+  ratings() { return this.env.HB_RATINGS.get(this.env.HB_RATINGS.idFromName('global')); }
+
+  /** Fill in each seated person's rating, for the seat list. */
+  async loadRatings() {
+    const ids = this.seats.map((x) => (x && !x.bot ? x.uid : null)).filter(Boolean);
+    if (!ids.length || !this.env.HB_RATINGS) return;
+    try {
+      const got = await this.ratings().get(ids);
+      for (const seat of this.seats) if (seat?.uid && got[seat.uid]) { seat.rating = got[seat.uid].rating; seat.rgames = got[seat.uid].games; }
+    } catch (e) { logError('hb_ratings_get_failed', e, { room: this.room }); }
+  }
+
+  /** After a rated game: record it, then show everyone the changes. */
+  async rateGame(index, ranking, until) {
+    const order = ranking.map((s) => (this.seats[s]?.bot ? { bot: this.seats[s].bot } : { id: this.seats[s]?.uid, name: this.seats[s]?.name || 'guest' }));
+    if (order.some((p) => !p.bot && !p.id)) return;
+    try {
+      const res = await this.ratings().record(order, until);
+      const changes = {};
+      ranking.forEach((s, i) => {
+        changes[s] = res[i];
+        if (this.seats[s] && !this.seats[s].bot) { this.seats[s].rating = res[i].rating; this.seats[s].rgames = (this.seats[s].rgames || 0) + 1; }
+      });
+      if (this.match?.games[index]) this.match.games[index].ratings = changes;
+      await this.persist();
+      this.broadcast();
+    } catch (e) { logError('hb_rating_failed', e, { room: this.room }); }
+  }
+
   endGame(reason, now) {
     const ranking = H.ranking(this.st).map((c) => this.seatOf(c));
     const pts = H.rulesOf(this.match.until).points;
@@ -459,6 +504,7 @@ export class HackenRoom extends DurableObject {
     this.game.endedAt = now;
     const colours = Object.fromEntries([0, 1, 2].map((s) => [s, this.colourOf(s)]));
     this.match.games.push({ actions: [...this.game.actions], colours, ranking, forfeits: this.game.forfeits || null });
+    if (this.match.rated && this.env.HB_RATINGS) void this.rateGame(this.match.games.length - 1, ranking, this.match.until);
     // The finished game becomes the shared analysis board straight away.
     Object.assign(this.analysis, { code: this.match.code, actions: [...this.game.actions], cursor: this.game.actions.length, by: null, until: this.match.until });
     this.analysis.rev++;
@@ -548,9 +594,13 @@ export class HackenRoom extends DurableObject {
     return {
       kind: this.kind, room: this.room, unlisted: this.unlisted, settings: this.settings, phase, now: Date.now(),
       host: this.hostSeat(),
-      seats: this.seats.map((s, i) => (s ? { name: s.name, bot: s.bot || null, online: this.seatOnline(i), ready: this.ready[i], colour: this.colourOf(i) } : null)),
+      seats: this.seats.map((s, i) => (s ? {
+        name: s.name, bot: s.bot || null, online: this.seatOnline(i), ready: this.ready[i], colour: this.colourOf(i),
+        rating: s.bot ? BOT_RATING[s.bot] : s.rating ?? null, provisional: !s.bot && (s.rgames ?? 0) < 12, rated: !!(s.bot || s.uid),
+      } : null)),
+      rated: this.match ? !!this.match.rated : this.ratable(),
       match: this.match && {
-        code: this.match.code, seed: this.match.seed, open: this.match.open, symmetric: this.match.symmetric, until: this.match.until,
+        code: this.match.code, seed: this.match.seed, open: this.match.open, symmetric: this.match.symmetric, until: this.match.until, rated: !!this.match.rated,
         gameNo: this.match.gameNo, total: this.match.total, scores: this.match.scores, games: this.match.games,
       },
       game: this.game,

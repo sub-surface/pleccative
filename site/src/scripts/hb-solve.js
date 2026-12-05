@@ -11,7 +11,7 @@
 //   safe      can a player avoid being next out even if both others gang up on them (a two-team game)
 //   conway    with two players left and no grey edges it is Conway's Hackenbush, and the value is a number
 // Every search gives up (returns null) past a state budget, so a huge tree costs time, never a hang.
-import { COLOURS, subtrees, generate, start, apply, decode, rulesOf } from './hb.js';
+import { COLOURS, subtrees, generate, start, apply, decode, encode, rulesOf } from './hb.js';
 
 export const LIMIT = 400000;
 class TooBig extends Error {}
@@ -286,4 +286,70 @@ export function botMove(st, level = 'strong', rand = Math.random, { budget = 120
   if (!scored) return greedy();
   const best = Math.max(...scored.map((c) => c.sure));
   return pick(scored.filter((c) => c.sure === best).map((c) => c.e));
+}
+
+// ------------------------------------------------------------------ puzzles
+/** A seed from a day, 'YYYY-MM-DD': the same puzzle for everyone, everywhere. */
+export function daySeed(day) {
+  let h = 2166136261;
+  for (const ch of `hackenbush:${day}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/**
+ * A "find the only cut" puzzle: a position a few plies into a game between easy bots, with three players
+ * still in, where exactly one of the mover's cuts keeps the points they can be sure of (and that is at least
+ * one point). Prefers puzzles whose answer is not the greedy cut. Deterministic in the seed.
+ * Returns { code, actions, until, turn, answer, best, cuts: { e: sure }, greedy, tries } or null.
+ */
+export function findPuzzle(seed, { budget = 400000, maxTries = 400 } = {}) {
+  const rand = rngOf(seed);
+  let fallback = null;
+  for (let t = 0; t < maxTries; t++) {
+    const size = 4 + Math.floor(rand() * 3);
+    const shape = ['bush', 'bush', 'tangle', 'stalks'][Math.floor(rand() * 4)];
+    const gseed = Math.floor(rand() * 2 ** 32);
+    const plies = 2 + Math.floor(rand() * 5);
+    const pos = generate(gseed, size, { shape });
+    const code = encode(pos);
+    const st = start(pos, 'last');
+    const actions = [];
+    for (let k = 0; k < plies && !st.over; k++) {
+      const e = botMove(st, 'easy', rand);
+      if (e === null) break;
+      apply(st, e);
+      actions.push(e);
+    }
+    if (st.over || st.out.length) continue;
+    const a = analyse(st, { budget });
+    if (!a.cuts || a.cuts.length < 4 || a.cuts.some((c) => c.sure === null)) continue;
+    const only = a.cuts.filter((c) => c.verdict === 'only');
+    if (only.length !== 1 || a.best < 1) continue;
+    const greedy = greedyCuts(st);
+    const p = { code, actions, until: 'last', turn: st.turn, answer: only[0].e, best: a.best,
+      cuts: Object.fromEntries(a.cuts.map((c) => [c.e, c.sure])), greedy: greedy.includes(only[0].e), tries: t + 1 };
+    if (!p.greedy) return p;
+    fallback ||= p;
+  }
+  return fallback;
+}
+
+function rngOf(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The cuts a greedy player would like best: most of the others' edges down, fewest of their own. */
+function greedyCuts(st) {
+  const P = prepare(st);
+  const ms = moves(P, P.alive, P.turn);
+  const score = (e) => bits(P.alive & P.sub[e]).reduce((s, i) => s + (st.pos.col[i] === P.turn ? -1 : st.pos.col[i] === 'N' ? 0.2 : 0.6), 0);
+  const best = Math.max(...ms.map(score));
+  return ms.filter((e) => score(e) >= best - 1e-9);
 }

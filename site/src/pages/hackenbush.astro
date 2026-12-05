@@ -70,6 +70,45 @@ import Base from '../layouts/Base.astro';
     <h2>Open rooms</h2>
     <div id="hb-rooms" class="hb-rooms"><p class="note">Looking…</p></div>
 
+    <div class="hb-twin">
+      <div class="card hb-puzzle" id="hb-puzzle">
+        <div class="hb-prevhead">
+          <span class="eyebrow">Daily puzzle</span>
+          <span class="hb-prevdesc" id="hb-pz-date"></span>
+          <span class="hb-streak" id="hb-pz-streak" title="days in a row"></span>
+        </div>
+        <svg id="hb-pz-board" class="hb-board hb-pzsvg" role="img" aria-label="puzzle position"></svg>
+        <p id="hb-pz-q" class="hb-pzq">Setting up today’s puzzle…</p>
+        <p id="hb-pz-a" class="hb-pza" aria-live="polite"></p>
+        <div class="hb-more">
+          <button id="hb-pz-share" class="link" hidden>copy result</button>
+          <a id="hb-pz-open" class="link" hidden>open on the analysis board</a>
+          <span class="hb-spacer"></span>
+          <button id="hb-pz-today" class="link" hidden>today’s</button>
+          <button id="hb-pz-practice" class="link">practise another</button>
+        </div>
+      </div>
+      <div class="card hb-ratingcard" id="hb-ratingcard">
+        <span class="eyebrow">Ratings</span>
+        <p id="hb-me" class="hb-me"></p>
+        <ol id="hb-top" class="hb-top"><li class="note">Loading…</li></ol>
+        <details class="hb-key">
+          <summary>How ratings work, and your key</summary>
+          <p class="note">A game is rated when it uses a fair generated position and a clock. Each three-player game counts as
+            three head-to-head results, one per pair, decided by who finished ahead; with “first out loses” the two
+            survivors draw. Bots have fixed ratings (easy 900, strong 1500), so games against them count for you alone.
+            Everyone starts at 1200; the first twelve games move faster.</p>
+          <p class="note">There are no accounts: this browser keeps a secret key, and your rating belongs to it.
+            To play from another browser, copy the key there.</p>
+          <div class="hb-join">
+            <button id="hb-key-copy" class="ghost">copy my key</button>
+            <input id="hb-key-in" type="text" placeholder="paste a key" spellcheck="false" aria-label="player key" />
+            <button id="hb-key-use">use it</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
     <h2>How it plays</h2>
     <div id="hb-demos" class="hb-demos"></div>
 
@@ -122,6 +161,7 @@ import Base from '../layouts/Base.astro';
         <button data-view="analysis" role="tab">Analysis</button>
       </span>
       <span class="hb-spacer"></span>
+      <button id="hb-sound" class="ghost" title="a soft sound for cuts and for your move (s)">sound off</button>
       <button id="hb-export" class="ghost" title="save this game or line as a .json file">save</button>
       <button id="hb-copylink" class="ghost" title="copy a link to this room">invite</button>
       <button id="hb-leave" class="ghost">leave</button>
@@ -223,6 +263,26 @@ import Base from '../layouts/Base.astro';
   .hb-rooms .seats i { width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--soft); display: inline-block; }
   .hb-rooms .seats i.on { background: var(--ink); border-color: var(--ink); }
   .hb-rooms .seats i.bot { background: var(--line); border-color: var(--line); }
+
+  .hb-twin { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; margin-top: 2.2rem; }
+  @media (max-width: 760px) { .hb-twin { grid-template-columns: 1fr; } }
+  .hb-puzzle { display: flex; flex-direction: column; }
+  .hb-puzzle .hb-pzsvg { width: 100%; height: 21rem; background: var(--paper); margin: 0.5rem 0 0.3rem; }
+  .hb-pzq { margin: 0.2rem 0 0; }
+  .hb-pza { min-height: 1.4rem; margin: 0.2rem 0 0.4rem; font-style: italic; font-size: 0.93rem; }
+  .hb-pza.good { color: var(--g, #1a9e4b); }
+  .hb-streak { font-size: 0.82rem; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+  .hb-spacer { flex: 1; }
+  .hb-me { margin: 0.4rem 0 0.6rem; }
+  .hb-top { list-style: none; margin: 0; padding: 0; font-variant-numeric: lining-nums tabular-nums; max-height: 19rem; overflow: auto; }
+  .hb-top li { display: grid; grid-template-columns: 2rem 1fr auto auto; gap: 0.6rem; padding: 0.18rem 0; border-bottom: 1px solid var(--faint); font-size: 0.92rem; }
+  .hb-top li.me { font-weight: 600; }
+  .hb-top li.note { display: block; border: 0; }
+  .hb-top li .soft { font-size: 0.8rem; }
+  .hb-key { margin-top: 0.8rem; font-size: 0.9rem; }
+  .hb-key summary { cursor: pointer; color: var(--soft); }
+  .hb-seat .rt { font-size: 0.78rem; color: var(--soft); margin-left: 0.35rem; font-variant-numeric: lining-nums tabular-nums; }
+  .hb-ratedchip { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); border: 1px solid var(--line); padding: 0 0.35rem; margin-left: 0.5rem; border-radius: 2px; }
 
   .hb-demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
   .hb-demo { display: flex; flex-direction: column; gap: 0.3rem; }

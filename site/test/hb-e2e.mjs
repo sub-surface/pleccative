@@ -139,7 +139,8 @@ async function main() {
 // One person against two strong bots: the bots move by themselves, on the same clock, through the same rules.
 async function botMatch() {
   const room2 = room + 'b';
-  const me = client('solo', { room: room2, kind: 'game', bots: 'strong', unlisted: '1', settings: JSON.stringify({ size: 3, clock: '1+2', games: 3, until: 'last' }) });
+  const key = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const me = client('solo', { room: room2, kind: 'game', bots: 'strong', unlisted: '1', pid: key, settings: JSON.stringify({ size: 3, clock: '1+2', games: 3, until: 'last' }) });
   await me.open; await me.until((x) => x.role !== null);
   ok(me.role === '0' && me.state.seats[1]?.bot === 'strong' && me.state.seats[2]?.bot === 'strong', 'bots fill the other two seats');
   for (let game = 0; game < 3; game++) {
@@ -159,6 +160,12 @@ async function botMatch() {
     ok(me.state.match.games.length === game + 1, `bot game ${game + 1} finished (${me.state.match.games[game].actions.length} plies)`);
   }
   ok(me.state.phase === 'done', 'a three-game match against bots completes');
+  ok(me.state.match.rated, 'a generated position with a clock is rated');
+  await me.until((x) => x.state.match.games.every((g) => g.ratings), 5000);
+  const board = await (await fetch(`${BASE}/api/hb/ratings`, { headers: { 'x-hb-key': key } })).json();
+  ok(board.me?.games === 3, `the three games are on the rating list (now ${board.me?.rating})`);
+  ok(me.state.match.games.every((g) => g.ratings[1].delta === 0 && g.ratings[1].rating === 1500), 'bots keep their fixed rating');
+  ok(!JSON.stringify(board).includes(key), 'the key itself is never echoed back');
   me.ws.close();
 }
 

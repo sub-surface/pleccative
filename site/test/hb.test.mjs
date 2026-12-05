@@ -286,3 +286,31 @@ test('every rule window replays legally under its rules, and the stalks link val
   assert.deepEqual(PL.reduce(H.counts(st)), [3, 1, 0]);
   assert.ok(H.separated(st));
 });
+
+test('ratings: pairwise Elo from the finishing order', async () => {
+  const { rate } = await import('../src/scripts/hb-rating.js');
+  const p = (rating, games = 20) => ({ id: 'x', rating, games });
+  const even = rate([p(1200), p(1200), p(1200)]);
+  assert.deepEqual(even, [12, 0, -12]);                      // two wins, a win and a loss, two losses
+  assert.equal(Math.round(even.reduce((a, b) => a + b, 0)), 0);
+  const first = rate([p(1200), p(1200), p(1200)], 'first');   // only last place loses
+  assert.ok(first[0] === first[1] && first[0] > 0 && first[2] < 0);
+  const upset = rate([p(1000), p(1400), p(1400)]);
+  assert.ok(upset[0] > 12 && upset[2] < -12);
+  const bots = rate([{ bot: 'strong', rating: 1500, games: 99 }, p(1200, 0), { bot: 'easy', rating: 900, games: 99 }]);
+  assert.equal(bots[0], 0); assert.equal(bots[2], 0);
+  assert.ok(Math.abs(bots[1]) < 20);
+});
+
+test('daily puzzles: the same for everyone, and exactly one cut keeps the points', async () => {
+  const { findPuzzle, daySeed, analyse } = await import('../src/scripts/hb-solve.js');
+  for (const day of ['2026-12-05', '2027-01-01', '2027-02-28']) {
+    const a = findPuzzle(daySeed(day)), b = findPuzzle(daySeed(day));
+    assert.deepEqual(a, b);
+    const st = H.replay(H.decode(a.code), a.actions, false, a.until);
+    assert.equal(st.turn, a.turn);
+    const r = analyse(st);
+    const keep = r.cuts.filter((c) => c.sure === r.best);
+    assert.equal(keep.length, 1); assert.equal(keep[0].e, a.answer); assert.ok(r.best >= 1);
+  }
+});

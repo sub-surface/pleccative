@@ -4,7 +4,7 @@
 // Names and chat are untrusted: they are only ever written with textContent.
 import * as H from './hb.js';
 import * as PL from './plec.js';
-import { fraction } from './hb-solve.js';
+import { fraction, daySeed } from './hb-solve.js';
 import { drawTree, lastFell, Preview, svgEl, COL, INK } from './hb-draw.js';
 import { DEMOS } from './hb-demos.js';
 import { HB_FACTS, pickFresh } from './quotes.js';
@@ -55,7 +55,42 @@ const S = {
   review: { key: null, marks: null, busy: false },
   edit: null,
   cutSent: null, resignArmed: false, lastPong: 0,
+  sound: store.get('hb-sound') === '1', ratedSeen: new Set(), turnKey: null,
 };
+
+/** This browser's secret player key: ratings belong to it (the server only ever sees a hash of it). */
+function playerKey() {
+  let k = store.get('hb-key');
+  if (!k || !/^[a-f0-9]{32}$/.test(k)) {
+    k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    store.set('hb-key', k);
+  }
+  return k;
+}
+
+// ------------------------------------------------------------------ sound: off unless asked for
+let actx = null;
+function tone(freqs, dur = 0.08, gain = 0.045, type = 'triangle') {
+  if (!S.sound) return;
+  try {
+    actx ||= new AudioContext();
+    const t0 = actx.currentTime + 0.01;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      const t = t0 + i * 0.09;
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    });
+  } catch { /* no audio */ }
+}
+const snip = () => tone([2100, 1500], 0.045, 0.035, 'square');
+const chime = () => tone([660, 990], 0.22, 0.05);
+function syncSound() { $('hb-sound').textContent = S.sound ? 'sound on' : 'sound off'; $('hb-sound').classList.toggle('on', S.sound); }
+function toggleSound() { S.sound = !S.sound; store.set('hb-sound', S.sound ? '1' : '0'); syncSound(); if (S.sound) chime(); }
 const mySeat = () => (/^[012]$/.test(S.role) ? Number(S.role) : -1);
 const myColour = () => (mySeat() >= 0 ? S.state?.seats?.[mySeat()]?.colour : null);
 const isLive = () => S.state?.phase === 'live';
@@ -100,6 +135,21 @@ export function boot() {
   $('hb-import').addEventListener('click', () => $('hb-file').click());
   $('hb-file').addEventListener('change', async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importText(await f.text()); });
   $('hb-prev-new').addEventListener('click', () => refreshPreview());
+  $('hb-sound').addEventListener('click', toggleSound);
+  syncSound();
+  $('hb-pz-practice').addEventListener('click', () => loadPuzzle(true));
+  $('hb-pz-today').addEventListener('click', () => loadPuzzle(false));
+  $('hb-pz-share').addEventListener('click', sharePuzzle);
+  $('hb-key-copy').addEventListener('click', () => copy(playerKey(), $('hb-key-copy'), 'copied: keep it private'));
+  $('hb-key-use').addEventListener('click', () => {
+    const k = $('hb-key-in').value.trim().toLowerCase();
+    if (!/^[a-f0-9]{32}$/.test(k)) { toast('A key is 32 characters of 0–9 and a–f.'); return; }
+    store.set('hb-key', k);
+    $('hb-key-in').value = '';
+    toast('Key saved: your rating follows it.');
+    refreshRatings();
+  });
+  loadPuzzle(false);
 
   $('hb-leave').addEventListener('click', () => { if (!guardLeave()) location.hash = ''; });
   $('hb-copylink').addEventListener('click', () => copy(`${location.origin}/hackenbush#r=${S.room}`, $('hb-copylink'), 'link copied'));
@@ -192,6 +242,8 @@ function showLobby() {
   refreshLobby();
   clearInterval(lobbyTimer);
   lobbyTimer = setInterval(() => { if (!document.hidden) refreshLobby(); }, 5000);
+  refreshRatings();
+  if (location.hash === '#puzzle') setTimeout(() => $('hb-puzzle').scrollIntoView({ block: 'center' }), 60);
   if (!preview) preview = new Preview($('hb-preview'), previewScript, { caption: $('hb-prev-cap'), interval: 560, hold: 2600, width: 0.075 });
 }
 
@@ -291,7 +343,7 @@ function openRoom(room) {
 }
 
 function connect() {
-  const p = new URLSearchParams({ room: S.room, name: myName() });
+  const p = new URLSearchParams({ room: S.room, name: myName(), pid: playerKey() });
   const token = store.get(`hb-tok-${S.room}`);
   if (token) p.set('token', token);
   if (S.pending) {
@@ -375,6 +427,16 @@ function setState(state) {
   if (before && before.phase !== 'live' && state.phase === 'live') sysLine(`Game ${state.match.gameNo + 1} of ${state.match.total} has started.`);
   S.resignArmed = false;
   render();
+  announceRatings(state, !before);
+  // a snip for every cut in a live game, a chime when it becomes your move
+  if (state.game && state.match) {
+    const key = `${state.match.code}|${state.match.gameNo}|${state.game.actions.length}`;
+    if (before && key !== S.turnKey && state.game.status === 'live') {
+      if (state.game.actions.length) snip();
+      if (myColour() && shownTurn() === myColour()) setTimeout(chime, 120);
+    }
+    S.turnKey = key;
+  }
   // a gentle nudge when it becomes your move in a hidden tab
   if (isLive() && myColour() && shownTurn() === myColour() && document.hidden) document.title = `● Your move · ${baseTitle}`;
 }
@@ -488,6 +550,20 @@ function resultLine(ranking) {
   return out;
 }
 
+/** Rating changes arrive a moment after a rated game ends; say them once (not again for someone joining late). */
+function announceRatings(s, silent) {
+  (s.match?.games || []).forEach((g, i) => {
+    if (!g.ratings) return;
+    const key = `${s.room}|${s.match.code}|${s.match.seed}|${i}`;
+    if (S.ratedSeen.has(key)) return;
+    S.ratedSeen.add(key);
+    if (silent) return;
+    const parts = Object.entries(g.ratings).filter(([, r]) => !r.bot)
+      .map(([seat, r]) => `${s.seats[seat]?.name || '?'} ${r.rating} (${r.delta >= 0 ? '+' : '−'}${Math.abs(r.delta)})`);
+    if (parts.length) sysLine(`Ratings: ${parts.join(', ')}.`);
+  });
+}
+
 function announceEnd(s) {
   const g = s.match?.games?.at(-1);
   if (!g) return;
@@ -536,7 +612,9 @@ function renderPlayers() {
     return;
   }
   const head = s.match ? `Game ${Math.min(s.match.gameNo + 1, s.match.total)} of ${s.match.total}` : 'Players';
-  box.append(el('span', { class: 'eyebrow' }, head));
+  const eb = el('span', { class: 'eyebrow' }, head);
+  eb.append(el('span', { class: 'hb-ratedchip', title: s.rated ? 'this match changes ratings' : 'unrated: a custom position, no clock, or a player without a key' }, s.rated ? 'rated' : 'unrated'));
+  box.append(eb);
   const order = [0, 1, 2];
   if (s.match) order.sort((a, b) => 'RGB'.indexOf(s.seats[a]?.colour) - 'RGB'.indexOf(s.seats[b]?.colour));
   let outs = [];
@@ -554,6 +632,7 @@ function renderPlayers() {
     if (c) sw.style.background = COL[c];
     const nm = el('span', { class: 'nm' });
     nm.append(seat ? seat.name : 'empty seat');
+    if (seat?.rating) nm.append(el('span', { class: 'rt', title: seat.provisional ? 'provisional: fewer than twelve rated games' : 'rating' }, `${seat.rating}${seat.provisional ? '?' : ''}`));
     if (i === me) nm.append(el('small', {}, 'you'));
     if (seat && i === s.host) nm.append(el('small', {}, 'host'));
     if (seat && !seat.bot && !seat.online) nm.append(el('small', {}, 'away'));
@@ -1183,6 +1262,7 @@ function onKey(e) {
     e.preventDefault();
     return;
   }
+  if (e.key === 's') { toggleSound(); e.preventDefault(); return; }
   const A = S.state?.analysis;
   if (!A || isLive() || S.tab !== 'analysis') return;
   const k = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'first', End: 'last', e: 'engine', v: 'review', b: 'edit', p: 'pass' }[e.key];
@@ -1195,7 +1275,7 @@ function onKey(e) {
 function addKeyRows() {
   const tbl = document.querySelector('#keys table');
   if (!tbl) return;
-  const rows = [['← →', 'step through the analysis board'], ['Home End', 'start / end of the line'], ['p', 'pass'], ['e', 'engine on / off'], ['v', 'review the line'], ['b', 'edit the position'], ['r g b n', 'colour, while editing'], ['z', 'undo, while editing']];
+  const rows = [['← →', 'step through the analysis board'], ['Home End', 'start / end of the line'], ['p', 'pass'], ['e', 'engine on / off'], ['v', 'review the line'], ['b', 'edit the position'], ['r g b n', 'colour, while editing'], ['z', 'undo, while editing'], ['s', 'sound on / off']];
   for (const [k, t] of rows) {
     const tr = el('tr');
     const td = el('td');
@@ -1208,4 +1288,144 @@ function addKeyRows() {
 async function copy(text, button, done = 'copied') {
   try { await navigator.clipboard.writeText(text); } catch { sysLine(text); return; }
   if (button) { const t = button.textContent; button.textContent = done; setTimeout(() => { button.textContent = t; }, 1200); }
+}
+
+// ------------------------------------------------------------------ daily puzzle
+const PZ = { p: null, pos: null, st: null, board: null, day: null, practice: false, wrong: new Set(), done: false, tries: 0, hover: null };
+const utcDay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
+const ptsPhrase = (n) => (n >= 2 ? 'a win' : n === 1 ? 'at least second place' : 'anything');
+
+async function loadPuzzle(practice) {
+  const day = utcDay();
+  PZ.practice = practice;
+  $('hb-pz-q').textContent = practice ? 'Setting up a practice puzzle…' : 'Setting up today’s puzzle…';
+  $('hb-pz-a').textContent = '';
+  $('hb-pz-a').className = 'hb-pza';
+  const seed = practice ? crypto.getRandomValues(new Uint32Array(1))[0] : daySeed(day);
+  const r = await boardEngine({ op: 'puzzle', seed });
+  const p = r.result;
+  if (!p) { $('hb-pz-q').textContent = 'No puzzle came out of that seed. Try another.'; return; }
+  Object.assign(PZ, { p, day, pos: H.decode(p.code), hover: null });
+  PZ.st = H.replay(PZ.pos, p.actions, false, p.until);
+  let saved = null;
+  if (!practice) { try { saved = JSON.parse(store.get('hb-pz') || 'null'); } catch { /* */ } }
+  if (!saved || saved.day !== day) saved = { day, wrong: [], solved: false };
+  PZ.wrong = new Set(saved.wrong);
+  PZ.done = saved.solved;
+  PZ.tries = saved.wrong.length + (saved.solved ? 1 : 0);
+  PZ.board = drawTree($('hb-pz-board'), PZ.pos, { hit: true, width: 0.075, minSpan: 4.4, onEdge: pzCut, onHover: (e) => { PZ.hover = e; pzRender(); } });
+  $('hb-pz-date').textContent = practice ? 'practice' : day;
+  $('hb-pz-today').hidden = !practice;
+  const q = new URLSearchParams({ an: p.code, m: p.actions.join(',') });
+  $('hb-pz-open').href = `/hackenbush#${q}`;
+  pzRender();
+  pzText();
+  showStreak();
+}
+
+function pzCuttable(i) { return !PZ.done && H.canCut(PZ.st, i) && !PZ.wrong.has(i); }
+
+function pzRender(fell = null) {
+  if (!PZ.board) return;
+  const done = PZ.done;
+  const st = done ? H.replay(PZ.pos, [...PZ.p.actions, PZ.p.answer], false, PZ.p.until) : PZ.st;
+  const preview = !done && PZ.hover !== null && pzCuttable(PZ.hover) ? new Set(PZ.board.sub[PZ.hover]) : null;
+  PZ.board.render(st, { fell, animate: !!fell, preview, cuttable: pzCuttable });
+  const layer = PZ.board.marks;
+  layer.replaceChildren();
+  for (const e of PZ.wrong) {
+    const [x, y] = PZ.board.els[e].mid;
+    layer.append(svgEl('circle', { cx: x, cy: y, r: 0.09, fill: '#fff', stroke: INK, 'stroke-width': 0.025 }));
+  }
+}
+
+function pzText() {
+  const { p } = PZ;
+  const q = $('hb-pz-q');
+  q.replaceChildren();
+  const n = Object.keys(p.cuts).length;
+  q.append(colourSpan(p.turn), ` to move, with ${n} cuts to choose from. Exactly one keeps `, colourSpan(p.turn),
+    ` sure of ${ptsPhrase(p.best)}, however the other two play. Which?`);
+  if (PZ.done) pzSolvedText();
+  else if (PZ.wrong.size) pzWrongText([...PZ.wrong].at(-1));
+  $('hb-pz-share').hidden = !PZ.done || PZ.practice;
+  $('hb-pz-open').hidden = !PZ.done && PZ.wrong.size === 0;
+}
+
+function pzWrongText(e) {
+  const a = $('hb-pz-a');
+  a.className = 'hb-pza';
+  const held = PZ.p.cuts[e] >= 1 ? 'second place' : 'last place';
+  a.replaceChildren(`Not that one: after it, the other two can hold `, colourSpan(PZ.p.turn), ` to ${held}. Try another.`);
+}
+
+function pzSolvedText() {
+  const a = $('hb-pz-a');
+  a.className = 'hb-pza good';
+  a.textContent = `Yes. ${PZ.tries === 1 ? 'First try. ' : `Found in ${PZ.tries} tries. `}Every other cut lets the other two gang up.`;
+}
+
+function pzCut(e) {
+  if (!pzCuttable(e)) return;
+  if (e === PZ.p.answer) {
+    PZ.done = true;
+    PZ.tries++;
+    const line = [...PZ.p.actions, e];
+    pzRender(lastFell(PZ.pos, line, PZ.p.until, false));
+    snipAlways();
+    if (!PZ.practice) {
+      store.set('hb-pz', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: true }));
+      const st = (() => { try { return JSON.parse(store.get('hb-pz-streak') || 'null'); } catch { return null; } })() || { last: null, n: 0 };
+      if (st.last !== PZ.day) {
+        st.n = st.last === utcDay(Date.parse(PZ.day) - 864e5) ? st.n + 1 : 1;
+        st.last = PZ.day;
+        store.set('hb-pz-streak', JSON.stringify(st));
+      }
+      showStreak();
+    }
+  } else {
+    PZ.wrong.add(e);
+    PZ.tries++;
+    if (!PZ.practice) store.set('hb-pz', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: false }));
+    pzRender();
+  }
+  pzText();
+}
+
+/** The puzzle's snip plays whatever the room sound setting says: it is a direct response to a click. */
+function snipAlways() { const was = S.sound; S.sound = true; snip(); S.sound = was; }
+
+function showStreak() {
+  let st = null;
+  try { st = JSON.parse(store.get('hb-pz-streak') || 'null'); } catch { /* */ }
+  const live = st && (st.last === utcDay() || st.last === utcDay(Date.now() - 864e5));
+  $('hb-pz-streak').textContent = live && st.n > 1 ? `${st.n} days in a row` : '';
+}
+
+function sharePuzzle() {
+  let st = null;
+  try { st = JSON.parse(store.get('hb-pz-streak') || 'null'); } catch { /* */ }
+  const line = `Three-player Hackenbush, puzzle of ${PZ.day}: ${PZ.tries === 1 ? 'solved first try' : `solved in ${PZ.tries} tries`}${st?.n > 1 ? `, ${st.n} days in a row` : ''}.`;
+  copy(`${line}\n${location.origin}/hackenbush#puzzle`, $('hb-pz-share'), 'copied');
+}
+
+// ------------------------------------------------------------------ ratings
+async function refreshRatings() {
+  let d;
+  try { d = await (await fetch('/api/hb/ratings?n=30', { headers: { 'x-hb-key': playerKey() } })).json(); } catch { return; }
+  const me = $('hb-me');
+  me.replaceChildren();
+  if (d.me?.games) {
+    me.append('You: ', el('b', {}, String(d.me.rating)), ` · ${d.me.games} rated game${d.me.games === 1 ? '' : 's'}`);
+    if (d.me.rank) me.append(` · #${d.me.rank}`);
+    if (d.me.games < 12) me.append(el('span', { class: 'soft' }, ' (provisional)'));
+  } else me.append(el('span', { class: 'note' }, 'You are not rated yet: play a game with a clock and you will start from 1200.'));
+  const ol = $('hb-top');
+  ol.replaceChildren();
+  if (!d.players?.length) { ol.append(el('li', { class: 'note' }, 'Nobody is rated yet. Be the first.')); return; }
+  for (const p of d.players) {
+    const li = el('li', { class: p.me ? 'me' : '' });
+    li.append(el('span', { class: 'soft' }, String(p.rank)), el('span', {}, p.name), el('span', {}, String(p.rating)), el('span', { class: 'soft' }, `${p.games} game${p.games === 1 ? '' : 's'}`));
+    ol.append(li);
+  }
 }

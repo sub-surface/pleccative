@@ -13,8 +13,9 @@
 import * as A from '../src/scripts/arms.js';
 import * as P from '../src/scripts/plec.js';
 import { HackenRoom, HackenLobby, cleanRoom } from './hb-room.js';
+import { HackenRatings, playerId } from './hb-ratings.js';
 
-export { HackenRoom, HackenLobby };
+export { HackenRoom, HackenLobby, HackenRatings };
 
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -91,6 +92,15 @@ export default {
     if (url.pathname === '/api/hb/lobby') {
       const rooms = await env.HB_LOBBY.get(env.HB_LOBBY.idFromName('global')).list();
       return new Response(JSON.stringify({ rooms }), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SECURITY },
+      });
+    }
+    // The rating list; send your key in x-hb-key to see where you stand (the key itself is never stored).
+    if (url.pathname === '/api/hb/ratings') {
+      const n = Math.max(1, Math.min(100, Number(url.searchParams.get('n')) || 30));
+      const id = await playerId(request.headers.get('x-hb-key'));
+      const board = await env.HB_RATINGS.get(env.HB_RATINGS.idFromName('global')).top(n, id);
+      return new Response(JSON.stringify(board), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SECURITY },
       });
     }

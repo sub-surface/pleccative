@@ -2,9 +2,10 @@
 //   { id, op: 'analyse', code, actions, until }        -> { id, result }   the panel and the board marks
 //   { id, op: 'review',  code, actions, until }        -> { id, result }   a mark for every cut of a line
 //   { id, op: 'playout', code, until, seed, levels }   -> { id, result }   a whole game between bots (previews)
+//   { id, op: 'puzzle', seed }                         -> { id, result }   a "find the only cut" puzzle
 // One solver memo is kept per position and rules, so stepping through a line re-uses earlier work.
 import * as H from './hb.js';
-import { analyse, review, botMove, Solver, prepare } from './hb-solve.js';
+import { analyse, review, botMove, Solver, prepare, findPuzzle } from './hb-solve.js';
 
 const BUDGET = 1500000;
 let cache = { key: null, solver: null };
@@ -19,6 +20,7 @@ function solverFor(code, until, st) {
 self.onmessage = (ev) => {
   const { id, op = 'analyse', code, actions = [], until = 'last', seed = 1, levels = ['strong', 'strong', 'strong'] } = ev.data || {};
   try {
+    if (op === 'puzzle') { self.postMessage({ id, result: findPuzzle(seed) }); return; }
     const pos = H.decode(code);
     if (!pos) throw new Error('not a position');
     let result;
