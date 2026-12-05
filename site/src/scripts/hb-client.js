@@ -613,7 +613,7 @@ function renderPlayers() {
   }
   const head = s.match ? `Game ${Math.min(s.match.gameNo + 1, s.match.total)} of ${s.match.total}` : 'Players';
   const eb = el('span', { class: 'eyebrow' }, head);
-  eb.append(el('span', { class: 'hb-ratedchip', title: s.rated ? 'this match changes ratings' : 'unrated: a custom position, no clock, or a player without a key' }, s.rated ? 'rated' : 'unrated'));
+  eb.append(el('span', { class: 'hb-ratedchip', title: s.rated ? 'this match changes ratings' : 'unrated: a custom position, no clock, or two players on the same network' }, s.rated ? 'rated' : 'unrated'));
   box.append(eb);
   const order = [0, 1, 2];
   if (s.match) order.sort((a, b) => 'RGB'.indexOf(s.seats[a]?.colour) - 'RGB'.indexOf(s.seats[b]?.colour));

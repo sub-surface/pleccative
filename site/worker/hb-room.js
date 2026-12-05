@@ -52,6 +52,12 @@ export function cleanSettings(raw = {}) {
 
 const genOpts = (s) => ({ shape: s.shape, neutral: s.neutral });
 
+async function netId(ip) {
+  if (!ip) return null;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`hb-net:${ip}`));
+  return [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 const randomU32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 function randomPerm() {
   const p = [0, 1, 2];
@@ -147,6 +153,7 @@ export class HackenRoom extends DurableObject {
     const claimed = cleanToken(url.searchParams.get('token'));
     const name = cleanName(url.searchParams.get('name'));
     const uid = await playerId(url.searchParams.get('pid'));
+    const net = await netId(request.headers.get('CF-Connecting-IP'));
     let role = this.kind === 'analysis' ? 'A' : 'S', token = null;
     if (this.kind === 'game') {
       const mine = this.seats.findIndex((s) => s && !s.bot && claimed && s.token === claimed);
@@ -156,7 +163,7 @@ export class HackenRoom extends DurableObject {
       else if (free >= 0 && !this.live()) {
         role = String(free);
         token = crypto.randomUUID().replace(/-/g, '');
-        this.seats[free] = { token, name, discAt: null, uid };
+        this.seats[free] = { token, name, discAt: null, uid, net };
         this.ready[free] = false;
       }
     }
@@ -167,7 +174,7 @@ export class HackenRoom extends DurableObject {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     const id = crypto.randomUUID().slice(0, 8);
-    server.serializeAttachment({ role, token, name, id, uid, rateAt: now, rateCount: 0 });
+    server.serializeAttachment({ role, token, name, id, uid, net, rateAt: now, rateCount: 0 });
     if (/^[012]$/.test(role)) await this.loadRatings();
     if (token) {
       // A reconnect fences an older tab holding the same seat.
@@ -262,7 +269,7 @@ export class HackenRoom extends DurableObject {
         const s = Number.isInteger(m.seat) && !this.seats[m.seat] ? m.seat : this.seats.findIndex((x) => !x);
         if (s < 0 || s > 2 || this.seats[s]) return this.sendError(socket, 'no free seat');
         const token = crypto.randomUUID().replace(/-/g, '');
-        this.seats[s] = { token, name: at.name, discAt: null, uid: at.uid || null };
+        this.seats[s] = { token, name: at.name, discAt: null, uid: at.uid || null, net: at.net || null };
         void this.loadRatings().then(() => this.broadcast());
         at.role = String(s); at.token = token;
         socket.serializeAttachment(at);
@@ -461,7 +468,10 @@ export class HackenRoom extends DurableObject {
     if (this.settings.code || !CLOCKS[this.settings.clock]) return false;
     const people = this.seats.filter((x) => x && !x.bot);
     const ids = people.map((x) => x.uid);
-    return people.length > 0 && ids.every(Boolean) && new Set(ids).size === ids.length;
+    // One person with three tabs and three keys could farm points off themselves: the people in a rated game
+    // must also connect from different addresses (only a hash of each is kept, and only for this check).
+    const nets = people.map((x) => x.net || x.uid);
+    return people.length > 0 && ids.every(Boolean) && new Set(ids).size === ids.length && new Set(nets).size === nets.length;
   }
 
   ratings() { return this.env.HB_RATINGS.get(this.env.HB_RATINGS.idFromName('global')); }
