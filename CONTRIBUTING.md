@@ -31,10 +31,12 @@ written down, checked and credited.
 ## Running the checks
 
 ```sh
-python code/verify.py --quick      # claims ledger (needs numpy)
-python code/arms_check.py          # Arms sheet
-python code/lean_refs.py           # book's Lean citations exist
-node --test site/test/             # site engine
+pip install numpy sympy mpmath
+python tools/check.py              # every check; --fast skips the slow ledgers
 ```
+
+Credits, the scorecard, colours and terminology live in `data/*.toml`. To change them, edit the data file and run
+`python tools/gen.py`, not the book or the site (see `tools/README.md`). Renaming a term? Add it to
+`data/terms.toml` and the check lists every place that still uses the old word.
 
 A pull request that changes a claim should change, or add, the script that checks it.

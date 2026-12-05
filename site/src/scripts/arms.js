@@ -3,7 +3,8 @@
 // The blue sign is written '-' as the community does.  It is NOT the Plane's |²: it sits at the same point,
 // but cancels +1 when combining (like minus) and is two thirds of a turn when multiplying (like |²).
 
-export const COL = { r: '#E5262D', g: '#12A150', b: '#1F5FFF', gold: '#C79300', ink: '#111113', faint: '#e4e4e7', soft: '#5f5f66' };
+import { SCREEN } from '../data/palette.js'; // data/palette.toml
+export const COL = { r: SCREEN.red, g: SCREEN.green, b: SCREEN.blue, gold: SCREEN.gold, ink: SCREEN.ink, faint: '#e4e4e7', soft: '#5f5f66' };
 export const ARMCOL = [COL.r, COL.g, COL.b];
 export const SIGN = ['+', '|', '−'];
 const D = Math.PI / 180;

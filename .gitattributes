@@ -1,0 +1,18 @@
+# Store text with LF in the repo; each checkout uses its platform's line endings. Stops whole-file diffs when an
+# editor on Windows and one on Linux touch the same file.
+* text=auto
+
+# generated files: mark them so GitHub collapses them in diffs (edit data/*.toml instead)
+paper/gen/** linguist-generated
+site/src/data/** linguist-generated
+code/palette.py linguist-generated
+site/test/vectors.json linguist-generated
+
+# binaries
+*.pdf binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.mp4 binary
+*.npz binary
+*.woff2 binary

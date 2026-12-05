@@ -1,0 +1,73 @@
+# Terminology: the preferred words, and the old ones to retire. ONE list:
+#   tools/check.py lints every document against [[retired]] (so a rename is one edit plus a report of stragglers)
+#   tools/gen.py writes [[term]] into canon/CANON.md (glossary, between <!-- gen:glossary --> markers)
+#
+# [[retired]]: pattern is a Python regex. A line is exempt if it matches any `allow` regex, or the file matches an
+# `except` glob. Globs are relative to the repo root. notes/ and paper/archive/ are always exempt (history).
+
+[[term]]
+community = "axial system, the tug of war, add360"
+book = "the Arms, ◎"
+
+[[term]]
+community = "ray totals, `[x, y, z]`, \"all at once\""
+book = "flat sum (earlier: \"fair total\")"
+
+[[term]]
+community = "pleccative, |"
+book = "the third sign; a third of a turn"
+
+[[term]]
+community = "negative, − (the drawing's blue ray)"
+book = "the Arms' −; placed at |² in the Plane"
+
+[[term]]
+community = "colour vector, triples, ⟨a,b,c⟩ pulls"
+book = "a recipe; the Plane number a + bω + cω²"
+
+[[term]]
+community = "\"vector addition then project back\""
+book = "snap"
+
+[[term]]
+community = "Ring Multiplication, Rotational multiplication, Triplication"
+book = "turns; × on the Arms"
+
+[[term]]
+community = "Common Multiplication"
+book = "the unital non-associative table"
+
+[[term]]
+community = "\"x = 5, 3\" multivalued answers"
+book = "hyperfields; anticombination's two answers"
+
+[[term]]
+community = "anticombination, ⊖"
+book = "b ⊖ a = {x : a ◎ x = b} (one or two answers)"
+
+[[retired]]
+pattern = '(?i)\bfair total'
+use = "flat sum"
+allow = ['earlier', 'formerly']
+except = ["data/terms.toml"]
+
+[[retired]]
+pattern = '(?i)\bfair\(|\bfairTotal\b'
+use = "[a, b, c] or flat(...) (the API keeps fairTotal internally)"
+except = ["site/src/scripts/*.js", "site/worker/*.js", "site/test/*", "lean/*", "code/*.py", "data/terms.toml"]
+
+[[retired]]
+pattern = 'add360'
+use = "◎ / the tug of war (Lean name: oplus)"
+allow = ['(?i)earlier', '(?i)lean name', 'add360 \(', '(?i)also called', '(?i)community term', 'axial system']
+except = ["lean/*", "code/*.py", "data/terms.toml", "paper/foundations.tex", "paper/cheatsheet-*.tex", "hackenbush/film/*"]
+
+[[retired]]
+pattern = '(◎|⊕|\\tug|\\oc)\s*\|²|\|²\S*\s*(◎|⊕)'
+use = "on the Arms the blue ray is −, never |² (|² is Plane-only)"
+except = ["data/terms.toml", "paper/foundations.tex"]
+
+[[retired]]
+pattern = 'paper/v4/|hackenbush3/|NEXT-SESSION|Pleccative numbers/'
+use = "paths moved: paper/book/, hackenbush/film/, notes/"
+except = ["data/terms.toml", ".gitignore"]

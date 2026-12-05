@@ -4,288 +4,247 @@
    "id": "S1",
    "claim": "The thread's sign table is x o y = 2 - x - y (mod 3); it is totally symmetric and has no idempotent",
    "ok": true,
-   "detail": "formula matches 9/9 entries; idempotents: []",
-   "seconds": 0.0
+   "detail": "formula matches 9/9 entries; idempotents: []"
   },
   {
    "id": "S2",
    "claim": "Unital commutative magmas on {+,|,-} with (-)^2 = +: the only associative one has | absorbing",
    "ok": true,
-   "detail": "9 magmas, 1 associative: |.| = |, |.- = |",
-   "seconds": 0.0
+   "detail": "9 magmas, 1 associative: |.| = |, |.- = |"
   },
   {
    "id": "S3",
    "claim": "With + as unit and the symmetric rules (-)^2 = (|)^2 = +, no associative multiplication exists",
    "ok": true,
-   "detail": "3 candidates (choice of |.-), none associative",
-   "seconds": 0.0
+   "detail": "3 candidates (choice of |.-), none associative"
   },
   {
    "id": "S4",
    "claim": "mu_3 is the only group structure on {+,|,-} with unit + (up to nothing: it is unique)",
    "ok": true,
-   "detail": "group tables found (|.|, |.-, -.|, -.-): [['-', '+', '+', '|']]",
-   "seconds": 0.0
+   "detail": "group tables found (|.|, |.-, -.|, -.-): [['-', '+', '+', '|']]"
   },
   {
    "id": "S5",
    "claim": "Common Multiplication is non-associative, non-cancellative, and not distributive over add360",
    "ok": true,
-   "detail": "((-)(-))(|)=| vs (-)((-)(|))=-; (-1)x=+1 has 2 solutions, (-1)x=|1 has 0; (-1)((-1)+(|1)) = 0 but sum of products = +2",
-   "seconds": 0.0
+   "detail": "((-)(-))(|)=| vs (-)((-)(|))=-; (-1)x=+1 has 2 solutions, (-1)x=|1 has 0; (-1)((-1)+(|1)) = 0 but sum of products = +2"
   },
   {
    "id": "G2",
    "claim": "R((t)) carries a sign map onto the Klein four-group with additively closed classes (so sign groups need not be cyclic)",
    "ok": true,
-   "detail": "product violations 0, kernel-sum violations 0 / 4000",
-   "seconds": 0.43
+   "detail": "product violations 0, kernel-sum violations 0 / 4000"
   },
   {
    "id": "G3",
    "claim": "R((t)) carries a signature onto mu_6 (six rays): the minimal field-sign-group containing an element of order 3",
    "ok": true,
-   "detail": "product violations 0, kernel-sum violations 0 / 4000",
-   "seconds": 0.43
+   "detail": "product violations 0, kernel-sum violations 0 / 4000"
   },
   {
    "id": "G4",
    "claim": "Z/2 x Z/2 x Z/3 etc.: R((s))((t)) realises Z/2 x Z/m x Z/k (any finite abelian group of even order needs rank <= #vars+1)",
    "ok": true,
-   "detail": "group Z/2 x Z/2 x Z/3; product violations 0, kernel-sum violations 0 / 4000",
-   "seconds": 0.49
+   "detail": "group Z/2 x Z/2 x Z/3; product violations 0, kernel-sum violations 0 / 4000"
   },
   {
    "id": "G5",
    "claim": "Non-abelian sign groups: the skew Laurent division ring R((t1))((t2; t2 t1 = -t1 t2)) has sign maps onto D_4 and Q_8",
    "ok": true,
-   "detail": "D4: product violations 0, kernel-sum violations 0; Q8: product violations 0, kernel-sum violations 0",
-   "seconds": 1.57
+   "detail": "D4: product violations 0, kernel-sum violations 0; Q8: product violations 0, kernel-sum violations 0"
   },
   {
    "id": "M0.1",
    "claim": "add360 restricts to ordinary real addition on each of the three lines (two arms + 0)",
    "ok": true,
-   "detail": "violations: 0 / 9000 (lines +/|, |/-, -/+)",
-   "seconds": 0.28
+   "detail": "violations: 0 / 9000 (lines +/|, |/-, -/+)"
   },
   {
    "id": "M0.2",
    "claim": "Uniqueness: any two tripod elements lie on a common line, so add360 is the ONLY operation restricting to + on every line",
    "ok": true,
-   "detail": "at most two arms are ever involved in a binary sum; same-arm sums agree on both lines",
-   "seconds": 0.03
+   "detail": "at most two arms are ever involved in a binary sum; same-arm sums agree on both lines"
   },
   {
    "id": "M0.3",
    "claim": "Every nonzero element has exactly two additive inverses (one on each other arm); 0 is the identity; commutative",
    "ok": true,
-   "detail": "checked on a 25-element grid",
-   "seconds": 0.03
+   "detail": "checked on a 25-element grid"
   },
   {
    "id": "M0.4",
    "claim": "Distributivity: x(y (+) z) = xy (+) xz for all x, y, z on the tripod (mu_3 x R>0 multiplication)",
    "ok": true,
-   "detail": "violations 0 / 30000",
-   "seconds": 1.3
+   "detail": "violations 0 / 30000"
   },
   {
    "id": "M0.5",
    "claim": "Non-associativity: ((+1)(+)(-1))(+)(|1) = |1 but (+1)(+)((-1)(+)(|1)) = +1, while the total colour sum is 0",
    "ok": true,
-   "detail": "left = |1, right = +1, total = 0",
-   "seconds": 0.0
+   "detail": "left = |1, right = +1, total = 0"
   },
   {
    "id": "M0.6",
    "claim": "All bracketings and the total sum agree whenever the summands use at most two colours",
    "ok": true,
-   "detail": "violations 0 / 4000 four-term sums",
-   "seconds": 0.71
+   "detail": "violations 0 / 4000 four-term sums"
   },
   {
    "id": "M0.7",
    "claim": "The retraction pi is shift-invariant (colour singlets vanish) and slides along the absent colour",
    "ok": true,
-   "detail": "violations 0 / 3000 (shift invariance + direction of slide)",
-   "seconds": 0.1
+   "detail": "violations 0 / 3000 (shift invariance + direction of slide)"
   },
   {
    "id": "M0.8",
    "claim": "Associator census: for three nonzero summands of three different colours, how often do the two bracketings agree?",
    "ok": true,
-   "detail": "286/1728 triples (magnitudes 1..12) associate; associativity is the exception, not the rule",
-   "seconds": 0.11
+   "detail": "286/1728 triples (magnitudes 1..12) associate; associativity is the exception, not the rule"
   },
   {
    "id": "M0.9",
    "claim": "Three colours associate exactly when the middle summand dominates: (+a(+)|b)(+)-c = +a(+)(|b(+)-c) iff b >= a + c",
    "ok": true,
-   "detail": "mismatches 0 / 3375",
-   "seconds": 0.21
+   "detail": "mismatches 0 / 3375"
   },
   {
    "id": "M0.10",
    "claim": "For three nonzero summands of three colours, none of the three bracketings equals the total colour sum",
    "ok": true,
-   "detail": "coincidences 0 / 5184",
-   "seconds": 0.19
+   "detail": "coincidences 0 / 5184"
   },
   {
    "id": "M0.11",
    "claim": "The thread's equation (4 - x)|5 = |6 in Model 0 (reading -x as (-1)x): unique solution x = -5",
    "ok": true,
-   "detail": "solutions (x, number of distinct bracketing values): [('-5', 1)]",
-   "seconds": 0.02
+   "detail": "solutions (x, number of distinct bracketing values): [('-5', 1)]"
   },
   {
    "id": "H5",
    "claim": "The thread's equation in Model II (F_4 x| R): 4 [+] (-1)x [+] |5 contains |6 exactly for x = -6",
    "ok": true,
-   "detail": "solutions ['-6']",
-   "seconds": 0.0
+   "detail": "solutions ['-6']"
   },
   {
    "id": "M1.1",
    "claim": "The thread's 'impossible' equation (4 - x)|5 = |6 has the unique solution x = +4 -5 in Z[omega]",
    "ok": true,
-   "detail": "x = +4 -5  (reduced colours ('4', '0', '5'))",
-   "seconds": 0.0
+   "detail": "x = +4 -5  (reduced colours ('4', '0', '5'))"
   },
   {
    "id": "M1.2",
    "claim": "A tripod element m*unit is an Eisenstein prime iff m is a rational prime = 2 mod 3 (brute force, m <= 60)",
    "ok": true,
-   "detail": "mismatches []; +7 = (+3|1)(+3-1): True; +3 = (+2-1)(+2|1): True",
-   "seconds": 0.03
+   "detail": "mismatches []; +7 = (+3|1)(+3-1): True; +3 = (+2-1)(+2|1): True"
   },
   {
    "id": "M1.3",
    "claim": "Colour norm: ||z|| + ||-z|| = 3 max(a,b,c); exactly 3n points have ||z|| = n; ||.|| is not symmetric",
    "ok": true,
-   "detail": "identity violations 0; shells 1..7: [3, 6, 9, 12, 15, 18, 21]; ||+1||=1, ||-(+1)||=2",
-   "seconds": 0.02
+   "detail": "identity violations 0; shells 1..7: [3, 6, 9, 12, 15, 18, 21]; ||+1||=1, ||-(+1)||=2"
   },
   {
    "id": "M1.4",
    "claim": "Triality tau = a+b+c mod 3 is a ring map Z[omega] -> F_3 with kernel (1 - omega)",
    "ok": true,
-   "detail": "violations 0 / 3000",
-   "seconds": 0.31
+   "detail": "violations 0 / 3000"
   },
   {
    "id": "O1",
    "claim": "120-degree scores: p_+ + p_| + p_- = 0, and two points tying on any two scores are equal (Model I)",
    "ok": true,
-   "detail": "violations 0",
-   "seconds": 0.32
+   "detail": "violations 0"
   },
   {
    "id": "O2",
    "claim": "Thread puzzle resolved: -2 >_+ -6, -1 =_+ |1, -1 >_- |1, |1 >_| -1; arm-only score ties -2 and -6 on two axes",
    "ok": true,
-   "detail": "all four comparisons hold; arm score cannot see -2 vs -6 from + or |",
-   "seconds": 0.0
+   "detail": "all four comparisons hold; arm score cannot see -2 vs -6 from + or |"
   },
   {
    "id": "O3",
    "claim": "Scores are additive on Model I but not monotone for add360 (example)",
    "ok": true,
-   "detail": "x=-1/3, y=0, z=|2: p+(x)<=p+(y) but p+(x(+)z)>p+(y(+)z)",
-   "seconds": 0.0
+   "detail": "x=-1/3, y=0, z=|2: p+(x)<=p+(y) but p+(x(+)z)>p+(y(+)z)"
   },
   {
    "id": "H1",
    "claim": "Hyperfields with H^x = mu_n: structure counts 2,5,9,22,43 and iso-classes 2,5,7,16,16 for n = 1..5 (agrees with Baker-Jin, Liu, Ameri et al.)",
    "ok": true,
-   "detail": "counts {1: (2, 2), 2: (5, 5), 3: (9, 7), 4: (22, 16)}",
-   "seconds": 0.15
+   "detail": "counts {1: (2, 2), 2: (5, 5), 3: (9, 7), 4: (22, 16), 5: (43, 16)}"
   },
   {
    "id": "H2",
    "claim": "The seven mu_3 hyperfields all have -1 = 1 (0 in 1 [+] 1)",
    "ok": true,
-   "detail": "{0} {-} {|} | {0,|} {+,-} {|,-} | {0,+,|} {+,-} {|,-} | {0,|,-} {+,|} {+,-} | {0,|,-} {+,|,-} {+,|,-} | {0,+,|,-} {+,|} {+,-} | {0,+,|,-} {+,|,-} {+,|,-}",
-   "seconds": 0.0
+   "detail": "{0} {-} {|} | {0,|} {+,-} {|,-} | {0,+,|} {+,-} {|,-} | {0,|,-} {+,|} {+,-} | {0,|,-} {+,|,-} {+,|,-} | {0,+,|,-} {+,|} {+,-} | {0,+,|,-} {+,|,-} {+,|,-}"
   },
   {
    "id": "H3",
    "claim": "Krasner quotients F_q/(F_q^x)^3: types #0,#1,#4,#4 for q = 4,7,13,16 and #6 for all tested q >= 19 (q <= 256)",
    "ok": true,
-   "detail": "{4: 0, 7: 1, 13: 4, 16: 4, 19: 6, 31: 6, 37: 6, 43: 6, 61: 6, 67: 6, 73: 6, 79: 6, 97: 6, 103: 6, 109: 6, 127: 6, 139: 6, 151: 6, 157: 6, 163: 6, 181: 6, 193: 6, 199: 6, 211: 6, 223: 6, 229: 6, 241: 6, 64: 6, 256: 6}",
-   "seconds": 0.1
+   "detail": "{4: 0, 7: 1, 13: 4, 16: 4, 19: 6, 31: 6, 37: 6, 43: 6, 61: 6, 67: 6, 73: 6, 79: 6, 97: 6, 103: 6, 109: 6, 127: 6, 139: 6, 151: 6, 157: 6, 163: 6, 181: 6, 193: 6, 199: 6, 211: 6, 223: 6, 229: 6, 241: 6, 64: 6, 256: 6}"
   },
   {
    "id": "H4",
    "claim": "The tripod hyperfield F_4 x| R: leading-term classes of sums in F_4((t)) always lie in the predicted hypersum",
    "ok": true,
-   "detail": "violations 0 / 6000",
-   "seconds": 0.12
+   "detail": "violations 0 / 6000"
   },
   {
    "id": "X1",
    "claim": "Y_pqr is spherical iff 1/(p+1)+1/(q+1)+1/(r+1) > 1, affine at equality (all p<=q<=r<=8)",
    "ok": true,
-   "detail": "mismatches []; affine: Y222, Y133, Y125",
-   "seconds": 0.01
+   "detail": "mismatches []; affine: Y222, Y133, Y125"
   },
   {
    "id": "X2",
    "claim": "Lamperti density (alpha=1/2, p=1/3) integrates to 1 with mean 1/3; a 2000-walk simulation agrees",
    "ok": true,
-   "detail": "integral 1.00000, mean 0.33333, simulated mean 0.339",
-   "seconds": 1.35
+   "detail": "integral 1.00000, mean 0.33333, simulated mean 0.339"
   },
   {
    "id": "C1",
    "claim": "The community's tables (+, -, x, / on +1, -1, |1, |1^2 in <a,b,c> coordinates) are exactly Z[omega] arithmetic",
    "ok": true,
-   "detail": "28 table entries checked, mismatches 0; triplication = cyclic shift: True",
-   "seconds": 0.0
+   "detail": "28 table entries checked, mismatches 0; triplication = cyclic shift: True"
   },
   {
    "id": "P1",
    "claim": "Jacobi sum: for every primary prime pi of norm p < 3000, sum_a chi(a) chi(1-a) = pi exactly (chi = cubic residue symbol mod pi)",
    "ok": true,
-   "detail": "207 primes, failures 0",
-   "seconds": 1.14
+   "detail": "207 primes, failures 0"
   },
   {
    "id": "P2",
    "claim": "Addition table of pleccative signs mod p: (0,0) = (p - 8 + L)/9 with 4p = L^2 + 27 M^2, L = 1 mod 3 (Gauss); so every entry is p/9 + O(sqrt p)",
    "ok": true,
-   "detail": "207 primes, formula failures 0; max |9(i,j) - p|/sqrt p = 3.61",
-   "seconds": 1.2
+   "detail": "207 primes, formula failures 0; max |9(i,j) - p|/sqrt p = 3.61"
   },
   {
    "id": "P3",
    "claim": "Cubic reciprocity: (pi1/pi2)_3 = (pi2/pi1)_3 for primary split primes of distinct norm (first 25 split primes)",
    "ok": true,
-   "detail": "2400 ordered pairs, violations 0",
-   "seconds": 0.01
+   "detail": "2400 ordered pairs, violations 0"
   },
   {
    "id": "P4",
    "claim": "Gauss: 2 has pleccative sign + mod p (2 is a cube) iff p = x^2 + 27 y^2, for all p = 1 mod 3 below 3000",
    "ok": true,
-   "detail": "207 primes, violations 0",
-   "seconds": 0.0
+   "detail": "207 primes, violations 0"
   },
   {
    "id": "P5",
    "claim": "Sector race to 1e8: conjugation makes the (+,|) and (|^2,+) counts equal; the (|,|^2) sector leads at every sampled X in [1e4,1e8]",
    "ok": true,
-   "detail": "counts [1919688, 1921658, 1919688]; min normalised lead 0.36",
-   "seconds": 0.08
+   "detail": "counts [1919688, 1921658, 1919688]; min normalised lead 0.36"
   },
   {
    "id": "P6",
    "claim": "Explicit formula: log-mean of G_m(X) over [1e4,1e8] is within 0.15 of -(-1)^m - 2 r_m, r_m = 1 iff m = 5,9,11 (mod 12) (root numbers from PARI)",
    "ok": true,
-   "detail": "max deviation 0.093 over m = 1..12",
-   "seconds": 0.0
+   "detail": "max deviation 0.093 over m = 1..12"
   }
  ],
  "mu3_classes": [

@@ -29,7 +29,7 @@ roots come in threes or not at all (`sqrt_unique`, `cube_roots`). There is no ex
 
 **New to us, worth adopting or proving** (see `OPEN-PROBLEMS.md`):
 - *Flat sum notation and convention* (Olivia, kurbusmax): `a + b + c` without brackets means the order-free sum
-  `[a, b, c]` (our "fair total"); brackets mean nesting.
+  `[a, b, c]` (the flat sum); brackets mean nesting.
 - *Bracket gap* (Olivia, Thm 3.4): any bracketing of three terms lands within the smallest magnitude of the flat
   sum, in the tripod's path distance. In fact the distance is *exactly* the smallest size; the book (ch. 4) proves it.
 - *Damped wave* (Olivia, Thm 9.1). The flat exponential series E(|r) is exactly snap of the Plane exponential
@@ -53,8 +53,28 @@ the Arms in the Plane.
 - Some community docs read `|` as a sign only (Olivia), others as an operator too (`5|2 = 5 + |2`: kurbusmax,
   Lei_Sutton). The book follows the operator reading, with × always written out.
 
-## Credits used elsewhere in the repo
+## Credits
 
-Plane proposed independently on the server by Jimmy, James Pagán, Olivia Maxwell (⟨a,b,c⟩ pulls), forsnel and
-angerberry. "Vector addition then project back" (= snap): CooCoo333. Multiplication table: Leppy and wilkal;
-Kali's exhaustive search. Continuity objection to "it's just ℤ[ω]": wibbuffey.
+The one list of who contributed what is `data/credits.toml`; the book's acknowledgements and this list are
+generated from it.
+
+<!-- gen:credits -->
+<!-- generated from data/ by tools/gen.py; edit the data file -->
+- **Snowval (@kittenfacerb)**: the drawing
+- **Granderutai**: running the server
+- **Leppy, wilkal and Kali**: the sign table and its alternatives
+- **CooCoo333**: the snap picture ("vector addition then project back")
+- **Jimmy, James Pagán, Olivia Maxwell, forsnel and angerberry**: proposing the Plane
+- **wibbuffey**: the objection to it
+- **mcbagz and 360Genius**: subtracting the smallest total (the flat sum)
+- **Nicole**: the turns multiplication
+- **Zappiks**: triplication and branching inverses
+- **Olivia Maxwell**: the flat-sum notation, the bracket gap, the flat exponential and clear thinking about dimension
+- **Mirabelle**: the continuity theorem
+- **kurbusmax (with clanker)**: the reference write-up of the operations
+- **Lei_Sutton**: the 180-degree picture
+- **the author of the triples whiteboard**: "the arm called − is a direction, not the negative of +"
+- **Claud**: the three-dimensional tug-of-war graph
+- **Asurix, BenBoi, megvmi, matthew1342123, stathx, JanStastny and mrsus_**: questions that shaped chapters
+- **@boundless_boi**: pleccative chemistry
+<!-- /gen:credits -->

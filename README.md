@@ -33,6 +33,7 @@ an honest minus also exists and is a different number. See [`canon/CANON.md`](ca
 | [`code/`](code/) | Python: reference implementation, claim ledgers, figure scripts | `code/README.md` |
 | [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film and the surreal experiments | `hackenbush/README.md` |
 | [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms) | `site/README.md` |
+| [`data/`](data/), [`tools/`](tools/) | Shared facts (credits, scorecard, colours, terms) and the scripts that check and generate | `tools/README.md` |
 | [`notes/`](notes/) | Working notes between sessions (messy by design) | `notes/next-session.md` |
 
 ## Checking things yourself
@@ -40,14 +41,16 @@ an honest minus also exists and is a different number. See [`canon/CANON.md`](ca
 Every number we quote is recomputed by a script, and every theorem the book cites in Lean is checked to exist.
 
 ```sh
-python code/verify.py --quick     # 41 claims from the book and canon
-python code/arms_check.py         # the Arms cheat sheet, by brute force
-python code/lean_refs.py          # every \lean{...} citation in the book exists in lean/
-node --test site/test/            # site engine tests
+python tools/check.py             # everything: ledgers, Lean citations, terminology, generated files, site tests
+python tools/check.py --fast      # the same without the two slow ledgers
 ```
 
-Building: see each folder's README. In short: `cd paper && latexmk -pdf pleccative.tex` (MiKTeX),
-`cd site && npm ci && npm run build`, and Lean in WSL with Mathlib (see `lean/README.md`).
+The same command runs on every push (`.github/workflows/check.yml`). Facts that appear in several places
+(credits, the scorecard, colours, terminology) live once in [`data/`](data/) and are generated into the book, the
+canon and the site: see [`tools/README.md`](tools/README.md).
+
+Building: `python tools/build.py paper|site|lean|all` (MiKTeX for LaTeX, `npm ci` once in `site/`, Lean in WSL
+with Mathlib, see `lean/README.md`).
 Deploy: `npx wrangler deploy` from the repo root.
 
 ## Contributing

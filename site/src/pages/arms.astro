@@ -1,25 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
-const score = [
-  ['numbers', '0, or a size on one of three rays', 'every lattice point', ''],
-  ['◎ order', 'commutative; 0 changes nothing', 'the same', 'oplus_comm, oplus_zero'],
-  ['same ray', 'sizes add', 'the same', 'oplus_same_arm'],
-  ['opposites', 'two for each number', 'exactly one', 'two_inverses'],
-  ['brackets', 'matter exactly when all three rays occur', 'never matter', 'oplus_not_assoc, assoc_two_arms'],
-  ['two rays', 'behave exactly like the number line', '—', 'line_add'],
-  ['undoing', 'always possible; one or two answers, never three', 'exactly one answer', 'solvable, at_most_two'],
-  ['remembering', 'no rule can undo a tug of war', 'subtraction does', 'no_undo'],
-  ['order', 'no order respecting ◎ can compare |1 and −1', 'none either', 'no_ordered_tug'],
-  ['×', 'commutative, associative, +1 is one', 'a ring', 'mul_comm′, mul_assoc′'],
-  ['dividing', 'every nonzero number has one inverse', 'fractions needed', 'mul_inv_arms, inv_unique'],
-  ['distributive', 'z(x ◎ y) = zx ◎ zy, both sides', 'the same', 'mul_oplus, oplus_mul'],
-  ['square roots', 'exactly one, always', 'two (or none in ℤ[ω])', 'sqrt_arms, sqrt_unique'],
-  ['cube roots', 'three for +r, none for | or −', 'three, a third of a turn apart', 'cube_arms, cube_roots'],
-  ['minus', 'none: −1 × −1 = |1, and only +1 squares to +1', 'the honest −1 is half a turn', 'sq_eq_one_arms'],
-  ['exponential', 'none', 'many-valued', 'no_exponential'],
-  ['primes', 'the ordinary primes, on any ray', '7 = (3+|1)(3+|²1) splits', 'split, inert'],
-];
+import score from '../data/scorecard.json'; // data/scorecard.toml (also the book's Table 5.1)
 ---
 <Base title="The Arms and the Plane" description="The community's three-ray system and the Plane it sits in: what each can do, what multiplying is, and what we proved in Lean."
   eyebrow="Two systems" heading="The Arms and the Plane"
@@ -103,7 +85,7 @@ const score = [
   <div class="card" style="overflow-x:auto">
     <table class="tbl score">
       <thead><tr><th>property</th><th>the Arms</th><th>the Plane</th><th>proved in Lean</th></tr></thead>
-      <tbody>{score.map(([p, a, pl, l]) => <tr><td><b>{p}</b></td><td>{a}</td><td class="soft">{pl}</td><td><code>{l}</code></td></tr>)}</tbody>
+      <tbody>{score.map((r) => <tr><td><b>{r.property}</b></td><td>{r.arms}</td><td class="soft">{r.plane}</td><td><code>{r.lean.join(', ')}</code></td></tr>)}</tbody>
     </table>
   </div>
 

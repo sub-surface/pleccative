@@ -1,0 +1,27 @@
+# Colours. ONE list: tools/gen.py writes
+#   paper/gen/colours.tex   (\definecolor for every LaTeX document, via paper/notation.tex)
+#   code/palette.py         (the Python figure scripts)
+#   site/src/data/palette.json
+# The site's CSS variables (site/src/layouts/Base.astro) use the `screen` and `dark` sets; keep them in step
+# (tools/check.py reports any arm colour hex in the site that is not listed here).
+
+[print]        # the book, sheets, posters, figures: muted, for paper
+red = "D1453B"
+green = "2E9A4E"
+blue = "2B6CD4"
+gold = "B8862B"
+ink = "222222"
+paper = "FBF7EE"
+
+[screen]       # the site (light theme) and the primer
+red = "E5262D"
+green = "12A150"
+blue = "1F5FFF"
+gold = "C79300"
+ink = "111113"
+
+[dark]         # the site's dark theme
+red = "FF5555"
+green = "50FA7B"
+blue = "5C9DFF"
+gold = "FFD60A"

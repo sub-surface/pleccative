@@ -6,7 +6,7 @@ proved, and how to compare a new proposal against the rest.*
 Maintained by Leon & Claude, with credit to the server · version 4 · 5 Dec 2026
 Book: **On Pleccative Numbers** (`paper/pleccative.pdf`) · one-page start: `paper/primer.pdf` ·
 sheets: `paper/cheatsheet-arms.pdf`, `paper/cheatsheet-plane.pdf`
-Checked by `code/verify.py` (41/41), `code/arms_check.py` and `code/v4_check.py`; `[tags]` point to ledger entries.
+Checked by the ledgers in `code/` (run them all with `python tools/check.py`); `[tags]` point to ledger entries.
 Names in `code font` with a namespace or `snake_case` are Lean theorems in `lean/`.
 
 > **Notation in v4.** There are two systems, and each has its own notation.
@@ -110,7 +110,7 @@ it fails to undo ◎ in 147 of 484 pairs (`leppy_fails`).
 
 **Inverses, negation and maps** (details and proofs: `community/identities.typ`).
 - Anticombination b ⊖ a = {x : a ◎ x = b} has one or two elements; it is not a function (`no_undo`).
-- You can pick a negation, n(x) = (−1) × x, but n(n(x)) = (|1) × x: no choice of negation undoes itself.
+- You can pick a negation, n(x) = (−1) × x, but n(n(x)) = (|1) × x: no choice of negation undoes itself (`no_involutive_negation`).
 - Every two-variable law of ordinary addition holds for ◎ (two numbers share a line); three variables is where
   laws fail.
 - The maps respecting ◎ are 0, x ↦ c × x and x ↦ c × mirror(x). Respecting × as well leaves the identity and
@@ -218,6 +218,35 @@ Common Multiplication  .   .   .   ✓   ✗   .   ✗    associativity of ×
 distributive            ✓          ✓               ✓
 score                   9/10       9/10            10/10 (a field)
 ```
+
+**The Arms and the Plane, property by property** (the book's Table 5.1 and the site's `/arms` page come from the
+same file, `data/scorecard.toml`):
+
+<!-- gen:scorecard -->
+<!-- generated from data/ by tools/gen.py; edit the data file -->
+| property | the Arms | the Plane | Lean |
+|---|---|---|---|
+| numbers | 0, or a size on one of three rays | every point of the triangular grid |  |
+| dimension | one (a ray and a size); two to draw | two | `line_add` |
+| order of two numbers | does not matter; 0 changes nothing | the same | `oplus_comm`, `oplus_zero` |
+| same ray | sizes add | sizes add | `oplus_same_arm` |
+| two rays | behave exactly like the number line | — | `line_add` |
+| brackets | matter exactly when all three rays occur | never matter | `oplus_not_assoc`, `assoc_two_arms` |
+| opposites | two for each number | exactly one | `two_inverses` |
+| negation | choosable, but −(−x) ≠ x for every choice | −(−x) = x | `no_involutive_negation` |
+| undoing a sum | always possible; one or two answers | exactly one answer | `solvable`, `at_most_two` |
+| remembering | no rule recovers x from x ◎ y and y | subtraction does | `no_undo` |
+| order | nothing respecting ◎ compares \|1 and −1 | no order either | `no_ordered_tug` |
+| multiplying | sizes multiply, turns add | the same, extended to all points | `sign_table_forced` |
+| dividing | one inverse for each nonzero number | needs fractions | `mul_inv_arms`, `inv_unique` |
+| spreading | z(x ◎ y) = zx ◎ zy, both sides | z(x + y) = zx + zy | `mul_oplus`, `oplus_mul` |
+| symmetries | the identity and mirror | the identity and mirror | `mirror_oplus`, `mirror_mul` |
+| square roots | exactly one, always | two, or none in the grid | `sqrt_arms`, `sqrt_unique` |
+| cube roots | three for +r, none off the + ray | three, a third of a turn apart | `cube_arms`, `cube_roots` |
+| minus | none: −1 × −1 = \|1, and only +1 squares to +1 | the honest −1 is half a turn | `sq_eq_one_arms` |
+| powers | no exponential turns ◎ into × | complex powers (book ch. 8) | `no_exponential` |
+| primes | the ordinary primes, on any ray | 7 = (3+\|1)(3+\|²1) splits, 5 does not | `Plec.split`, `Plec.inert` |
+<!-- /gen:scorecard -->
 
 ---
 
@@ -338,6 +367,8 @@ Or open a *Proposal* issue on GitHub, which asks the same questions.
 
 ## 13. Glossary: community ↔ book
 
+<!-- gen:glossary -->
+<!-- generated from data/ by tools/gen.py; edit the data file -->
 | community term | book term |
 |---|---|
 | axial system, the tug of war, add360 | the Arms, ◎ |
@@ -348,7 +379,9 @@ Or open a *Proposal* issue on GitHub, which asks the same questions.
 | "vector addition then project back" | snap |
 | Ring Multiplication, Rotational multiplication, Triplication | turns; × on the Arms |
 | Common Multiplication | the unital non-associative table |
-| "x = 5, 3" multivalued answers | hyperfields; subtraction's two answers |
+| "x = 5, 3" multivalued answers | hyperfields; anticombination's two answers |
+| anticombination, ⊖ | b ⊖ a = {x : a ◎ x = b} (one or two answers) |
+<!-- /gen:glossary -->
 
 ---
 

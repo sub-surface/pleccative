@@ -126,7 +126,7 @@ import Base from '../layouts/Base.astro';
   sel.value = 31;
   const step = (d) => { const i = plist.indexOf(+sel.value); sel.value = plist[Math.max(0, Math.min(plist.length - 1, i + d))]; drawNeck(); };
   $('pprev').onclick = () => step(-1); $('pnext').onclick = () => step(1); sel.onchange = drawNeck;
-  const ARMC = ['#E5262D', '#12A150', '#1F5FFF'];
+  const ARMC = P.ARM;
   const CN = ['red', 'green', 'blue'];
 
   function drawNeck() {

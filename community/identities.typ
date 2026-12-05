@@ -107,7 +107,7 @@ Examples: $0 anti (+1) = {|1, -1}$, #h(0.5em) $(+2) anti (+9) = {-7, |7}$, #h(0.
 
 We can still _choose_ one inverse for each number. $n(x) = (-1) rm x$ works: it sends $+1 |-> -1$, $|1 |-> +1$, $-1 |-> |1$, and $x ra n(x) = 0$ always. So does $(|1) rm x$ #check("I4"). But:
 
-#thm(title: "negation never undoes itself")[There is no map $n$ with $x ra n(x) = 0$ and $n(n(x)) = x$ for every $x$ #check("I5").]
+#thm(title: "negation never undoes itself")[There is no map $n$ with $x ra n(x) = 0$ and $n(n(x)) = x$ for every $x$ #check("I5") (`no_involutive_negation`).]
 #pf[$n$ sends each of $+r, |r, -r$ to one of the other two (an inverse has the same size, on another ray, because $x ra x = 2x != 0$). If $n(n(x)) = x$, then $n$ pairs these three numbers off two by two, and three things cannot be paired off.]
 
 With $n(x) = (-1) rm x$ we get $n(n(x)) = (|1) rm x$: the _other_ inverse. Negation has order three, not two. This is the shortest reason the Arms' $-$ is not minus, and why Leppy's subtraction $x ra n(y)$ fails to undo $ra$ in 147 of 484 cases (`leppy_fails`).
@@ -176,7 +176,7 @@ So *the Arms and the Plane have the same symmetries*: leave everything alone, or
 
 = Open questions
 
-+ *Lean.* Formalise §5 (negation never undoes itself) and §7 (the maps respecting $ra$). Both are short.
++ *Lean.* Formalise §7 (the maps respecting $ra$). (§5 is done: `no_involutive_negation`.)
 + *Flat sums.* Which maps respect the flat sum, $f([x_1, ..., x_n]) = [f(x_1), ..., f(x_n)]$? Is it the same list?
 + *Wild maps.* Without continuity, are there maps respecting $ra$ that are not on the list (as with $f(x+y) = f(x)+f(y)$ on $RR$)?
 + *Functions of one variable.* Which polynomials $[a_n x^n, ..., a_0]$ are one-to-one on the Arms? (Odd powers that are not multiples of 3 behave like $x^2$.)

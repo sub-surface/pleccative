@@ -102,29 +102,7 @@ The server argued about this early: positive and negative numbers live on a line
 
 \begin{table*}[h]
 \centering\small
-\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{3.6cm}@{}}
-\toprule
-property & the Arms & the Plane & checked in Lean\\
-\midrule
-numbers & $0$, or a size on one of three rays & every point of the triangular grid & \\
-dimension & one (a ray and a size); two to draw & two & \lean{line\_add}\\
-order of two numbers & does not matter & does not matter & \lean{oplus\_comm}\\
-same ray & sizes add & sizes add & \lean{oplus\_same\_arm}\\
-two rays & behave like the number line & --- & \lean{line\_add}\\
-brackets & matter exactly when all three rays occur & never matter & \lean{oplus\_not\_assoc}, \lean{assoc\_two\_arms}\\
-opposites & two for each number & exactly one & \lean{two\_inverses}\\
-undoing a sum & always possible; one or two answers & exactly one answer & \lean{solvable}, \lean{at\_most\_two}\\
-remembering & no rule recovers $x$ from $x\tug y$ and $y$ & subtraction does & \lean{no\_undo}\\
-order & cannot compare $\Pc1$ and $\Am1$ & no order either & \lean{no\_ordered\_tug}\\
-multiplying & sizes multiply, turns add & the same, extended to all points & \lean{sign\_table\_forced}\\
-dividing & one inverse for each nonzero number & needs fractions & \lean{mul\_inv\_arms}\\
-spreading & $z(x\tug y)=zx\tug zy$, both sides & $z(x+y)=zx+zy$ & \lean{mul\_oplus}, \lean{oplus\_mul}\\
-square roots & exactly one & two, or none in the grid & \lean{sqrt\_unique}\\
-cube roots & three for $\Pp r$, none off the $+$ ray & three & \lean{cube\_roots}\\
-powers & none & complex powers (Chapter~\ref{ch:ladder}) & \lean{no\_exponential}\\
-primes & the ordinary primes, on any ray & $7$ splits, $5$ does not (Chapter~\ref{ch:primes}) & \lean{Plec.split}, \lean{Plec.inert}\\
-\bottomrule
-\end{tabular}
+\input{gen/scorecard}% the whole tabular, from data/scorecard.toml (tools/gen.py)
 \caption{The two systems side by side. Lean names without a prefix are in \texttt{Arms.lean}.}
 \flabel{table}{tab:score}
 \end{table*}

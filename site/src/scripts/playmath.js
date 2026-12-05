@@ -18,7 +18,8 @@ const R3 = Math.sqrt(3);
 const D = Math.PI / 180;
 // picture convention: + at 30°, | at 270° (pointing down), − / |² at 150°
 export const DIR = [[Math.cos(30 * D), Math.sin(30 * D)], [0, -1], [Math.cos(150 * D), Math.sin(150 * D)]];
-export const ARMCOL = ['#E5262D', '#12A150', '#1F5FFF'];
+import { ARMS } from '../data/palette.js'; // data/palette.toml
+export const ARMCOL = ARMS;
 export const GOLD = '#C79300';
 
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };

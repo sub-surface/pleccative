@@ -5,7 +5,7 @@ import * as H from '../src/scripts/hb.js';
 import * as S from '../src/scripts/hb-solve.js';
 import * as PL from '../src/scripts/plec.js';
 
-// The film's tree (hackenbush3/verify_h3.py MAIN): red limb 5, green 6, blue 4, all separated.
+// The film's tree (hackenbush/film/verify_h3.py MAIN): red limb 5, green 6, blue 4, all separated.
 const FILM = (() => {
   const spec = [
     ['rA', null, 'R'], ['rB', 'rA', 'R'], ['rC', 'rA', 'R'], ['rD', 'rB', 'R'], ['rE', 'rB', 'R'],

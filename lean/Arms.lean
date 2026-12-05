@@ -23,7 +23,7 @@
       honest minus (only +1 squares to +1); every cube lies on the + arm, so | and − numbers have
       no cube roots while each +r has three.  The mirror (swap | and −) respects ◎ and ×.
   §8  Undoing: at most two answers to a ◎ z = b; no rule can undo the tug of war; Leppy's rule
-      fails; no order respects ◎; the fair total is symmetric and × distributes over it.
+      fails; no order respects ◎; the flat sum is symmetric and × distributes over it.
 
   The plane system ℤ[ω] (where every law holds) is in Plane.lean.
   Companion to the arms cheat sheet and the paper's Parts I-II.
@@ -678,12 +678,12 @@ theorem leppy_fails :
   have := congrFun h 0
   simp [pt] at this
 
-/-! ### The fair total -/
+/-! ### The flat sum (earlier: the fair total) -/
 
-/-- The fair total of three numbers: add all the colours, then snap once. -/
+/-- The flat sum of three numbers: add all the colours, then snap once. -/
 noncomputable def fair (x y z : Fin 3 → ℝ) : Fin 3 → ℝ := retract (x + y + z)
 
-/-- The fair total does not care about order ... -/
+/-- The flat sum does not care about order ... -/
 theorem fair_comm₁ (x y z : Fin 3 → ℝ) : fair x y z = fair y x z := by simp [fair, add_comm x y]
 theorem fair_comm₂ (x y z : Fin 3 → ℝ) : fair x y z = fair x z y := by simp [fair, add_assoc, add_comm y z]
 
@@ -709,6 +709,50 @@ theorem no_ordered_tug (lt : (Fin 3 → ℝ) → (Fin 3 → ℝ) → Prop) (irre
   · have := mono _ _ (pt 0 1) h; rw [e1, e2] at this; exact irrefl _ this
   · have := mono _ _ (pt 0 1) h; rw [e1, e2] at this; exact irrefl _ this
 
+/-! ### Negation never undoes itself
+
+You can choose an opposite for every number (for example `x ↦ −1 × x`), but no choice is its own
+undo: there is no `n` with `x ◎ n x = 0` and `n (n x) = x`.  The three numbers of size 1 would have
+to be paired off, and three things cannot be paired.  (`community/identities.typ` §5.) -/
+
+/-- An opposite of `pt i 1` lies on another arm and has size 1. -/
+theorem opposite_of_unit {i k : Fin 3} {t : ℝ} (ht : 0 ≤ t)
+    (h : oplus (pt i 1) (pt k t) = 0) : k ≠ i ∧ t = 1 := by
+  have pt0 : ∀ {a : Fin 3} {u : ℝ}, pt a u = 0 → u = 0 := fun {a u} e => by
+    have := congrFun e a; simpa [pt] using this
+  by_cases hk : k = i
+  · subst hk
+    rw [oplus_same_arm k zero_le_one ht] at h
+    have := pt0 h; linarith
+  · refine ⟨hk, ?_⟩
+    rcases le_total t 1 with hle | hle
+    · rw [tug (Ne.symm hk) ht hle] at h; have := pt0 h; linarith
+    · rw [tug' (Ne.symm hk) zero_le_one hle] at h; have := pt0 h; linarith
+
+/-- **No negation undoes itself.** -/
+theorem no_involutive_negation (n : (Fin 3 → ℝ) → (Fin 3 → ℝ))
+    (hA : ∀ x, IsArms x → IsArms (n x))
+    (hz : ∀ x, IsArms x → oplus x (n x) = 0)
+    (hnn : ∀ x, IsArms x → n (n x) = x) : False := by
+  have step : ∀ i : Fin 3, ∃ k, k ≠ i ∧ n (pt i 1) = pt k 1 := by
+    intro i
+    obtain ⟨k, t, ht, e⟩ := hA _ (isArms_pt i zero_le_one)
+    have h := hz _ (isArms_pt i zero_le_one)
+    rw [e] at h
+    obtain ⟨hk, rfl⟩ := opposite_of_unit ht h
+    exact ⟨k, hk, e⟩
+  choose f hf hn using step
+  have inv : ∀ i, f (f i) = i := by
+    intro i
+    have h1 := hnn _ (isArms_pt i zero_le_one)
+    rw [hn i, hn (f i)] at h1
+    rcases pt_eq_iff.mp h1 with ⟨h, -⟩ | ⟨h, -⟩
+    · exact absurd h one_ne_zero
+    · exact h
+  -- a pairing of three things with nothing left over does not exist
+  have key : ∀ g : Fin 3 → Fin 3, (∀ i, g i ≠ i) → (∀ i, g (g i) = i) → False := by decide
+  exact key f hf inv
+
 end Arms
 
 #print axioms Arms.sign_table_forced
@@ -721,3 +765,4 @@ end Arms
 #print axioms Arms.at_most_two
 #print axioms Arms.no_undo
 #print axioms Arms.no_ordered_tug
+#print axioms Arms.no_involutive_negation

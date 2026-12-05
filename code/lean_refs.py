@@ -1,6 +1,6 @@
 r"""lean_refs.py -- check that every Lean name cited in the v4 paper exists in lean/*.lean.
 
-Scans paper/book/*.tex for \lean{...} and \Lean{...}. A citation may be "Ns.name" or a bare name,
+Scans paper/book/*.tex and paper/gen/*.tex for \lean{...} and \Lean{...}. A citation may be "Ns.name" or a bare name,
 and a comma list "Ns.a, b, c" where later names inherit the namespace of the first.
 Prints one line per name (ok / MISSING) and exits 1 if anything is missing.
 Run:  python code/lean_refs.py
@@ -22,7 +22,7 @@ MATHLIB_OK = {"UniqueFactorizationMonoid P", "name"}  # instances / the preface'
 
 cite = re.compile(r"\\[lL]ean\{([^}]*)\}")
 missing, seen = [], 0
-for tex in sorted(glob.glob(os.path.join(ROOT, "paper", "book", "*.tex"))):
+for tex in sorted(glob.glob(os.path.join(ROOT, "paper", "book", "*.tex")) + glob.glob(os.path.join(ROOT, "paper", "gen", "*.tex"))):
     for m in cite.finditer(open(tex, encoding="utf8").read().replace(r"\ensuremath{\omega}", "ω")):
         body = m.group(1).replace(r"\_", "_").replace(r"\ensuremath{\omega}", "ω")
         ns = None

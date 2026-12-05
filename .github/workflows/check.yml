@@ -1,0 +1,20 @@
+# Runs every check on each push and pull request: generated files up to date, no retired terms, every cited Lean
+# name exists, every ledger passes, the site's engines agree with the Python reference.
+# Lean itself is not compiled here (Mathlib is large); run it locally, see lean/README.md.
+name: check
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install numpy sympy mpmath
+      - run: python tools/check.py

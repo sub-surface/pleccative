@@ -1,9 +1,10 @@
 // Pleccative arithmetic: recipes <a,b,c> = a + b·ω + c·ω², with <1,1,1> = 0.
 // Arms: + (red), | (green, ω), |² (blue, ω²). Multiplying by |1 is a third of a turn.
 
+import { SCREEN } from '../data/palette.js'; // data/palette.toml
 export const COL = {
-  r: '#E5262D', g: '#12A150', b: '#1F5FFF',
-  gold: '#C79300', ink: '#111113', faint: '#d9d1c1', paper: '#FBF7EE',
+  r: SCREEN.red, g: SCREEN.green, b: SCREEN.blue,
+  gold: SCREEN.gold, ink: SCREEN.ink, faint: '#d9d1c1', paper: '#FBF7EE',
 };
 export const ARM = [COL.r, COL.g, COL.b];
 export const GLYPH = ['+', '|', '|²'];

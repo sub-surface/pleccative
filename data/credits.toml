@@ -1,0 +1,76 @@
+# Who contributed what. ONE list: tools/gen.py writes it into
+#   paper/gen/credits.tex      (the book's acknowledgements, ch13)
+#   community/README.md        (between <!-- gen:credits --> markers)
+#   site/src/data/credits.json (for the site)
+# Fields: names (list, display form), for (plain text), for_tex (optional LaTeX version of `for`).
+# Names are written as people use them on the server. Ask before adding someone who might prefer not to be named.
+
+[[credit]]
+names = ["Snowval (@kittenfacerb)"]
+for = "the drawing"
+
+[[credit]]
+names = ["Granderutai"]
+for = "running the server"
+
+[[credit]]
+names = ["Leppy", "wilkal", "Kali"]
+for = "the sign table and its alternatives"
+
+[[credit]]
+names = ["CooCoo333"]
+for = "the snap picture (\"vector addition then project back\")"
+for_tex = "the snap picture"
+
+[[credit]]
+names = ["Jimmy", "James Pagán", "Olivia Maxwell", "forsnel", "angerberry"]
+for = "proposing the Plane"
+
+[[credit]]
+names = ["wibbuffey"]
+for = "the objection to it"
+
+[[credit]]
+names = ["mcbagz", "360Genius"]
+for = "subtracting the smallest total (the flat sum)"
+
+[[credit]]
+names = ["Nicole"]
+for = "the turns multiplication"
+
+[[credit]]
+names = ["Zappiks"]
+for = "triplication and branching inverses"
+
+[[credit]]
+names = ["Olivia Maxwell"]
+for = "the flat-sum notation, the bracket gap, the flat exponential and clear thinking about dimension"
+
+[[credit]]
+names = ["Mirabelle"]
+for = "the continuity theorem"
+
+[[credit]]
+names = ["kurbusmax (with clanker)"]
+for = "the reference write-up of the operations"
+
+[[credit]]
+names = ["Lei_Sutton"]
+for = "the 180-degree picture"
+
+[[credit]]
+names = ["the author of the triples whiteboard"]
+for = "\"the arm called − is a direction, not the negative of +\""
+for_tex = "``the arm called $-$ is a direction, not the negative of $+$''"
+
+[[credit]]
+names = ["Claud"]
+for = "the three-dimensional tug-of-war graph"
+
+[[credit]]
+names = ["Asurix", "BenBoi", "megvmi", "matthew1342123", "stathx", "JanStastny", "mrsus_"]
+for = "questions that shaped chapters"
+
+[[credit]]
+names = ["@boundless_boi"]
+for = "pleccative chemistry"

@@ -1,4 +1,4 @@
-Lean output, 4 December 2026
+Lean output, 5 December 2026
 ============================
 
 Toolchain (from `lake env lean --version` and lake-manifest.json):
@@ -83,3 +83,4 @@ Arms multiplication and undoing (Arms.lean §7–§8) and Plane.recipe_mul/recip
 'Arms.at_most_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Arms.no_undo' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Arms.no_ordered_tug' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arms.no_involutive_negation' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,8 +1,8 @@
 """verify.py -- the claims ledger for "On Pleccative Numbers".
 
 Every computational claim in the paper and in CANON.md has an entry here.
-Run:  python verify.py            (writes data/results.json)
-      python verify.py --quick    (skips the hyperfield enumeration for n = 5)
+Run:  python verify.py            (writes data/results.json; timings are printed only)
+      python verify.py --quick    (skips the hyperfield enumeration for n = 5; writes nothing)
 """
 import json, random, sys, itertools, math, time, os
 from fractions import Fraction as Fr
@@ -714,6 +714,8 @@ if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     nfail = sum(not c["ok"] for c in LEDGER)
     print(f"\n{len(LEDGER) - nfail}/{len(LEDGER)} claims pass")
-    json.dump(dict(ledger=LEDGER, mu3_classes=[list(S) for S in (MU3 or [])]),
-              open(os.path.join(here, "data", "results.json"), "w"), indent=1)
+    if "--quick" not in sys.argv:   # timings are printed, not stored, so the file only changes when a result does
+        stable = [{k: v for k, v in c.items() if k != "seconds"} for c in LEDGER]
+        with open(os.path.join(here, "data", "results.json"), "w", newline="\n") as f:
+            json.dump(dict(ledger=stable, mu3_classes=[list(S) for S in (MU3 or [])]), f, indent=1)
     sys.exit(1 if nfail else 0)

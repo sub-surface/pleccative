@@ -11,7 +11,7 @@ Claim one on the server or in an issue so two people don't duplicate work.
    Thm "The bracket gap", ch. 4, and checked in `code/arms_check.py` §7).
 2. **Flat exponential = snapped Plane exponential** (Lean). E(z) := [1, z, z²/2!, …] equals snap(e^{ι(z)}), which
    gives the zeros of E(|r). Proved on paper in ch. 6 ("An exponential after all"), checked in `arms_check.py` §8.
-3. **Uniqueness of the flat sum** (open). `add360` is the only *binary* operation that is ordinary addition on all
+3. **Uniqueness of the flat sum** (open). ◎ (`oplus`) is the only *binary* operation that is ordinary addition on all
    three lines (M0.1). Which natural conditions (symmetric, continuous, scale- and turn-equivariant, ordinary on
    each pair of arms, …) force the n-ary flat sum?
 4. **Ray-pool solution sets** (proof). Olivia's Thm 5.1: a flat linear equation has at most two isolated solutions,
@@ -19,7 +19,7 @@ Claim one on the server or in an issue so two people don't duplicate work.
 5. **Flat polynomials** (open). Roots occur where two ray totals tie (Olivia, Thm 6.1). How many roots can a degree
    n flat polynomial have per ray, sharply?
 6. **Middle-colour bracket rule** (Lean). Formalise how bracketing changes a three-term sum.
-7. **Negation never undoes itself** (Lean). No choice of inverse n(x) has n(n(x)) = x (`community/identities.typ` §5).
+7. ~~**Negation never undoes itself** (Lean).~~ Done: `Arms.no_involutive_negation` (`community/identities.typ` §5).
 8. **Maps that respect ◎** (Lean, then open). They are 0, x ↦ c × x and x ↦ c × mirror(x) (proved for rational sizes,
    and for real sizes with continuity; `identities.typ` §7). Without continuity, are there wild ones? Which maps
    respect the flat sum?

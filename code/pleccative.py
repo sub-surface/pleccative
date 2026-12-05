@@ -74,6 +74,22 @@ def osum(*xs):
     return retract(vsum(*xs))
 
 
+def anticombine(b, a):
+    """b ⊖ a: every x with a ◎ x = b (one or two of them). See community/identities.typ §4."""
+    (s, r), (t, q) = a, b
+    if r == 0:
+        return [norm0(b)]
+    if q == 0:
+        return [((s + 1) % 3, r), ((s + 2) % 3, r)]
+    if t != s:
+        return [(t, q + r)]
+    if q > r:
+        return [(s, q - r)]
+    if q == r:
+        return [ZERO]
+    return [((s + 1) % 3, r - q), ((s + 2) % 3, r - q)]
+
+
 def tmul(x, y):
     """tripod multiplication: signs in mu_3, magnitudes multiply"""
     if x[1] == 0 or y[1] == 0:

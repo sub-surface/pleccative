@@ -1,6 +1,6 @@
 # paper/
 
-All LaTeX sources (MiKTeX, built with `latexmk -pdf <name>.tex` in this folder). The PDFs are committed, and the
+All LaTeX sources (MiKTeX, built with `latexmk -pdf <name>.tex` in this folder, or `python tools/build.py paper`). `gen/` holds files generated from `data/` (colours, the scorecard, the acknowledgements): do not edit them. The PDFs are committed, and the
 site's build copies them into `site/public/`.
 
 ## Documents

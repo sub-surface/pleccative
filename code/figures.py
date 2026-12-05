@@ -25,8 +25,8 @@ plt.rcParams.update({
 })
 
 # ----------------------------------------------------------------- palette & geometry
-POS, PLC, NEG = "#D1453B", "#2E9A4E", "#2B6CD4"
-INK, GREY, LIGHT, GOLD = "#222222", "#8a8a8a", "#d9d9d9", "#E8B84A"
+from palette import PRINT_RED as POS, PRINT_GREEN as PLC, PRINT_BLUE as NEG, PRINT_INK as INK  # data/palette.toml
+GREY, LIGHT, GOLD = "#8a8a8a", "#d9d9d9", "#E8B84A"
 COL = [POS, PLC, NEG]                      # index = sign (0:+, 1:|, 2:-)
 ANG = [math.radians(30), math.radians(-90), math.radians(150)]
 E = np.array([[math.cos(a), math.sin(a)] for a in ANG])     # unit vectors of the arms
