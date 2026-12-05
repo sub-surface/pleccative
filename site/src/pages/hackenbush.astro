@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SETUP, SIZE_TIP, BOT_TIPS } from '../scripts/hb-setup.js';
 ---
 <Base title="Three-player Hackenbush" description="Conway's Hackenbush for three players, online: fair symmetric positions, rotating turn order, clocks, bots, and a shared analysis board with an exact solver."
   eyebrow="A game" heading="Three-player Hackenbush"
@@ -12,38 +13,26 @@ import Base from '../layouts/Base.astro';
         <label class="hb-field"><span class="lbl">Your name</span><input id="hb-name" type="text" maxlength="20" autocomplete="nickname" placeholder="guest" /></label>
 
         <div class="hb-opt">
-          <span class="lbl">Tree <i class="info" tabindex="0" data-tip="Edges per arm. Every position is one limb copied round the three arms with the colours moved on, so it looks the same to all three players.">i</i></span>
+          <span class="lbl" tabindex="0" data-tip={SIZE_TIP}>Tree</span>
           <div class="hb-range"><input id="hb-size" type="range" min="3" max="10" step="1" value="5" aria-label="edges per arm" /><output id="hb-size-out">15 edges</output></div>
         </div>
-        <div class="hb-opt">
-          <span class="lbl">Shape <i class="info" tabindex="0" data-tip="Bushes branch; stalks are long chains where counting decides most; tangles change colour at nearly every joint, so almost every cut decides someone else’s fate.">i</i></span>
-          <div class="seg" role="radiogroup" data-key="shape"><button data-v="bush">Bushes</button><button data-v="stalks">Stalks</button><button data-v="tangle">Tangles</button></div>
-        </div>
-        <div class="hb-opt">
-          <span class="lbl">Grey <i class="info" tabindex="0" data-tip="Grey edges belong to nobody: any player may cut them. Per arm. With grey edges a position is no longer a pleccative number.">i</i></span>
-          <div class="seg" role="radiogroup" data-key="neutral"><button data-v="0">None</button><button data-v="1">1 per arm</button><button data-v="2">2 per arm</button></div>
-        </div>
-        <div class="hb-opt">
-          <span class="lbl">Rules <i class="info" tabindex="0" data-tip="Last one standing: play on until one player is left; 2, 1, 0 points for first, second, third. First out loses: the game stops when the first player is out; the other two get a point each. The films use first out loses.">i</i></span>
-          <div class="seg" role="radiogroup" data-key="until"><button data-v="last">Last one standing</button><button data-v="first">First out loses</button></div>
-        </div>
-        <div class="hb-opt">
-          <span class="lbl">Clock <i class="info" tabindex="0" data-tip="Minutes each, plus seconds added after every cut. Run out and you leave the game; your edges stay, frozen.">i</i></span>
-          <div class="seg" role="radiogroup" data-key="clock"><button data-v="1+2">1+2</button><button data-v="3+2">3+2</button><button data-v="5+5">5+5</button><button data-v="10+2">10+2</button><button data-v="15+10">15+10</button><button data-v="none">none</button></div>
-        </div>
-        <div class="hb-opt">
-          <span class="lbl">Match <i class="info" tabindex="0" data-tip="A three-game match plays the same position three times, rotating the colours, so each player moves first, second and third once. Moving first is a real handicap.">i</i></span>
-          <div class="hb-inline">
-            <div class="seg" role="radiogroup" data-key="games"><button data-v="3">3 games</button><button data-v="1">1 game</button></div>
-            <label class="hb-check"><input id="hb-private" type="checkbox" /> private</label>
+        {SETUP.map(([key, label, tip, options]) => (
+          <div class="hb-opt">
+            <span class="lbl" tabindex="0" data-tip={tip}>{label}</span>
+            <div class="hb-inline">
+              <div class="seg" role="radiogroup" aria-label={label} data-key={key}>
+                {options.map(([v, text, t]) => <button data-v={v} data-tip={t}>{text}</button>)}
+              </div>
+              {key === 'games' && <label class="hb-check" data-tip="Keep the room off the open-rooms list; send the link instead."><input id="hb-private" type="checkbox" /> private</label>}
+            </div>
           </div>
-        </div>
+        ))}
 
         <div class="hb-go">
-          <button id="hb-create" class="primary">Play with friends</button>
+          <button id="hb-create" class="primary" data-tip="Opens a room; send its link to two friends.">Play with friends</button>
           <span class="hb-botgo">
-            <button id="hb-bots">Play bots</button>
-            <span class="seg hb-mini" role="radiogroup" data-key="bot"><button data-v="easy">easy</button><button data-v="strong">strong</button></span>
+            <button id="hb-bots" data-tip="You against two bots, straight away. Rated, if there is a clock.">Play bots</button>
+            <span class="seg hb-mini" role="radiogroup" data-key="bot"><button data-v="easy" data-tip={BOT_TIPS.easy}>easy</button><button data-v="strong" data-tip={BOT_TIPS.strong}>strong</button></span>
           </span>
         </div>
         <div class="hb-join">
@@ -234,6 +223,9 @@ import Base from '../layouts/Base.astro';
   .hb-setup { display: flex; flex-direction: column; gap: 0.65rem; }
   .hb-field { display: flex; align-items: center; gap: 0.7rem; }
   .hb-field input { flex: 1; width: auto; }
+  .lbl[data-tip] { min-width: 0; cursor: help; text-decoration: underline dotted var(--line); text-underline-offset: 4px; justify-self: start; }
+  .lbl[data-tip]:hover { color: var(--ink); text-decoration-color: var(--gold); }
+  .lbl[data-tip]::after { left: 0 !important; transform: none !important; }
   .lbl { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); font-variant-numeric: lining-nums; min-width: 6.2rem; }
   .hb-opt { display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; gap: 0.5rem; }
   .hb-opt .seg button { font-size: 0.8rem; padding: 0.18rem 0.55rem; }

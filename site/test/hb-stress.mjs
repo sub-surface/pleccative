@@ -103,7 +103,9 @@ async function fullRoom() {
   const st1 = H.replay(H.decode(host.state.match.code), host.state.game.actions);
   const legalFor = (colour) => st1.alive.findIndex((al, i) => al && (st1.pos.col[i] === colour || st1.pos.col[i] === 'N'));
   for (const [i, p] of [host, b, c].entries()) p.send({ type: 'cut', e: legalFor(host.state.seats[i].colour), ply: 1 });
-  await wait(400);
+  await host.until((x) => x.state.game.actions.length >= 2 || x.state.phase !== 'live', 5000).catch(() => {});
+  await wait(400);   // time for any wrongly accepted second cut to show up
+  if (!(host.state.game.actions.length === 2 || host.state.phase !== 'live')) console.log('     debug', JSON.stringify({ actions: host.state.game.actions, phase: host.state.phase, code: host.state.match.code, seats: host.state.seats.map((x) => x.colour), errors: [host, b, c].map((p) => p.errors) }));
   ok(host.state.game.actions.length === 2 || host.state.phase !== 'live', 'three simultaneous cuts: exactly one is accepted');
   const refusals = [host, b, c].flatMap((p) => p.errors).filter((x) => /not your turn|out of date/.test(x)).length;
   ok(refusals >= 2, `the other two are refused (${refusals} refusals)`);
@@ -144,7 +146,7 @@ async function junk() {
   ok(a.pong, 'ping gets pong');
   // a burst over the rate limit closes the socket
   for (let i = 0; i < 45; i++) a.send({ type: 'sync' });
-  await wait(500);
+  for (let t = 0; t < 30 && a.closed === null; t++) await wait(100);
   ok(a.closed === 1008, 'a message flood is cut off (1008)');
 }
 

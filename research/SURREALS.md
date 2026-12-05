@@ -54,3 +54,32 @@ mover, and both rule sets (last standing, first out). Scripts in this folder; ea
   which curl-free gadgets *do* match the surreal plane? (b) Does the curl have a game meaning, such as tempo or
   how much one player can decide between the other two? (c) Which triples are realised by finite trees: all
   dyadic triples, or only some?
+
+## Grey edges (2026-12-05)
+
+Grey edges, which anyone may cut, do not bring numbers back; they take the game further from them. In two-player
+Hackenbush they make Hackenbush Hotchpotch: one grey edge alone is the game * (whoever moves takes it and wins),
+which is neither positive, negative nor zero, so it is not a surreal number. Mixed positions give the rest of
+Conway's group of games (↑, *2, …). Within three players, a grey edge is also a free tempo move for whoever needs
+one. The site's engine says "not a number: grey edges" for this reason.
+
+## Fairness of the generator (`fairness.mjs`, 150 positions per setting, 15 edges, Red first)
+
+| shape | colours | first mover doomed | kingmaker | sure points 1st / 2nd / 3rd to move |
+|---|---|---|---|---|
+| bushes | calm | 17% | 35% | 0.57 / 1.42 / 0.25 |
+| bushes | mixed | 11% | 39% | 0.55 / 1.29 / 0.21 |
+| bushes | tangled | 7% | 27% | 0.69 / 1.49 / 0.13 |
+| stalks | calm | 0% | 26% | 0.74 / 1.53 / 0.03 |
+| stalks | mixed | 5% | 40% | 0.58 / 1.28 / 0.08 |
+| stalks | tangled | 5% | 38% | 0.57 / 1.28 / 0.15 |
+
+(These are the "open" positions the server deals; unfiltered positions are worse: 14–33% doomed.)
+
+- The seat matters far more than the shape: **second to move is strongly favoured** in every setting, and third is
+  worst. No single symmetric position can be fair to the seats, which is why a match plays three games and rotates
+  colours, so each player sits in each seat once. A one-game match is only as fair as the random seat draw.
+- Kingmaking roughly doubles when a limb starts with a run of two of one colour (13–30% → about 53% in bushes),
+  which supports the hunch that long runs at the base make kingmaking easier. Since every limb is copied round the
+  three arms, everyone gets the same runs, so it changes the character of the game rather than its fairness.
+- Tangled colours cap every run at one edge: fewest doomed first movers among bushes.

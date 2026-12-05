@@ -307,10 +307,10 @@ export function findPuzzle(seed, { budget = 400000, maxTries = 400 } = {}) {
   let fallback = null;
   for (let t = 0; t < maxTries; t++) {
     const size = 4 + Math.floor(rand() * 3);
-    const shape = ['bush', 'bush', 'tangle', 'stalks'][Math.floor(rand() * 4)];
+    const [shape, mix] = [['bush', 'mixed'], ['bush', 'mixed'], ['bush', 'tangled'], ['stalks', 'mixed']][Math.floor(rand() * 4)];
     const gseed = Math.floor(rand() * 2 ** 32);
     const plies = 2 + Math.floor(rand() * 5);
-    const pos = generate(gseed, size, { shape });
+    const pos = generate(gseed, size, { shape, mix });
     const code = encode(pos);
     const st = start(pos, 'last');
     const actions = [];

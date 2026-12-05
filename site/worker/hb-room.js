@@ -32,7 +32,7 @@ const BOT_BUDGET = 300000;
 export const BOT_LEVELS = { easy: 'Bot (easy)', strong: 'Bot (strong)' };
 
 export const CLOCKS = { none: null, '1+2': [60e3, 2e3], '3+2': [180e3, 2e3], '5+5': [300e3, 5e3], '10+2': [600e3, 2e3], '15+10': [900e3, 10e3] };
-export const DEFAULTS = { size: 5, clock: '10+2', games: 3, shape: 'bush', neutral: 0, until: 'last' };
+export const DEFAULTS = { size: 5, clock: '10+2', games: 3, shape: 'bush', mix: 'mixed', neutral: 0, until: 'last' };
 
 const cleanName = (v) => (v || '').toString().replace(/[^\w \-]/g, '').trim().slice(0, 20) || 'guest';
 const cleanToken = (v) => (v || '').toString().replace(/[^a-z0-9]/gi, '').slice(0, 32);
@@ -43,14 +43,15 @@ export function cleanSettings(raw = {}) {
   const size = Number.isInteger(raw.size) ? Math.max(3, Math.min(10, raw.size)) : DEFAULTS.size;
   const clock = Object.hasOwn(CLOCKS, raw.clock) ? raw.clock : DEFAULTS.clock;
   const games = raw.games === 1 ? 1 : 3;
-  const shape = Object.hasOwn(H.SHAPES, raw.shape) ? raw.shape : DEFAULTS.shape;
+  // the old third shape, 'tangle', is bushes with tangled colours
+  const { shape, mix } = H.shapeOpts({ shape: raw.shape, mix: raw.mix });
   const neutral = Number.isInteger(raw.neutral) ? Math.max(0, Math.min(2, raw.neutral)) : DEFAULTS.neutral;
   const until = raw.until === 'first' ? 'first' : 'last';
   const code = typeof raw.code === 'string' && H.decode(raw.code) ? H.encode(H.decode(raw.code)) : null;
-  return { size, clock, games, shape, neutral, until, code };
+  return { size, clock, games, shape, mix, neutral, until, code };
 }
 
-const genOpts = (s) => ({ shape: s.shape, neutral: s.neutral });
+const genOpts = (s) => ({ shape: s.shape, mix: s.mix, neutral: s.neutral });
 
 async function netId(ip) {
   if (!ip) return null;
@@ -355,7 +356,7 @@ export class HackenRoom extends DurableObject {
           Object.assign(A, { code: rec.code, actions: rec.actions, cursor: rec.cursor, until: rec.until });
         } else if (m.op === 'new') {
           const opts = { ...this.settings, ...(m.opts && typeof m.opts === 'object' ? m.opts : {}) };
-          const s2 = cleanSettings({ size: Number.isInteger(m.size) ? m.size : opts.size, shape: opts.shape, neutral: opts.neutral });
+          const s2 = cleanSettings({ size: Number.isInteger(m.size) ? m.size : opts.size, shape: opts.shape, mix: opts.mix, neutral: opts.neutral });
           Object.assign(A, { code: H.encode(fairPosition(randomU32(), s2.size, genOpts(s2)).pos), actions: [], cursor: 0 });
         } else if (m.op === 'rules') {
           const u = m.until === 'first' ? 'first' : 'last';
@@ -633,7 +634,7 @@ export class HackenRoom extends DurableObject {
     const entry = open ? {
       room: this.room, kind: this.kind, host: this.seats.find((x) => x && !x.bot)?.name || this.sockets()[0]?.deserializeAttachment()?.name || 'guest',
       seated, bots, present, size: this.settings.size, clock: this.settings.clock, games: this.settings.games,
-      shape: this.settings.shape, neutral: this.settings.neutral, until: this.settings.until, custom: !!this.settings.code,
+      shape: this.settings.shape, mix: this.settings.mix, neutral: this.settings.neutral, until: this.settings.until, custom: !!this.settings.code,
     } : null;
     const key = entry ? JSON.stringify(entry) : 'off';
     if (key === this.listedKey) return;

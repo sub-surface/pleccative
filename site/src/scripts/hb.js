@@ -25,10 +25,18 @@ export const RULES = {
 };
 export const POINTS = RULES.last.points;
 export const SHAPES = {
-  bush: 'Bushes: short limbs that branch, colours often stacked.',
-  stalks: 'Stalks: long thin chains, few branches. Counting matters most.',
-  tangle: 'Tangles: the colour changes at almost every joint, so nearly every cut decides someone else’s fate.',
+  bush: 'Bushes: short limbs that branch.',
+  stalks: 'Stalks: long thin chains with few branches.',
 };
+/**
+ * How often the colour changes as you climb a branch: the chance that an edge keeps its parent's colour.
+ * Calm positions have long runs of one colour (more of a race); tangled ones change colour at every joint,
+ * so every edge holds up someone else's.
+ */
+export const MIXES = { calm: 0.7, mixed: 0.4, tangled: 0 };
+/** Old settings named a third shape, 'tangle': it is bushes with tangled colours. */
+export const shapeOpts = ({ shape, mix, neutral } = {}) =>
+  shape === 'tangle' ? { shape: 'bush', mix: 'tangled', neutral } : { shape: SHAPES[shape] ? shape : 'bush', mix: MIXES[mix] !== undefined ? mix : 'mixed', neutral };
 
 const ORDER = 'RGB';
 const nextColour = (c) => ORDER[(ORDER.indexOf(c) + 1) % 3];
@@ -124,15 +132,17 @@ export function rng(seed) {
  * its colours moved one step round each time. Turning the picture by | and cycling the colours gives the same
  * picture, so no colour is favoured by the position itself; only the turn order differs, and a match rotates
  * that. The limb always stacks colours (an edge holding up another colour), or the game has no decisions.
- *   shape    'bush' | 'stalks' | 'tangle' (see SHAPES)
+ *   shape    'bush' | 'stalks' (see SHAPES; the old 'tangle' means bushes with mix 'tangled')
+ *   mix      'calm' | 'mixed' | 'tangled' (see MIXES)
  *   neutral  how many grey edges each limb gets (0 to 3)
  */
-export function generate(seed, perLimb = 6, { shape = 'bush', neutral = 0 } = {}) {
+export function generate(seed, perLimb = 6, opts = {}) {
+  const { shape, mix, neutral = 0 } = shapeOpts(opts);
   const n = Math.max(2, Math.min(12, perLimb | 0));
   const grey = Math.max(0, Math.min(3, neutral | 0, n - 1));
   const rand = rng(seed);
   const pick = () => ORDER[Math.floor(rand() * 3)];
-  const keepColour = shape === 'tangle' ? 0.12 : shape === 'stalks' ? 0.45 : 0.5;
+  const keepColour = MIXES[mix];
   for (let attempt = 0; attempt < 64; attempt++) {
     const par = [-1], col = [pick()], depth = [1], kids = [0];
     for (let i = 1; i < n; i++) {
@@ -150,8 +160,8 @@ export function generate(seed, perLimb = 6, { shape = 'bush', neutral = 0 } = {}
       depth.push(p < 0 ? 1 : depth[p] + 1);
       kids.push(0);
       if (p >= 0) kids[p]++;
-      let c = p >= 0 && rand() < keepColour ? col[p] : pick();
-      if (shape === 'tangle' && p >= 0 && c === col[p]) c = pick();
+      // keep the parent's colour with probability keepColour, otherwise change to one of the other two
+      const c = p < 0 ? pick() : rand() < keepColour ? col[p] : shift(col[p], 1 + Math.floor(rand() * 2));
       col.push(c);
     }
     // grey edges replace some non-root edges, preferring ones that hold something up

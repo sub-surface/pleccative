@@ -314,3 +314,19 @@ test('daily puzzles: the same for everyone, and exactly one cut keeps the points
     assert.equal(keep.length, 1); assert.equal(keep[0].e, a.answer); assert.ok(r.best >= 1);
   }
 });
+
+test('colour mixing: tangled never repeats a colour up a branch, calm runs longest, all symmetric', () => {
+  const sameAsParent = (pos) => pos.par.filter((p, i) => p >= 0 && pos.col[p] === pos.col[i]).length / pos.par.length;
+  const avg = { calm: 0, mixed: 0, tangled: 0 };
+  for (let seed = 1; seed <= 60; seed++) {
+    for (const shape of ['bush', 'stalks']) for (const mix of ['calm', 'mixed', 'tangled']) {
+      const pos = H.generate(seed, 6, { shape, mix });
+      assert.ok(H.validate(pos) && H.isSymmetric(pos), `${shape}/${mix}/${seed}`);
+      if (mix === 'tangled') assert.equal(sameAsParent(pos), 0);
+      avg[mix] += sameAsParent(pos);
+    }
+  }
+  assert.ok(avg.calm > avg.mixed && avg.mixed > avg.tangled);
+  // the old third shape still opens: bushes with tangled colours
+  assert.deepEqual(H.generate(7, 5, { shape: 'tangle' }), H.generate(7, 5, { shape: 'bush', mix: 'tangled' }));
+});

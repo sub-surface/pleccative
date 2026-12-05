@@ -8,6 +8,7 @@ import { fraction, daySeed } from './hb-solve.js';
 import { drawTree, lastFell, Preview, svgEl, COL, INK } from './hb-draw.js';
 import { DEMOS } from './hb-demos.js';
 import { HB_FACTS, pickFresh } from './quotes.js';
+import { SETUP, SIZE_TIP } from './hb-setup.js';
 
 const GOLD = '#C79300', SOFT = '#8a8a93';
 const $ = (id) => document.getElementById(id);
@@ -97,12 +98,13 @@ const isLive = () => S.state?.phase === 'live';
 const isHost = () => mySeat() >= 0 && mySeat() === S.state?.host;
 
 // ------------------------------------------------------------------ setup (lobby) preferences
-const PREF_KEYS = ['size', 'shape', 'neutral', 'until', 'clock', 'games', 'bot'];
-const P = Object.assign({ size: 5, shape: 'bush', neutral: 0, until: 'last', clock: '10+2', games: 3, bot: 'strong' },
+const PREF_KEYS = ['size', 'shape', 'mix', 'neutral', 'until', 'clock', 'games', 'bot'];
+const P = Object.assign({ size: 5, shape: 'bush', mix: 'mixed', neutral: 0, until: 'last', clock: '10+2', games: 3, bot: 'strong' },
   (() => { try { return JSON.parse(store.get('hb-setup') || '{}'); } catch { return {}; } })());
 const savePrefs = () => store.set('hb-setup', JSON.stringify(Object.fromEntries(PREF_KEYS.map((k) => [k, P[k]]))));
 const num = (k, v) => (['size', 'neutral', 'games'].includes(k) ? Number(v) : v);
-const gameSettings = () => ({ size: P.size, shape: P.shape, neutral: P.neutral, until: P.until, clock: P.clock, games: P.games });
+Object.assign(P, H.shapeOpts(P), { neutral: P.neutral });   // saved settings from before 'tangle' became a colour mix
+const gameSettings = () => ({ size: P.size, shape: P.shape, mix: P.mix, neutral: P.neutral, until: P.until, clock: P.clock, games: P.games });
 
 /** Wire a .seg[data-key] radio strip to an object, calling onChange after a pick. */
 function wireSeg(seg, obj, key, onChange) {
@@ -252,11 +254,11 @@ function refreshPreview() { preview?.restart(previewScript); }
 /** A fresh position with the chosen settings, played out by three bots in the preview engine. */
 async function previewScript() {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-  const pos = H.generate(seed, P.size, { shape: P.shape, neutral: P.neutral });
+  const pos = H.generate(seed, P.size, { shape: P.shape, mix: P.mix, neutral: P.neutral });
   const code = H.encode(pos);
   const levels = P.size <= 6 ? ['strong', 'strong', 'strong'] : ['easy', 'easy', 'easy'];
-  const shapeName = { bush: 'bushes', stalks: 'stalks', tangle: 'tangles' }[P.shape];
-  $('hb-prev-desc').textContent = `${P.size * 3} edges · ${shapeName}${P.neutral ? ` · ${P.neutral * 3} grey` : ''} · ${H.rulesOf(P.until).name.toLowerCase()}`;
+  const shapeName = { bush: 'bushes', stalks: 'stalks' }[P.shape];
+  $('hb-prev-desc').textContent = `${P.size * 3} edges · ${shapeName}, ${P.mix} colours${P.neutral ? ` · ${P.neutral * 3} grey` : ''} · ${H.rulesOf(P.until).name.toLowerCase()}`;
   const r = await previewEngine({ op: 'playout', code, until: P.until, seed, levels });
   const actions = r.result || [];
   // captions: whose move, who went out, who won
@@ -293,7 +295,7 @@ async function refreshLobby() {
       const seats = el('span', { class: 'seats', title: `${r.seated} of 3 seats taken` });
       for (let i = 0; i < 3; i++) seats.append(el('i', { class: i < r.seated - (r.bots || 0) ? 'on' : i < r.seated ? 'bot' : '' }));
       card.append(seats);
-      const bits = [r.custom ? 'custom position' : `${r.size * 3} edges${r.shape && r.shape !== 'bush' ? ` · ${r.shape}` : ''}`,
+      const bits = [r.custom ? 'custom position' : `${r.size * 3} edges${r.shape && r.shape !== 'bush' ? ` · ${r.shape}` : ''}${r.mix && r.mix !== 'mixed' ? ` · ${r.mix}` : ''}`,
         r.neutral ? `${r.neutral * 3} grey` : null, r.until === 'first' ? 'first out loses' : null,
         r.clock === 'none' ? 'no clock' : r.clock, r.games === 3 ? '3 games' : '1 game'].filter(Boolean);
       card.append(el('small', { class: 'note' }, bits.join(' · ')));
@@ -702,13 +704,10 @@ function renderActions() {
   if (s.seats.some((x) => !x)) box.append(el('span', { class: 'note' }, s.seats.filter((x) => !x).length === 1 ? 'one seat free' : 'two seats free'));
 }
 
+// the same options and tooltips as the lobby (hb-setup.js), with the tree size as a strip of edge counts
 const SETTING_SEGS = [
-  ['size', 'Tree', [3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n * 3)])],
-  ['shape', 'Shape', [['bush', 'bushes'], ['stalks', 'stalks'], ['tangle', 'tangles']]],
-  ['neutral', 'Grey', [['0', 'none'], ['1', '1/arm'], ['2', '2/arm']]],
-  ['until', 'Rules', [['last', 'last standing'], ['first', 'first out']]],
-  ['clock', 'Clock', [['1+2', '1+2'], ['3+2', '3+2'], ['5+5', '5+5'], ['10+2', '10+2'], ['15+10', '15+10'], ['none', 'none']]],
-  ['games', 'Match', [['3', '3 games'], ['1', '1 game']]],
+  ['size', 'Tree', SIZE_TIP, [3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n * 3), `${n * 3} edges, ${n} per arm`])],
+  ...SETUP,
 ];
 
 function renderSettings() {
@@ -717,16 +716,16 @@ function renderSettings() {
   box.hidden = !show;
   if (!show) return;
   box.replaceChildren(el('span', { class: 'eyebrow' }, 'Room settings'));
-  for (const [key, label, opts] of SETTING_SEGS) {
-    if (s.settings.code && ['size', 'shape', 'neutral'].includes(key)) continue;
+  for (const [key, label, tip, opts] of SETTING_SEGS) {
+    if (s.settings.code && ['size', 'shape', 'mix', 'neutral'].includes(key)) continue;
     const row = el('div', { class: 'hb-opt' });
     const seg = el('div', { class: 'seg', role: 'radiogroup' });
-    for (const [v, t] of opts) seg.append(el('button', { 'data-v': v }, t));
+    for (const [v, t, vt] of opts) seg.append(el('button', { 'data-v': v, 'data-tip': vt }, t));
     wireSeg(seg, { [key]: s.settings[key] }, key, () => {
       const v = seg.querySelector('[aria-checked="true"]').dataset.v;
       send({ type: 'settings', settings: { [key]: num(key, v) } });
     });
-    row.append(el('span', { class: 'lbl' }, label), seg);
+    row.append(el('span', { class: 'lbl', tabindex: '0', 'data-tip': tip }, label), seg);
     box.append(row);
   }
   if (s.settings.code) {
@@ -1308,7 +1307,7 @@ async function loadPuzzle(practice) {
   Object.assign(PZ, { p, day, pos: H.decode(p.code), hover: null });
   PZ.st = H.replay(PZ.pos, p.actions, false, p.until);
   let saved = null;
-  if (!practice) { try { saved = JSON.parse(store.get('hb-pz') || 'null'); } catch { /* */ } }
+  if (!practice) { try { saved = JSON.parse(store.get('hb-pz2') || 'null'); } catch { /* */ } }
   if (!saved || saved.day !== day) saved = { day, wrong: [], solved: false };
   PZ.wrong = new Set(saved.wrong);
   PZ.done = saved.solved;
@@ -1374,7 +1373,7 @@ function pzCut(e) {
     pzRender(lastFell(PZ.pos, line, PZ.p.until, false));
     snipAlways();
     if (!PZ.practice) {
-      store.set('hb-pz', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: true }));
+      store.set('hb-pz2', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: true }));
       const st = (() => { try { return JSON.parse(store.get('hb-pz-streak') || 'null'); } catch { return null; } })() || { last: null, n: 0 };
       if (st.last !== PZ.day) {
         st.n = st.last === utcDay(Date.parse(PZ.day) - 864e5) ? st.n + 1 : 1;
@@ -1386,7 +1385,7 @@ function pzCut(e) {
   } else {
     PZ.wrong.add(e);
     PZ.tries++;
-    if (!PZ.practice) store.set('hb-pz', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: false }));
+    if (!PZ.practice) store.set('hb-pz2', JSON.stringify({ day: PZ.day, wrong: [...PZ.wrong], solved: false }));
     pzRender();
   }
   pzText();
