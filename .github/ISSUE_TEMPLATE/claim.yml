@@ -1,0 +1,39 @@
+name: Claim
+description: Something you think is true about pleccative numbers, to be checked and recorded.
+labels: [claim]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Arms (+, |, −; combining ◎), Plane (ℤ[ω], recipes ⟨a,b,c⟩), Both / the bridge, Hackenbush, Other]
+    validations: { required: true }
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim
+      description: State it as precisely as you can. Give one worked example.
+      placeholder: "For any x, y, z on three different rays, d((x ◎ y) ◎ z, [x, y, z]) ≤ min(|x|, |y|, |z|). Example: …"
+    validations: { required: true }
+  - type: dropdown
+    id: status
+    attributes:
+      label: How sure are you?
+      options: [Proved on paper, Checked by computer, Checked by hand on examples, A guess]
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Proof, code or examples
+      description: Paste or link it. Code that recomputes the claim is ideal; it can become a ledger entry in code/.
+  - type: input
+    id: credit
+    attributes:
+      label: Credit as
+      description: Your server name or a handle. Leave blank to stay anonymous.
+  - type: checkboxes
+    id: ai
+    attributes:
+      label: AI use
+      options:
+        - label: AI tools helped with this (that's fine, just say so)

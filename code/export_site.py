@@ -14,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "site", "public", "data")
 os.makedirs(OUT, exist_ok=True)
 
-z = np.load(os.path.join(HERE, "results_race.npz"))
-c = np.load(os.path.join(HERE, "race_curves.npz"))
+z = np.load(os.path.join(HERE, "data", "results_race.npz"))
+c = np.load(os.path.join(HERE, "data", "race_curves.npz"))
 nrm, sec = z["nrm"], z["sec"]
 order = np.argsort(nrm, kind="stable")
 nrm, sec = nrm[order], sec[order]

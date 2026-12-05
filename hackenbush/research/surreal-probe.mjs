@@ -1,8 +1,8 @@
 // Do three-player Hackenbush positions have "values" beyond the pleccative integers?
 // Test: P ≡ Q when, for every context T in a family and every first mover and both rule sets, P+T and Q+T have
-// the same set of finishing orders under the rank-aware model (hb-solve.js). Run: node research/surreal-probe.mjs
-import * as H from '../site/src/scripts/hb.js';
-import { Solver, prepare } from '../site/src/scripts/hb-solve.js';
+// the same set of finishing orders under the rank-aware model (hb-solve.js). Run: node hackenbush/research/surreal-probe.mjs
+import * as H from '../../site/src/scripts/hb.js';
+import { Solver, prepare } from '../../site/src/scripts/hb-solve.js';
 
 // a position is a list of stalks, each a string of colours from the ground up, e.g. 'GR' = green with red on top
 function build(stalkList) {

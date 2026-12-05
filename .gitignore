@@ -15,4 +15,34 @@ site/.astro/
 .dev.vars
 .env
 # manim render cache (the finished films are kept)
-hackenbush3/media/
+hackenbush/film/media/
+
+# copies made by site/scripts/sync.mjs at build time (the sources live in paper/ and hackenbush/film/)
+/site/public/pleccative.pdf
+/site/public/foundations.pdf
+/site/public/primer.pdf
+/site/public/cheatsheet-arms.pdf
+/site/public/cheatsheet-plane.pdf
+/site/public/primes-poster.pdf
+/site/public/mandelbrot.pdf
+/site/public/exponents.pdf
+/site/public/figs/mandel-classic.png
+/site/public/figs/mandel-mirror.png
+/site/public/figs/mandel-quartic.png
+/site/public/figs/mandel-snap.png
+/site/public/figs/zoom-quartic.mp4
+/site/public/figs/zoom-poster.jpg
+/site/public/figs/og.png
+/site/public/figs/v4/newton.png
+/site/public/figs/v4/colour-z.png
+/site/public/figs/v4/colour-z2.png
+/site/public/figs/v4/colour-z3.png
+/site/public/figs/v4/arms-race.png
+/site/public/figs/v4/primes-big.jpg
+/site/public/figs/v4/zoom-strip.png
+/site/public/figs/fig_weil.png
+/site/public/figs/fig_race.png
+/site/public/figs/fig_primes.png
+/site/public/figs/fig_plate.png
+/site/public/figs/hackenbush-film.mp4
+/site/public/figs/hackenbush-replay.mp4

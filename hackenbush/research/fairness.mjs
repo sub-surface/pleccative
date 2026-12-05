@@ -5,8 +5,8 @@
 //   king     more than one finishing order with best play: someone indifferent chooses for the others
 //   open     what fairPosition filters for: any of the three could go out first, nobody safe from a coalition
 // Then whether a long one-colour run at the base of a limb changes any of that.
-import * as H from '../site/src/scripts/hb.js';
-import { Solver, prepare, fairPosition } from '../site/src/scripts/hb-solve.js';
+import * as H from '../../site/src/scripts/hb.js';
+import { Solver, prepare, fairPosition } from '../../site/src/scripts/hb-solve.js';
 
 const N = Number(process.argv[2] || 150);
 function measure(pos) {

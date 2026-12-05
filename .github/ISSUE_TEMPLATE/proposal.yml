@@ -1,0 +1,28 @@
+name: Proposal (notation or rule)
+description: A new notation, operation or rule for one of the systems.
+labels: [proposal]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Arms, Plane, A new system]
+    validations: { required: true }
+  - type: textarea
+    id: rule
+    attributes:
+      label: The proposal
+      description: Define it, with three or more worked examples.
+    validations: { required: true }
+  - type: textarea
+    id: tradeoff
+    attributes:
+      label: What it keeps and what it gives up
+      description: >
+        No system keeps every wish (three closed arms, signs that are turns, the ordinary laws). Say which
+        laws hold (commutative? associative? distributive? unique opposites?) and which wish it drops.
+    validations: { required: true }
+  - type: input
+    id: credit
+    attributes:
+      label: Credit as

@@ -1,7 +1,7 @@
 """verify.py -- the claims ledger for "On Pleccative Numbers".
 
 Every computational claim in the paper and in CANON.md has an entry here.
-Run:  python verify.py            (writes results.json next to this file)
+Run:  python verify.py            (writes data/results.json)
       python verify.py --quick    (skips the hyperfield enumeration for n = 5)
 """
 import json, random, sys, itertools, math, time, os
@@ -690,7 +690,7 @@ def _():
 
 @claim("P5", "Sector race to 1e8: conjugation makes the (+,|) and (|^2,+) counts equal; the (|,|^2) sector leads at every sampled X in [1e4,1e8]")
 def _():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_race.npz")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "results_race.npz")
     if not os.path.exists(path):
         return False, "results_race.npz missing: run  python primes.py race 1e8"
     d = np.load(path)
@@ -701,7 +701,7 @@ def _():
 
 @claim("P6", "Explicit formula: log-mean of G_m(X) over [1e4,1e8] is within 0.15 of -(-1)^m - 2 r_m, r_m = 1 iff m = 5,9,11 (mod 12) (root numbers from PARI)")
 def _():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "race_curves.npz")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "race_curves.npz")
     cur = np.load(path)
     err = []
     for m in range(1, 13):
@@ -715,5 +715,5 @@ if __name__ == "__main__":
     nfail = sum(not c["ok"] for c in LEDGER)
     print(f"\n{len(LEDGER) - nfail}/{len(LEDGER)} claims pass")
     json.dump(dict(ledger=LEDGER, mu3_classes=[list(S) for S in (MU3 or [])]),
-              open(os.path.join(here, "results.json"), "w"), indent=1)
+              open(os.path.join(here, "data", "results.json"), "w"), indent=1)
     sys.exit(1 if nfail else 0)

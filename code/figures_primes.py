@@ -177,7 +177,7 @@ def fig_weil():
 
 @figure
 def fig_race():
-    cur = np.load(os.path.join(HERE, "race_curves.npz"))
+    cur = np.load(os.path.join(HERE, "data", "race_curves.npz"))
     fig, axs = plt.subplots(1, 2, figsize=(10.6, 3.9), gridspec_kw=dict(width_ratios=[1.35, 1], wspace=0.24))
     ax = axs[0]
     X = cur["Xs"]

@@ -1,0 +1,18 @@
+name: Site bug or idea
+description: Something on pleccative.subsurfaces.net, including the playground and Hackenbush.
+labels: [site]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The playground and the Hackenbush editor keep their state in the URL, so paste it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what you'd like
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

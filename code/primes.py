@@ -7,7 +7,7 @@ Arms: + (1), | (w), |^2 (w^2).  Negation is ordinary negation.
 A prime pi is *primary* if pi = 2 mod 3, i.e. a = 2, b = 0 (mod 3).  [Ireland-Rosen 9.3]
 Sectors (by the argument of pi, w at +120 deg):
    S0 = (+,|)   0..120     S1 = (|,|^2) 120..240     S2 = (|^2,+) 240..360
-python primes.py race 1e8    -> results_race.npz (+ prints a summary)
+python primes.py race 1e8    -> data/results_race.npz (+ prints a summary)
 python primes.py checks      -> Jacobi sums, reciprocity, Gauss's cube criterion
 """
 import math, sys, time, os
@@ -154,7 +154,7 @@ def race(X):
         if k % 200000 == 0:
             print(f"  {k}/{n}  p={p}  {time.time() - t0:.0f}s", flush=True)
     sec = (ang // (2 * math.pi / 3)).astype(np.int8)
-    np.savez_compressed(os.path.join(HERE, "results_race.npz"), ang=ang.astype(np.float32), nrm=nrm, sec=sec,
+    np.savez_compressed(os.path.join(HERE, "data", "results_race.npz"), ang=ang.astype(np.float32), nrm=nrm, sec=sec,
                         inert=inert)
     c = np.bincount(sec, minlength=3)
     print(f"X={X:.0e}: primary split primes {2 * n}, sectors (+|),(| |2),(|2 +) = {c.tolist()}, "

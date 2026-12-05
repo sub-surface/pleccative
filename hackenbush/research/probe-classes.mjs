@@ -1,7 +1,7 @@
 // Group small positions by how they behave when added to races (integer stalks), and see which stacked
 // gadgets look like integers, or like halves of one.
-import * as H from '../site/src/scripts/hb.js';
-import { Solver, prepare } from '../site/src/scripts/hb-solve.js';
+import * as H from '../../site/src/scripts/hb.js';
+import { Solver, prepare } from '../../site/src/scripts/hb-solve.js';
 const build = (L) => { const pos = { par: [], col: '', arm: [] }; for (const s of L) [...s].forEach((c, i) => { pos.par.push(i ? pos.par.length - 1 : -1); pos.col += c; pos.arm.push(0); }); return pos; };
 const orders = (L, turn, until) => { const P = prepare(H.start(build(L), until)); return new Solver({ ...P, until }, { budget: 5e6 }).outcomes(P.alive, turn, 'RGB').join(' '); };
 const ctx = [];
