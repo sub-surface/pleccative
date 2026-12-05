@@ -14,6 +14,7 @@ import * as A from '../src/scripts/arms.js';
 import * as P from '../src/scripts/plec.js';
 import { HackenRoom, HackenLobby, cleanRoom } from './hb-room.js';
 import { HackenRatings, playerId } from './hb-ratings.js';
+import { handleAdmin } from './hb-admin.js';
 
 export { HackenRoom, HackenLobby, HackenRatings };
 
@@ -95,6 +96,8 @@ export default {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...SECURITY },
       });
     }
+    // The admin page and its API: everything about it is in hb-admin.js.
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(request, env, url);
     // The rating list; send your key in x-hb-key to see where you stand (the key itself is never stored).
     if (url.pathname === '/api/hb/ratings') {
       const n = Math.max(1, Math.min(100, Number(url.searchParams.get('n')) || 30));

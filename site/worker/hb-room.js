@@ -468,10 +468,9 @@ export class HackenRoom extends DurableObject {
     if (this.settings.code || !CLOCKS[this.settings.clock]) return false;
     const people = this.seats.filter((x) => x && !x.bot);
     const ids = people.map((x) => x.uid);
-    // One person with three tabs and three keys could farm points off themselves: the people in a rated game
-    // must also connect from different addresses (only a hash of each is kept, and only for this check).
-    const nets = people.map((x) => x.net || x.uid);
-    return people.length > 0 && ids.every(Boolean) && new Set(ids).size === ids.length && new Set(nets).size === nets.length;
+    // Farming with several tabs and keys is not blocked here: rated games are logged with a hash of each player's
+    // network, and the admin page (worker/hb-admin.js) flags it.
+    return people.length > 0 && ids.every(Boolean) && new Set(ids).size === ids.length;
   }
 
   ratings() { return this.env.HB_RATINGS.get(this.env.HB_RATINGS.idFromName('global')); }
@@ -488,10 +487,12 @@ export class HackenRoom extends DurableObject {
 
   /** After a rated game: record it, then show everyone the changes. */
   async rateGame(index, ranking, until) {
-    const order = ranking.map((s) => (this.seats[s]?.bot ? { bot: this.seats[s].bot } : { id: this.seats[s]?.uid, name: this.seats[s]?.name || 'guest' }));
+    const order = ranking.map((s) => (this.seats[s]?.bot ? { bot: this.seats[s].bot } : { id: this.seats[s]?.uid, name: this.seats[s]?.name || 'guest', net: this.seats[s]?.net || null }));
+    const g = this.game;
+    const meta = { room: this.room, plies: g?.actions?.length ?? null, ms: g?.endedAt && g?.startedAt ? g.endedAt - g.startedAt : null, reason: g?.endReason || null };
     if (order.some((p) => !p.bot && !p.id)) return;
     try {
-      const res = await this.ratings().record(order, until);
+      const res = await this.ratings().record(order, until, meta);
       const changes = {};
       ranking.forEach((s, i) => {
         changes[s] = res[i];
