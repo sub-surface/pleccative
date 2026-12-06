@@ -15,7 +15,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 PY = sys.executable
 DOCS = ["pleccative", "primer", "cheatsheet-arms", "cheatsheet-plane", "exponents", "mandelbrot",
         "primes-poster"]
-LEAN = ["Plane.lean", "Arms.lean", "Exponent.lean"]
+LEAN = ["Plane.lean", "Arms.lean", "Exponent.lean", "OtoorsTypst.lean"]
 LEAN_PROJECT = os.environ.get("PLEC_LEAN_PROJECT", "~/rh/stage/landau")   # a Lake project with Mathlib (WSL)
 
 

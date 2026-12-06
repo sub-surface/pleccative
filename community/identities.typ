@@ -50,7 +50,7 @@
   [$b anti a$], [anticombination: the *set* of all $x$ with $a ra x = b$.],
   [$"inv" a$], [the inverses of $a$: $"inv" a = iden(ra) anti a$.],
   [$"mirror"(x)$], [swap the green and blue rays.],
-  [$angle.l a, b, c angle.r$], [a Plane number: $a$ steps along $+$, $b$ along $|$, $c$ along $|^2$.],
+  [$chevron.l a, b, c chevron.r$], [a Plane number: $a$ steps along $+$, $b$ along $|$, $c$ along $|^2$.],
   [$iota$, snap], [placement (Arms $->$ Plane, $iota(-r) = |^2 r$) and snap (Plane $->$ Arms).],
 )
 
@@ -133,7 +133,7 @@ A map is _one-to-one_ (injective) if different inputs give different outputs, an
   [$x |-> x^2$ (Arms)], [yes], [yes], [square roots are unique: $sqrt(-4) = |2$ (`sqrt_unique`)],
   [$x |-> x^3$ (Arms)], [no], [no], [$+2, |2, -2$ all cube to $+8$; nothing cubes to $|8$ #check("I12")],
   [placement $iota$], [yes], [no], [respects $rm$, not $ra$],
-  [snap], [no], [yes], [$angle.l 5,3,0 angle.r$ and $angle.l 2,0,0 angle.r$ both snap to $+2$; snap$(iota(x)) = x$ #check("I14")],
+  [snap], [no], [yes], [$chevron.l 5,3,0 chevron.r$ and $chevron.l 2,0,0 chevron.r$ both snap to $+2$; snap$(iota(x)) = x$ #check("I14")],
 )
 #text(size: 9pt)[#super[\*] On the Arms; in the Plane's integers only for the six units, and in its fractions always.]
 

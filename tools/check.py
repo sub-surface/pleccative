@@ -10,6 +10,7 @@ Checks:
     terms     no retired terms outside history                 (data/terms.toml)
     lean      every Lean name cited anywhere exists in lean/   (book, canon, community, site, data)
     ledgers   every claims ledger in code/ passes
+    typst     every .typ document compiles                     (skipped if typst is missing)
     site      node --test site/test/                           (skipped if node is missing)
 Exit status 1 if anything fails. The same script runs in CI (.github/workflows/check.yml).
 """
@@ -157,6 +158,24 @@ def _():
         if code != 0 or re.search(r"\bFAIL\b", out):
             bad.append(f"{script}: exit {code}\n      " + "\n      ".join(l for l in out.splitlines() if "FAIL" in l)[:2000])
     return not bad, f"{ran - len(bad)}/{ran} ledgers pass" + ("\n" + "\n".join(bad) if bad else "")
+
+
+# ------------------------------------------------------------------------------------------------ typst
+@check("typst")
+def _():
+    exe = shutil.which("typst")
+    if not exe:
+        return True, "skipped (typst not found)"
+    import tempfile
+    docs = [f for f in tracked_text_files() if f.endswith(".typ")] or \
+           [rel(p) for p in glob.glob(os.path.join(ROOT, "**", "*.typ"), recursive=True)]
+    bad = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in docs:
+            code, out = run([exe, "compile", f, os.path.join(tmp, "out.pdf")])
+            if code:
+                bad.append(f"{f}\n      " + out[:800])
+    return not bad, f"{len(docs) - len(bad)}/{len(docs)} Typst documents compile" + ("\n" + "\n".join(bad) if bad else "")
 
 
 # ------------------------------------------------------------------------------------------------ site

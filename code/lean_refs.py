@@ -10,7 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-NS = {"Arms.lean": "Arms", "Plane.lean": "Plec", "Exponent.lean": "PlecExp"}
+NS = {"Arms.lean": "Arms", "Plane.lean": "Plec", "Exponent.lean": "PlecExp", "OtoorsTypst.lean": "OtoorsTypst"}
 
 decl = re.compile(r"^(?:noncomputable\s+)?(?:theorem|lemma|def|instance|abbrev|structure)\s+([^\s:({]+)", re.M)
 known = {}  # bare name -> set of namespaces

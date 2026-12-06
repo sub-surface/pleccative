@@ -8,12 +8,12 @@ what = "the book's sources, the Lean proofs, the scripts and this site; issues a
 
 [discord]
 label = "Discord"
-url = ""
+url = "https://discord.gg/6WYWe4fxw"
 what = "where the Arms were invented and the arguments happen"
 
 [reddit]
 label = "Reddit"
-url = ""
+url = "https://www.reddit.com/r/pleccative"
 what = "longer posts, starting with Planar vs Axial"
 
 [contribute]

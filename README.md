@@ -1,7 +1,7 @@
 # Pleccative numbers
 
 What happens if numbers have a **third sign**? On 1 December 2026 someone drew a number line with three arms:
-red **+**, blue **−** and a new green **|** (the *pleccative*). A Discord community grew up around it within a day.
+red **+**, blue **−** and a new green **|** (the *pleccative*). A [Discord community](https://discord.gg/6WYWe4fxw) grew up around it within a day; longer posts go on [r/pleccative](https://www.reddit.com/r/pleccative).
 This repo is Leon's (and Claude's) working home for the mathematics, with credit to everyone on the server
 whose ideas it uses.
 

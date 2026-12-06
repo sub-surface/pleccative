@@ -71,6 +71,6 @@ systems:
 
 - the site: https://pleccative.subsurfaces.net (the side-by-side page is [/debate](https://pleccative.subsurfaces.net/debate))
 - the book and code: https://github.com/sub-surface/pleccative
-- the discord, where all of this came from
+- the discord, where all of this came from: https://discord.gg/6WYWe4fxw
 
 Credit to Snowval for the original drawing, and to everyone on the server who built both systems.
