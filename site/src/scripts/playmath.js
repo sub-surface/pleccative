@@ -1,7 +1,8 @@
 // The playground's arithmetic: one expression language, two number systems.
 //
 //  Arms  (the community's system): a number is 0 or a size on one ray  + (red)  | (green)  − (blue).
-//        x + y  or  x ◎ y   the tug of war          x − y   undo: every z with y ◎ z = x (one or two)
+//        x + y  or  x ◎ y   the tug of war          x ⊖ y  or  x − y   separation: every z with y ◎ z = x (one or two)
+//        opp(x)             the opposites of x (0 ⊖ x: two of them);   inv(x)  the one inverse for ×
 //        x × y, x ÷ y       sizes multiply, turns add (the nonzero Arms numbers form a group: Arms.lean §7)
 //        x ^ n              whole-number powers;  a pleccative exponent is impossible (Arms.no_exponential)
 //        √x                 exactly one square root (Arms.sqrt_unique);   ∛x  three roots on +, none elsewhere
@@ -338,7 +339,7 @@ export const sizeName = (r) => {
 // =========================================================================================== parser
 // tokens: num, recipe, ident, op ( + - * / ^ @ ( ) , | B )
 function tokenize(src) {
-  const s = src.replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/◎/g, '@')
+  const s = src.replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/◎/g, '@').replace(/⊖/g, '~')
     .replace(/⟨/g, '<').replace(/⟩/g, '>');
   const out = [];
   let i = 0;
@@ -374,13 +375,13 @@ function tokenize(src) {
       else out.push({ t: 'id', v: w, s: start, e: i + m[0].length });
       i += m[0].length; continue;
     }
-    if ('+-*/^@(),[]'.includes(c)) { out.push({ t: c, s: start, e: i + 1 }); i++; continue; }
+    if ('+-*/^@~(),[]'.includes(c)) { out.push({ t: c, s: start, e: i + 1 }); i++; continue; }
     throw new Error(`I don’t know the symbol “${c}”.`);
   }
   return out;
 }
 
-const FUNCS = ['sqrt', 'cbrt', 'mirror', 'conj', 'norm', 'snap', 'fair', 'flat', 'factor', 'inv', 'size', 'abs', 'n'];
+const FUNCS = ['sqrt', 'cbrt', 'mirror', 'conj', 'norm', 'snap', 'fair', 'flat', 'factor', 'inv', 'opp', 'size', 'abs', 'n'];
 // Sign glyphs belong to their number: |2^3 = (|2)^3.  The Plane's honest minus keeps the school
 // convention −2^2 = −(2^2); on the Arms − is a ray, so −2^2 = (−2)^2.
 export function parse(src, mode = 'plane') {
@@ -390,7 +391,7 @@ export function parse(src, mode = 'plane') {
   const take = (t) => { const k = toks[p]; if (!k || (t && k.t !== t)) throw new Error(t ? `Expected “${t}”.` : 'Unexpected end.'); p++; return k; };
   function expr() {
     let l = term();
-    while (peek() && ['+', '-', '@'].includes(peek().t)) { const op = take().t; const r = term(); l = { k: 'bin', op, l, r, s: l.s, e: r.e }; }
+    while (peek() && ['+', '-', '@', '~'].includes(peek().t)) { const op = take().t; const r = term(); l = { k: 'bin', op, l, r, s: l.s, e: r.e }; }
     return l;
   }
   function term() {
@@ -440,7 +441,7 @@ export function parse(src, mode = 'plane') {
       return { k: 'fn', f: 'fair', args, s: k.s, e: c.e };
     }
     if (k.t === 'id') {
-      if (!FUNCS.includes(k.v)) throw new Error(`Unknown word “${k.v}”. Try sqrt, cbrt, mirror, norm, snap, factor, or [a, b, c] for a flat sum.`);
+      if (!FUNCS.includes(k.v)) throw new Error(`Unknown word “${k.v}”. Try sqrt, cbrt, inv, opp, mirror, norm, snap, factor, or [a, b, c] for a flat sum.`);
       if (peek() && peek().t === '(') {
         take('(');
         const args = [expr()];
@@ -470,7 +471,7 @@ export function same(x, y) {
   if (x.k === 'A') return (isZero(x) && isZero(y)) || (x.arm === y.arm && Math.abs(x.size - y.size) < 1e-9);
   return Math.abs(x.a / x.d - y.a / y.d) < 1e-9 && Math.abs(x.b / x.d - y.b / y.d) < 1e-9;
 }
-const opName = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^', '@': '◎' };
+const opName = { '+': '+', '-': '−', '~': '⊖', '*': '×', '/': '÷', '^': '^', '@': '◎' };
 
 export function evaluate(src, mode) {
   const tree = parse(src, mode);
@@ -555,15 +556,15 @@ export function evaluate(src, mode) {
       const f = n.f;
       const one = (fn) => uniq(args[0].flatMap((x) => fn(x)));
       if (f === 'fair') {
-        const flat = args.map((a) => a[0]);
-        if (mode === 'plane') {
-          const z = toPlane(snap(flat.map(lift).reduce(padd)));
-          step(n, `[${flat.map((x) => fmt(x)).join(', ')}] = ${fmt(z)}`, `[${flat.map((x) => fmt(x, true)).join(', ')}] = ${fmt(z, true)}`, 'add everything in the Plane, snap once', { kind: 'fair', xs: flat, z });
-          return [z];
-        }
-        const z = fair(flat);
-        step(n, `[${flat.map((x) => fmt(x)).join(', ')}] = ${fmt(z)}`, `[${flat.map((x) => fmt(x, true)).join(', ')}] = ${fmt(z, true)}`, 'total each colour, take off the smallest, tug', { kind: 'fair', xs: flat, z });
-        return [z];
+        // an argument with two values (say a separation) gives one flat sum for each choice
+        const combos = args.reduce((acc, a) => acc.flatMap((c) => a.map((x) => [...c, x])), [[]]);
+        if (combos.length > 81) throw new Error('Too many possibilities to show.');
+        return uniq(combos.map((flat) => {
+          const z = mode === 'plane' ? toPlane(snap(flat.map(lift).reduce(padd))) : fair(flat.map((x) => (x.k === 'A' ? x : snap(x))));
+          step(n, `[${flat.map((x) => fmt(x)).join(', ')}] = ${fmt(z)}`, `[${flat.map((x) => fmt(x, true)).join(', ')}] = ${fmt(z, true)}`,
+            mode === 'plane' ? 'add everything in the Plane, snap once' : 'total each ray, take off the middle total', { kind: 'fair', xs: flat, z });
+          return z;
+        }));
       }
       return one((x) => {
         let zs;
@@ -581,7 +582,11 @@ export function evaluate(src, mode) {
         else if (f === 'norm' || f === 'n') { zs = [pnorm(lift(x))]; why = 'the size squared'; }
         else if (f === 'size' || f === 'abs') { const r = polar(x).r; zs = [mode === 'arms' ? A(0, r) : Pf(r, 0)]; why = 'the distance from 0'; }
         else if (f === 'snap') { zs = [mode === 'plane' ? toPlane(snap(lift(x))) : snap(x)]; why = 'slide back onto the tripod'; }
-        else if (f === 'inv') { zs = [mode === 'arms' ? armsInv(x) : pinv(lift(x))]; why = 'what undoes × x'; }
+        else if (f === 'inv') { zs = [mode === 'arms' ? armsInv(x) : pinv(lift(x))]; why = 'the one inverse for ×: undo the size, turn back'; }
+        else if (f === 'opp') {
+          if (mode === 'arms') { zs = undo(A(0, 0), x); why = zs.length === 2 ? 'two opposites: either other ray, the same size' : '0 is its own opposite'; }
+          else { zs = [pneg(lift(x))]; why = 'exactly one opposite: half a turn'; }
+        }
         else if (f === 'factor') {
           const y = lift(x);
           if (mode !== 'plane' || y.ap || y.d !== 1) throw new Error('factor works on whole Plane numbers.');
@@ -602,7 +607,7 @@ export function evaluate(src, mode) {
         if (mode === 'arms') {
           const x = x0.k === 'A' ? x0 : snap(x0), y = y0.k === 'A' ? y0 : snap(y0);
           if (n.op === '+' || n.op === '@') { const r = tug(x, y); zs = [r.z]; why = r.why; kind = 'tug'; }
-          else if (n.op === '-') { zs = undo(x, y); why = zs.length === 2 ? 'two answers: either other ray pulls it back' : 'one answer'; kind = 'undo'; }
+          else if (n.op === '-' || n.op === '~') { zs = undo(x, y); why = zs.length === 2 ? 'separation, two answers: either other ray pulls it back' : 'separation: one answer'; kind = 'undo'; }
           else if (n.op === '*') { zs = [armsMul(x, y)]; why = 'sizes multiply, turns add'; kind = 'mul'; }
           else if (n.op === '/') { zs = [armsMul(x, armsInv(y))]; why = 'sizes divide, turns subtract'; kind = 'div'; }
           else if (n.op === '^') {
@@ -616,7 +621,7 @@ export function evaluate(src, mode) {
         } else {
           const x = lift(x0), y = lift(y0);
           if (n.op === '+') { zs = [padd(x, y)]; why = 'walk one arrow, then the other'; kind = 'add'; }
-          else if (n.op === '-') { zs = [psub(x, y)]; why = 'exactly one answer'; kind = 'sub'; }
+          else if (n.op === '-' || n.op === '~') { zs = [psub(x, y)]; why = 'exactly one answer'; kind = 'sub'; }
           else if (n.op === '*') { zs = [pmul(x, y)]; why = 'sizes multiply, turns add'; kind = 'mul'; }
           else if (n.op === '/') { zs = [pdiv(x, y)]; why = 'sizes divide, turns subtract'; kind = 'div'; }
           else if (n.op === '@') { zs = [toPlane(snap(padd(x, y)))]; why = 'the Arms’ tug: add in the Plane, then snap'; kind = 'tug'; }

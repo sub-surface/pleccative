@@ -1,169 +1,227 @@
-[
- {
-  "property": "numbers",
-  "arms": "0, or a size on one of three rays",
-  "plane": "every point of the triangular grid",
-  "lean": []
+{
+ "row": [
+  {
+   "property": "numbers",
+   "arms": "0, or a size on one of three rays",
+   "plane": "every point of the triangular grid",
+   "lean": [],
+   "post": true
+  },
+  {
+   "property": "dimension",
+   "arms": "one (a ray and a size); two to draw",
+   "plane": "two",
+   "lean": [
+    "line_add"
+   ],
+   "post": true
+  },
+  {
+   "property": "order of two numbers",
+   "arms": "does not matter; 0 changes nothing",
+   "plane": "the same",
+   "lean": [
+    "oplus_comm",
+    "oplus_zero"
+   ],
+   "post": false
+  },
+  {
+   "property": "same ray",
+   "arms": "sizes add",
+   "plane": "sizes add",
+   "lean": [
+    "oplus_same_arm"
+   ],
+   "post": false
+  },
+  {
+   "property": "two rays",
+   "arms": "behave exactly like the number line",
+   "plane": "—",
+   "lean": [
+    "line_add"
+   ],
+   "post": false
+  },
+  {
+   "property": "different rays meet",
+   "arms": "tug of war: the bigger size wins by the difference, +5 ◎ |7 = |2",
+   "plane": "nothing cancels: +5 + |7 is a new point between the rays",
+   "lean": [
+    "tug"
+   ],
+   "post": true
+  },
+  {
+   "property": "what cancels",
+   "arms": "two equal sizes on different rays: +1 ◎ |1 = 0",
+   "plane": "all three together: +1 + |1 + |²1 = 0",
+   "lean": [
+    "cancel",
+    "Plec.one_add_ω_add_ω_sq"
+   ],
+   "post": true
+  },
+  {
+   "property": "brackets",
+   "arms": "matter exactly when all three rays occur",
+   "plane": "never matter",
+   "lean": [
+    "oplus_not_assoc",
+    "assoc_two_arms"
+   ],
+   "post": true
+  },
+  {
+   "property": "opposites",
+   "arms": "two for each number",
+   "plane": "exactly one",
+   "lean": [
+    "two_inverses"
+   ],
+   "post": true
+  },
+  {
+   "property": "negation",
+   "arms": "choosable, but −(−x) ≠ x for every choice",
+   "plane": "−(−x) = x",
+   "lean": [
+    "no_involutive_negation"
+   ],
+   "post": false
+  },
+  {
+   "property": "undoing a sum",
+   "arms": "always possible; one or two answers",
+   "plane": "exactly one answer",
+   "lean": [
+    "solvable",
+    "at_most_two"
+   ],
+   "post": true
+  },
+  {
+   "property": "remembering",
+   "arms": "no rule recovers x from x ◎ y and y",
+   "plane": "subtraction does",
+   "lean": [
+    "no_undo"
+   ],
+   "post": false
+  },
+  {
+   "property": "order",
+   "arms": "nothing respecting ◎ compares |1 and −1",
+   "plane": "no order either",
+   "lean": [
+    "no_ordered_tug"
+   ],
+   "post": false
+  },
+  {
+   "property": "multiplying",
+   "arms": "sizes multiply, turns add",
+   "plane": "the same, extended to all points",
+   "lean": [
+    "sign_table_forced"
+   ],
+   "post": true
+  },
+  {
+   "property": "dividing",
+   "arms": "one inverse for each nonzero number",
+   "plane": "needs fractions",
+   "lean": [
+    "mul_inv_arms",
+    "inv_unique"
+   ],
+   "post": false
+  },
+  {
+   "property": "spreading",
+   "arms": "z(x ◎ y) = zx ◎ zy, both sides",
+   "plane": "z(x + y) = zx + zy",
+   "lean": [
+    "mul_oplus",
+    "oplus_mul"
+   ],
+   "post": false
+  },
+  {
+   "property": "symmetries",
+   "arms": "the identity and mirror",
+   "plane": "the identity and mirror",
+   "lean": [
+    "mirror_oplus",
+    "mirror_mul"
+   ],
+   "post": false
+  },
+  {
+   "property": "square roots",
+   "arms": "exactly one, always",
+   "plane": "two, or none in the grid",
+   "lean": [
+    "sqrt_arms",
+    "sqrt_unique"
+   ],
+   "post": true
+  },
+  {
+   "property": "cube roots",
+   "arms": "three for +r, none off the + ray",
+   "plane": "three, a third of a turn apart",
+   "lean": [
+    "cube_arms",
+    "cube_roots"
+   ],
+   "post": true
+  },
+  {
+   "property": "minus",
+   "arms": "none: −1 × −1 = |1, and only +1 squares to +1",
+   "plane": "the honest −1 is half a turn",
+   "lean": [
+    "sq_eq_one_arms"
+   ],
+   "post": false
+  },
+  {
+   "property": "powers",
+   "arms": "no exponential turns ◎ into ×",
+   "plane": "complex powers (book ch. 8)",
+   "lean": [
+    "no_exponential"
+   ],
+   "post": true
+  },
+  {
+   "property": "primes",
+   "arms": "the ordinary primes, on any ray",
+   "plane": "7 = (3+|1)(3+|²1) splits, 5 does not",
+   "lean": [
+    "Plec.split",
+    "Plec.inert"
+   ],
+   "post": false
+  },
+  {
+   "property": "in algebra's words",
+   "arms": "◎ is commutative but not associative, with 0 as identity; × makes the nonzero numbers a group",
+   "plane": "a ring: the Eisenstein integers ℤ[ω]",
+   "lean": [],
+   "post": true
+  }
+ ],
+ "bridge": {
+  "text": "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the Arms are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
  },
- {
-  "property": "dimension",
-  "arms": "one (a ray and a size); two to draw",
-  "plane": "two",
+ "tradeoff": {
+  "text": "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The Arms keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays.",
   "lean": [
-   "line_add"
-  ]
- },
- {
-  "property": "order of two numbers",
-  "arms": "does not matter; 0 changes nothing",
-  "plane": "the same",
-  "lean": [
-   "oplus_comm",
-   "oplus_zero"
-  ]
- },
- {
-  "property": "same ray",
-  "arms": "sizes add",
-  "plane": "sizes add",
-  "lean": [
-   "oplus_same_arm"
-  ]
- },
- {
-  "property": "two rays",
-  "arms": "behave exactly like the number line",
-  "plane": "—",
-  "lean": [
-   "line_add"
-  ]
- },
- {
-  "property": "brackets",
-  "arms": "matter exactly when all three rays occur",
-  "plane": "never matter",
-  "lean": [
-   "oplus_not_assoc",
-   "assoc_two_arms"
-  ]
- },
- {
-  "property": "opposites",
-  "arms": "two for each number",
-  "plane": "exactly one",
-  "lean": [
-   "two_inverses"
-  ]
- },
- {
-  "property": "negation",
-  "arms": "choosable, but −(−x) ≠ x for every choice",
-  "plane": "−(−x) = x",
-  "lean": [
-   "no_involutive_negation"
-  ]
- },
- {
-  "property": "undoing a sum",
-  "arms": "always possible; one or two answers",
-  "plane": "exactly one answer",
-  "lean": [
-   "solvable",
-   "at_most_two"
-  ]
- },
- {
-  "property": "remembering",
-  "arms": "no rule recovers x from x ◎ y and y",
-  "plane": "subtraction does",
-  "lean": [
-   "no_undo"
-  ]
- },
- {
-  "property": "order",
-  "arms": "nothing respecting ◎ compares |1 and −1",
-  "plane": "no order either",
-  "lean": [
-   "no_ordered_tug"
-  ]
- },
- {
-  "property": "multiplying",
-  "arms": "sizes multiply, turns add",
-  "plane": "the same, extended to all points",
-  "lean": [
-   "sign_table_forced"
-  ]
- },
- {
-  "property": "dividing",
-  "arms": "one inverse for each nonzero number",
-  "plane": "needs fractions",
-  "lean": [
-   "mul_inv_arms",
-   "inv_unique"
-  ]
- },
- {
-  "property": "spreading",
-  "arms": "z(x ◎ y) = zx ◎ zy, both sides",
-  "plane": "z(x + y) = zx + zy",
-  "lean": [
-   "mul_oplus",
-   "oplus_mul"
-  ]
- },
- {
-  "property": "symmetries",
-  "arms": "the identity and mirror",
-  "plane": "the identity and mirror",
-  "lean": [
-   "mirror_oplus",
-   "mirror_mul"
-  ]
- },
- {
-  "property": "square roots",
-  "arms": "exactly one, always",
-  "plane": "two, or none in the grid",
-  "lean": [
-   "sqrt_arms",
-   "sqrt_unique"
-  ]
- },
- {
-  "property": "cube roots",
-  "arms": "three for +r, none off the + ray",
-  "plane": "three, a third of a turn apart",
-  "lean": [
-   "cube_arms",
-   "cube_roots"
-  ]
- },
- {
-  "property": "minus",
-  "arms": "none: −1 × −1 = |1, and only +1 squares to +1",
-  "plane": "the honest −1 is half a turn",
-  "lean": [
-   "sq_eq_one_arms"
-  ]
- },
- {
-  "property": "powers",
-  "arms": "no exponential turns ◎ into ×",
-  "plane": "complex powers (book ch. 8)",
-  "lean": [
-   "no_exponential"
-  ]
- },
- {
-  "property": "primes",
-  "arms": "the ordinary primes, on any ray",
-  "plane": "7 = (3+|1)(3+|²1) splits, 5 does not",
-  "lean": [
-   "Plec.split",
-   "Plec.inert"
+   "no_assoc_combination",
+   "no_additive_cover"
   ]
  }
-]
+}

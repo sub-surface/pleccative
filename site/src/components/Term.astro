@@ -1,0 +1,11 @@
+---
+// A key word with a hover tooltip that links to the page explaining it.
+//   <Term k="snap" />             shows the word as written in data/terms.toml
+//   <Term k="combine">tug of war</Term>   shows your own text
+// The words live in data/terms.toml ([[define]]); tools/gen.py writes site/src/data/terms.json.
+import terms from '../data/terms.json';
+const { k } = Astro.props;
+const t = terms[k];
+if (!t) throw new Error(`Term: no [[define]] with id "${k}" in data/terms.toml`);
+---
+<a class="term" href={t.see} data-tip={t.tip}><slot>{t.word}</slot></a>

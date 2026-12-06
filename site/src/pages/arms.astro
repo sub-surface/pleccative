@@ -1,107 +1,102 @@
 ---
 import Base from '../layouts/Base.astro';
-const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
-import score from '../data/scorecard.json'; // data/scorecard.toml (also the book's Table 5.1)
+import Term from '../components/Term.astro';
+import Ex from '../components/Ex.astro';
 ---
-<Base title="The Arms and the Plane" description="The community's three-ray system and the Plane it sits in: what each can do, what multiplying is, and what we proved in Lean."
-  eyebrow="Two systems" heading="The Arms and the Plane"
-  aside="Three signs <span class='r'>+</span>, <span class='g'>|</span>, <span class='b'>−</span>, each a ray from 0. Keep only the rays and you have the Arms; keep everything between them and you have the Plane. <a href='/play'>Play with both →</a>">
+<Base title="The Arms" description="The axial system: numbers on three rays, the tug of war, its identity and its inverse (separation), multiplying by turning, and what we proved in Lean."
+  eyebrow="The axial system" heading="The Arms"
+  aside="The community’s system. Three signs <span class='r'>+</span>, <span class='g'>|</span>, <span class='b'>−</span>, each a ray from 0. How it compares with the Plane: <a href='/debate'>Planar vs Axial →</a>">
 
   <div class="grid g3">
-    <div class="card"><span class="eyebrow"><span class="n r">1</span>A number</span>
-      <p>0, or a size on exactly one ray: <span class="r">+5</span>, <span class="g">|7</span>, <span class="b">−3</span>. One sign each.
-      “−|5” means nothing; to turn |5, multiply: −1 × |5 = <span class="r">+5</span>.)</p></div>
-    <div class="card"><span class="eyebrow"><span class="n g">2</span>Combining ◎</span>
+    <div class="card" id="number"><span class="eyebrow"><span class="n r">1</span>A number</span>
+      <p>Either 0, or a <Term k="ray" /> and a <Term k="size" />: <span class="r">+5</span>, <span class="g">|7</span>, <span class="b">−3</span>.
+      Sizes are real numbers above 0, and 0 has no sign at all, so +0, |0 and −0 are all just 0. One sign each:
+      “−|5” is not a number. To turn |5, multiply: <span class="b">−1</span> × <span class="g">|5</span> = <span class="r">+5</span>.</p></div>
+    <div class="card" id="combining"><span class="eyebrow"><span class="n g">2</span>Combining ◎</span>
       <p>Same ray: sizes add. Different rays pull against each other, and the bigger size wins by the difference. Equal sizes cancel.
-      The community writes + for ◎.</p></div>
-    <div class="card"><span class="eyebrow"><span class="n b">3</span>Multiplying ×</span>
-      <p>Sizes multiply and signs turn: <span class="r">+</span> no turn, <span class="g">|</span> a third, <span class="b">−</span> two thirds. So <span class="b">−</span> × <span class="b">−</span> = <span class="g">|</span>.</p></div>
+      The community also writes + for ◎. <Ex e="+5 ◎ |7" /></p></div>
+    <div class="card" id="multiplying-card"><span class="eyebrow"><span class="n b">3</span>Multiplying ×</span>
+      <p>Sizes multiply and signs <Term k="turn">turn</Term>: <span class="r">+</span> no turn, <span class="g">|</span> a third, <span class="b">−</span> two thirds.
+      So <span class="b">−</span> × <span class="b">−</span> = <span class="g">|</span>. <Ex e="−1 × −1" /></p></div>
   </div>
 
   <div class="tries">
     <span class="eyebrow">Open in the playground</span>
-    <a href={play('arms', '+5 ◎ |7')}>+5 ◎ |7</a>
-    <a href={play('arms', '|1 − |2')}>|1 − |2 (two answers)</a>
-    <a href={play('arms', '(+1 ◎ −1) ◎ |1')}>brackets matter</a>
-    <a href={play('arms', '[|5, 4, −4]')}>flat sum</a>
-    <a href={play('arms', '√(−1)')}>√(−1)</a>
-    <a href={play('arms', '∛8')}>∛8</a>
-    <a href={play('plane', '7 ÷ ⟨3,1,0⟩')}>7 ÷ ⟨3,1,0⟩</a>
-    <a href={play('plane', 'factor(91)')}>factor(91)</a>
-    <a href={`/play#m=plane&p=1&e=${encodeURIComponent('⟨3,1,0⟩')}`}>powers of ⟨3,1,0⟩</a>
+    <Ex e="+5 ◎ |7" /> <Ex e="|1 ⊖ |2">|1 ⊖ |2 (two answers)</Ex> <Ex e="+3 ⊖ −2">+3 ⊖ −2 (one answer)</Ex> <Ex e="opp(+4)">the opposites of +4</Ex>{' '}
+    <Ex e="(+1 ◎ −1) ◎ |1">brackets matter</Ex> <Ex e="[|5, 4, −4]">flat sum</Ex> <Ex e="|4 × inv(|4)">undoing ×</Ex> <Ex e="√(−1)" /> <Ex e="∛8" />
   </div>
 
-  <h2>The picture</h2>
+  <h2 id="identity">Zero changes nothing</h2>
   <div class="col">
-    <p>To combine two numbers, add them as arrows (a parallelogram): they land <em>between</em> the rays. Then slide the point
-    back onto a ray, parallel to the ray that wasn’t involved. That slide is <em>snap</em>, and it is the whole tug of war.&#32;<span class="note">The picture is the community’s: “add as vectors, then project back” (CooCoo333), and the diagram of a, b, c and their pairwise sums.</span>
-    If you never snap, you are in the Plane, where brackets never matter and every subtraction has one answer. In the playground’s Arms mode the
-    faint coloured sectors show where snapping lands: each ray collects the third of the plane around it.</p>
-    <p>One thing to keep straight: the blue sign <span class="b">−</span> sits where the Plane’s |² sits, but it is not the same number.
-    When combining it cancels <span class="r">+1</span>, like minus; when multiplying it is two thirds of a turn, like |². No Plane number does both.</p>
+    <p>An <Term k="identity" /> for an operation ∘ is a number e with a ∘ e = e ∘ a = a for every a. For ◎ it is 0, and for × it is <span class="r">+1</span>.
+    An operation can never have two: if e and e′ both work, then e = e ∘ e′ = e′. On the Arms even one example is enough:
+    if x ◎ e = x for a single number x, then e = 0, and 0 is the only number with e ◎ e = e.<span class="note"><code>oplus_zero</code>, <code>one_mul′</code>, <code>mul_one′</code>;
+    the one-example facts are checked by <code>code/identities_check.py</code> (I15).</span></p>
+    <p>The <Term k="flat" /> [a, b, c, …] has 0 as its identity too, and it has more things that change nothing: a balanced triple{' '}
+    <span class="r">+a</span>, <span class="g">|a</span>, <span class="b">−a</span> can be added or dropped. A cancelling pair cannot:{' '}
+    <Ex e="[−5, +1, |1]" /> = <span class="b">−4</span>, but <Ex e="(+1 ◎ |1) ◎ −5" /> = <span class="b">−5</span>.</p>
   </div>
 
-  <h2>Multiplying on the Arms</h2>
+  <h2 id="separation">Separation: undoing ◎</h2>
   <div class="col">
-    <p>Combining on the Arms is awkward, but multiplying is not. We proved in Lean that × on the Arms is <b>commutative and associative</b>, that <span class="r">+1</span> is its identity, and that it has <b>no zero divisors</b>.
-    Every nonzero number has exactly one inverse: undo the size and turn back. Put together, the nonzero Arms numbers form a group under ×:
-    positive sizes times the three turns.<span class="note"><code>mul_comm′</code>, <code>mul_assoc′</code>, <code>one_mul′</code>,
-    <code>mul_eq_zero_arms</code>, <code>mul_inv_arms</code>, <code>inv_unique</code> in <code>Arms.lean</code> §7.</span></p>
+    <p>On the number line, b − a is the one x with a + x = b. On the Arms that x can fail to be unique, so <Term k="separate" /> collects every answer:{' '}
+    <b>b ⊖ a</b> is every x with a ◎ x = b. There is always at least one, never more than two.<span class="note"><code>solvable</code>, <code>at_most_two</code>.
+    The book and the community also call it <em>anticombination</em>.</span> Case by case:</p>
+  </div>
+  <div class="card cases">
+    <table class="tbl">
+      <thead><tr><th>b ⊖ a, when …</th><th>answers</th><th>try</th></tr></thead>
+      <tbody>
+        <tr><td>a = 0</td><td>b</td><td><Ex e="|3 ⊖ 0" /></td></tr>
+        <tr><td>a and b on different rays</td><td>one: b’s ray, size m<sub>b</sub> + m<sub>a</sub></td><td><Ex e="+3 ⊖ −2" /></td></tr>
+        <tr><td>same ray, m<sub>b</sub> &gt; m<sub>a</sub></td><td>one: the same ray, size m<sub>b</sub> − m<sub>a</sub></td><td><Ex e="|5 ⊖ |2" /></td></tr>
+        <tr><td>a = b</td><td>one: 0</td><td><Ex e="|2 ⊖ |2" /></td></tr>
+        <tr><td>same ray, m<sub>b</sub> &lt; m<sub>a</sub></td><td><b>two</b>: either other ray, size m<sub>a</sub> − m<sub>b</sub></td><td><Ex e="|1 ⊖ |2" /></td></tr>
+        <tr><td>b = 0</td><td><b>two</b>: either other ray, size m<sub>a</sub> (the <Term k="opposite">opposites</Term> of a)</td><td><Ex e="0 ⊖ +4" /></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col">
+    <p>The last row is the m<sub>b</sub> = 0 case of the one above it. The two answers are a × <span class="g">|1</span> and a × <span class="b">−1</span>{' '}
+    (turned by a third, or by two thirds), so <b>0 ⊖ a = {'{'}|1 × a, −1 × a{'}'}</b>.</p>
+    <p>Why not just pick one opposite and call it −a? Because no choice works the way negation should. Whatever opposite you pick for each number,
+    there is always some number whose opposite’s opposite is not the number you started with. The three rays can’t be paired off two by two.<span class="note"><code>two_inverses</code>,{' '}
+    <code>opposite_of_unit</code>, <code>no_involutive_negation</code>.</span> Worse, no rule at all can recover x from x ◎ y and y: the tug of war forgets.<span class="note"><code>no_undo</code>.</span></p>
+    <p>× is different. Every nonzero number has exactly one inverse for ×: undo the size and turn back. <Ex e="|4 × inv(|4)" /> = <span class="r">+1</span>,
+    and dividing always has exactly one answer.<span class="note"><code>mul_inv_arms</code>, <code>inv_unique</code>.</span></p>
+  </div>
+
+  <h2 id="multiplying">Multiplying on the Arms</h2>
+  <div class="col">
+    <p>Combining on the Arms is awkward, but multiplying is not. We proved in <Term k="lean">Lean</Term> that × on the Arms is <b>commutative and associative</b>, that <span class="r">+1</span> is its identity, and that it has <b>no zero divisors</b>.
+    Put together with the inverses above, the nonzero Arms numbers form a group under ×: positive sizes times the three turns.<span class="note"><code>mul_comm′</code>, <code>mul_assoc′</code>, <code>one_mul′</code>,{' '}
+    <code>mul_eq_zero_arms</code> in <code>Arms.lean</code> §7.</span></p>
     <p>Better still, × <b>distributes over ◎</b> on both sides, and over the flat sum. That is because multiplying by an Arms number
-    scales and turns the whole picture, and the snap slide is turned along with it: <em>snapping commutes with ×</em>.
-    So the Arms keep every law of an ordinary ring except one, associativity of ◎, and with it the uniqueness of opposites.<span class="note"><code>mul_oplus</code>, <code>oplus_mul</code>, <code>mul_fair</code>, <code>retract_mul</code>.</span></p>
+    scales and turns the whole picture, and the <Term k="snap" /> slide is turned along with it. So the Arms keep every law of an ordinary ring except one,
+    associativity of ◎, and with it the uniqueness of opposites.<span class="note"><code>mul_oplus</code>, <code>oplus_mul</code>, <code>mul_fair</code>, <code>mul_opposite</code>.</span></p>
     <p>Three surprises come out of the turns.</p>
     <ul>
       <li><b>Every number has exactly one square root.</b> Halving a third of a turn is possible in one way only, because 2 × 2 = 4 is one more than
-      a whole turn. So √<span class="g">|4</span> = <span class="b">−2</span>, √(<span class="b">−1</span>) = <span class="g">|1</span>, and √(xy) = √x √y always.
-      For ordinary or complex numbers that rule fails; here it holds.<span class="note"><code>sqrt_arms</code>, <code>sqrt_unique</code>, <code>sqrt_neg_one_arms</code>.</span></li>
-      <li><b>There is no minus.</b> The only square root of <span class="r">+1</span> is <span class="r">+1</span>, and <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span>.
-      A number that squares to <span class="r">+1</span> other than <span class="r">+1</span> itself does not exist on the Arms.<span class="note"><code>sq_eq_one_arms</code>, <code>neg_one_sq_arms</code>.</span></li>
+      a whole turn. So √<span class="g">|4</span> = <span class="b">−2</span>, √(<span class="b">−1</span>) = <span class="g">|1</span>, and √(xy) = √x √y always.<span class="note"><code>sqrt_arms</code>, <code>sqrt_unique</code>, <code>sqrt_neg_one_arms</code>.</span></li>
+      <li><b>There is no minus.</b> The only square root of <span class="r">+1</span> is <span class="r">+1</span>, and <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span>.<span class="note"><code>sq_eq_one_arms</code>, <code>neg_one_sq_arms</code>.</span></li>
       <li><b>Every cube lands on +.</b> Tripling a third of a turn is a whole turn. So <span class="r">+8</span> has three cube roots, <span class="r">+2</span>, <span class="g">|2</span>, <span class="b">−2</span>,
       and <span class="g">|8</span> has none at all.<span class="note"><code>cube_arms</code>, <code>no_cube_root</code>, <code>cube_roots</code>.</span></li>
     </ul>
-    <p>Swapping <span class="g">|</span> and <span class="b">−</span> (the mirror) respects both ◎ and ×, so nothing in the rules can tell the green ray from the blue one.
-    And Arms × is exactly the Plane’s × restricted to the rays: multiplying recipes is the same circulant formula on both.<span class="note"><code>mirror_oplus</code>, <code>mirror_mul</code>; <code>Plane.recipe_mul</code>.</span></p>
-  </div>
-
-  <h2>Multiplying is turning</h2>
-  <div class="col">
-    <p>On the ordinary number line, multiplying by −1 flips everything over: +3 goes to −3 and −3 goes to +3. Think of the flip as half a turn around 0.
-    Two half turns make a whole turn, which puts everything back where it was. That is all (−1)×(−1) = +1 says.</p>
-    <p>With three rays at equal angles, each sign is a turn that carries rays to rays. To multiply, multiply the sizes and add the turns, so
-    squaring <em>doubles</em> a turn and cubing triples it. In the Plane the blue ray is written <span class="b">|²</span>, and <span class="b">|²1</span> squared is <span class="g">|1</span>.
-    The Plane’s honest −1 is half a turn: it points between the green and blue rays, at ⟨0, 1, 1⟩, and it squares to <span class="r">+1</span>.
-    Turn on <b>z²</b> in the playground to see a number’s powers spiral round.</p>
-  </div>
-
-  <h2>Dividing in the Plane</h2>
-  <div class="col">
-    <p><b>Dividing</b> subtracts turns.<span class="note">Swapping green and blue reflects the plane in the red ray. Mathematicians call the mirror image the <em>complex conjugate</em>, and the plane of recipes the Eisenstein integers ℤ[ω].</span>&#32;To divide by <em>y</em>, multiply by its mirror image (green and blue swapped). A number times its mirror image always lands on the red ray, at its <em>norm</em>, so after that you only need to divide by an ordinary whole number. Sometimes the answer has fractions, just as 1 ÷ 7 does.
-    Then the playground also shows division with remainder, as at school. The remainder is always smaller than what you divided by, and that is
-    what makes pleccative primes behave.</p>
-  </div>
-
-  <h2>What each system can and cannot do</h2>
-  <div class="card" style="overflow-x:auto">
-    <table class="tbl score">
-      <thead><tr><th>property</th><th>the Arms</th><th>the Plane</th><th>proved in Lean</th></tr></thead>
-      <tbody>{score.map((r) => <tr><td><b>{r.property}</b></td><td>{r.arms}</td><td class="soft">{r.plane}</td><td><code>{r.lean.join(', ')}</code></td></tr>)}</tbody>
-    </table>
+    <p>The <Term k="mirror" />, swapping <span class="g">|</span> and <span class="b">−</span>, respects both ◎ and ×, so nothing in the rules can tell the green ray from the blue one.
+    It and doing nothing are the only such maps.<span class="note"><code>mirror_oplus</code>, <code>mirror_mul</code>; the rest by <code>code/identities_check.py</code>.</span></p>
   </div>
 
   <h2>The community’s open questions, settled</h2>
   <div class="grid g3">
-    <div class="card"><span class="eyebrow"><span class="n r">A</span>Subtraction</span>
-      <p>Let x − y be the z with y ◎ z = x. <span class="g">|2</span> − <span class="g">|1</span> = <span class="g">|1</span>, the only answer.
-      But <span class="g">|1</span> − <span class="g">|2</span> has <em>two</em>: <span class="r">+1</span> and <span class="b">−1</span>. There is always an answer, and never three.
-      And no rule at all can recover x from x ◎ y and y: the tug of war forgets. (<code>at_most_two</code>, <code>no_undo</code>)</p></div>
-    <div class="card"><span class="eyebrow"><span class="n b">B</span>An order-free total</span>
+    <div class="card"><span class="eyebrow"><span class="n r">A</span>An order-free total</span>
       <p>No two-at-a-time rule can be order-free, keep 0 neutral and let +1 cancel both <span class="g">|1</span> and <span class="b">−1</span>:
       it would force <span class="g">|1</span> = <span class="b">−1</span>. What works is the flat sum, and × distributes over it. (<code>no_assoc_combination</code>, <code>mul_fair</code>)</p></div>
-    <div class="card"><span class="eyebrow"><span class="n gold">C</span>Is | bigger than −?</span>
+    <div class="card"><span class="eyebrow"><span class="n b">B</span>Is | bigger than −?</span>
       <p>No order that respects ◎ can say. If <span class="g">|1</span> &lt; <span class="b">−1</span>, adding <span class="r">+1</span> to both sides gives
-      0 &lt; 0, because both rays cancel <span class="r">+1</span>. (<code>no_ordered_tug</code>)
-      The multiplication table is the only one that works, too. (<code>bar_absorbing</code>)</p></div>
+      0 &lt; 0, because both rays cancel <span class="r">+1</span>. (<code>no_ordered_tug</code>)</p></div>
+    <div class="card"><span class="eyebrow"><span class="n gold">C</span>Powers like 2<sup>|1</sup>?</span>
+      <p>No rule can turn ◎ into ×, so the Arms have no exponential. The Plane does, and its answers leave the grid. (<code>no_exponential</code>;{' '}
+      <a href="/pleccative.pdf">the book</a>, ch. 8)</p></div>
   </div>
 
   <div class="grid g2" style="margin-top:1.4rem">
@@ -111,10 +106,10 @@ import score from '../data/scorecard.json'; // data/scorecard.toml (also the boo
 </Base>
 
 <style>
-  .score td { text-align: left; } .score th { text-align: left; }
-  .score code { font-size: 0.72rem; color: var(--soft); }
   .tries { margin: 1.4rem 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
   .tries .eyebrow { margin-right: 0.4rem; }
   .tries a { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.65rem; text-decoration: none; color: var(--ink); font-size: 0.92rem; }
   .tries a:hover { border-color: var(--soft); }
+  .cases { overflow-x: auto; max-width: 46rem; margin: 0.4rem 0 1rem; }
+  .cases td, .cases th { text-align: left; vertical-align: top; }
 </style>

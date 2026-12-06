@@ -1,21 +1,25 @@
-# The Arms and the Plane side by side. ONE table: tools/gen.py writes it into
-#   paper/gen/scorecard.tex       (the book's Table 5.1, ch05)
-#   site/src/data/scorecard.json  (the /arms page)
-#   canon/CANON.md                (between <!-- gen:scorecard --> markers)
+# Planar vs Axial: the Arms and the Plane side by side. ONE table: tools/gen.py writes it into
+#   paper/gen/scorecard.tex              (the book's Table 5.1, ch05; rows with book = false are left out)
+#   site/src/data/scorecard.json         (the /debate page, with [bridge] and [tradeoff])
+#   canon/CANON.md                       (between <!-- gen:scorecard --> markers)
+#   community/posts/planar-vs-axial.md   (the Reddit post: only rows with post = true)
 # Fields: property, arms, plane, lean (Lean names; Arms.lean unless prefixed Plec. or PlecExp.).
-# Optional: arms_tex / plane_tex (LaTeX versions when the plain text has math), book = false / site = false.
+# Optional: arms_tex / plane_tex (LaTeX versions when the plain text has math), book / site / post = false|true.
+# On the Arms the blue ray is −, never |² (|² is the Plane's notation).
 
 [[row]]
 property = "numbers"
 arms = "0, or a size on one of three rays"
 plane = "every point of the triangular grid"
 lean = []
+post = true
 
 [[row]]
 property = "dimension"
 arms = "one (a ray and a size); two to draw"
 plane = "two"
 lean = ["line_add"]
+post = true
 
 [[row]]
 property = "order of two numbers"
@@ -37,16 +41,34 @@ plane_tex = "---"
 lean = ["line_add"]
 
 [[row]]
+property = "different rays meet"
+arms = "tug of war: the bigger size wins by the difference, +5 ◎ |7 = |2"
+plane = "nothing cancels: +5 + |7 is a new point between the rays"
+lean = ["tug"]
+book = false
+post = true
+
+[[row]]
+property = "what cancels"
+arms = "two equal sizes on different rays: +1 ◎ |1 = 0"
+plane = "all three together: +1 + |1 + |²1 = 0"
+lean = ["cancel", "Plec.one_add_ω_add_ω_sq"]
+book = false
+post = true
+
+[[row]]
 property = "brackets"
 arms = "matter exactly when all three rays occur"
 plane = "never matter"
 lean = ["oplus_not_assoc", "assoc_two_arms"]
+post = true
 
 [[row]]
 property = "opposites"
 arms = "two for each number"
 plane = "exactly one"
 lean = ["two_inverses"]
+post = true
 
 [[row]]
 property = "negation"
@@ -61,6 +83,7 @@ property = "undoing a sum"
 arms = "always possible; one or two answers"
 plane = "exactly one answer"
 lean = ["solvable", "at_most_two"]
+post = true
 
 [[row]]
 property = "remembering"
@@ -81,6 +104,7 @@ property = "multiplying"
 arms = "sizes multiply, turns add"
 plane = "the same, extended to all points"
 lean = ["sign_table_forced"]
+post = true
 
 [[row]]
 property = "dividing"
@@ -107,6 +131,7 @@ property = "square roots"
 arms = "exactly one, always"
 plane = "two, or none in the grid"
 lean = ["sqrt_arms", "sqrt_unique"]
+post = true
 
 [[row]]
 property = "cube roots"
@@ -114,6 +139,7 @@ arms = "three for +r, none off the + ray"
 arms_tex = "three for $\\Pp r$, none off the $+$ ray"
 plane = "three, a third of a turn apart"
 lean = ["cube_arms", "cube_roots"]
+post = true
 
 [[row]]
 property = "minus"
@@ -130,6 +156,7 @@ arms_tex = "no exponential turns $\\tug$ into $\\times$"
 plane = "complex powers (book ch. 8)"
 plane_tex = "complex powers (Chapter~\\ref{ch:ladder})"
 lean = ["no_exponential"]
+post = true
 
 [[row]]
 property = "primes"
@@ -137,3 +164,19 @@ arms = "the ordinary primes, on any ray"
 plane = "7 = (3+|1)(3+|²1) splits, 5 does not"
 plane_tex = "$7$ splits, $5$ does not (Chapter~\\ref{ch:primes})"
 lean = ["Plec.split", "Plec.inert"]
+
+[[row]]
+property = "in algebra's words"
+arms = "◎ is commutative but not associative, with 0 as identity; × makes the nonzero numbers a group"
+plane = "a ring: the Eisenstein integers ℤ[ω]"
+lean = []
+book = false
+post = true
+
+# Prose for the /debate page and the Reddit post.
+[bridge]
+text = "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the Arms are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
+
+[tradeoff]
+text = "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The Arms keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays."
+lean = ["no_assoc_combination", "no_additive_cover"]

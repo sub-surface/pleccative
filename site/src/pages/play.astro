@@ -72,7 +72,8 @@ import Base from '../layouts/Base.astro';
 
   const EX = {
     arms: [
-      ['+5 ◎ |7', 'the tug of war'], ['|1 − |2', 'undo: two answers'], ['0 − +1', 'the two opposites of +1'],
+      ['+5 ◎ |7', 'the tug of war'], ['|1 ⊖ |2', 'separation: two answers'], ['+3 ⊖ −2', 'separation: one answer'], ['opp(+1)', 'the two opposites of +1'],
+      ['|4 × inv(|4)', '× has one inverse'],
       ['(+1 ◎ −1) ◎ |1', 'brackets…'], ['+1 ◎ (−1 ◎ |1)', '…matter'], ['[+1, −1, |1]', 'the flat sum: no order'],
       ['−1 × −1', 'no honest minus'], ['√(−1)', 'the one square root'], ['∛8', 'three cube roots'], ['∛|8', 'none at all'],
       ['|2 ^ 3', 'every cube is +'], ['−6 ÷ |2', 'turns subtract'], ['|3 × (+5 ◎ −2)', '× distributes over ◎'], ['mirror(|4)', 'swap | and −'],
@@ -85,12 +86,13 @@ import Base from '../layouts/Base.astro';
     ],
   };
   const KEYS = {
-    arms: ['+', '|', '−', '◎', '×', '÷', '^', '√', '∛', '(', ')', '[', ']', 'mirror(', '⟨', '⟩', ','],
+    arms: ['+', '|', '−', '◎', '⊖', '×', '÷', '^', '√', '∛', '(', ')', '[', ']', 'opp(', 'inv(', 'mirror(', '⟨', '⟩', ','],
     plane: ['+', '|', '|²', '−', '×', '÷', '^', '◎', '√', '∛', '(', ')', '⟨', '⟩', ',', 'mirror(', 'norm(', 'snap(', 'factor('],
   };
   const HELP = {
     arms: `A number is 0 or a size on one ray: <span class="r">+5</span>, <span class="g">|7</span>, <span class="b">−3</span>.
-      <code>+</code> or <code>◎</code> is the tug of war, <code>−</code> undoes it (one or two answers), <code>×</code> <code>÷</code> multiply sizes and add turns,
+      <code>+</code> or <code>◎</code> is the tug of war (0 is its identity). <code>⊖</code> (or <code>−</code> between two numbers) is separation: <code>b ⊖ a</code> is every x with a ◎ x = b, one or two answers.
+      <code>opp(x)</code> gives both opposites, <code>inv(x)</code> the one inverse for ×. <code>×</code> <code>÷</code> multiply sizes and add turns (+1 is the identity),
       <code>^n</code> powers, <code>√</code> <code>∛</code> roots, <code>[a, b, c]</code> the flat sum (order-free total), <code>mirror</code> swaps | and −.
       A recipe <code>⟨5,3,0⟩</code> is snapped onto the rays. One sign each: <code>−|5</code> is not a number, but <code>−1 × |5</code> is (+5).`,
     plane: `Write <span class="r">+3</span>, <span class="g">|3</span>, <span class="b">|²3</span> (or <code>|^2 3</code>), the honest minus <code>−3</code>, a recipe <code>⟨2,3,0⟩</code>, fractions <code>1/2</code>, or sums.
@@ -427,6 +429,9 @@ import Base from '../layouts/Base.astro';
       circle(1, SOFT, [1, 4]);
       if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2);
       result(z, emph);
+    } else if (k === 'opp') {
+      operand(xP, M.fmt(d.x));
+      zs.forEach((z, i) => { seg(pt(xP), pt(z), SOFT, [3, 4]); if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2); result(z, emph, i ? -1 : 1); });
     } else if (k === 'fair') {
       let p = O;
       for (const x of d.xs) { const q = add(p, pt(x)); arrow(ctx, V, p, q, colourOf(x), 1.8); p = q; }

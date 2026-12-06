@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
 ---
 <Base title="Primes" description="Pleccative primes, and the colour of every remainder mod p." eyebrow="The Plane · primes" heading="Pleccative primes" aside={`Pleccative integers split into primes in only one way, like ordinary whole numbers. Hover over the plane to meet them. Then see how the third sign colours every remainder mod <em>p</em>.`}>
 
@@ -20,8 +21,15 @@ import Base from '../layouts/Base.astro';
   </div>
 
   <div class="col">
+    <h2 id="dividing">Dividing, with a remainder</h2>
+    <p>Primes need division, and division in <Term k="plane">the Plane</Term> subtracts turns. To divide by <em>y</em>, multiply by its <Term k="mirror">mirror image</Term> (green and blue swapped).
+    A number times its mirror image always lands on the red ray, at its <Term k="norm" />, so after that you only need to divide by an ordinary whole number.
+    Sometimes the answer has fractions, just as 1 ÷ 7 does. Then you can also divide with a remainder, as at school, and the remainder is always smaller
+    than what you divided by. That is what makes pleccative primes behave.<span class="note">Swapping green and blue is the <em>complex conjugate</em>.
+    Try <a href="/play#m=plane&e=10%20%C3%B7%20%E2%9F%A83%2C1%2C0%E2%9F%A9">10 ÷ ⟨3,1,0⟩</a> in the playground. On the Arms, primes are just the ordinary primes on any ray: <a href="/debate">why the two differ</a>.</span></p>
+
     <h2>Three kinds of prime</h2>
-    <p>Take an ordinary prime and ask whether it stays prime among pleccative integers. If it leaves remainder 2 on division by 3, like 2, 5 and 11, it stays prime and sits on the arms. If it leaves remainder 1, like 7, 13 and 19, it splits into two primes, each painted in two colours: 7 = ⟨3,1,0⟩ × ⟨3,0,1⟩. And 3 is a unit times the square of ⟨2,0,1⟩.<span class="note">This is Fermat's theorem in disguise: <em>p</em> = <em>a</em>² − <em>ab</em> + <em>b</em>² exactly when <em>p</em> = 3 or <em>p</em> leaves remainder 1 on division by 3.</span></p>
+    <p>Take an ordinary prime and ask whether it stays prime among pleccative integers. If it leaves remainder 2 on division by 3, like 2, 5 and 11, it stays prime and sits on the arms. If it leaves remainder 1, like 7, 13 and 19, it <Term k="split">splits</Term> into two primes, each painted in two colours: 7 = ⟨3,1,0⟩ × ⟨3,0,1⟩. And 3 is a unit times the square of ⟨2,0,1⟩.<span class="note">This is Fermat's theorem in disguise: <em>p</em> = <em>a</em>² − <em>ab</em> + <em>b</em>² exactly when <em>p</em> = 3 or <em>p</em> leaves remainder 1 on division by 3.</span></p>
     <p>Every prime comes in a family of six, one for each unit. Among ordinary integers we choose the positive one of ±<em>p</em>. Here we choose the <em>primary</em> one, which leaves remainder 2 on division by 3.</p>
 
     <h2>Every remainder has a colour</h2>

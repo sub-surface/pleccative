@@ -1,55 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-import debate from '../data/debate.json'; // data/debate.toml (also the Reddit post in community/posts/)
+import Term from '../components/Term.astro';
+import score from '../data/scorecard.json'; // data/scorecard.toml: also the book's Table 5.1 and the Reddit post's table
 const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
 ---
 <Base title="Planar vs Axial" description="Two ways to add with a third sign: the Arms (axial) and the Plane (planar), side by side. What each keeps, what each gives up, and how they are one thing seen twice."
   eyebrow="The debate" heading="Planar vs Axial"
-  aside="Everyone agrees how to multiply with three signs. The argument is about adding. Here are the two answers, side by side.">
+  aside="Everyone agrees how to multiply with three signs. The argument is about adding. Here are the two answers, side by side, with every difference proved in Lean.">
 
   <div class="grid g2">
-    <div class="card"><span class="eyebrow"><span class="n g">A</span>Axial: the Arms</span>
-      <p>Numbers stay on the three rays. Different signs pull like a tug of war and the bigger wins by the difference:{' '}
+    <div class="card" id="axial"><span class="eyebrow"><span class="n g">A</span>Axial: the Arms</span>
+      <p>Numbers stay on the three <Term k="ray">rays</Term>. Different signs pull like a <Term k="combine">tug of war</Term> and the bigger wins by the difference:{' '}
       <span class="r">+5</span> ◎ <span class="g">|7</span> = <span class="g">|2</span>. It is the number line, run on three rays.</p>
-      <p class="hint"><a href={play('arms', '+5 ◎ |7')}>Try it →</a></p></div>
-    <div class="card"><span class="eyebrow"><span class="n b">P</span>Planar: the Plane</span>
-      <p>Numbers add like arrows, so <span class="r">+5</span> + <span class="g">|7</span> lands between the rays. Only all three signs
-      together cancel: <span class="r">+1</span> + <span class="g">|1</span> + <span class="b">|²1</span> = 0. These are the Eisenstein integers.</p>
-      <p class="hint"><a href={play('plane', '+5 + |7')}>Try it →</a></p></div>
+      <p class="hint"><a href="/arms">How the Arms work →</a> · <a href={play('arms', '+5 ◎ |7')}>try it</a></p></div>
+    <div class="card" id="planar"><span class="eyebrow"><span class="n b">P</span>Planar: the Plane</span>
+      <p>Numbers add like arrows, so <span class="r">+5</span> + <span class="g">|7</span> lands between the rays, at the <Term k="recipe" /> ⟨5, 7, 0⟩.
+      Only all three signs together cancel: <span class="r">+1</span> + <span class="g">|1</span> + <span class="b">|²1</span> = 0. These are the Eisenstein integers.</p>
+      <p class="hint"><a href="/primes">Primes in the Plane →</a> · <a href={play('plane', '+5 + |7')}>try it</a></p></div>
   </div>
 
-  <h2>What they share</h2>
+  <h2 id="shared">What they share: multiplying is turning</h2>
   <div class="col">
-    <p>The same drawing (three rays out of 0) and the same multiplication: sizes multiply and signs <em>turn</em>, a third of a turn for each |.
-    So <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span> on the Arms, just as <span class="b">|²1</span> × <span class="b">|²1</span> = <span class="g">|1</span>{' '}
-    in the Plane. On the rays the two multiplications are the same.</p>
+    <p>On the ordinary number line, multiplying by −1 flips everything over. Think of the flip as half a turn around 0: two half turns make
+    a whole turn, which is all (−1) × (−1) = +1 says. With three rays at equal angles, each sign is a <Term k="turn" />: <span class="r">+</span> none,{' '}
+    <span class="g">|</span> a third of a turn, the blue ray two thirds. To <Term k="multiply">multiply</Term>, multiply the sizes and add the turns.</p>
+    <p>Both systems agree on this, so <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span> on the Arms, just as{' '}
+    <span class="b">|²1</span> × <span class="b">|²1</span> = <span class="g">|1</span> in the Plane: on the rays the two multiplications are the same.
+    The table is forced: it is the only one that works.<span class="note"><code>sign_table_forced</code> in <code>Arms.lean</code>; <code>Plane.recipe_mul</code>.</span>{' '}
+    The Plane also has an honest −1, half a turn, pointing between the green and blue rays at ⟨0, 1, 1⟩. It squares to <span class="r">+1</span>.
+    The Arms have no such number.</p>
   </div>
 
-  <h2>The main differences</h2>
-  <div class="card" style="overflow-x:auto">
-    <table class="tbl vs">
-      <thead><tr><th></th><th>Axial (the Arms)</th><th>Planar (the Plane)</th><th>Lean</th></tr></thead>
-      <tbody>{debate.diff.map((r) => <tr><td><b>{r.topic}</b></td><td>{r.axial}</td><td>{r.planar}</td><td><code>{r.lean.join(', ')}</code></td></tr>)}</tbody>
-    </table>
-  </div>
-
-  <h2>The trade-off</h2>
+  <h2 id="snap">One thing, seen twice</h2>
   <div class="col">
-    <p>{debate.tradeoff.text}<span class="note"><code>{debate.tradeoff.lean.join(', ')}</code> in <code>Arms.lean</code>.</span></p>
+    <p>To combine two Arms numbers, add them as arrows (a parallelogram): they land <em>between</em> the rays. Then slide the point back onto a ray,
+    parallel to the ray that wasn’t involved. That slide is <Term k="snap" />, and it is the whole tug of war.<span class="note">The picture is the community’s:
+    “add as vectors, then project back” (CooCoo333). In the <a href={play('arms', '+5 ◎ |7')}>playground</a>’s Arms mode the faint sectors show where snapping lands.</span></p>
+    <p>{score.bridge.text}</p>
+    <p>One thing to keep straight: the Arms’ blue <span class="b">−</span> sits where the Plane’s <span class="b">|²</span> sits, but it is not the same number.
+    When combining it cancels <span class="r">+1</span>, like minus; when multiplying it is two thirds of a turn, like |². No Plane number does both.</p>
   </div>
 
-  <h2>One thing, seen twice</h2>
+  <h2 id="brackets">The trade-off</h2>
   <div class="col">
-    <p>{debate.bridge.text}</p>
-    <p>So the question is what you want a number to be: <b>a sign and a size</b>, like the drawing, living with two opposites and brackets
+    <p>{score.tradeoff.text}<span class="note"><code>{score.tradeoff.lean.join(', ')}</code> in <code>Arms.lean</code>.</span></p>
+    <p>On the Arms, <Term k="brackets" />: <a href={play('arms', '(+1 ◎ |1) ◎ −1')}>(+1 ◎ |1) ◎ −1</a> = <span class="b">−1</span> but{' '}
+    <a href={play('arms', '+1 ◎ (|1 ◎ −1)')}>+1 ◎ (|1 ◎ −1)</a> = <span class="r">+1</span>. The <Term k="flat" /> gets round it by totalling every ray first.
+    So the question is what you want a number to be: <b>a sign and a size</b>, like the drawing, living with two <Term k="opposite">opposites</Term> and brackets
     that matter; or <b>a point you can compute with</b>, where everything works as in ordinary arithmetic and the rays are three special directions.</p>
   </div>
 
+  <h2 id="table">Every difference, side by side</h2>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl vs">
+      <thead><tr><th></th><th>Axial (the Arms)</th><th>Planar (the Plane)</th><th>proved in <Term k="lean">Lean</Term></th></tr></thead>
+      <tbody>{score.row.map((r) => <tr><td><b>{r.property}</b></td><td>{r.arms}</td><td class="soft">{r.plane}</td><td><code>{r.lean.join(', ')}</code></td></tr>)}</tbody>
+    </table>
+  </div>
+  <p class="hint">One table, kept in <code>data/scorecard.toml</code>: it is also Table 5.1 of <a href="/pleccative.pdf">the book</a> and the table in the community’s first Reddit post.</p>
+
   <h2>Read more</h2>
   <div class="grid g3">
-    <a class="card" href="/arms"><span class="eyebrow">Arms &amp; Plane</span><p>How each system works, with the full scorecard.</p></a>
-    <a class="card" href="/pleccative.pdf"><span class="eyebrow">The book</span><p>Part II is the Arms, Part III the Plane; Chapter 3 is where they split.</p></a>
-    <a class="card" href="/play"><span class="eyebrow">Playground</span><p>A calculator for both systems.</p></a>
+    <a class="card" href="/arms"><span class="eyebrow"><span class="n g">■</span>The Arms</span><p>The axial system in depth: identities, separation, multiplying, and the community’s questions settled.</p></a>
+    <a class="card" href="/primes"><span class="eyebrow"><span class="n gold">■</span>Primes</span><p>Where the Plane shines: division with remainder, and which primes split.</p></a>
+    <a class="card" href="/pleccative.pdf"><span class="eyebrow"><span class="n b">■</span>The book</span><p>Part II is the Arms, Part III the Plane; Chapter 3 is where they split.</p></a>
   </div>
 
 <style>

@@ -1,0 +1,5 @@
+---
+// A playground link: <Ex e="+5 ◎ |7" /> shows the expression; <Ex e="…">text</Ex> shows your own text.
+const { e, m = 'arms' } = Astro.props;
+---
+<a class="ex" href={`/play#m=${m}&e=${encodeURIComponent(e)}`}><slot>{e}</slot></a>

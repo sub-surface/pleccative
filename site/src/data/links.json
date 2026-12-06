@@ -1,0 +1,22 @@
+{
+ "github": {
+  "label": "GitHub",
+  "url": "https://github.com/sub-surface/pleccative",
+  "what": "the book's sources, the Lean proofs, the scripts and this site; issues and pull requests welcome"
+ },
+ "discord": {
+  "label": "Discord",
+  "url": "",
+  "what": "where the Arms were invented and the arguments happen"
+ },
+ "reddit": {
+  "label": "Reddit",
+  "url": "",
+  "what": "longer posts, starting with Planar vs Axial"
+ },
+ "contribute": {
+  "label": "How to contribute",
+  "url": "https://github.com/sub-surface/pleccative/blob/main/CONTRIBUTING.md",
+  "what": "how to add a result, a check or a picture"
+ }
+}

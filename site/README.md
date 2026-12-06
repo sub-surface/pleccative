@@ -20,6 +20,7 @@ because it locks a native module and `npm ci` then fails with EPERM.
 |---|---|
 | `src/pages/` | One `.astro` per page: `index`, `play` (the playground), `arms` (Arms & Plane), `primes`, `race`, `mandelbrot`, `homes`, `gallery`, `library`, `hackenbush`, `404`. |
 | `src/layouts/Base.astro` | Shared frame: header, dark mode, keyboard shortcuts, pager. |
+| `src/components/` | `Term.astro` (a key word with a tooltip, from `data/terms.toml`), `Ex.astro` (a playground link). |
 | `src/scripts/` | Browser modules. **Arithmetic:** `plec.js` (Plane), `arms.js` (Arms; also used by the API), `playmath.js` (the playground's expression language, both systems), `draw.js`. **Hackenbush:** `hb.js` (rules, positions, records), `hb-solve.js` (exact solver, bots), `hb-engine.js` (Web Worker), `hb-draw.js` (SVG), `hb-client.js` (page and rooms), `hb-setup.js`, `hb-demos.js`, `hb-rating.js`. Also `quotes.js`. |
 | `worker/` | `index.js` (headers, the JSON API `/api/arms` and `/api/plane`, routing), `hb-room.js` (rooms and lobby Durable Objects), `hb-ratings.js`, `hb-admin.js`. |
 | `test/` | `hb.test.mjs` (unit), `hb-e2e.mjs` and `hb-stress.mjs` (run against `wrangler dev`), `hb-admin.mjs`. |

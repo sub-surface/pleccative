@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
 const cards = [
   ['/play', 'r', 'Playground', 'One full-screen sandbox for both systems. Type anything, drag the numbers, watch each step drawn: tugs, undoing, turns, roots, primes.'],
-  ['/debate', 'b', 'Planar vs Axial', 'The debate in one page: what the Arms and the Plane each keep, what each gives up, and why they are one thing seen twice.'],
-  ['/arms', 'g', 'Arms & Plane', 'The two systems side by side: what the Arms can and cannot do, what multiplying is, and what we proved in Lean.'],
+  ['/debate', 'b', 'Planar vs Axial', 'The debate in one page: what the Arms and the Plane each keep, what each gives up, every difference proved in Lean.'],
+  ['/arms', 'g', 'The Arms', 'The axial system in depth: zero and identities, separation (undoing ◎), multiplying by turning, the community’s questions settled.'],
   ['/primes', 'gold', 'Primes', 'On the Arms they are the ordinary primes. In the Plane, 7 splits and 5 doesn’t. Factorise anything.'],
   ['/race', 'r', 'The colour race', 'Up to 10⁸, Plane primes lean towards the positive ray. The reason is where certain L-functions vanish.'],
   ['/mandelbrot', 'b', 'Mandelbrot', 'z² + c with a pleccative operator, and a 200,000× zoom into the threefold z⁴ + c.'],
@@ -20,12 +21,12 @@ const cards = [
       <p>On 1 December 2026 someone posted a hand-drawn number line with three arms: a red arm 1, 2, 3, a blue arm −1, −2, −3, and a new green arm
       |1, |2, |3. The new numbers were called <em>pleccative</em>.<span class="note">Snowval (@kittenfacerb), <em>i made a third type of number</em>.
       A Discord server grew up around it within a day.</span> A community formed to work out the rules, and two systems came out of it.</p>
-      <p><b>The Arms</b> keep the drawing exactly: every number sits on one of three rays, and numbers on different rays cancel by a tug of war.
-      It is the community’s main system. It is easy to picture, but it costs something: brackets matter, undoing can have two answers, and
+      <p><b><Term k="arms">The Arms</Term></b> keep the drawing exactly: every number sits on one of three <Term k="ray">rays</Term>, and numbers on different rays cancel by a <Term k="combine">tug of war</Term>.
+      It is the community’s main system. It is easy to picture, but it costs something: <Term k="brackets">brackets matter</Term>, <Term k="separate">undoing</Term> can have two answers, and
       there is no exponential. We proved each of these in Lean.</p>
-      <p><b>The Plane</b> keeps the points <em>between</em> the rays. It is the ring of Eisenstein integers, proposed on the server by several
+      <p><b><Term k="plane">The Plane</Term></b> keeps the points <em>between</em> the rays. It is the ring of Eisenstein integers, proposed on the server by several
       people independently, and there everything works: one answer to every subtraction, unique prime factorisation, even a Riemann hypothesis.
-      The Arms are the Plane, snapped back onto the rays after every step.</p>
+      The Arms are the Plane, <Term k="snap">snapped</Term> back onto the rays after every step. <a href="/debate">Which is better? →</a></p>
     </div>
     <div class="side">
       <a class="card start" href="/primer.pdf">
@@ -36,7 +37,7 @@ const cards = [
       <a class="card start book" href="/pleccative.pdf">
         <span class="eyebrow"><span class="n g">■</span>The book</span>
         <p><em>On Pleccative Numbers</em>: the whole story, slowly, with proofs, pictures and exercises. For the community, from the community.</p>
-        <p class="hint">PDF · 65 pages</p>
+        <p class="hint">PDF · 70 pages</p>
       </a>
     </div>
   </div>

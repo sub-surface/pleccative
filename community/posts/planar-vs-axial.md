@@ -1,6 +1,6 @@
 # Planar vs Axial, who wins?
 
-*Draft of the first post for the subreddit. The table is generated from `data/debate.toml` (run
+*Draft of the first post for the subreddit. The table is generated from `data/scorecard.toml` (the rows marked `post = true`) (run
 `python tools/gen.py`); edit the prose freely. Paste everything below the line into Reddit's Markdown editor.*
 
 ---
@@ -30,17 +30,18 @@ have studied since the 1840s.
 <!-- generated from data/ by tools/gen.py; edit the data file -->
 | | Axial (the Arms) | Planar (the Plane) |
 |---|---|---|
-| **What a number is** | 0, or one sign and one size: +5, \|7, −3 | any point of the triangular grid: a + b·\|1 + c·\|²1 |
-| **Different signs meet** | tug of war: the bigger wins by the difference, +5 ◎ \|7 = \|2 | they don't cancel: +5 + \|7 is a new point between the rays |
-| **What cancels** | any two equal sizes on different rays: +1 ◎ \|1 = 0 | all three together: +1 + \|1 + \|²1 = 0 |
-| **Opposites** | two each: +1 cancels \|1 and −1 | exactly one: the opposite of +1 is half a turn away, off the rays |
-| **Brackets** | matter when all three rays meet: (+1 ◎ \|1) ◎ −1 = −1 but +1 ◎ (\|1 ◎ −1) = +1 | never matter |
-| **Undoing a sum** | a ◎ x = b has one or two answers | exactly one answer: subtract |
-| **Multiplying** | sizes multiply, signs turn by thirds; spreads over ◎ | the same rule, extended to every point |
-| **Roots** | one square root always; cube roots only for + | two square roots (or none); three cube roots |
-| **Powers** | no exponential turns ◎ into × | the complex exponential |
-| **Dimension** | one: three half-lines glued at 0 | two: a plane |
-| **In algebra's words** | a commutative, non-associative 'magma' with 0; × is a group | a ring, the Eisenstein integers ℤ[ω] |
+| **Numbers** | 0, or a size on one of three rays | every point of the triangular grid |
+| **Dimension** | one (a ray and a size); two to draw | two |
+| **Different rays meet** | tug of war: the bigger size wins by the difference, +5 ◎ \|7 = \|2 | nothing cancels: +5 + \|7 is a new point between the rays |
+| **What cancels** | two equal sizes on different rays: +1 ◎ \|1 = 0 | all three together: +1 + \|1 + \|²1 = 0 |
+| **Brackets** | matter exactly when all three rays occur | never matter |
+| **Opposites** | two for each number | exactly one |
+| **Undoing a sum** | always possible; one or two answers | exactly one answer |
+| **Multiplying** | sizes multiply, turns add | the same, extended to all points |
+| **Square roots** | exactly one, always | two, or none in the grid |
+| **Cube roots** | three for +r, none off the + ray | three, a third of a turn apart |
+| **Powers** | no exponential turns ◎ into × | complex powers (book ch. 8) |
+| **In algebra's words** | ◎ is commutative but not associative, with 0 as identity; × makes the nonzero numbers a group | a ring: the Eisenstein integers ℤ[ω] |
 <!-- /gen:debate -->
 
 ## So who wins?

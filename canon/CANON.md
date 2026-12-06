@@ -231,6 +231,8 @@ same file, `data/scorecard.toml`):
 | order of two numbers | does not matter; 0 changes nothing | the same | `oplus_comm`, `oplus_zero` |
 | same ray | sizes add | sizes add | `oplus_same_arm` |
 | two rays | behave exactly like the number line | — | `line_add` |
+| different rays meet | tug of war: the bigger size wins by the difference, +5 ◎ \|7 = \|2 | nothing cancels: +5 + \|7 is a new point between the rays | `tug` |
+| what cancels | two equal sizes on different rays: +1 ◎ \|1 = 0 | all three together: +1 + \|1 + \|²1 = 0 | `cancel`, `Plec.one_add_ω_add_ω_sq` |
 | brackets | matter exactly when all three rays occur | never matter | `oplus_not_assoc`, `assoc_two_arms` |
 | opposites | two for each number | exactly one | `two_inverses` |
 | negation | choosable, but −(−x) ≠ x for every choice | −(−x) = x | `no_involutive_negation` |
@@ -246,6 +248,7 @@ same file, `data/scorecard.toml`):
 | minus | none: −1 × −1 = \|1, and only +1 squares to +1 | the honest −1 is half a turn | `sq_eq_one_arms` |
 | powers | no exponential turns ◎ into × | complex powers (book ch. 8) | `no_exponential` |
 | primes | the ordinary primes, on any ray | 7 = (3+\|1)(3+\|²1) splits, 5 does not | `Plec.split`, `Plec.inert` |
+| in algebra's words | ◎ is commutative but not associative, with 0 as identity; × makes the nonzero numbers a group | a ring: the Eisenstein integers ℤ[ω] |  |
 <!-- /gen:scorecard -->
 
 ---

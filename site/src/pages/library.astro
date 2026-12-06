@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import terms from '../data/terms.json';   // data/terms.toml: the same words are the site's tooltips
+import links from '../data/links.json';   // data/links.toml
 const docs = [
   ['Start here', 'primer.pdf', '2 pages', 'The basic operations slowly, common slips with corrections, exercises with answers, words to know, and what “prime” means on each system.', 'r'],
   ['On Pleccative Numbers', 'pleccative.pdf', 'the book', 'The whole story, from “what is a sign?” to the colour race: the Arms and the Plane side by side, every proof, lots of pictures, exercises with answers, a glossary and an index of the Lean proofs.', 'g'],
@@ -29,7 +31,7 @@ const docs = [
     <b>You want pictures:</b> chapter 11, the <a href="/gallery">gallery</a> and the <a href="/mandelbrot">Mandelbrot page</a>.</p>
   </div>
 
-  <h2>Proofs and code</h2>
+  <h2 id="proofs">Proofs and code</h2>
   <div class="col">
     <p>The Lean 4 files (with Mathlib) are <code>lean/Plane.lean</code>, for the Plane (ring laws, Euclid, unique factorisation, which primes split,
     no ordering, powers, colours mod p), <code>lean/Arms.lean</code>, for the Arms (the sign table is forced, the tug of war, two rays act like the
@@ -40,9 +42,23 @@ const docs = [
     Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta, <em>The Multisign Algebra</em> (arXiv:2512.05421), whose s = 3 case is the tug of war;
     Baker and Jin on hyperfields.</p>
   </div>
+
+  <h2 id="words">Key words</h2>
+  <p class="hint">The words with a dotted underline across the site. Hover for the short version; follow the link for the long one.</p>
+  <dl class="words card">
+    {Object.values(terms).map((t) => <div id={`w-${t.id}`}><dt><a href={t.see}>{t.word}</a></dt><dd>{t.tip}</dd></div>)}
+  </dl>
+
+  <h2 id="community">Join in</h2>
+  <div class="grid g3">
+    {Object.values(links).filter((l) => l.url).map((l) => <a class="card" href={l.url}><span class="eyebrow">{l.label}</span><p>{l.what}</p></a>)}
+    <a class="card" href="/debate"><span class="eyebrow">Start with the debate</span><p>Planar vs Axial: the question the community is arguing about, and what is already proved.</p></a>
+  </div>
 </Base>
 
 <style>
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.2rem 2rem; margin: 0.4rem 0 1rem; }
+  .words dt { font-weight: 600; margin-top: 0.5rem; } .words dd { margin: 0.1rem 0 0; color: var(--soft); font-size: 0.92rem; }
   .doc .eyebrow .n { font-size: 0.7rem; }
   .doc.book { border-top: 3px solid var(--g); }
   @media (min-width: 900px) { .doc.book { grid-column: span 2; } }

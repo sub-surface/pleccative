@@ -5,9 +5,11 @@
 
 Sources (edit these, never the outputs):
     data/credits.toml    -> paper/gen/credits.tex, community/README.md, site/src/data/credits.json
-    data/scorecard.toml  -> paper/gen/scorecard.tex, canon/CANON.md, site/src/data/scorecard.json
+    data/scorecard.toml  -> paper/gen/scorecard.tex, canon/CANON.md, site/src/data/scorecard.json,
+                            community/posts/planar-vs-axial.md (the rows with post = true)
     data/palette.toml    -> paper/gen/colours.tex, code/palette.py, site/src/data/palette.js
-    data/terms.toml      -> canon/CANON.md (glossary)
+    data/terms.toml      -> canon/CANON.md (glossary), site/src/data/terms.json (the site's tooltips)
+    data/links.toml      -> site/src/data/links.json
 
 Markdown outputs are blocks between <!-- gen:NAME --> and <!-- /gen:NAME --> markers; the rest of the file is
 left alone. Every other output is a whole file with a "generated" header.
@@ -120,9 +122,16 @@ def gen_scorecard():
               "| property | the Arms | the Plane | Lean |\n|---|---|---|---|\n" +
               "\n".join(f"| {md(r['property'])} | {md(r['arms'])} | {md(r['plane'])} | "
                         f"{', '.join('`' + n + '`' for n in r['lean'])} |" for r in rows))
+    d = load("scorecard.toml")
     put_file("site/src/data/scorecard.json",
-             json.dumps([{k: r[k] for k in ("property", "arms", "plane", "lean")} for r in rows if r.get("site", True)],
-                        ensure_ascii=False, indent=1) + "\n")
+             json.dumps({"row": [{k: r[k] for k in ("property", "arms", "plane", "lean")} | {"post": r.get("post", False)}
+                                 for r in rows if r.get("site", True)],
+                         "bridge": d["bridge"], "tradeoff": d["tradeoff"]}, ensure_ascii=False, indent=1) + "\n")
+    # the Reddit post's table: only the rows marked post = true (escape | so GitHub and Reddit keep the table)
+    put_block("community/posts/planar-vs-axial.md", "debate",
+              "| | Axial (the Arms) | Planar (the Plane) |\n|---|---|---|\n" +
+              "\n".join(f"| **{r['property'][0].upper() + r['property'][1:]}** | {md(r['arms'])} | {md(r['plane'])} |"
+                        for r in rows if r.get("post")))
 
 
 # ----------------------------------------------------------------------------------- palette
@@ -159,17 +168,14 @@ def gen_glossary():
               "\n".join(f"| {md(t['community'])} | {md(t['book'])} |" for t in ts))
 
 
-# ----------------------------------------------------------------------------------- planar vs axial
-def gen_debate():
-    d = load("debate.toml")
-    put_file("site/src/data/debate.json", json.dumps(d, ensure_ascii=False, indent=1) + "\n")
-    cell = md   # escape | so the table survives (GitHub and Reddit both read \|)
-    put_block("community/posts/planar-vs-axial.md", "debate",
-              "| | Axial (the Arms) | Planar (the Plane) |\n|---|---|---|\n" +
-              "\n".join(f"| **{r['topic']}** | {cell(r['axial'])} | {cell(r['planar'])} |" for r in d["diff"]))
+# ----------------------------------------------------------------------------------- tooltips, links
+def gen_site_words():
+    t = load("terms.toml")
+    put_file("site/src/data/terms.json", json.dumps({d["id"]: d for d in t["define"]}, ensure_ascii=False, indent=1) + "\n")
+    put_file("site/src/data/links.json", json.dumps(load("links.toml"), ensure_ascii=False, indent=1) + "\n")
 
 
-for g in (gen_credits, gen_scorecard, gen_palette, gen_glossary, gen_debate):
+for g in (gen_credits, gen_scorecard, gen_palette, gen_glossary, gen_site_words):
     g()
 
 if CHECK:
