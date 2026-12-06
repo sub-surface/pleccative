@@ -379,6 +379,49 @@ noncomputable def rpow (m : ℝ) (hm : 0 < m) (x : ℝ) : ANum := mk 0 (m ^ x) (
 theorem rpow_add (m : ℝ) (hm : 0 < m) (x y : ℝ) : rpow m hm (x + y) = tr (rpow m hm x) (rpow m hm y) := by
   simp only [rpow, tr, mk.injEq]; exact ⟨by ring, Real.rpow_add hm x y⟩
 
+/-! ## The logarithm: fusion becomes adding
+
+An Arms number other than `0` is a sign and a positive size, so `log a = (σ_a, ln m_a)` lands in
+`ℤ/3 × ℝ`, where fusing becomes adding. Powers become multiplying by the exponent, which is why the exponent
+has to make sense in `ℤ/3` (whole numbers do; `1/2 = 2` does; `1/3` does not). -/
+
+/-- The logarithm of a nonzero number: its sign and the natural log of its size (`0 ↦ (0, 0)` by convention). -/
+noncomputable def lg : ANum → Sign × ℝ
+  | zero => (0, 0)
+  | mk s m _ => (s, Real.log m)
+
+theorem lg_tr (s t : Sign) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
+    lg (tr (mk s m hm) (mk t n hn)) = lg (mk s m hm) + lg (mk t n hn) := by
+  simp [lg, tr, Real.log_mul hm.ne' hn.ne']
+
+theorem lg_zpow (s : Sign) {m : ℝ} (hm : 0 < m) (n : ℤ) :
+    lg (zpow (mk s m hm) n) = ((n : Sign) * s, n * Real.log m) := by
+  simp [lg, zpow, Real.log_zpow]
+
+/-- Nothing is lost: two nonzero numbers with the same logarithm are equal. -/
+theorem lg_inj (s t : Sign) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (h : lg (mk s m hm) = lg (mk t n hn)) :
+    mk s m hm = mk t n hn := by
+  simp only [lg, Prod.mk.injEq] at h
+  simp only [mk.injEq]
+  exact ⟨h.1, Real.log_injOn_pos hm hn h.2⟩
+
+/-! ## Pleconators
+
+The Discord proposal: a "pleconator" `p` of `a` with `p ⊗ a = +1` **and** `p ⊗ (+1 ⊘ a) = +1`, a second
+multiplicative inverse. In the Arms it exists only for `a = +1` (where it is `+1`): fusion is associative, so
+an inverse is unique, and the two conditions together force `a ⊗ a = +1`. -/
+
+theorem pleconator {p a : ANum} (h1 : tr p a = pOne) (h2 : tr p (inv a) = pOne) : a = pOne := by
+  cases a with
+  | zero => simp [pOne] at h1
+  | mk s m hm =>
+    have hp : p = inv (mk s m hm) := inv_unique (by rw [tr_comm]; exact h1)
+    subst hp
+    have h3 := sqrt_unique h2
+    simp only [inv, sqrt, pOne, mk.injEq, mul_zero, Real.sqrt_one, neg_eq_zero, inv_eq_one] at h3
+    simp only [pOne, mk.injEq]
+    exact h3
+
 /-! ## Opposites
 
 The two answers of `0 ⊖ b` are `b ⊗ |1` and `b ⊗ −1`: the Typst's `b tr ml 1`, made precise. -/
