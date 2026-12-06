@@ -240,6 +240,145 @@ theorem se_same_lt (s : Sign) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (h : m < n) 
       · exact Or.inr (Or.inl ⟨sign_add_one_ne s, by linarith, rfl, by ring⟩)
       · exact Or.inr (Or.inl ⟨sign_add_two_ne s, by linarith, rfl, by ring⟩)
 
+/-! ## Fission ⊘ (division): the inverse of fusion -/
+
+/-- `a ⊘ b`: signs subtract, magnitudes divide. Only meaningful for `b ≠ 0` (dividing by `0` gives `0` here). -/
+noncomputable def fi : ANum → ANum → ANum
+  | zero, _ => zero
+  | mk _ _ _, zero => zero
+  | mk s m hm, mk t n hn => mk (s - t) (m / n) (div_pos hm hn)
+
+/-- Fission undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`. -/
+theorem fi_tr {a b : ANum} (hb : b ≠ zero) : fi (tr a b) b = a := by
+  cases a with
+  | zero => cases b <;> rfl
+  | mk s m hm =>
+    cases b with
+    | zero => exact absurd rfl hb
+    | mk t n hn => simp [tr, fi, hn.ne']
+
+/-- `+1 ⊘ a` is the inverse of `a`. -/
+theorem fi_pOne (a : ANum) : fi pOne a = inv a := by
+  cases a <;> simp [fi, pOne, inv]
+
+/-! ## Exponentiation
+
+For a whole-number exponent `n` (positive, zero or negative):
+
+    a ^ n = (n · σ_a, m_a ^ n)
+
+The sign is multiplied by `n` in `ℤ/3`, the magnitude is an ordinary power. This is repeated fusion
+(`a ^ (n + 1) = a ^ n ⊗ a`), and a negative power is a fission (`a ^ (-n) = +1 ⊘ a ^ n`). -/
+
+/-- Integer powers. `0 ^ 0 = +1`; `0 ^ n = 0` otherwise. -/
+noncomputable def zpow : ANum → ℤ → ANum
+  | zero, n => if n = 0 then pOne else zero
+  | mk s m hm, n => mk ((n : Sign) * s) (m ^ n) (by positivity)
+
+theorem zpow_zero (a : ANum) : zpow a 0 = pOne := by
+  cases a <;> simp [zpow, pOne]
+
+theorem zpow_one (a : ANum) : zpow a 1 = a := by
+  cases a <;> simp [zpow]
+
+/-- Powers add: `a ^ (p + q) = a ^ p ⊗ a ^ q`. -/
+theorem zpow_add {a : ANum} (ha : a ≠ zero) (p q : ℤ) : zpow a (p + q) = tr (zpow a p) (zpow a q) := by
+  cases a with
+  | zero => exact absurd rfl ha
+  | mk s m hm => simp only [zpow, tr, mk.injEq]; exact ⟨by push_cast; ring, zpow_add₀ hm.ne' p q⟩
+
+/-- The recursive definition: `a ^ (n + 1) = a ^ n ⊗ a`. -/
+theorem zpow_succ {a : ANum} (ha : a ≠ zero) (n : ℤ) : zpow a (n + 1) = tr (zpow a n) a := by
+  rw [zpow_add ha, zpow_one]
+
+/-- Powers multiply: `a ^ (p q) = (a ^ p) ^ q`. -/
+theorem zpow_mul (s : Sign) {m : ℝ} (hm : 0 < m) (p q : ℤ) :
+    zpow (mk s m hm) (p * q) = zpow (zpow (mk s m hm) p) q := by
+  simp only [zpow, mk.injEq]; exact ⟨by push_cast; ring, _root_.zpow_mul m p q⟩
+
+/-- Powers spread over fusion: `(a ⊗ b) ^ n = a ^ n ⊗ b ^ n`. -/
+theorem tr_zpow (s t : Sign) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (k : ℤ) :
+    zpow (tr (mk s m hm) (mk t n hn)) k = tr (zpow (mk s m hm) k) (zpow (mk t n hn) k) := by
+  simp only [tr, zpow, mk.injEq]; exact ⟨by ring, mul_zpow m n k⟩
+
+/-- A negative power is a fission: `a ^ (-n) = +1 ⊘ a ^ n`. -/
+theorem zpow_neg {a : ANum} (ha : a ≠ zero) (n : ℤ) : zpow a (-n) = fi pOne (zpow a n) := by
+  cases a with
+  | zero => exact absurd rfl ha
+  | mk s m hm => simp only [zpow, fi, pOne, mk.injEq]; exact ⟨by push_cast; ring, by rw [_root_.zpow_neg, one_div]⟩
+
+/-- **The sign table.** Only `n mod 3` matters for the sign: every cube power lands on `+`. -/
+theorem zpow_sign_three_mul (s : Sign) {m : ℝ} (hm : 0 < m) (k : ℤ) :
+    zpow (mk s m hm) (3 * k) = mk 0 (m ^ (3 * k)) (by positivity) := by
+  simp only [zpow, mk.injEq, and_true]; push_cast
+  rw [show (3 : Sign) = 0 from rfl]; ring
+
+theorem zpow_sign_add_three (s : Sign) {m : ℝ} (hm : 0 < m) (n : ℤ) :
+    ∃ h, zpow (mk s m hm) (n + 3) = mk ((n : Sign) * s) (m ^ (n + 3)) h := by
+  refine ⟨by positivity, ?_⟩
+  simp only [zpow, mk.injEq, and_true]; push_cast
+  rw [show (3 : Sign) = 0 from rfl]; ring
+
+/-- A square has the sign of the inverse (squaring the sign is the mirror): `2 = -1` in `ℤ/3`. -/
+theorem zpow_two_sign (s : Sign) {m : ℝ} (hm : 0 < m) :
+    zpow (mk s m hm) 2 = mk (-s) (m ^ (2 : ℤ)) (by positivity) := by
+  simp only [zpow, mk.injEq, and_true]
+  rw [show ((2 : ℤ) : Sign) = -1 from rfl]; ring
+
+/-! ### Roots: which fractional exponents work
+
+A `q`-th root needs the sign to be divided by `q` in `ℤ/3`. That works when `3 ∤ q`
+(`1/2 = 2` in `ℤ/3`, since `2 · 2 = 4 = 1`) and fails when `3 ∣ q`. -/
+
+/-- The square root: halve the magnitude's power, and multiply the sign by `1/2 = 2`. -/
+noncomputable def sqrt : ANum → ANum
+  | zero => zero
+  | mk s m hm => mk (2 * s) (Real.sqrt m) (Real.sqrt_pos.mpr hm)
+
+theorem sqrt_sq (a : ANum) : tr (sqrt a) (sqrt a) = a := by
+  cases a with
+  | zero => rfl
+  | mk s m hm =>
+    simp only [sqrt, tr, mk.injEq]
+    exact ⟨by revert s; decide, Real.mul_self_sqrt hm.le⟩
+
+/-- **Every number has exactly one square root.** -/
+theorem sqrt_unique {a x : ANum} (h : tr x x = a) : x = sqrt a := by
+  cases x with
+  | zero => subst h; rfl
+  | mk t n hn =>
+    subst h
+    simp only [tr, sqrt, mk.injEq]
+    exact ⟨by revert t; decide, (Real.sqrt_mul_self hn.le).symm⟩
+
+/-- Cubes always land on `+` … -/
+theorem cube_sign (t : Sign) {n : ℝ} (hn : 0 < n) :
+    tr (tr (mk t n hn) (mk t n hn)) (mk t n hn) = mk 0 (n * n * n) (by positivity) := by
+  simp only [tr, mk.injEq, and_true]; revert t; decide
+
+/-- … so a number off the `+` ray has no cube root (the exponent `1/3` cannot work). -/
+theorem no_cube_root {s : Sign} (hs : s ≠ 0) {m : ℝ} (hm : 0 < m) (x : ANum) :
+    tr (tr x x) x ≠ mk s m hm := by
+  cases x with
+  | zero => simp [tr]
+  | mk t n hn => rw [cube_sign]; intro h; simp only [mk.injEq] at h; exact hs h.1.symm
+
+/-- **No real (or rational) exponent for a base off the `+` ray.** If `x ↦ E x` turns `+` into `⊗`
+(`E (x + y) = E x ⊗ E y`), then `E 1` has sign `+`, because `E 1 = E (1/3) ⊗ E (1/3) ⊗ E (1/3)` is a cube.
+So `a ^ x` for every real `x` exists only for `a` on the `+` ray, where it is `(+, m ^ x)`. -/
+theorem no_real_exponential (E : ℝ → ANum) (hE : ∀ x y, E (x + y) = tr (E x) (E y))
+    {s : Sign} {m : ℝ} {hm : 0 < m} (h1 : E 1 = mk s m hm) : s = 0 := by
+  have h3 : E 1 = tr (tr (E (1 / 3)) (E (1 / 3))) (E (1 / 3)) := by
+    rw [← hE, ← hE]; norm_num
+  by_contra hs
+  exact no_cube_root hs hm _ (h3.symm.trans h1)
+
+/-- On the `+` ray every real exponent works: `(+, m) ^ x = (+, m ^ x)`, and powers add. -/
+noncomputable def rpow (m : ℝ) (hm : 0 < m) (x : ℝ) : ANum := mk 0 (m ^ x) (Real.rpow_pos_of_pos hm x)
+
+theorem rpow_add (m : ℝ) (hm : 0 < m) (x y : ℝ) : rpow m hm (x + y) = tr (rpow m hm x) (rpow m hm y) := by
+  simp only [rpow, tr, mk.injEq]; exact ⟨by ring, Real.rpow_add hm x y⟩
+
 /-! ## Opposites
 
 The two answers of `0 ⊖ b` are `b ⊗ |1` and `b ⊗ −1`: the Typst's `b tr ml 1`, made precise. -/
