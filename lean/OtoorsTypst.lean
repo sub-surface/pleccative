@@ -778,6 +778,13 @@ theorem table_add (a b : Sign) : (a + b) + (a - b) = 2 * a := by ring
 /-- **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. -/
 theorem table_sub (a b : Sign) : (a + b) - (a - b) = 2 * b := by ring
 
+/-- **Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`.
+Twice swaps the columns `1, 2`; three times is all `+`. -/
+theorem table_pow_add (k n s : Sign) : k * (n * s) = (k * n) * s := by ring
+
+/-- **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. -/
+theorem table_fu_pow (a b : Sign) : (a + b) + a * b + 1 = (a + 1) * (b + 1) := by ring
+
 /-! ## §9 The famous constants: φ, Fibonacci and the plastic number -/
 
 /-- **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. -/

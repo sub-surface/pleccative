@@ -787,11 +787,12 @@ _Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. Ther
 
 == The nine signs
 
-$eta^3 = -1$, and $-1$ is a third of a turn, so $eta$ is *a ninth of a turn*. Its powers visit nine directions (drawn above, and again in Section 10), and the old three are every third one:
-$
-+ = 0 slash 9, quad - = 3 slash 9, quad | = 6 slash 9 "of a turn".
-$
-Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every sign's square, cube, fourth, sixth and ninth power (*read across*):
+$eta^3 = -1$, so three $eta$s make one $-$: *$eta$ has sign $1 slash 3$*, a third of the way from $+$ to $-$ (Otoor's notation). The old signs keep their names, and the new ones are the thirds in between:
+#align(center, text(size: 13pt, table(columns: 10, inset: 5pt, align: center,
+  [sign], ..([$0$], [$1/3$], [$2/3$], [$1$], [$4/3$], [$5/3$], [$2$], [$7/3$], [$8/3$]),
+  [name], ..range(9).map(k => table.cell(fill: ninecol(k).lighten(80%))[#ninename.at(k)]),
+)))
+Signs still *add mod 3*, sizes multiply as before: $eta fu eta = (1/3 + 1/3, 1 times 1) = (2/3, 1) = mu$. (Multiplying every sign by $3$ gives whole numbers mod $9$ instead, which is how the Lean file counts them: same arithmetic, other units.) Here is every sign's square, cube, fourth, sixth and ninth power (*read across*):
 
 #{
   let ps = (1, 2, 3, 4, 6, 9)
@@ -810,10 +811,10 @@ Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every si
   set text(size: 13.5pt)
   table(columns: (auto, 1fr), inset: 6pt, align: (left, left),
     table.header([*asked on the Discord*], [*answer*]),
-    [Is $eta^2 = |1$?], [No: $eta^2 = mu$, two ninths of a turn. It takes six: $eta^6 = |1$.],
+    [Is $eta^2 = |1$?], [No: $eta^2 = mu$, sign $2 slash 3$. It takes six: $eta^6$ has sign $6 slash 3 = 2$, which is $|1$.],
     [Is $mu^2 = eta$?], [No: $mu^2 = eta^4 = -eta$ (the $mu$ row, $x^2$ column). #lean("mu_sq")],
     [Is there a 4th root of unity in $eta$?], [No new ones: $x^4 = +1$ only for $x = +1$. $4$ shares no factor with $9$, so 4th powers just shuffle the signs. $i$ is a two-armed idea; here the natural roots are cube roots. #lean("fourth_roots_of_one")],
-    [Is $eta$ the only cube root of $-1$?], [There are three, $eta$, $-eta$, $|eta$ (at $1, 4, 7$ ninths); picking one is a convention, like $i$ against $-i$. So $eta^2 in {mu, -mu, |mu}$, as BravoReturns said. #lean("cube_roots_of_mOne")],
+    [Is $eta$ the only cube root of $-1$?], [There are three, $eta$, $-eta$, $|eta$ (signs $1/3$, $4/3$, $7/3$); picking one is a convention, like $i$ against $-i$. So $eta^2 in {mu, -mu, |mu}$, as BravoReturns said. #lean("cube_roots_of_mOne")],
     [Do nine-signs cube back onto the axes?], [Always. #lean("cube_on_axes")],
     [Why a cube root, when $|^2$ is $-$ and $-^2$ is $+$?], [Careful: $-^2$ is $|$, not $+$. #lean("mOne_sq") Squares *shuffle* the signs; cubes *collapse* them:],
   )
@@ -826,11 +827,7 @@ Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every si
     ..range(3).map(k => (signcell(k), $arrow.r$, signcell(mod3(3 * k)))).flatten()))],
 )
 
-#example[*"Is $eta$ the only cube root of $-1$?"* There are three: $eta$, $-eta$ and $|eta$, at $1, 4, 7$ ninths. #lean("cube_roots_of_mOne") Choosing one and calling it $eta$ is a convention, exactly like choosing $i$ rather than $-i$. And $eta^2 in {mu, -mu, |mu}$, as BravoReturns said: which one depends on which $eta$ you picked.]
-
-#example[*"Do the nine signs ever cube back onto the old axes?"* Always: every cube of a nine-sign is on $+$, $-$ or $|$. #lean("cube_on_axes")]
-
-#openq[*Is that the end?* No: $eta$ itself has no cube root among the nine signs, #lean("eta_no_cube_root") so adding one needs $27$ signs, then $81$, and so on: a tower $ZZ_3 -> ZZ_9 -> ZZ_27 -> dots$ whose turns $k slash 3^j$ fill the circle densely (squares stay fine all the way #lean("nine_sq_inj")). In the limit the turns *are* the circle, and that is where $pi$ appears (Section 10).
+#openq[*Is that the end?* No: $eta$ itself has no cube root among the nine signs, #lean("eta_no_cube_root") so adding one needs signs in *ninths* ($27$ signs), then $27$ths ($81$ signs), and so on: in the limit every fraction with a power of $3$ on the bottom is a sign, and they fill the circle densely (squares stay fine all the way #lean("nine_sq_inj")). In the limit the turns *are* the circle, and that is where $pi$ appears (Section 10).
 
 *How does combination work on nine axes?* Nobody has decided yet. The simplest rule is Otoor's, unchanged: same axis, sizes add; different axes, the bigger wins. Fusion would still distribute over it (the proof only uses "turning keeps same and different"). But then $eta$ cancels $+1$, which may or may not be what we want. The other option on the Discord, $CC_p = {a + b eta + c eta^2 | a, b, c in PP}$, keeps sums of different directions as new points *off* the axes: that is a planar construction, like the Plane, and gives up the "everything on an axis" spirit.]
 
@@ -934,11 +931,38 @@ So the quarantined tables are the *squaring* tables, and since squaring swaps $-
 
 == Taking the tables further
 
+#aside[*Leon's tables.* The ideas in this part, adding tables to themselves, multiples of the fusion table, the power table added to itself and walked down the $eta$ tower, are Leon's; the review checked them and wrote them up.]
+
 *Multiples of the fusion table are power tables.* Adding $F$ to itself $n$ times gives $n F$, the sign table of $(a fu b)^n$. After three it repeats:
 
 #align(center, grid(columns: 5, column-gutter: 1em,
   ..range(5).map(n => labelled[$#n F$: $(a fu b)^#n$][#grid3((a, b) => n * (a + b), cs: 24pt)]),
 ))
+
+*Adding the power table to itself.* Otoor's exponentiation table, as a table: row $sg_a$, column $n$ (mod 3), entry the sign of $a^n$, which is $n sg_a$. Adding a table to itself fuses each entry with itself, so $k$ copies give the sign of $(a^n)^k = a^(k n)$: #lean("table_pow_add")
+- *twice* is squaring every entry: the two middle columns *swap* ($n = 1 <-> 2$), so the table becomes its own mirror;
+- *three times* is cubing: *everything is $+$*;
+- and the table is *symmetric*: the sign of $a^n$ is $n sg_a$, so the base's sign and the exponent's remainder play the same part.
+
+#align(center, grid(columns: 3, column-gutter: 1.5em,
+  ..range(1, 4).map(k => labelled[#if k == 1 [$E$: sign of $a^n$] else [$#k E$: sign of $a^(#k n)$]][#table(
+    columns: (24pt,) * 4, rows: (24pt,) * 4, align: center + horizon, inset: 1pt,
+    [], ..range(3).map(n => [$#n$]),
+    ..range(3).map(sa => ([#signs.at(sa)],) + range(3).map(n => signcell(mod3(k * n * sa)))).flatten(),
+  )]),
+))
+
+With the nine signs, the same game walks down the tower: the power table there has $81$ entries using all nine signs; *three copies land every entry back on the old axes* (cubes of nine-signs are old signs #lean("cube_on_axes")) and *nine copies make everything $+$*. Each tripling drops one level.
+
+#align(center, grid(columns: 2, column-gutter: 1.5em,
+  ..((1, [$E$: sign of $x^n$, nine signs]), (3, [$3E$: back on the axes])).map(((k, lab)) => labelled[#lab][#text(size: 9pt, table(
+    columns: (19pt,) * 10, rows: 17pt, align: center + horizon, inset: 0pt,
+    [], ..range(9).map(n => [$#n$]),
+    ..range(9).map(sa => (ninename.at(sa),) + range(9).map(n => ninecell(k * n * sa))).flatten(),
+  ))]),
+))
+
+*Fusion plus power is a shifted power.* Add the fusion table ($a + b$) to the power table ($a b$) cell by cell, then turn every entry by one more $-$ (sign $1$): $(a + b) + a b + 1 = (a + 1)(b + 1)$. So "fuse, then add the power, then turn by $-$" is the power table *with both labels moved on by one*. #lean("table_fu_pow")
 
 *Every sign once in every row and column* (a *Latin square*): whatever $a$ and $c$ are, $a fu x = c$ has exactly one solution. Combination of unit numbers is the opposite: mostly $0$, because each number has two opposites.
 
@@ -951,7 +975,7 @@ So the quarantined tables are the *squaring* tables, and since squaring swaps $-
   )],
 )
 
-*The nine-sign fusion table.* With $eta$, fusion adds ninths of a turn. The old $3 times 3$ table sits inside, on every third row and column:
+*The nine-sign fusion table.* With $eta$, fusion adds signs in thirds. The old $3 times 3$ table sits inside, on every third row and column:
 
 #{
   align(center, text(size: 11pt, table(
@@ -1129,17 +1153,17 @@ $
 2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "axis".
 $
 
-*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ ($8$ ninths), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so *no level of the tower ever hits it*; each level gets closer:
+*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ (sign $8 slash 3$, i.e. $-1 slash 3$), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so *no level of the tower ever hits it*; each level gets closer:
 
 #grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
   text(size: 13pt, table(columns: 3, inset: 5pt, align: center,
-    table.header([*signs*], [*nearest turn*], [*off by*]),
-    [$3$], [$+$ ($0$)], [$34.4 degree$],
-    [$9$], [$|mu$ ($-1 slash 9$)], [$5.6 degree$],
-    [$27$], [$-3 slash 27 = -1 slash 9$], [$5.6 degree$],
-    [$81$], [$-8 slash 81$], [$1.16 degree$],
-    [$243$], [$-23 slash 243$], [$0.32 degree$],
-    [$729$], [$-70 slash 729$], [$0.17 degree$],
+    table.header([*signs*], [*nearest sign*], [*off by*]),
+    [$3$], [$0$ ($+$)], [$34.4 degree$],
+    [$9$], [$-1 slash 3$ ($|mu$)], [$5.6 degree$],
+    [$27$], [$-3 slash 9 = -1 slash 3$], [$5.6 degree$],
+    [$81$], [$-8 slash 27$], [$1.16 degree$],
+    [$243$], [$-23 slash 81$], [$0.32 degree$],
+    [$729$], [$-70 slash 243$], [$0.17 degree$],
   )),
   box(width: 200pt, height: 200pt, {
     place(top + left, rays(9, size: 200, len: 70, col: k => if k == 8 { ninecol(k) } else if calc.rem(k, 3) == 0 { COL.at(calc.quo(k, 3)) } else { luma(200) }, lab: k => if calc.rem(k, 3) == 0 or k == 8 { ninename.at(k) } else { [] }, thick: k => if calc.rem(k, 3) == 0 { 1.8pt } else { 0.8pt }))
@@ -1195,7 +1219,7 @@ phi = 2 cos (pi / 5) = e^(i pi slash 5) + e^(-i pi slash 5).
 $
 #lean("gold_eq_two_cos") Every number $2 cos theta$ has a partner, $2 cos 2 theta = (2 cos theta)^2 - 2$: *the doubling map* $T(x) = x^2 - 2$. On the golden pair it is a swap, $phi - 1 arrow.r.long.bar -phi arrow.r.long.bar phi - 1$: two arms, like the two signs of the real line. #lean("gold_double")
 
-*The three-armed version is the nonagon.* Take ninths of a turn, the angles of $eta$ from Section 6, and the numbers $theta_k = 2 cos(2 pi k slash 9)$. Then doubling *cycles three of them*:
+*The three-armed version is the nonagon.* Take ninths of a turn (signs in thirds, the directions of $eta$ from Section 6), and the numbers $theta_k = 2 cos(2 pi k slash 9)$. Then doubling *cycles three of them*:
 $
 theta_1 arrow.r.long.bar theta_2 arrow.r.long.bar theta_4 arrow.r.long.bar theta_8 = theta_1, quad quad theta_1 approx 1.532, quad theta_2 approx 0.347, quad theta_4 approx -1.879,
 $

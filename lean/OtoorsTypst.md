@@ -7,11 +7,11 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 
 ## Certificate
 
-- File: `lean/OtoorsTypst.lean`, SHA-256 `c00c0b65c4e39c93…`
+- File: `lean/OtoorsTypst.lean`, SHA-256 `3a5e1a4b60af7fe3…`
 - Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 112 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
+- 114 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (128) or used by a proof here (7).
+- Every declaration is cited by the document (130) or used by a proof here (7).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
 
@@ -143,7 +143,7 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 | `mu_sq` | theorem | `μ² = η⁴ = −η` (not `η`). | eta and mu: the triaxial imaginaries |
 | `eta_order` | theorem | `η⁹ = +1`, and no smaller power of `η` is `+1`. | eta and mu: the triaxial imaginaries |
 | `cube_roots_of_mOne` | theorem | `−1` has three cube roots among the nine signs: `η`, `−η`, `\|η` (`1, 4, 7`). | eta and mu: the triaxial imaginaries |
-| `cube_on_axes` | theorem | Every cube of a nine-sign is back on one of the three axes. | eta and mu: the triaxial imaginaries |
+| `cube_on_axes` | theorem | Every cube of a nine-sign is back on one of the three axes. | eta and mu: the triaxial imaginaries; Patterns in the tables |
 | `eta_no_cube_root` | theorem | **`η` itself has no cube root among the nine signs** (so adding cube roots never ends). | eta and mu: the triaxial imaginaries |
 | `nine_sq_inj` | theorem | Squares still never collide: every nine-sign has exactly one square root. | eta and mu: the triaxial imaginaries |
 | `fourth_roots_of_one` | theorem | **No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`. | eta and mu: the triaxial imaginaries |
@@ -167,6 +167,8 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 |---|---|---|---|
 | `table_add` | theorem | **Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`. | Patterns in the tables |
 | `table_sub` | theorem | **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. | Patterns in the tables |
+| `table_pow_add` | theorem | **Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`. | Patterns in the tables |
+| `table_fu_pow` | theorem | **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. | Patterns in the tables |
 
 ## §9 The famous constants: φ, Fibonacci and the plastic number
 
