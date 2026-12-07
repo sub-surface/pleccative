@@ -5,7 +5,8 @@ red **+**, blue **−** and a new green **|** (the *pleccative*). A [Discord com
 grew up around it within a day; longer posts go on [r/pleccative](https://www.reddit.com/r/pleccative).
 This repo is where the mathematics is written up and checked, with credit to everyone whose ideas it uses.
 
-**Site:** [pleccative.subsurfaces.net](https://pleccative.subsurfaces.net)
+**Site:** [pleccative.subsurfaces.net](https://pleccative.subsurfaces.net): a calculator for the triaxial numbers, interactive sign
+tables, three-player Hackenbush, the paper as a PDF, and an open API (`/api/axial`).
 
 ## The triaxial numbers, in one paragraph
 
@@ -33,7 +34,7 @@ and its certificate is printed at the end. [`community/pinned.md`](community/pin
 | [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib). `Triaxial.lean` backs `triaxial.typ` result by result. |
 | [`community/`](community/) | The pinned summary, work by people on the server, open problems, credits, glossary. |
 | [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film, and experiments on "pleccative surreals". |
-| [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms). |
+| [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms). Older work on the plane lives in its planar corner. |
 | [`code/`](code/), [`tools/`](tools/), [`data/`](data/) | The Python reference implementation and claim ledgers; the scripts that check, generate and build; shared facts. |
 | [`archive/`](archive/) | Frozen history: the LaTeX book *On Pleccative Numbers* and its companions (v1 to v4). |
 | [`notes/`](notes/) | Working notes between sessions (messy by design). |

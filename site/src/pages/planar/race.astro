@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
+import Base from '../../layouts/Base.astro';
 ---
 <Base title="The colour race" description="Pleccative primes up to 10^8 lean towards the positive arm. Why?" eyebrow="The Plane · primes" heading="The colour race" aside={`Sort the pleccative primes by their dominant colour, the arm they sit closest to. Up to 10<sup>8</sup> red is ahead at every checkpoint. The lead is small, but in all that range it never disappears, and it has a reason.`}>
 
@@ -29,7 +29,7 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <script>
-  import { setup, onResize } from '../scripts/draw.js';
+  import { setup, onResize } from '../../scripts/draw.js';
   const $ = (id) => document.getElementById(id);
   let data;
 

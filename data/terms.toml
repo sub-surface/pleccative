@@ -83,113 +83,125 @@ use = "paths moved: paper/book/, hackenbush/film/, notes/"
 except = ["data/terms.toml", ".gitignore"]
 
 # [[define]]: the key words, one sentence each. tools/gen.py writes them to site/src/data/terms.json, where they
-# become hover tooltips (<Term k="id">, site/src/components/Term.astro) and the word list on /library#words.
-# `see` is the page that explains the word properly; the tooltip links there. Arms notation: − for the blue ray.
+# become hover tooltips (<Term k="id">, site/src/components/Term.astro) and the word list on /paper#words.
+# `see` is the page that explains the word properly; the tooltip links there. planar = true keeps a word out of the
+# main word list (it belongs to the planar corner). Notation: − for the blue ray.
 
 [[define]]
-id = "arms"
-word = "the Arms"
-tip = "The axial system, the community's: every number is 0 or a size on one of three rays, + | −."
-see = "/arms"
-
-[[define]]
-id = "plane"
-word = "the Plane"
-tip = "The planar system: every point of the triangular grid, a + b|1 + c|²1. Mathematicians call it the Eisenstein integers ℤ[ω]."
-see = "/debate#planar"
+id = "triaxial"
+word = "triaxial number"
+tip = "0, or a sign (+, | or −) with a positive magnitude: +5, |7, −3. Each nonzero number sits on one of three rays from 0."
+see = "/paper"
 
 [[define]]
 id = "ray"
 word = "ray"
-tip = "One of the three directions out of 0: + (red), | (green), − (blue). A number other than 0 sits on exactly one ray. Also called its sign."
-see = "/arms#number"
+tip = "One of the three directions out of 0: + (red), | (green), − (blue). Also called an arm or an axis."
+see = "/"
 
 [[define]]
 id = "size"
-word = "size"
-tip = "How far a number is from 0 along its ray (its magnitude). A size is a real number above 0; the only number of size 0 is 0 itself."
-see = "/arms#number"
+word = "magnitude"
+tip = "How far a number is from 0 along its ray. A magnitude is a positive real number; the only number of magnitude 0 is 0 itself."
+see = "/"
 
 [[define]]
 id = "combine"
-word = "combining ◎"
-tip = "The tug of war. Same ray: sizes add. Different rays: the bigger size wins by the difference, and equal sizes cancel to 0."
-see = "/arms#combining"
+word = "combination ⊕"
+tip = "The tug of war. Same ray: magnitudes add. Different rays: the larger magnitude wins by the difference, and equal magnitudes cancel."
+see = "/play#e=%2B5%20%E2%8A%95%20%7C7"
 
 [[define]]
 id = "separate"
 word = "separation ⊖"
-tip = "Undoing ◎: b ⊖ a is every x with a ◎ x = b. There is always an answer, sometimes two, never three. Also called anticombination."
-see = "/arms#separation"
+tip = "Undoing ⊕: a ⊖ b is every x with b ⊕ x = a. There is always an answer, sometimes two, never three."
+see = "/play#e=%7C1%20%E2%8A%96%20%7C2"
 
 [[define]]
 id = "opposite"
 word = "opposite"
-tip = "x is an opposite of a when a ◎ x = 0. On the Arms every number other than 0 has two: +1 is cancelled by |1 and by −1."
-see = "/arms#separation"
-
-[[define]]
-id = "identity"
-word = "identity"
-tip = "A number e that changes nothing: a ∘ e = e ∘ a = a for every a. 0 for ◎ and +1 for ×. An operation has at most one."
-see = "/arms#identity"
+tip = "x is an opposite of a when a ⊕ x = 0. Every nonzero number has two: +1 is cancelled by both |1 and −1."
+see = "/play#e=opp(%2B4)"
 
 [[define]]
 id = "multiply"
-word = "multiplying ×"
-tip = "Sizes multiply and turns add: + is no turn, | a third of a turn, − two thirds. So −1 × −1 = |1. The community also calls it triplication."
-see = "/arms#multiplying"
+word = "fusion ⊗"
+tip = "Magnitudes multiply and signs add as thirds of a turn: + none, | one third, − two thirds. So −1 ⊗ −1 = |1."
+see = "/play#e=%E2%88%921%20%E2%8A%97%20%E2%88%921"
 
 [[define]]
-id = "turn"
-word = "turn"
-tip = "A sign read as a rotation about 0: + none, | a third of a full turn, − two thirds. Multiplying adds turns."
-see = "/arms#multiplying"
+id = "diffuse"
+word = "diffusion ⊘"
+tip = "Undoing ⊗: magnitudes divide and signs subtract. It always has exactly one answer, except that nothing undoes ⊗ 0."
+see = "/play#e=%7C6%20%E2%8A%98%20%E2%88%922"
 
 [[define]]
 id = "brackets"
 word = "brackets matter"
-tip = "On the Arms (+1 ◎ |1) ◎ −1 = −1 but +1 ◎ (|1 ◎ −1) = +1. It happens exactly when all three rays meet."
-see = "/debate#brackets"
+tip = "(+1 ⊕ |1) ⊕ −1 = −1 but +1 ⊕ (|1 ⊕ −1) = +1. For three rays it happens exactly when the middle magnitude is less than the sum of the other two."
+see = "/play#e=brackets(%2B1%2C%20%7C1%2C%20%E2%88%921)"
 
 [[define]]
 id = "flat"
 word = "flat sum"
-tip = "[a, b, c, …]: total each ray first, then let the totals cancel. It never depends on order or brackets."
-see = "/debate#snap"
-
-[[define]]
-id = "snap"
-word = "snap"
-tip = "Slide a Plane point back onto the rays by taking away its middle total. The tug of war is x ◎ y = snap(x + y)."
-see = "/debate#snap"
-
-[[define]]
-id = "recipe"
-word = "recipe"
-tip = "A Plane number as amounts of the three colours, ⟨a, b, c⟩. Equal amounts of all three cancel: ⟨1, 1, 1⟩ = 0."
-see = "/debate#planar"
+tip = "[a, b, c, …]: total each ray, then the largest total minus the middle one. It never depends on order or brackets."
+see = "/play#e=%5B%7C5%2C%20%2B4%2C%20%E2%88%924%5D"
 
 [[define]]
 id = "mirror"
 word = "mirror"
-tip = "Swap | and − (in the Plane, | and |²). It respects both ◎ and ×, so no rule can tell the green ray from the blue one."
-see = "/arms#multiplying"
+tip = "Swap | and −. It respects every operation, so no rule can tell the green ray from the blue one."
+see = "/play#e=mirror(%7C3)"
 
 [[define]]
-id = "norm"
-word = "norm"
-tip = "A Plane number's size squared: a² − ab + b² for a + b|1. Norms multiply, which is how Plane primes are found."
-see = "/primes#dividing"
+id = "hedgehog"
+word = "hedgehog metric"
+tip = "The distance on the tripod: along one ray, the difference of magnitudes; between rays, through 0, so the magnitudes add. Also called the British Rail metric."
+see = "/play#e=dist(%2B5%2C%20%7C7)"
 
 [[define]]
-id = "split"
-word = "splits"
-tip = "An ordinary prime splits when it factors in the Plane: 7 = (3 + |1)(3 + |²1). Primes that leave remainder 1 on division by 3 split; 5 does not."
-see = "/primes"
+id = "table"
+word = "sign table"
+tip = "What an operation does to signs: a 3 × 3 grid. Tables can be added entry by entry, and the sums have meanings."
+see = "/tables"
 
 [[define]]
 id = "lean"
 word = "Lean"
-tip = "A proof assistant: a computer checks every step. A name like two_inverses is a theorem in lean/ that has been checked."
-see = "/library#proofs"
+tip = "A proof assistant: a computer checks every step. A name like cm_comm is a theorem in lean/Triaxial.lean that has been checked."
+see = "/paper#lean"
+
+[[define]]
+id = "plane"
+word = "the plane"
+tip = "The planar system: every point of the triangular grid, a + b|1 + c|²1, where addition is associative. Mathematicians call it the Eisenstein integers ℤ[ω]."
+see = "/planar"
+planar = true
+
+[[define]]
+id = "snap"
+word = "snap"
+tip = "Slide a point of the plane back onto the rays by taking away its middle total. Combination is: add in the plane, then snap."
+see = "/planar/debate#snap"
+planar = true
+
+[[define]]
+id = "recipe"
+word = "recipe"
+tip = "A point of the plane as amounts of the three colours, ⟨a, b, c⟩. Equal amounts of all three cancel: ⟨1, 1, 1⟩ = 0."
+see = "/planar/debate#planar"
+planar = true
+
+[[define]]
+id = "norm"
+word = "norm"
+tip = "A point's size squared, a² − ab + b² for a + b|1. Norms multiply, which is how primes in the plane are found."
+see = "/planar/primes#dividing"
+planar = true
+
+[[define]]
+id = "split"
+word = "splits"
+tip = "An ordinary prime splits when it factors in the plane: 7 = (3 + |1)(3 + |²1). Primes that leave remainder 1 on division by 3 split."
+see = "/planar/primes"
+planar = true

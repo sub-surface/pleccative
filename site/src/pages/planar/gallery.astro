@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
+import Base from '../../layouts/Base.astro';
 // Figures from the book. Click any picture to see it large; arrow keys step through them, Escape closes.
 const figs = [
   ['v4/newton.png', 'Newton’s method for z³ = 1', 'Start anywhere and follow the tangent. You end at one of the three cube roots of 1, which are exactly the tips of the three arms. Each point is coloured by where it ends up: the basins are the arms, with fractal borders.', 'Ch. 8'],
@@ -15,7 +15,7 @@ const figs = [
   ['mandel-mirror.png', 'The tricorn', 'The mirror version: three-fold symmetric, like the arms.', 'Ch. 11'],
   ['mandel-quartic.png', 'z⁴ + c', 'Three lobes, one between each pair of arms; the arms run down its valleys.', 'Ch. 11'],
   ['v4/zoom-strip.png', 'Down the red valley', 'Five frames of a zoom into the z⁴ + c set, each about 40 times closer than the last.', 'Ch. 11'],
-  ['fig_plate.png', 'Homes for a third sign', 'One recipe ⟨a, b, c⟩, read three ways: take away the smallest (the Plane), the middle (the Arms), or keep only the biggest (a hyperfield).', 'Ch. 12'],
+  ['fig_plate.png', 'Homes for a third sign', 'One recipe ⟨a, b, c⟩, read three ways: take away the smallest (the Plane), the middle (the triaxial numbers), or keep only the biggest (a hyperfield).', 'Ch. 12'],
 ];
 ---
 <Base title="Gallery" description="The pictures from On Pleccative Numbers."

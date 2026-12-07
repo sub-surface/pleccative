@@ -20,14 +20,9 @@ site/.astro/
 # manim render cache (the finished films are kept)
 hackenbush/film/media/
 
-# copies made by site/scripts/sync.mjs at build time (the sources live in archive/v4/ and hackenbush/film/)
-/site/public/pleccative.pdf
-/site/public/primer.pdf
-/site/public/cheatsheet-arms.pdf
-/site/public/cheatsheet-plane.pdf
-/site/public/primes-poster.pdf
-/site/public/mandelbrot.pdf
-/site/public/exponents.pdf
+# copies made by site/scripts/sync.mjs at build time (the sources: triaxial.typ, lean/, archive/v4/figs/, hackenbush/film/)
+/site/public/triaxial.pdf
+/site/public/lean/
 /site/public/figs/mandel-classic.png
 /site/public/figs/mandel-mirror.png
 /site/public/figs/mandel-quartic.png

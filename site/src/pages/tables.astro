@@ -1,0 +1,362 @@
+---
+import Base from '../layouts/Base.astro';
+const presets = [
+  ['F', 'fusion'], ['D', 'diffusion'], ['E', 'powers'], ['F + F', '2F'], ['F + D', 'sign of a²'], ['F − D', 'sign of b²'],
+  ['3F', 'three copies'], ['D + Dt', 'D plus its transpose'], ['F + E + 1', 'E shifted'], ['1 − (a − b)^2', 'are the signs equal?'], ['a^2 b', 'anything'],
+];
+---
+<Base title="Tabular madness" description="Sign tables for the triaxial numbers: build them, add them, watch them with 3 to 243 signs, run them through Fibonacci and Pascal."
+  eyebrow="Interactive" heading="Tabular madness" wide={true}
+  aside="Every operation on signs is a 3 × 3 table, and tables can be added. What follows is everything we found doing that, and room to find more.">
+
+  <div class="col">
+    <p>A sign is a third of a turn: <span class="r">+</span> is none, <span class="g">|</span> one third, <span class="b">−</span> two thirds.
+      Fusing two numbers adds their turns, so a sign table is a function from two signs to a sign, a grid of nine entries.
+      Following Leon’s observation on the server, tables can themselves be added entry by entry (which is fusing their results), and the sums
+      have meanings. The column is <i>a</i> and the row is <i>b</i> throughout. Section 11 of <a href="/paper">the paper</a> proves what is shown here.</p>
+  </div>
+
+  <!-- ===================================================================== table arithmetic -->
+  <h2>Table arithmetic</h2>
+  <div class="tk">
+    <div class="card tkin">
+      <label class="kicker" for="tex">a table, as a formula in a and b</label>
+      <input id="tex" type="text" spellcheck="false" value="F + D" />
+      <p class="hint">F = a + b (fusion), D = a − b (diffusion), Dt = b − a, E = a·b (the sign of a<sup>n</sup> with n = b), and any
+        polynomial in a, b with whole numbers, + − · ^ and brackets. 3F means F + F + F.</p>
+      <div class="chips">{presets.map(([e, t]) => <button type="button" data-tex={e} title={e}>{t}</button>)}</div>
+    </div>
+    <div class="tkout">
+      <div id="tgrid" class="g3x3"></div>
+      <p id="tname" class="tname" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== many signs -->
+  <h2>Many signs</h2>
+  <div class="col"><p>Signs need not be thirds. With N signs, a sign is k/N of a turn, and the power table has entry n·a mod N in row n, column a.
+    Each entry is drawn as a colour going once round the wheel, red for +, green a third of the way, blue two thirds. Powers of 3 are the
+    triaxial tower: 9 signs are the cube roots of the three, 27 the cube roots of those, and so on (the Prüfer group of section 8).</p></div>
+  <div class="many">
+    <div class="card mctl">
+      <div class="row"><span class="lbl">signs N</span><input id="mN" type="range" min="2" max="300" value="81" /><output id="mNo">81</output></div>
+      <div class="row"><span class="lbl">jump to</span><span class="seg" id="mNs">{[3, 9, 27, 81, 243].map((n) => <button data-n={n}>{n}</button>)}</span></div>
+      <div class="row"><span class="lbl">table</span><span class="seg" id="mT"><button data-t="E" class="on">power n·a</button><button data-t="R">root</button><button data-t="F">fusion a+b</button><button data-t="D">diffusion a−b</button></span></div>
+      <div class="row"><span class="lbl">copies k</span><input id="mK" type="range" min="1" max="12" value="1" /><output id="mKo">1</output></div>
+      <div class="row"><button id="mPlay">▶ play the tower</button><button id="mSave" class="ghost">save PNG</button></div>
+      <p id="mHover" class="hint" aria-live="polite">Hover over the picture to read an entry.</p>
+      <ul class="hint mnotes">
+        <li>Row N − n is the mirror of row n, so the picture has a four-fold symmetry.</li>
+        <li>Near the middle row, neighbours differ by almost half a turn: a checkerboard that drifts, making rings (half a turn is never a sign when N is a power of 3).</li>
+        <li>With k copies, row n becomes row kn. For N = 81 and k = 3 the copies are exact: the 27-sign table, tiled.</li>
+        <li>The root table permutes the rows by n ↦ n⁻¹ mod N; the rings disappear.</li>
+      </ul>
+    </div>
+    <canvas id="mC" class="pix" width="486" height="486" aria-label="the sign table with N signs"></canvas>
+  </div>
+
+  <!-- ===================================================================== Fibonacci -->
+  <h2>Fibonacci tables</h2>
+  <div class="col"><p>Tables can be added, so they can follow the Fibonacci rule T<sub>n+2</sub> = T<sub>n+1</sub> + T<sub>n</sub>. From T<sub>0</sub> = D and T<sub>1</sub> = F
+    the sequence repeats after 8 steps, and four steps turn every table into its mirror. With 9 signs the mirror takes 12 steps and the period is 24:
+    the periods of the Fibonacci numbers modulo 3 and 9.</p></div>
+  <div class="row"><span class="lbl">signs</span><span class="seg" id="fN"><button data-n="3" class="on">3</button><button data-n="9">9</button><button data-n="27">27</button></span>
+    <span class="lbl">start</span><span class="seg" id="fS"><button data-s="DF" class="on">D, F</button><button data-s="FE">F, E</button><button data-s="EF">E, F</button></span></div>
+  <div id="fib" class="fib"></div>
+  <p id="fibnote" class="hint"></p>
+
+  <!-- ===================================================================== Pascal -->
+  <h2>Pascal by fusion</h2>
+  <div class="col"><p>Put a number a at the top, +1 down both sides, and fuse each pair to get the entry below. Row n, place k is a<sup>C(n, k)</sup>, so the signs
+    are Pascal’s triangle times the sign of a. With a = −2 on three signs, it is Pascal’s triangle modulo 3: a three-coloured Sierpiński triangle.</p></div>
+  <div class="row"><span class="lbl">signs</span><span class="seg" id="pN"><button data-n="3" class="on">3</button><button data-n="9">9</button><button data-n="27">27</button><button data-n="4">4</button><button data-n="5">5</button></span>
+    <span class="lbl">top sign</span><input id="pA" type="number" min="1" max="26" value="2" />
+    <span class="lbl">rows</span><input id="pR" type="range" min="9" max="243" value="81" /><output id="pRo">81</output></div>
+  <canvas id="pC" class="pix tri" width="486" height="421" aria-label="Pascal's triangle by fusion"></canvas>
+
+  <!-- ===================================================================== brackets -->
+  <h2>Where brackets matter</h2>
+  <div class="col"><p>For three numbers with magnitudes A, B, C, check (a ⊕ b) ⊕ c against a ⊕ (b ⊕ c) for all 27 choices of signs. With signs all
+    different, they agree exactly when the middle magnitude is at least the sum of the other two (the middle-weight criterion); with a repeated
+    sign they always agree. Move the magnitudes and watch.</p></div>
+  <div class="row"><span class="lbl">A</span><input id="bA" type="range" min="1" max="9" value="1" /><output id="bAo">1</output>
+    <span class="lbl">B</span><input id="bB" type="range" min="1" max="9" value="1" /><output id="bBo">1</output>
+    <span class="lbl">C</span><input id="bC" type="range" min="1" max="9" value="1" /><output id="bCo">1</output></div>
+  <div id="brk" class="brkgrid"></div>
+  <p id="brknote" class="hint"></p>
+
+  <h2>Questions</h2>
+  <ul class="col qs">
+    <li>There are 3<sup>9</sup> = 19,683 sign tables, every one a polynomial in a and b over 𝔽<sub>3</sub>. Which have names, and which arise from operations on triaxial numbers?</li>
+    <li>With 3<sup>n</sup> signs the Fibonacci tables have period 8·3<sup>n−1</sup> (try 27: period 72), because that is the period of the Fibonacci numbers modulo 3<sup>n</sup> (D. D. Wall, 1960). The mirror always comes exactly halfway: there the Fibonacci numbers modulo 3<sup>n</sup> restart as 0, −1, −1, −2, …, every term negated.</li>
+    <li>Which pictures in the tower are self-similar, and at what scales?</li>
+  </ul>
+</Base>
+
+<script>
+  import * as Tx from '../scripts/triaxial.js';
+  // ------------------------------------------------------------------ colours: k/N of a turn on a red → green → blue wheel
+  const STOPS: [number, number[]][] = [[0, [229, 38, 45]], [1 / 3, [18, 161, 80]], [2 / 3, [31, 95, 255]], [1, [229, 38, 45]]];
+  function wheel(t: number): number[] {
+    t = ((t % 1) + 1) % 1;
+    for (let i = 0; i < 3; i++) {
+      const [t0, c0] = STOPS[i], [t1, c1] = STOPS[i + 1];
+      if (t <= t1) { const u = (t - t0) / (t1 - t0); return c0.map((c, j) => Math.round(c + (c1[j] - c) * u)); }
+    }
+    return STOPS[0][1];
+  }
+  const css = (c: number[], a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const SIGN = ['+', '|', '−'];
+  const mod = (x: number, n: number) => ((x % n) + n) % n;
+  const $ = (id: string) => document.getElementById(id)!;
+  const segPick = (id: string, attr: string, cb: (v: string) => void) => {
+    const box = $(id);
+    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      cb(b.getAttribute(attr)!);
+    }));
+  };
+
+  // ------------------------------------------------------------------ table formulas: polynomials in a, b over ℤ_N
+  type Fn = (a: number, b: number) => number;
+  function compile(src: string): Fn {
+    const s = src.replace(/−/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, '');
+    let i = 0;
+    const peek = () => s[i];
+    const expr = (): Fn => {
+      let f = term();
+      while (peek() === '+' || peek() === '-') { const op = s[i++]; const g = term(), h = f; f = op === '+' ? (a, b) => h(a, b) + g(a, b) : (a, b) => h(a, b) - g(a, b); }
+      return f;
+    };
+    const term = (): Fn => {
+      let f = factor();
+      for (;;) {
+        if (peek() === '*') { i++; const g = factor(), h = f; f = (a, b) => h(a, b) * g(a, b); continue; }
+        // implicit product: 3F, 2(a+b), ab, a b
+        if (peek() && /[0-9a-zA-Z(]/.test(peek())) { const g = factor(), h = f; f = (a, b) => h(a, b) * g(a, b); continue; }
+        return f;
+      }
+    };
+    const factor = (): Fn => {
+      let f = atom();
+      if (peek() === '^') { i++; const m = s.slice(i).match(/^\d+/); if (!m) throw new Error('A power needs a whole number.'); i += m[0].length; const e = +m[0], g = f; f = (a, b) => g(a, b) ** e; }
+      return f;
+    };
+    const atom = (): Fn => {
+      const c = peek();
+      if (c === undefined) throw new Error('The formula stops too early.');
+      if (c === '-') { i++; const g = atom(); return (a, b) => -g(a, b); }
+      if (c === '(') { i++; const f = expr(); if (s[i++] !== ')') throw new Error('Unmatched “(”.'); return f; }
+      if (/\d/.test(c)) { const m = s.slice(i).match(/^\d+/)!; i += m[0].length; const v = +m[0]; return () => v; }
+      if (s.startsWith('Dt', i)) { i += 2; return (a, b) => b - a; }
+      i++;
+      if (c === 'a') return (a) => a;
+      if (c === 'b') return (_, b) => b;
+      if (c === 'F') return (a, b) => a + b;
+      if (c === 'D') return (a, b) => a - b;
+      if (c === 'E') return (a, b) => a * b;
+      throw new Error(`Unknown “${c}”. Use a, b, F, D, Dt, E and whole numbers.`);
+    };
+    const f = expr();
+    if (i < s.length) throw new Error(`Unexpected “${s[i]}”.`);
+    return f;
+  }
+  const grid3 = (f: Fn) => [0, 1, 2].map((b) => [0, 1, 2].map((a) => mod(f(a, b), 3)));
+  const key3 = (f: Fn) => grid3(f).flat().join('');
+  const NAMED: [string, string][] = [
+    ['a + b', 'F, the fusion table'], ['a - b', 'D, the diffusion table'], ['b - a', 'Dt, the transpose of D (and its mirror)'], ['a*b', 'E, the power table: the sign of aⁿ with n = b'],
+    ['2a + 2b', '2F, the sign of (a ⊗ b)²: the mirror image of F'], ['2a', 'the sign of a²: it depends only on the column'], ['2b', 'the sign of b²: it depends only on the row'],
+    ['0', 'the constant table +: every entry cancels'], ['1', 'the constant table |'], ['2', 'the constant table −'], ['a', 'the column’s sign'], ['b', 'the row’s sign'],
+    ['(a+1)(b+1)', 'E shifted: (a + 1)(b + 1) = (a + b) + ab + 1'], ['1 - (a-b)^2', '“are the signs equal?”: | where they are, + elsewhere'],
+    ['2*a*b', '2E: the middle two columns exchanged'], ['a - b + 1', 'D shifted by a third of a turn'], ['a + b + 1', 'F shifted by a third of a turn'],
+  ];
+  const named = new Map(NAMED.map(([e, t]) => [key3(compile(e)), t]));
+  function cellHTML(v: number) { return `<span class="cell c${v}">${SIGN[v]}</span>`; }
+  function showGrid(el: HTMLElement, g: number[][]) {
+    el.innerHTML = `<table class="sg"><tr><th></th>${[0, 1, 2].map((a) => `<th>${SIGN[a]}</th>`).join('')}</tr>` +
+      g.map((row, b) => `<tr><th>${SIGN[b]}</th>${row.map((v) => `<td>${cellHTML(v)}</td>`).join('')}</tr>`).join('') + '</table>';
+  }
+  const tex = $('tex') as HTMLInputElement;
+  function runTable() {
+    try {
+      const f = compile(tex.value);
+      showGrid($('tgrid'), grid3(f));
+      const k = key3(f);
+      let name = named.get(k);
+      const latin = grid3(f).every((r) => new Set(r).size === 3) && [0, 1, 2].every((a) => new Set(grid3(f).map((r) => r[a])).size === 3);
+      $('tname').innerHTML = `${name ? `= ${name}` : 'No name yet.'}${latin ? ' <span class="hint">· a Latin square: each sign once in every row and column</span>' : ''}`;
+    } catch (e: any) { $('tname').innerHTML = `<span class="err">${e.message}</span>`; }
+  }
+  tex.addEventListener('input', runTable);
+  document.querySelectorAll<HTMLButtonElement>('[data-tex]').forEach((b) => b.addEventListener('click', () => { tex.value = b.dataset.tex!; runTable(); }));
+  runTable();
+
+  // ------------------------------------------------------------------ many signs
+  const mC = $('mC') as HTMLCanvasElement, mx = mC.getContext('2d')!;
+  let mN = 81, mT = 'E', mK = 1;
+  const egcd = (a: number, b: number): [number, number, number] => (b === 0 ? [a, 1, 0] : (() => { const [g, x, y] = egcd(b, a % b); return [g, y, x - Math.floor(a / b) * y]; })());
+  const invMod = (n: number, N: number) => { const [g, x] = egcd(mod(n, N), N); return g === 1 ? mod(x, N) : -1; };
+  function entry(n: number, a: number): number {
+    if (mT === 'E') return mod(mK * n * a, mN);
+    if (mT === 'F') return mod(mK * (n + a), mN);
+    if (mT === 'D') return mod(mK * (a - n), mN);
+    const r = invMod(n, mN); return r < 0 ? -1 : mod(mK * r * a, mN);
+  }
+  function drawMany() {
+    const img = mx.createImageData(mN, mN);
+    for (let n = 0; n < mN; n++) for (let a = 0; a < mN; a++) {
+      const v = entry(n, a);
+      const c = v < 0 ? [200, 200, 200] : wheel(v / mN);
+      const p = (n * mN + a) * 4;
+      img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = 255;
+    }
+    mC.width = mN; mC.height = mN;
+    mx.putImageData(img, 0, 0);
+    ($('mNo') as HTMLOutputElement).value = String(mN);
+    ($('mKo') as HTMLOutputElement).value = String(mK);
+    $('mNs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.n! === mN));
+  }
+  ($('mN') as HTMLInputElement).addEventListener('input', (e) => { mN = +(e.target as HTMLInputElement).value; drawMany(); });
+  ($('mK') as HTMLInputElement).addEventListener('input', (e) => { mK = +(e.target as HTMLInputElement).value; drawMany(); });
+  $('mNs').querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => { mN = +b.dataset.n!; ($('mN') as HTMLInputElement).value = String(mN); drawMany(); }));
+  segPick('mT', 'data-t', (t) => { mT = t; drawMany(); });
+  mC.addEventListener('mousemove', (e) => {
+    const r = mC.getBoundingClientRect();
+    const a = Math.floor(((e.clientX - r.left) / r.width) * mN), n = Math.floor(((e.clientY - r.top) / r.height) * mN);
+    if (a < 0 || n < 0 || a >= mN || n >= mN) return;
+    const v = entry(n, a);
+    const what = mT === 'E' ? `${mK > 1 ? mK + '·' : ''}${n}·${a}` : mT === 'F' ? `${mK > 1 ? mK + '·' : ''}(${n} + ${a})` : mT === 'D' ? `${mK > 1 ? mK + '·' : ''}(${a} − ${n})` : `${n}⁻¹·${a}`;
+    $('mHover').innerHTML = v < 0 ? `row ${n}: ${n} has no inverse mod ${mN}, so no unique root` :
+      `row ${n}, column ${a}: ${what} ≡ ${v} (mod ${mN}), ${v}/${mN} of a turn${v * 3 % mN === 0 ? `, the sign <b>${SIGN[(v * 3) / mN]}</b>` : ''}`;
+  });
+  let playing: any = null;
+  $('mPlay').addEventListener('click', () => {
+    if (playing) { clearInterval(playing); playing = null; $('mPlay').textContent = '▶ play the tower'; return; }
+    $('mPlay').textContent = '■ stop';
+    mN = 3;
+    playing = setInterval(() => { mN = mN >= 81 ? 3 : mN + 1; ($('mN') as HTMLInputElement).value = String(mN); drawMany(); }, 180);
+  });
+  $('mSave').addEventListener('click', () => {
+    const big = document.createElement('canvas'); const s = Math.max(1, Math.floor(972 / mN));
+    big.width = big.height = mN * s; const bx = big.getContext('2d')!; bx.imageSmoothingEnabled = false; bx.drawImage(mC, 0, 0, mN * s, mN * s);
+    const a = document.createElement('a'); a.download = `sign-table-${mT}-${mN}${mK > 1 ? '-x' + mK : ''}.png`; a.href = big.toDataURL(); a.click();
+  });
+  drawMany();
+
+  // ------------------------------------------------------------------ Fibonacci tables
+  let fN = 3, fS = 'DF';
+  const base = (c: string): Fn => (c === 'D' ? (a, b) => a - b : c === 'F' ? (a, b) => a + b : (a, b) => a * b);
+  function drawFib() {
+    const box = $('fib'); box.replaceChildren();
+    const sz = fN;
+    const grid = (f: Fn) => Array.from({ length: sz }, (_, b) => Array.from({ length: sz }, (_, a) => mod(f(a, b), fN)));
+    const add = (X: number[][], Y: number[][]) => X.map((r, i) => r.map((v, j) => mod(v + Y[i][j], fN)));
+    const k = (X: number[][]) => X.flat().join(',');
+    const T0 = grid(base(fS[0])), T1 = grid(base(fS[1]));
+    const mirror0 = k(T0.map((r) => r.map((v) => mod(-v, fN))));
+    const seq = [T0, T1];
+    let period = 0, mirror = -1;
+    for (let n = 2; n < 400; n++) {
+      seq.push(add(seq[n - 1], seq[n - 2]));
+      if (mirror < 0 && k(seq[n]) === mirror0) mirror = n;
+      if (k(seq[n - 1]) === k(T0) && k(seq[n]) === k(T1)) { period = n - 1; break; }
+    }
+    const show = Math.min(period ? period + 1 : 12, 25);
+    for (let n = 0; n < show; n++) {
+      const t = seq[n];
+      const fig = document.createElement('figure');
+      const c = document.createElement('canvas'); c.width = sz; c.height = sz; c.className = 'pix';
+      const x = c.getContext('2d')!;
+      for (let b = 0; b < sz; b++) for (let a = 0; a < sz; a++) { x.fillStyle = css(wheel(t[b][a] / fN)); x.fillRect(a, b, 1, 1); }
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = `T<sub>${n}</sub>${n === mirror ? ' · mirror' : ''}${n === period ? ' = T<sub>0</sub>' : ''}`;
+      fig.append(c, cap); box.appendChild(fig);
+    }
+    $('fibnote').textContent = period ? `Period ${period}${period + 1 > show ? ' (the first 25 shown)' : ''}; the mirror image of T₀ first appears at step ${mirror}.` : '';
+  }
+  segPick('fN', 'data-n', (n) => { fN = +n; drawFib(); });
+  segPick('fS', 'data-s', (s) => { fS = s; drawFib(); });
+  drawFib();
+
+  // ------------------------------------------------------------------ Pascal by fusion
+  const pC = $('pC') as HTMLCanvasElement, px = pC.getContext('2d')!;
+  let pN = 3;
+  function drawPascal() {
+    const R = +($('pR') as HTMLInputElement).value;
+    const top = mod(+($('pA') as HTMLInputElement).value || 1, pN);
+    ($('pRo') as HTMLOutputElement).value = String(R);
+    // entry (n, k) = top · C(n, k) mod pN; binomials mod pN by the recursion
+    const W = 2 * R, H = R;
+    pC.width = W; pC.height = H;
+    px.fillStyle = 'rgba(0,0,0,0)'; px.clearRect(0, 0, W, H);
+    let row = [1];
+    for (let n = 0; n < R; n++) {
+      for (let k = 0; k <= n; k++) {
+        const v = mod(top * row[k], pN);
+        px.fillStyle = v === 0 ? 'rgba(229,38,45,0.12)' : css(wheel(v / pN));
+        px.fillRect(R - 1 - n + 2 * k, n, 2, 1);
+      }
+      const next = [1];
+      for (let k = 1; k <= n; k++) next.push(mod(row[k - 1] + row[k], pN));
+      next.push(1); row = next;
+    }
+  }
+  segPick('pN', 'data-n', (n) => { pN = +n; ($('pA') as HTMLInputElement).max = String(pN - 1); drawPascal(); });
+  $('pA').addEventListener('input', drawPascal); $('pR').addEventListener('input', drawPascal);
+  drawPascal();
+
+  // ------------------------------------------------------------------ brackets
+  function drawBrk() {
+    const A = +($('bA') as HTMLInputElement).value, B = +($('bB') as HTMLInputElement).value, C = +($('bC') as HTMLInputElement).value;
+    ($('bAo') as HTMLOutputElement).value = String(A); ($('bBo') as HTMLOutputElement).value = String(B); ($('bCo') as HTMLOutputElement).value = String(C);
+    let bad = 0;
+    const html = [0, 1, 2].map((u) => {
+      let t = `<figure><table class="sg"><tr><th></th>${[0, 1, 2].map((s) => `<th>${SIGN[s]}</th>`).join('')}</tr>`;
+      for (const tb of [0, 1, 2]) {
+        t += `<tr><th>${SIGN[tb]}</th>`;
+        for (const sa of [0, 1, 2]) {
+          const a = Tx.num(sa, A), b = Tx.num(tb, B), c = Tx.num(u, C);
+          const L = Tx.add(Tx.add(a, b), c), Rr = Tx.add(a, Tx.add(b, c));
+          const ok = Tx.same(L, Rr);
+          if (!ok) bad++;
+          t += `<td class="${ok ? 'ok' : 'bad'}" title="(${Tx.show(a)} ⊕ ${Tx.show(b)}) ⊕ ${Tx.show(c)} = ${Tx.show(L)}; ${Tx.show(a)} ⊕ (${Tx.show(b)} ⊕ ${Tx.show(c)}) = ${Tx.show(Rr)}">${ok ? '✓' : '✗'}</td>`;
+        }
+        t += '</tr>';
+      }
+      return `${t}</table><figcaption>c on ${SIGN[u]} (columns: a, rows: b)</figcaption></figure>`;
+    }).join('');
+    $('brk').innerHTML = html;
+    $('brknote').textContent = `${bad} of 27 sign choices give different answers. Hover a cell for both bracketings. Middle magnitude B = ${B}; A + C = ${A + C}: ${B >= A + C ? 'B ≥ A + C, so every bracketing agrees.' : 'B < A + C, so the six with three different signs disagree.'}`;
+  }
+  for (const id of ['bA', 'bB', 'bC']) $(id).addEventListener('input', drawBrk);
+  drawBrk();
+</script>
+
+<style>
+  .lbl { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); min-width: 4.5rem; }
+  .row output { min-width: 2.2rem; font-variant-numeric: tabular-nums; }
+  .tk { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+  @media (max-width: 820px) { .tk, .many { grid-template-columns: 1fr !important; } }
+  #tex { width: 100%; font-size: 1.3rem; font-family: var(--mono); }
+  .tkout { display: grid; justify-items: center; gap: 0.5rem; }
+  .tname { text-align: center; max-width: 24rem; }
+  :global(table.sg) { border-collapse: collapse; }
+  :global(table.sg th) { font-weight: 400; color: var(--soft); padding: 0.2rem 0.5rem; }
+  :global(table.sg td) { width: 3rem; height: 3rem; text-align: center; border: 1px solid var(--line); font-size: 1.4rem; padding: 0; }
+  :global(.cell.c0) { color: var(--r); } :global(.cell.c1) { color: var(--g); } :global(.cell.c2) { color: var(--b); }
+  :global(table.sg td:has(.c0)) { background: color-mix(in srgb, var(--r) 9%, transparent); }
+  :global(table.sg td:has(.c1)) { background: color-mix(in srgb, var(--g) 11%, transparent); }
+  :global(table.sg td:has(.c2)) { background: color-mix(in srgb, var(--b) 9%, transparent); }
+  .many { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.6rem; align-items: start; }
+  .mnotes { padding-left: 1.1rem; }
+  .mnotes li { margin: 0.3rem 0; }
+  :global(canvas.pix) { image-rendering: pixelated; width: 100%; height: auto; border: 1px solid var(--ink); box-shadow: var(--shadow); background: var(--card); }
+  canvas.tri { max-width: 52rem; aspect-ratio: 2 / 1; margin-top: 0.6rem; border: 0; box-shadow: none; background: none; }
+  .fib { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 0.6rem; margin: 0.8rem 0 0.3rem; }
+  .fib :global(figcaption) { text-align: center; }
+  .brkgrid { display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 0.8rem 0 0.3rem; }
+  .brkgrid figcaption { text-align: center; }
+  .brkgrid :global(td.ok) { color: var(--g); }
+  .brkgrid :global(td.bad) { color: #d9822b; background: color-mix(in srgb, #d9822b 14%, transparent); font-weight: 700; }
+  .qs li { margin: 0.35rem 0; }
+</style>

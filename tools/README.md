@@ -36,4 +36,4 @@ markers freely. Generated files are committed so that the site builds without ru
 ## Changing how the axial numbers compute
 
 The reference is `code/pleccative.py`. Change it, run `python tools/vectors.py`, then `node --test site/test/`:
-the site's engines (`site/src/scripts/arms.js`, `playmath.js`) must agree with it case by case.
+the site's engine (`site/src/scripts/triaxial.js`) must agree with it case by case.

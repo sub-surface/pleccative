@@ -1,20 +1,20 @@
-# Where the community lives. tools/gen.py writes site/src/data/links.json (the footer and /library#community).
+# Where the community lives. tools/gen.py writes site/src/data/links.json (the footer and /paper#community).
 # Leave a url empty to hide its link.
 
 [github]
 label = "GitHub"
 url = "https://github.com/sub-surface/pleccative"
-what = "the book's sources, the Lean proofs, the scripts and this site; issues and pull requests welcome"
+what = "the paper's source, the Lean proofs, the scripts and this site; issues and pull requests welcome"
 
 [discord]
 label = "Discord"
 url = "https://discord.gg/6WYWe4fxw"
-what = "where the axial system were invented and the arguments happen"
+what = "the Pleccation Hub server, where the triaxial numbers were invented and the arguments happen"
 
 [reddit]
 label = "Reddit"
 url = "https://www.reddit.com/r/pleccative"
-what = "longer posts, starting with Planar vs Axial"
+what = "longer posts and discussion"
 
 [contribute]
 label = "How to contribute"

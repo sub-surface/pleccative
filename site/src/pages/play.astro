@@ -1,840 +1,408 @@
 ---
 import Base from '../layouts/Base.astro';
+const examples = [
+  ['+5 ⊕ |7', 'combination'],
+  ['|1 ⊖ |2', 'two answers'],
+  ['−1 ⊗ −1', 'fusion'],
+  ['|6 ⊘ −2', 'diffusion'],
+  ['[|5, +4, −4]', 'flat sum'],
+  ['brackets(+1, −1, |1)', 'brackets matter'],
+  ['brackets(+1, −1, +1, |1)', 'agree, but not flat'],
+  ['brackets(+3, |1, −4, +2, |5)', 'fourteen ways'],
+  ['(|1 ⊖ |2) ⊗ −2', 'each answer'],
+  ['opp(+4)', 'two opposites'],
+  ['√(−1)', 'one square root'],
+  ['∛8', 'three cube roots'],
+  ['|2^5', 'a power'],
+  ['|4^(1, 0.5)', 'exponent pair'],
+  ['log(|e)', 'a logarithm'],
+  ['exp(|1.2092)', 'the damped wave'],
+  ['dist(+5, |7)', 'hedgehog metric'],
+  ['[+3, |1, −2]', 'a Hackenbush position'],
+];
+const keys = [
+  ['+', 'sign +', 'sign'], ['|', 'sign |', 'sign'], ['−', 'sign −', 'sign'],
+  ['⊕', 'combination (+)', 'op'], ['⊖', 'separation (−)', 'op'], ['⊗', 'fusion (*)', 'op'], ['⊘', 'diffusion', 'op'],
+  ['[', 'flat sum: open', ''], [']', 'flat sum: close', ''], ['(', '', ''], [')', '', ''], [',', '', ''],
+  ['√', 'square root', 'fn'], ['∛', 'cube root', 'fn'], ['^', 'power', 'fn'],
+];
+const fns = [
+  ['brackets(', 'every bracketing of a ⊕ b ⊕ …'], ['opp(', 'the two opposites'], ['inv(', 'inverse for fusion'], ['mirror(', 'swap | and −'],
+  ['root(', 'root(a, n): every n-th root'], ['log(', '(sign, ln m)'], ['exp(', 'the flat exponential series'], ['dist(', 'distance on the tripod'], ['mag(', 'the magnitude'],
+];
 ---
-<Base title="Playground" description="One sandbox for the Arms and the Plane: type any expression, drag the numbers, watch every step drawn." full={true}>
-  <div class="play" id="play">
-    <canvas id="stage" aria-label="the plane of pleccative numbers; drag to pan, scroll to zoom"></canvas>
-
-    <section class="menu" id="menu" aria-label="calculator">
-      <div class="bar">
-        <div class="seg" role="radiogroup" aria-label="number system">
-          <button data-mode="arms" role="radio" title="the community’s three rays (m)">Arms</button>
-          <button data-mode="plane" role="radio" title="every lattice point (m)">Plane</button>
-        </div>
-        <button class="ghost" id="fold" title="fold the menu (n)" aria-expanded="true">▾</button>
-      </div>
+<Base title="Playground" description="A triaxial calculator: combination, separation, fusion, diffusion, the flat sum, powers and roots, and every bracketing, each step drawn on the tripod." full={true}>
+  <div class="play">
+    <section class="panel side" aria-label="calculator">
       <div class="inrow">
-        <input id="expr" type="text" spellcheck="false" autocomplete="off" aria-label="expression" placeholder="+5 ◎ |7" />
+        <input id="expr" type="text" spellcheck="false" autocomplete="off" aria-label="expression" placeholder="+5 ⊕ |7" />
+        <button id="share" class="ghost" title="copy a link to this expression">link</button>
+      </div>
+      <div class="pad" role="group" aria-label="insert a symbol">
+        {keys.map(([k, t, c]) => <button type="button" class={c} data-ins={k} title={t}>{k}</button>)}
+      </div>
+      <div class="fns">
+        {fns.map(([k, t]) => <button type="button" class="link" data-ins={k} title={t}>{k.replace('(', '')}</button>)}
       </div>
       <div class="answer" id="answer" aria-live="polite"></div>
-      <div class="body" id="body">
-        <div class="keys" id="keys"></div>
-        <div class="err" id="err"></div>
-        <ol class="steps" id="steps"></ol>
-        <ul class="notes" id="notes"></ul>
-        <dl class="facts" id="facts"></dl>
-        <details class="more" id="ex" open>
-          <summary>Try</summary>
-          <div class="chips" id="chips"></div>
-        </details>
-        <details class="more" id="histbox">
-          <summary>History</summary>
-          <div class="chips" id="hist"></div>
-        </details>
-        <details class="more">
-          <summary>How to write numbers</summary>
-          <div class="help" id="help"></div>
-        </details>
-      </div>
+      <div id="err" class="err"></div>
+      <ol class="steps" id="steps"></ol>
+      <div id="brk"></div>
+      <ul class="notes" id="notes"></ul>
+      <p id="hb" class="hint"></p>
+      <details class="more" open>
+        <summary>Try</summary>
+        <div class="chips">{examples.map(([e, t]) => <button type="button" data-ex={e} title={e}>{t}</button>)}</div>
+      </details>
+      <details class="more" id="histbox">
+        <summary>History</summary>
+        <div class="chips" id="hist"></div>
+      </details>
+      <details class="more">
+        <summary>How to write things</summary>
+        <ul class="howto">
+          <li>A number is a sign and a magnitude: <code>+5</code>, <code>|7</code>, <code>−3</code> (or <code>-3</code>), <code>|1/3</code>, <code>|2.5</code>, <code>+π</code>, <code>|e</code>. A bare <code>5</code> is <code>+5</code>.</li>
+          <li>After a number, <code>+</code> means ⊕ and <code>−</code> means ⊖. <code>*</code> or <code>×</code> is ⊗; <code>/</code> with spaces round it, or <code>÷</code>, is ⊘ (<code>|1/3</code> is a fraction).</li>
+          <li>A sign belongs to its number, so <code>|2^3</code> is (|2)³. To turn a bracket, fuse it: <code>|1 ⊗ (+2 ⊕ −5)</code>.</li>
+          <li><code>[a, b, c]</code> is the flat sum. <code>brackets(a, b, c, …)</code> lists every bracketing of a ⊕ b ⊕ c ⊕ ….</li>
+          <li>Separation and roots can have several answers; every later step is done for each.</li>
+          <li>Drag the square handles on the tripod to change the numbers you typed. Press <kbd>=</kbd> anywhere to come back to the input.</li>
+        </ul>
+      </details>
     </section>
-
-    <div class="dock" aria-label="view">
-      <button data-t="powers" title="show z, z², z³ … (p)">z²</button>
-      <button data-t="zones" title="where snapping lands (z)">zones</button>
-      <button data-t="grid" title="lattice (g)">grid</button>
-      <span class="sep"></span>
-      <button id="zout" title="zoom out (−)">−</button>
-      <button id="zero" title="frame the picture (0)">fit</button>
-      <button id="zin" title="zoom in (=)">+</button>
-      <button id="share" title="copy a link to this">link</button>
+    <div class="stagewrap">
+      <canvas id="stage" aria-label="the tripod, with the selected step drawn; drag the square handles"></canvas>
+      <p class="legend" id="legend"></p>
     </div>
-    <div class="status" id="status"></div>
   </div>
 </Base>
 
 <script>
-  import * as M from '../scripts/playmath.js';
-  import { arrow, dot, turnArc, mixColour, canvasAngle } from '../scripts/draw.js';
+  import * as T from '../scripts/triaxial.js';
+  type Num = { s: number; m: number };
+  const $ = (id: string) => document.getElementById(id)!;
+  const input = $('expr') as HTMLInputElement;
+  const canvas = $('stage') as HTMLCanvasElement;
+  const COL = ['#E5262D', '#12A150', '#1F5FFF'];
+  const INK = '#17171a', SOFT = '#8a877d', GOLD = '#C79300';
+  // rays: + at 30° (up right), | straight down, − at 150° (up left); canvas y points down
+  const DIR = [[Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6)], [0, 1], [-Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6)]];
 
-  const $ = (id) => document.getElementById(id);
-  const canvas = $('stage');
-  const input = $('expr');
-  const FONT = '"Pagella", "TeX Gyre Pagella", "Palatino Linotype", Palatino, Georgia, serif';
-  const INK = '#111113', SOFT = '#6f6f78', FAINT = '#c9c9cf', BG = '#f4f4f5';
+  let result: any = null;
+  let sel = -1; // the step drawn
+  let handles: { node: any; X: number; Y: number }[] = [];
+  let view = { cx: 0, cy: 0, u: 20 };
 
-  // ------------------------------------------------------------------ state
-  const st = {
-    mode: 'arms', powers: false, zones: true, grid: true,
-    scale: 46, ox: 0, oy: 0,          // pixels per unit; pan offset of 0 from the centre (pixels)
-    res: null, hoverStep: -1, drag: null, hover: null,
-  };
-  let ctx, W = 0, H = 0;
-
-  const EX = {
-    arms: [
-      ['+5 ◎ |7', 'the tug of war'], ['|1 ⊖ |2', 'separation: two answers'], ['+3 ⊖ −2', 'separation: one answer'], ['opp(+1)', 'the two opposites of +1'],
-      ['|4 × inv(|4)', '× has one inverse'],
-      ['(+1 ◎ −1) ◎ |1', 'brackets…'], ['+1 ◎ (−1 ◎ |1)', '…matter'], ['[+1, −1, |1]', 'the flat sum: no order'],
-      ['−1 × −1', 'no honest minus'], ['√(−1)', 'the one square root'], ['∛8', 'three cube roots'], ['∛|8', 'none at all'],
-      ['|2 ^ 3', 'every cube is +'], ['−6 ÷ |2', 'turns subtract'], ['|3 × (+5 ◎ −2)', '× distributes over ◎'], ['mirror(|4)', 'swap | and −'],
-    ],
-    plane: [
-      ['+2 + |3', 'walking'], ['−1 × −1', 'half a turn twice'], ['|²1 × |²1', 'two thirds, twice'], ['7 ÷ ⟨3,1,0⟩', 'exact'],
-      ['10 ÷ ⟨3,1,0⟩', 'with a remainder'], ['(3+|1)(3+|²1)', '7 splits'], ['factor(91)', 'into primes'], ['√(−3)', 'two square roots'],
-      ['∛8', 'three cube roots'], ['(2+|1)^6', 'six turns'], ['snap(⟨5,3,0⟩)', 'back to the Arms'], ['+2 ◎ |3', 'the Arms inside the Plane'],
-      ['mirror(3+|1)', 'the mirror image'], ['norm(3+|1)', 'size squared'], ['|1 ^ |1', 'a pleccative power'], ['1 ÷ ⟨3,1,0⟩', 'a fraction'],
-    ],
-  };
-  const KEYS = {
-    arms: ['+', '|', '−', '◎', '⊖', '×', '÷', '^', '√', '∛', '(', ')', '[', ']', 'opp(', 'inv(', 'mirror(', '⟨', '⟩', ','],
-    plane: ['+', '|', '|²', '−', '×', '÷', '^', '◎', '√', '∛', '(', ')', '⟨', '⟩', ',', 'mirror(', 'norm(', 'snap(', 'factor('],
-  };
-  const HELP = {
-    arms: `A number is 0 or a size on one ray: <span class="r">+5</span>, <span class="g">|7</span>, <span class="b">−3</span>.
-      <code>+</code> or <code>◎</code> is the tug of war (0 is its identity). <code>⊖</code> (or <code>−</code> between two numbers) is separation: <code>b ⊖ a</code> is every x with a ◎ x = b, one or two answers.
-      <code>opp(x)</code> gives both opposites, <code>inv(x)</code> the one inverse for ×. <code>×</code> <code>÷</code> multiply sizes and add turns (+1 is the identity),
-      <code>^n</code> powers, <code>√</code> <code>∛</code> roots, <code>[a, b, c]</code> the flat sum (order-free total), <code>mirror</code> swaps | and −.
-      A recipe <code>⟨5,3,0⟩</code> is snapped onto the rays. One sign each: <code>−|5</code> is not a number, but <code>−1 × |5</code> is (+5).`,
-    plane: `Write <span class="r">+3</span>, <span class="g">|3</span>, <span class="b">|²3</span> (or <code>|^2 3</code>), the honest minus <code>−3</code>, a recipe <code>⟨2,3,0⟩</code>, fractions <code>1/2</code>, or sums.
-      <code>+ − × ÷</code> are exact, <code>^</code> whole powers are exact, <code>√ ∛</code> list every root.
-      Also <code>mirror</code>, <code>norm</code>, <code>snap</code> (to the Arms), <code>factor</code>, and <code>◎</code> = add then snap. Juxtaposition multiplies: <code>(3+|1)(3+|²1)</code>.`,
-  };
-
-  // ------------------------------------------------------------------ view
-  const V = {
-    get scale() { return st.scale; },
-    S: ([x, y]) => [W / 2 + st.ox + x * st.scale, H / 2 + st.oy - y * st.scale],
-    inv: (X, Y) => [(X - W / 2 - st.ox) / st.scale, (H / 2 + st.oy - Y) / st.scale],
-  };
-  function resize() {
-    const dpr = window.devicePixelRatio || 1;
-    const r = canvas.getBoundingClientRect();
-    W = r.width; H = r.height;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
-  }
-
-  // ------------------------------------------------------------------ evaluation
-  function run(record = false) {
+  // ------------------------------------------------------------------ evaluate and show
+  function run(push = false) {
     const src = input.value;
+    history.replaceState(null, '', src.trim() ? `#e=${encodeURIComponent(src)}` : location.pathname);
     $('err').textContent = '';
     try {
-      st.res = src.trim() ? M.evaluate(src, st.mode) : null;
-    } catch (e) {
-      st.res = null;
+      result = T.evaluate(src);
+    } catch (e: any) {
+      result = null;
       $('err').textContent = e.message;
-      if (e.fix) {
-        const b = document.createElement('button');
-        b.className = 'fix'; b.textContent = `use ${e.fix.text}`;
-        b.onclick = () => { input.value = src.slice(0, e.fix.s) + e.fix.text + src.slice(e.fix.e); run(true); };
-        $('err').append(' ', b);
-      }
     }
-    st.hoverStep = -1;
+    sel = result ? result.steps.length - 1 : -1;
     render();
-    draw();
-    saveHash();
-    if (record && st.res) { remember(src); fit(); }
+    if (push && result) remember(src);
   }
-  const colourOf = (v) => {
-    if (!v || M.isZero(v)) return INK;
-    if (v.k === 'A') return M.ARMCOL[v.arm];
-    const { v: r } = M.recipeOf(v);
-    return mixColour(r.map((t) => Math.max(t, 0)));
-  };
+
   function render() {
-    const r = st.res;
-    const ans = $('answer'), steps = $('steps'), notes = $('notes'), facts = $('facts');
-    steps.innerHTML = ''; notes.innerHTML = ''; facts.innerHTML = '';
-    if (!r) { ans.innerHTML = ''; return; }
-    const vals = r.values;
-    ans.innerHTML = vals.length
-      ? `<span class="eq">=</span> ${vals.map((v) => M.fmt(v, true)).join(' <span class="or">or</span> ')}`
-      : '<span class="eq">=</span> <i>no answer</i>';
-    // steps (inner first), hover to draw that step
-    const many = r.steps.some((s) => !s.trivial);
-    r.steps.forEach((s, i) => {
-      if (s.trivial && many) return; // "+2 + |3 = +2 + |3" says nothing
+    const ans = $('answer'), steps = $('steps'), notes = $('notes'), brk = $('brk'), hb = $('hb');
+    steps.replaceChildren(); notes.replaceChildren(); brk.replaceChildren(); hb.textContent = '';
+    if (!result) { ans.innerHTML = input.value.trim() ? '' : '<span class="hint">Type an expression, or pick one below.</span>'; draw(); return; }
+    const reals = (result.extra.reals ?? []).map((x: any) => `${x.label} = ${x.pair ? `(${x.pair.k}, ${T.fmtMag(x.pair.x)})` : T.fmtMag(x.v)}`);
+    const vals = result.values.map(T.html).join(' <span class="or">or</span> ');
+    ans.innerHTML = vals ? `= ${vals}` : reals.length ? reals.join('<br>') : '= <i>no answer</i>';
+    if (vals && reals.length && !result.steps.every((s: any) => s.kind === 'dist')) ans.innerHTML += `<div class="hint">${reals.join(' · ')}</div>`;
+    result.steps.forEach((s: any, i: number) => {
       const li = document.createElement('li');
-      li.innerHTML = `${s.html}${s.why ? `<span class="why">${s.why}</span>` : ''}`;
-      li.onmouseenter = () => { st.hoverStep = i; draw(); };
-      li.onmouseleave = () => { st.hoverStep = -1; draw(); };
+      li.innerHTML = `<span class="st">${s.html}</span>${s.why ? `<span class="why">${s.why}</span>` : ''}`;
+      li.className = i === sel ? 'on' : '';
+      li.tabIndex = 0;
+      const pick = () => { sel = i; render(); };
+      li.addEventListener('click', pick);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      li.addEventListener('mouseenter', () => { input.setSelectionRange(s.s, s.e); });
       steps.appendChild(li);
     });
-    steps.classList.toggle('one', steps.children.length < 2);
-    for (const n of r.notes) { const li = document.createElement('li'); li.textContent = n; notes.appendChild(li); }
-    // facts about the (first) answer
-    const z = vals[0];
-    if (!z) return;
-    const row = (k, v) => { facts.insertAdjacentHTML('beforeend', `<dt>${k}</dt><dd>${v}</dd>`); };
-    const top = r.steps[r.steps.length - 1];
-    try {
-      if (st.mode === 'arms') {
-        const p = M.polar(z);
-        row('size', M.sizeName(p.r));
-        row('turn', M.turnName(p.t));
-        if (!M.isZero(z)) {
-          row('1 ÷ it', M.fmt(M.armsInv(z), true));
-          row('√', M.fmt(M.armsSqrt(z), true) + ' <span class="why">the only one</span>');
-          const c = M.armsCbrt(z);
-          row('∛', c.length ? c.map((t) => M.fmt(t, true)).join(', ') : '<i>none</i> <span class="why">not on +</span>');
-          row('squared', M.fmt(M.armsPow(z, 2), true));
-          row('opposites', M.undo(M.A(0, 0), z).map((t) => M.fmt(t, true)).join(', '));
-          row('in the Plane', M.fmt(M.toPlane(z), true) + ` <span class="why">${M.describe(M.toPlane(z)).recipe}</span>`);
-        }
-      } else {
-        const d = M.describe(z);
-        const p = M.polar(z);
-        row('recipe', d.recipe);
-        row('a + b|1', d.ab);
-        if (d.complex) row('complex', d.complex);
-        row('size', `${M.sizeName(p.r)}${!z.ap ? ` <span class="why">norm ${d.norm}</span>` : ''}`);
-        row('turn', M.turnName(p.t));
-        if (!M.isZero(z)) {
-          row('mirror', M.fmt(M.mirror(z), true));
-          row('1 ÷ it', M.fmt(M.pinv(z), true));
-          row('snaps to', M.fmt(M.snap(z), true) + ' <span class="why">on the Arms</span>');
-          if (!z.ap && z.d === 1) row('primes', M.factorHTML(z).replace(/^.*? = /, ''));
-        }
-        // A whole Plane number is a three-player Hackenbush position: a red stalk of a, green b, blue c.
-        const rc = M.recipeOf(z);
-        if (!rc.ap && rc.d === 1 && rc.v.every(Number.isInteger) && rc.v.reduce((s, t) => s + t, 0) <= 30) {
-          row('Hackenbush', `<a href="/hackenbush#stalks=${rc.v.join(',')}">play ⟨${rc.v.join(', ')}⟩ as stalks</a> <span class="why">three players; this is its value</span>`);
-        }
-        if (top && top.draw.kind === 'div' && !top.draw.x.ap && !top.draw.y.ap) {
-          const dm = M.divmod(M.toPlane(top.draw.x), M.toPlane(top.draw.y));
-          if (dm) row('remainder', `${M.fmt(M.toPlane(top.draw.x), true)} = ${M.fmt(M.toPlane(top.draw.y), true)} × ${M.fmtP(dm.q, true)} + ${M.fmtP(dm.r, true)} <span class="why">size ${M.sizeName(M.polar(dm.r).r)} &lt; ${M.sizeName(M.polar(M.toPlane(top.draw.y)).r)}</span>`);
-        }
-      }
-    } catch (e) { /* facts are a bonus */ }
+    if (result.steps.length <= 1) steps.classList.add('single'); else steps.classList.remove('single');
+    for (const n of result.notes) { const li = document.createElement('li'); li.textContent = n; notes.appendChild(li); }
+    const B = result.extra.brackets;
+    if (B) {
+      const gap = B.groups.map((g: any) => T.dist(g.z, B.flat));
+      brk.innerHTML = `<div class="brk"><p class="eyebrow">${B.count} bracketing${B.count > 1 ? 's' : ''} · flat sum ${T.html(B.flat)}</p>` +
+        B.groups.map((g: any, i: number) => `<details${B.groups.length <= 3 ? ' open' : ''}><summary>${T.html(g.z)} <span class="hint">× ${g.items.length}${B.xs.length === 3 ? ` · at distance ${T.fmtMag(gap[i])} from the flat sum` : ''}</span></summary><ul>${g.items.slice(0, 60).map((t: string) => `<li><code>${t}</code></li>`).join('')}${g.items.length > 60 ? `<li class="hint">… and ${g.items.length - 60} more</li>` : ''}</ul></details>`).join('') + '</div>';
+    }
+    // a flat sum of three whole numbers, one per ray, is a three-player Hackenbush position
+    const t = result.tree;
+    if (t && t.k === 'fn' && t.f === 'flat' && t.args.length === 3 && t.args.every((a: any) => a.k === 'lit')) {
+      const xs = t.args.map((a: any) => a.x);
+      const v = [0, 0, 0]; let ok = true;
+      xs.forEach((x: Num, i: number) => { if (!(T.isZero(x) || (x.s === i && Number.isInteger(x.m) && x.m <= 30))) ok = false; else v[i] = x.m; });
+      if (ok) hb.innerHTML = `As stalks: <a href="/hackenbush#stalks=${v.join(',')}">play ${v[0]} red, ${v[1]} green, ${v[2]} blue in Hackenbush ↗</a>`;
+    }
+    draw();
   }
 
   // ------------------------------------------------------------------ drawing
-  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
-  const O = [0, 0];
-  function label(p, text, colour = INK, { dx = 9, dy = -10, size = 15, weight = '' } = {}) {
-    const [X, Y] = V.S(p);
-    ctx.save();
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    ctx.textAlign = dx >= 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4; ctx.strokeStyle = BG; ctx.lineJoin = 'round';
-    ctx.strokeText(text, X + dx, Y + dy);
-    ctx.fillStyle = colour; ctx.fillText(text, X + dx, Y + dy);
-    ctx.restore();
+  const P = (x: Num) => [view.cx + DIR[x.s][0] * x.m * view.u, view.cy + DIR[x.s][1] * x.m * view.u];
+  function setup() {
+    const dpr = devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
   }
-  function ring(p, colour, r = 9) {
-    const [X, Y] = V.S(p);
-    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.arc(X, Y, r, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  function nums(step: any): Num[] {
+    if (!step) return [];
+    const d = step.draw ?? {};
+    return [d.x, d.y, d.z, ...(d.zs ?? []), ...(d.xs ?? []), ...((d.totals ?? []).map((m: number, s: number) => T.num(s, m))),
+      ...((d.groups ?? []).map((g: any) => g.z)), d.flat].filter(Boolean);
   }
-  function circle(r, colour, dash = [2, 5]) {
-    const [X, Y] = V.S(O);
-    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.setLineDash(dash); ctx.globalAlpha = 0.7;
-    ctx.beginPath(); ctx.arc(X, Y, r * st.scale, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
-  }
-  function seg(p, q, colour, dash = [4, 4], width = 1.2) {
-    const [a, b] = V.S(p), [c, d] = V.S(q);
-    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.restore();
-  }
-
-  function background() {
-    ctx.clearRect(0, 0, W, H);
-    const [X0, Y0] = V.S(O);
-    const far = Math.hypot(W, H) + Math.hypot(st.ox, st.oy);
-    // snap zones: the 120° sector around each ray is where snapping lands on that ray
-    if (st.zones && st.mode === 'arms') {
-      for (let i = 0; i < 3; i++) {
-        const c = 30 - 120 * i; // ray angle (degrees, y up)
-        ctx.save(); ctx.fillStyle = M.ARMCOL[i]; ctx.globalAlpha = 0.035;
-        ctx.beginPath(); ctx.moveTo(X0, Y0);
-        ctx.arc(X0, Y0, far, -(c + 60) * Math.PI / 180, -(c - 60) * Math.PI / 180);
-        ctx.closePath(); ctx.fill(); ctx.restore();
-      }
-    }
-    // lattice
-    if (st.grid) {
-      const corners = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => V.inv(x, y));
-      // a, b coordinates of the corners
-      const ab = corners.map(([x, y]) => { const q = M.planeFromXY(x, y, false); return [q.a, q.b]; });
-      const amin = Math.floor(Math.min(...ab.map((t) => t[0]))) - 1, amax = Math.ceil(Math.max(...ab.map((t) => t[0]))) + 1;
-      const bmin = Math.floor(Math.min(...ab.map((t) => t[1]))) - 1, bmax = Math.ceil(Math.max(...ab.map((t) => t[1]))) + 1;
-      const n = (amax - amin) * (bmax - bmin);
-      if (n < 60000 && st.scale > 5) {
-        const plane = st.mode === 'plane';
-        // faint triangle lines when zoomed in
-        if (plane && st.scale > 28) {
-          ctx.save(); ctx.strokeStyle = FAINT; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.6;
-          ctx.beginPath();
-          for (let a = amin; a <= amax; a++) { const p = V.S(M.pt(M.P(a, bmin))), q = V.S(M.pt(M.P(a, bmax))); ctx.moveTo(...p); ctx.lineTo(...q); }
-          for (let b = bmin; b <= bmax; b++) { const p = V.S(M.pt(M.P(amin, b))), q = V.S(M.pt(M.P(amax, b))); ctx.moveTo(...p); ctx.lineTo(...q); }
-          for (let s = amin - bmax; s <= amax - bmin; s++) { const p = V.S(M.pt(M.P(s + bmin, bmin))), q = V.S(M.pt(M.P(s + bmax, bmax))); ctx.moveTo(...p); ctx.lineTo(...q); }
-          ctx.stroke(); ctx.restore();
-        }
-        ctx.fillStyle = plane ? '#b9b9c0' : '#d6d6db';
-        const r = plane ? Math.min(2.2, 0.6 + st.scale / 40) : 1.1;
-        for (let a = amin; a <= amax; a++) for (let b = bmin; b <= bmax; b++) {
-          const [X, Y] = V.S(M.pt(M.P(a, b)));
-          if (X < -5 || Y < -5 || X > W + 5 || Y > H + 5) continue;
-          ctx.beginPath(); ctx.arc(X, Y, r, 0, 2 * Math.PI); ctx.fill();
-        }
-      }
-    }
-    // the three rays (full lines through 0 in the Plane, rays on the Arms)
-    for (let i = 0; i < 3; i++) {
-      const d = M.DIR[i];
-      ctx.save(); ctx.strokeStyle = M.ARMCOL[i];
-      if (st.mode === 'plane') {
-        ctx.globalAlpha = 0.18; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(X0 - d[0] * far, Y0 + d[1] * far); ctx.lineTo(X0, Y0); ctx.stroke();
-      }
-      ctx.globalAlpha = st.mode === 'arms' ? 0.95 : 0.55; ctx.lineWidth = st.mode === 'arms' ? 2.2 : 1.4;
-      ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + d[0] * far, Y0 - d[1] * far); ctx.stroke();
-      // ticks every whole size
-      if (st.mode === 'arms' && st.scale > 12) {
-        const step = st.scale > 30 ? 1 : st.scale > 15 ? 2 : 5;
-        ctx.fillStyle = M.ARMCOL[i];
-        ctx.font = `11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        for (let k = step; k * st.scale < far; k += step) {
-          const X = X0 + d[0] * k * st.scale, Y = Y0 - d[1] * k * st.scale;
-          if (X < -20 || Y < -20 || X > W + 20 || Y > H + 20) continue;
-          ctx.beginPath(); ctx.arc(X, Y, 2, 0, 2 * Math.PI); ctx.fill();
-          if (k % (step * (st.scale > 60 ? 1 : 5)) === 0 || step === 5) {
-            ctx.globalAlpha = 0.6;
-            ctx.fillText(String(k), X - d[1] * 12, Y - d[0] * 12);
-            ctx.globalAlpha = 0.95;
-          }
-        }
-      }
-      // glyph at the edge of the screen
-      ctx.restore();
-      const L = Math.max(1.5, Math.min(W, H) * 0.44 / st.scale);
-      label([d[0] * L, d[1] * L], ['+', '|', st.mode === 'arms' ? '−' : '|²'][i], M.ARMCOL[i], { size: 20, weight: '600', dx: 10, dy: 0 });
-    }
-    // the honest minus, faintly, in the Plane
-    if (st.mode === 'plane') dot(ctx, V, M.pt(M.P(-1, 0)), SOFT, 2.5);
-    dot(ctx, V, O, INK, 3);
-  }
-
-  const pt = (v) => M.pt(v);
-  const tOf = (v) => M.polar(v).t ?? 0;
-  function operand(v, name) {
-    if (!v) return;
-    const c = colourOf(v);
-    if (!M.isZero(v)) arrow(ctx, V, O, pt(v), c, 2);
-    dot(ctx, V, pt(v), c, 4.5);
-    if (name) label(pt(v), name, c, { dx: 16, dy: -13 });
-  }
-  function result(v, emph = true, side = 1) {
-    dot(ctx, V, pt(v), M.GOLD, emph ? 6.5 : 4.5);
-    if (emph) { ring(pt(v), M.GOLD, 11); label(pt(v), M.fmt(v), INK, { dx: 13 * side, dy: 12, weight: '600', size: 16 }); }
-  }
-  function arcs(x, y, z, sign = 1) {
-    // turn of x, then of y on top: the product's turn
-    const tx = tOf(x), ty = tOf(y);
-    if (!M.isZero(x) && tx) turnArc(ctx, V, 34, 0, tx, colourOf(x), { width: 1.6 });
-    if (!M.isZero(y) && ty) turnArc(ctx, V, 50, tx, tx + sign * ty, colourOf(y), { width: 1.6 });
-  }
-
-  function drawStep(s, emph) {
-    const d = s.draw;
-    if (!d) return;
-    const k = d.kind;
-    const zs = d.zs || [];
-    const xP = d.x && (st.mode === 'plane' ? M.toPlane(d.x) : d.x);
-    const yP = d.y && (st.mode === 'plane' ? M.toPlane(d.y) : d.y);
-    if (k === 'add' || k === 'sub') {
-      const z = zs[0];
-      if (k === 'add') {
-        operand(xP, M.fmt(d.x));
-        arrow(ctx, V, pt(xP), pt(z), colourOf(yP), 2);
-        seg(O, pt(yP), colourOf(yP)); seg(pt(yP), pt(z), colourOf(xP));
-        label(pt(yP), M.fmt(d.y), colourOf(yP));
-      } else {
-        operand(xP, M.fmt(d.x)); operand(yP, M.fmt(d.y));
-        arrow(ctx, V, pt(yP), pt(xP), M.GOLD, 1.6, { dash: [5, 4] });
-        arrow(ctx, V, O, pt(z), M.GOLD, 2.2);
-      }
-      result(z, emph);
-    } else if (k === 'tug') {
-      const z = zs[0];
-      const s0 = add(pt(d.x), pt(d.y));
-      operand(d.x, M.fmt(d.x)); operand(d.y, M.fmt(d.y));
-      seg(pt(d.x), s0, colourOf(d.y)); seg(pt(d.y), s0, colourOf(d.x));
-      dot(ctx, V, s0, SOFT, 3);
-      if (Math.hypot(s0[0] - pt(z)[0], s0[1] - pt(z)[1]) > 1e-6) {
-        arrow(ctx, V, s0, pt(z), M.GOLD, 1.8, { dash: [5, 4] });
-        label(s0, 'snap', SOFT, { size: 12, dx: 8, dy: -8 });
-      }
-      result(z, emph);
-    } else if (k === 'undo') {
-      operand(d.x, M.fmt(d.x)); operand(d.y, M.fmt(d.y));
-      zs.forEach((z, i) => {
-        const s0 = add(pt(d.y), pt(z));
-        seg(pt(d.y), s0, colourOf(z), [3, 4]);
-        if (Math.hypot(s0[0] - pt(d.x)[0], s0[1] - pt(d.x)[1]) > 1e-6) arrow(ctx, V, s0, pt(d.x), SOFT, 1.2, { dash: [3, 4], head: 7 });
-        arrow(ctx, V, O, pt(z), M.GOLD, 2);
-        result(z, emph, i ? -1 : 1);
-      });
-    } else if (k === 'mul' || k === 'div') {
-      const z = zs[0];
-      operand(xP, M.fmt(d.x)); operand(yP, M.fmt(d.y));
-      arcs(xP, yP, z, k === 'div' ? -1 : 1);
-      if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2.2);
-      result(z, emph);
-    } else if (k === 'pow') {
-      const z = zs[0];
-      operand(xP, M.fmt(d.x));
-      const n = d.y.k === 'A' ? d.y.size : (!d.y.ap && d.y.b === 0 && d.y.d === 1 ? d.y.a : null);
-      if (n !== null && Number.isInteger(n) && n > 1 && n <= 24) chain(xP, n);
-      else if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2.2);
-      result(z, emph);
-    } else if (k === 'sqrt' || k === 'cbrt') {
-      operand(xP, M.fmt(d.x));
-      if (zs.length) {
-        const r = M.polar(zs[0]).r;
-        if (r > 0) circle(r, M.GOLD);
-        if (zs.length > 1) {
-          ctx.save(); ctx.strokeStyle = M.GOLD; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.beginPath();
-          zs.forEach((z, i) => { const [X, Y] = V.S(pt(z)); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
-          ctx.closePath(); ctx.stroke(); ctx.restore();
-        }
-        zs.forEach((z, i) => { if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 1.8); result(z, emph, i % 2 ? -1 : 1); });
-        if (zs.length === 1 && !M.isZero(zs[0])) turnArc(ctx, V, 30, 0, tOf(zs[0]), M.GOLD, { width: 1.4 });
-      } else {
-        label(pt(xP), 'no cube root here', SOFT, { dy: 14, size: 13 });
-      }
-    } else if (k === 'mirror' || k === 'conj') {
-      const z = zs[0];
-      const m = M.DIR[0];
-      seg([-m[0] * 99, -m[1] * 99], [m[0] * 99, m[1] * 99], M.ARMCOL[0], [1, 5], 1);
-      operand(xP, M.fmt(d.x));
-      seg(pt(xP), pt(z), M.GOLD, [4, 4]);
-      result(z, emph);
-    } else if (k === 'norm' || k === 'n' || k === 'size' || k === 'abs') {
-      const z = zs[0];
-      operand(xP, M.fmt(d.x));
-      circle(M.polar(xP).r, colourOf(xP));
-      arrow(ctx, V, O, pt(z), M.GOLD, 2);
-      result(z, emph);
-    } else if (k === 'snap') {
-      const z = zs[0];
-      operand(xP, M.fmt(d.x));
-      if (Math.hypot(pt(xP)[0] - pt(z)[0], pt(xP)[1] - pt(z)[1]) > 1e-6) arrow(ctx, V, pt(xP), pt(z), M.GOLD, 1.8, { dash: [5, 4] });
-      result(z, emph);
-    } else if (k === 'inv') {
-      const z = zs[0];
-      operand(xP, M.fmt(d.x));
-      circle(1, SOFT, [1, 4]);
-      if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2);
-      result(z, emph);
-    } else if (k === 'opp') {
-      operand(xP, M.fmt(d.x));
-      zs.forEach((z, i) => { seg(pt(xP), pt(z), SOFT, [3, 4]); if (!M.isZero(z)) arrow(ctx, V, O, pt(z), M.GOLD, 2); result(z, emph, i ? -1 : 1); });
-    } else if (k === 'fair') {
-      let p = O;
-      for (const x of d.xs) { const q = add(p, pt(x)); arrow(ctx, V, p, q, colourOf(x), 1.8); p = q; }
-      d.xs.forEach((x) => { dot(ctx, V, pt(x), colourOf(x), 3.5); label(pt(x), M.fmt(x), colourOf(x), { size: 13 }); });
-      if (Math.hypot(p[0] - pt(d.z)[0], p[1] - pt(d.z)[1]) > 1e-6) { arrow(ctx, V, p, pt(d.z), M.GOLD, 1.8, { dash: [5, 4] }); label(p, 'snap once', SOFT, { size: 12 }); }
-      result(d.z, emph);
-    } else if (k === 'factor') {
-      const f = M.factorPlane(d.x);
-      operand(d.x, M.fmt(d.x));
-      if (f) f.factors.forEach(([c]) => { dot(ctx, V, pt(c), M.GOLD, 5); label(pt(c), M.fmt(c), INK, { size: 13 }); circle(M.polar(c).r, FAINT, [1, 4]); });
-    }
-  }
-  // z, z², …, zⁿ joined up: the spiral of powers
-  function chain(z, n) {
-    const ps = [];
-    let p = st.mode === 'arms' ? M.armsOne : M.P(1, 0);
-    for (let k = 1; k <= n; k++) {
-      p = st.mode === 'arms' ? M.armsMul(p, z) : M.pmul(p, z);
-      ps.push(p);
-    }
-    ctx.save(); ctx.strokeStyle = M.GOLD; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]);
-    ctx.beginPath(); ps.forEach((q, i) => { const [X, Y] = V.S(pt(q)); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke(); ctx.restore();
-    const sup = ['', '', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
-    ps.forEach((q, i) => {
-      if (i === 0) return;
-      dot(ctx, V, pt(q), M.GOLD, 3.5);
-      if (i < 9 && i < n - 1) label(pt(q), `z${sup[i + 1]}`, SOFT, { size: 12, dx: 7, dy: -7 });
-    });
-    return ps;
-  }
-  function powersOverlay(z) {
-    if (!z || M.isZero(z)) return;
-    const zP = st.mode === 'plane' ? M.toPlane(z) : z;
-    const ps = chain(zP, 6);
-    const t = tOf(zP);
-    [[1, 24], [2, 34], [3, 44]].forEach(([k, r]) => { if (t) turnArc(ctx, V, r, 0, k * t, k === 1 ? colourOf(zP) : M.GOLD, { width: 1.2, head: true }); });
-    ps.slice(1, 3).forEach((q, i) => label(pt(q), `${['z²', 'z³'][i]} = ${M.fmt(q)}`, INK, { size: 13, dx: 8, dy: 10 }));
-  }
-
   function draw() {
-    if (!ctx) return;
-    background();
-    const r = st.res;
-    if (r) {
-      if (!r.steps.length) {
-        r.values.forEach((v) => { operand(st.mode === 'plane' ? M.toPlane(v) : v, null); result(st.mode === 'plane' ? M.toPlane(v) : v); });
+    const { ctx, w, h } = setup();
+    ctx.clearRect(0, 0, w, h);
+    const step = result && sel >= 0 ? result.steps[sel] : null;
+    const lits = result ? T.literals(result.tree) : [];
+    const all = [...nums(step), ...lits.map((l: any) => l.x)];
+    const M = Math.max(4, ...all.map((x) => x.m)) * 1.12;
+    // the tripod spans 2·cos30°·M across and 1.5·M down (M/2 above 0, M below); leave room for labels
+    const E = M + 1.3; // the rays run to M + 0.5, their labels to M + 0.9
+    view.u = Math.max(4, Math.min((w - 80) / (2 * Math.cos(Math.PI / 6) * E), (h - 60) / (1.5 * E)));
+    view.cy = (h - 40 - 1.5 * E * view.u) / 2 + 0.5 * E * view.u + 10; view.cx = w / 2;
+    // the tripod
+    const L = M + 0.5;
+    ctx.lineCap = 'round';
+    for (let s = 0; s < 3; s++) {
+      ctx.strokeStyle = COL[s]; ctx.globalAlpha = 0.85; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(view.cx, view.cy); const [X, Y] = P(T.num(s, L)); ctx.lineTo(X, Y); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = COL[s]; ctx.font = '600 20px Pagella, Palatino, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const [LX, LY] = P(T.num(s, L + 0.9)); ctx.fillText(T.SIGN[s], LX, LY);
+      // ticks at round magnitudes
+      const stepU = niceStep(M);
+      ctx.font = '11px Pagella, Palatino, serif'; ctx.fillStyle = SOFT;
+      for (let k = stepU; k <= L; k += stepU) {
+        const [TX, TY] = P(T.num(s, k)); ctx.beginPath(); ctx.arc(TX, TY, 1.6, 0, 7); ctx.fillStyle = COL[s]; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
+        if (s === 1) { ctx.fillStyle = SOFT; ctx.textAlign = 'left'; ctx.fillText(T.fmtMag(k), TX + 7, TY); }
+      }
+    }
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(view.cx, view.cy, 3.2, 0, 7); ctx.fill();
+    const legend = $('legend');
+    legend.innerHTML = '';
+    if (step) drawStep(ctx, step, legend);
+    // handles: every number typed, as a small square
+    handles = [];
+    for (const l of lits) {
+      const [X, Y] = P(l.x);
+      handles.push({ node: l, X, Y });
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.fillStyle = 'rgba(255,255,255,0.0)';
+      ctx.strokeRect(X - 5.5, Y - 5.5, 11, 11);
+    }
+  }
+  function niceStep(M: number) {
+    const raw = M / 8, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
+    const step = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+    return M >= 3 ? Math.max(1, step) : step;
+  }
+  function dot(ctx: CanvasRenderingContext2D, x: Num, opt: { r?: number; ring?: boolean; label?: string; colour?: string } = {}) {
+    const [X, Y] = P(x);
+    const c = opt.colour ?? (T.isZero(x) ? INK : COL[x.s]);
+    ctx.beginPath(); ctx.arc(X, Y, opt.r ?? 6, 0, 7);
+    if (opt.ring) { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); }
+    if (opt.label) {
+      ctx.fillStyle = INK; ctx.font = '15px Pagella, Palatino, serif'; ctx.textBaseline = 'middle';
+      const left = x.s === 2 && !T.isZero(x);
+      ctx.textAlign = left ? 'right' : 'left';
+      ctx.fillText(opt.label, X + (left ? -12 : 12), Y - 11);
+    }
+  }
+  function seg(ctx: CanvasRenderingContext2D, x: Num, colour: string, width: number, alpha = 1, from = 0) {
+    const [X0, Y0] = P(T.num(x.s, from)), [X1, Y1] = P(x);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X1, Y1); ctx.stroke(); ctx.restore();
+  }
+  function arc(ctx: CanvasRenderingContext2D, r: number, s0: number, s1: number, colour: string) {
+    // a turn by (s1 − s0) thirds, drawn the short way round in the fusion direction (+ → | → −)
+    const ang = (s: number) => Math.atan2(DIR[s][1], DIR[s][0]);
+    let a0 = ang(s0), a1 = ang(s1);
+    const k = ((s1 - s0) % 3 + 3) % 3;
+    if (k === 0) return;
+    let d = (2 * Math.PI / 3) * k; // clockwise on screen: + (−30°) → | (90°) → − (210°)
+    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(view.cx, view.cy, r, a0, a0 + d); ctx.stroke(); ctx.restore();
+    const e = a0 + d, X = view.cx + r * Math.cos(e), Y = view.cy + r * Math.sin(e);
+    const tx = -Math.sin(e), ty = Math.cos(e);
+    ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(X + tx * 7, Y + ty * 7); ctx.lineTo(X - ty * 4, Y + tx * 4); ctx.lineTo(X + ty * 4, Y - tx * 4); ctx.fill();
+    void a1;
+  }
+  function drawStep(ctx: CanvasRenderingContext2D, step: any, legend: HTMLElement) {
+    const d = step.draw ?? {};
+    const k = d.kind;
+    if (k === 'cm' || k === 'se') {
+      const a = d.x, b = d.y;
+      if (k === 'cm') {
+        seg(ctx, a, COL[a.s], 7, 0.28); seg(ctx, b, COL[b.s], 7, 0.28);
+        dot(ctx, a, { label: T.show(a) }); dot(ctx, b, { label: T.show(b) });
+        for (const z of d.zs) dot(ctx, z, { ring: true, r: 9, label: T.isZero(z) ? '0' : `= ${T.show(z)}` });
+        legend.innerHTML = a.s === b.s ? 'Same ray: the bars join end to end.' : 'Different rays: the bars pull against each other and the longer one keeps the difference.';
       } else {
-        const i = st.hoverStep >= 0 ? st.hoverStep : r.steps.length - 1;
-        drawStep(r.steps[i], true);
+        dot(ctx, a, { label: `a = ${T.show(a)}` }); dot(ctx, b, { label: `b = ${T.show(b)}`, r: 5 });
+        for (const z of d.zs) { seg(ctx, z, COL[z.s], 5, 0.25); dot(ctx, z, { ring: true, r: 9, label: `x = ${T.show(z)}` }); }
+        legend.innerHTML = `Each ringed x satisfies b ⊕ x = a. ${d.zs.length === 2 ? 'Two of them: the same magnitude on either other ray.' : ''}`;
       }
-      if (st.powers && r.values.length) powersOverlay(r.values[0]);
-      // drag handles
-      for (const h of handles()) {
-        ctx.save(); ctx.strokeStyle = colourOf(h.v); ctx.lineWidth = 1.5;
-        const [X, Y] = V.S(pt(h.v));
-        ctx.globalAlpha = st.drag && st.drag.role === h.role ? 1 : 0.55;
-        ctx.beginPath(); ctx.arc(X, Y, 13, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+    } else if (k === 'fu' || k === 'fi') {
+      const a = d.x, b = d.y, z = d.zs[0];
+      dot(ctx, a, { label: T.show(a), r: 5 }); dot(ctx, b, { label: T.show(b), r: 5 });
+      if (!T.isZero(z)) {
+        const turn = k === 'fu' ? b.s : -b.s;
+        arc(ctx, Math.max(24, Math.min(a.m, 3) * view.u * 0.6), a.s, a.s + turn, GOLD);
+        seg(ctx, z, COL[z.s], 6, 0.3);
       }
+      dot(ctx, z, { ring: true, r: 9, label: `= ${T.show(z)}` });
+      legend.innerHTML = k === 'fu' ? `Fusion turns ${T.show(a)} by ${['nothing', 'a third', 'two thirds'][b.s]} of a turn and scales it by ${T.fmtMag(b.m)}.` : `Diffusion turns back by ${['nothing', 'a third', 'two thirds'][b.s]} of a turn and divides by ${T.fmtMag(b.m)}.`;
+    } else if (k === 'flat') {
+      const tot = d.totals as number[];
+      const order = [0, 1, 2].sort((i, j) => tot[j] - tot[i]);
+      const mid = tot[order[1]];
+      for (let s = 0; s < 3; s++) if (tot[s] > 0) {
+        seg(ctx, T.num(s, tot[s]), COL[s], 9, 0.22);
+        if (mid > 0 && s === order[0]) seg(ctx, T.num(s, mid), SOFT, 3, 0.9);
+        dot(ctx, T.num(s, tot[s]), { r: 4, label: `${T.SIGN[s]}${T.fmtMag(tot[s])}` });
+      }
+      if (d.xs && d.xs.length <= 12) for (const x of d.xs) if (!T.isZero(x)) dot(ctx, x, { r: 2.6, colour: INK });
+      dot(ctx, d.z, { ring: true, r: 10 });
+      legend.innerHTML = `Each ray’s total is a pale bar. Take the middle total, ${T.fmtMag(mid)} (grey), off the longest bar: what is left is the flat sum, ${T.html(d.z)}.`;
+    } else if (k === 'brackets') {
+      for (const x of d.xs) dot(ctx, x, { r: 4 });
+      for (const g of d.groups) dot(ctx, g.z, { ring: true, r: 8, label: `${T.show(g.z)} ×${g.items.length}` });
+      if (d.flat) { const [X, Y] = P(d.flat); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(X - 11, Y - 11, 22, 22); }
+      legend.innerHTML = `Rings: the values the bracketings give. <span class="gold">Gold square</span>: the flat sum, ${T.html(d.flat)}.`;
+    } else if (k === 'pow' || k === 'root' || k === 'sqrt' || k === 'cbrt' || k === 'inv' || k === 'opp' || k === 'mirror' || k === 'mag' || k === 'abs') {
+      const x = d.x; const zs = d.zs ?? (d.z ? [d.z] : []);
+      dot(ctx, x, { label: T.show(x) });
+      for (const z of zs) { seg(ctx, z, COL[z.s], 5, 0.22); dot(ctx, z, { ring: true, r: 9, label: `= ${T.show(z)}` }); }
+      legend.innerHTML = step.why ?? '';
+    } else if (k === 'dist') {
+      const a = d.x, b = d.y;
+      const [AX, AY] = P(a), [BX, BY] = P(b);
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath();
+      if (a.s === b.s || T.isZero(a) || T.isZero(b)) { ctx.moveTo(AX, AY); ctx.lineTo(BX, BY); } else { ctx.moveTo(AX, AY); ctx.lineTo(view.cx, view.cy); ctx.lineTo(BX, BY); }
+      ctx.stroke();
+      dot(ctx, a, { label: T.show(a) }); dot(ctx, b, { label: T.show(b) });
+      legend.innerHTML = 'The hedgehog (or British Rail) metric: to get from one ray to another you go through 0.';
+    } else if (k === 'log') {
+      dot(ctx, d.x, { label: T.show(d.x) });
+      legend.innerHTML = step.why;
     }
-    if (st.hover && !st.drag) { dot(ctx, V, pt(st.hover), INK, 2.5, null, { ring: true }); ring(pt(st.hover), SOFT, 6); }
   }
 
-  // the literal operands of the top operation can be dragged
-  function handles() {
-    const r = st.res;
-    if (!r || !r.tree) return [];
-    return M.handles(r.tree).map((h) => {
-      const text = input.value.slice(h.node.s, h.node.e);
-      try {
-        const v0 = M.evaluate(text, st.mode).values[0];
-        const v = st.mode === 'plane' ? M.toPlane(v0) : v0;
-        return { ...h, v, s: h.node.s, e: h.node.e };
-      } catch (e) { return null; }
-    }).filter(Boolean);
-  }
-
-  // ------------------------------------------------------------------ pointer: pan, zoom, drag, click
-  const pointers = new Map();
-  let pinch = null, down = null;
-  const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const nearest = (X, Y, fine) => {
-    const [x, y] = V.inv(X, Y);
-    return st.mode === 'arms' ? M.armsFromXY(x, y, !fine) : M.planeFromXY(x, y, !fine);
-  };
+  // ------------------------------------------------------------------ dragging the typed numbers
+  let dragging: any = null;
+  const at = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    const [X, Y] = local(e);
-    pointers.set(e.pointerId, [X, Y]);
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), scale: st.scale };
-      st.drag = null; down = null; return;
-    }
-    const h = handles().find((h) => { const [hx, hy] = V.S(pt(h.v)); return Math.hypot(hx - X, hy - Y) < 16; });
-    if (h) { st.drag = { role: h.role }; canvas.style.cursor = 'grabbing'; draw(); return; }
-    down = { X, Y, ox: st.ox, oy: st.oy, moved: false };
+    const [x, y] = at(e);
+    const hit = handles.find((h) => Math.hypot(h.X - x, h.Y - y) < 12);
+    if (hit) { dragging = { s: hit.node.s, e: hit.node.e, bare: hit.node.bare }; canvas.setPointerCapture(e.pointerId); e.preventDefault(); }
   });
   canvas.addEventListener('pointermove', (e) => {
-    const [X, Y] = local(e);
-    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [X, Y]);
-    if (pinch && pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (pinch.scale * Math.hypot(a[0] - b[0], a[1] - b[1])) / pinch.d / st.scale);
-      return;
-    }
-    if (st.drag) {
-      const h = handles().find((t) => t.role === st.drag.role);
-      if (!h) return;
-      const v = nearest(X, Y, e.shiftKey);
-      const lit = M.literal(v);
-      if (lit !== input.value.slice(h.s, h.e)) {
-        input.value = input.value.slice(0, h.s) + lit + input.value.slice(h.e);
-        run();
-      }
-      return;
-    }
-    if (down) {
-      if (Math.hypot(X - down.X, Y - down.Y) > 4) down.moved = true;
-      if (down.moved) { st.ox = down.ox + X - down.X; st.oy = down.oy + Y - down.Y; draw(); }
-      return;
-    }
-    // hover: read out the point under the pointer
-    const v = nearest(X, Y, false);
-    const onHandle = handles().some((h) => { const [hx, hy] = V.S(pt(h.v)); return Math.hypot(hx - X, hy - Y) < 16; });
-    canvas.style.cursor = onHandle ? 'grab' : 'crosshair';
-    const [hx, hy] = V.S(pt(v));
-    st.hover = Math.hypot(hx - X, hy - Y) < 14 ? v : null;
-    status(st.hover);
-    draw();
+    const [x, y] = at(e);
+    if (!dragging) { canvas.style.cursor = handles.some((h) => Math.hypot(h.X - x, h.Y - y) < 12) ? 'grab' : 'default'; return; }
+    const dx = x - view.cx, dy = y - view.cy;
+    let best = 0, bd = -Infinity;
+    for (let s = 0; s < 3; s++) { const d = dx * DIR[s][0] + dy * DIR[s][1]; if (d > bd) { bd = d; best = s; } }
+    const fine = e.shiftKey ? 10 : 1;
+    const m = Math.max(0, Math.round((bd / view.u) * fine) / fine);
+    const text = m === 0 ? '0' : `${T.SIGN[best]}${m}`;
+    const v = input.value;
+    input.value = v.slice(0, dragging.s) + text + v.slice(dragging.e);
+    dragging.e = dragging.s + text.length;
+    run();
   });
-  const up = (e) => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (st.drag) { st.drag = null; canvas.style.cursor = 'grab'; remember(input.value); draw(); return; }
-    if (down && !down.moved) {
-      const [X, Y] = local(e);
-      insertPoint(nearest(X, Y, e.shiftKey));
-    }
-    down = null;
-  };
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { st.hover = null; status(null); draw(); });
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const [X, Y] = local(e);
-    zoomAt(X, Y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)));
-  }, { passive: false });
-  function zoomAt(X, Y, f) {
-    const s = Math.min(400, Math.max(3, st.scale * f));
-    const [x, y] = V.inv(X, Y);
-    st.scale = s;
-    // keep the math point (x, y) under the pointer
-    st.ox = X - W / 2 - x * s; st.oy = Y - H / 2 + y * s;
-    draw();
-  }
-  // frame the operands and answers (on load, Enter, examples; never while dragging or typing)
-  function fit() {
-    const r = st.res; if (!r) return;
-    const top = r.steps[r.steps.length - 1];
-    const vs = [...r.values];
-    if (top && top.draw) { const d = top.draw; for (const k of ['x', 'y', 'z']) if (d[k]) vs.push(d[k]); for (const k of ['zs', 'xs']) if (d[k]) vs.push(...d[k]); }
-    let R = 1;
-    for (const v of vs) { try { const q = M.pt(v); R = Math.max(R, Math.hypot(q[0], q[1])); } catch (e) {} }
-    if (top && top.draw && top.draw.kind === 'tug') R = Math.max(R, Math.hypot(...M.pt(top.draw.x)) + Math.hypot(...M.pt(top.draw.y)));
-    const wide = W > 900, menuW = wide ? 430 : 0;
-    const avail = Math.min(W - menuW - 60, H - 90);
-    st.scale = Math.max(4, Math.min(90, avail / (2.3 * R)));
-    st.ox = wide ? menuW / 2 : 0; st.oy = matchMedia('(max-width: 700px)').matches ? H * 0.18 : 0;
-    draw();
-  }
-  function insertPoint(v) {
-    const lit = M.literal(v);
-    const cur = input.value.trim();
-    const op = st.mode === 'arms' ? ' ◎ ' : ' + ';
-    if (!cur || (st.res && st.res.tree && st.res.tree.k === 'lit' && input.value.trim() === cur)) input.value = lit;
-    else if (/[-+−×÷*/^◎(,]\s*$/.test(cur)) input.value = `${cur} ${lit}`;
-    else input.value = cur + op + lit;
-    run(); remember(input.value);
-  }
-  function status(v) {
-    const el = $('status');
-    if (!v) { el.innerHTML = ''; return; }
-    const p = M.polar(v);
-    const extra = st.mode === 'plane' && !v.ap ? ` · ${M.describe(v).recipe} · norm ${M.describe(v).norm}` : '';
-    el.innerHTML = `${M.fmt(v, true)} <span>size ${M.sizeName(p.r)} · ${M.turnName(p.t)}${extra}</span>`;
-  }
+  canvas.addEventListener('pointerup', () => { if (dragging) { dragging = null; remember(input.value); } });
 
-  // ------------------------------------------------------------------ menu
-  function setMode(m) {
-    st.mode = m;
-    document.querySelectorAll('.seg button').forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    document.querySelector('.play').dataset.mode = m;
-    $('help').innerHTML = HELP[m];
-    const keys = $('keys'); keys.innerHTML = '';
-    for (const k of KEYS[m]) {
-      const b = document.createElement('button');
-      b.textContent = k.endsWith('(') && k.length > 2 ? k.slice(0, -1) : k;
-      b.className = k.length > 2 ? 'w' : '';
-      if (k === '+' || k === '|' || k === '|²' || k === '−') b.classList.add(['r', 'g', 'b', st.mode === 'arms' ? 'b' : 'k'][['+', '|', '|²', '−'].indexOf(k)]);
-      b.onmousedown = (e) => e.preventDefault();
-      b.onclick = () => typeAt(k);
-      keys.appendChild(b);
-    }
-    const chips = $('chips'); chips.innerHTML = '';
-    for (const [e, why] of EX[m]) {
-      const b = document.createElement('button'); b.innerHTML = `${e}<span>${why}</span>`;
-      b.onclick = () => { input.value = e; run(true); };
-      chips.appendChild(b);
-    }
-    run();
-  }
-  function typeAt(k) {
-    const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
-    input.value = input.value.slice(0, a) + k + input.value.slice(b);
-    input.setSelectionRange(a + k.length, a + k.length);
-    input.focus();
-    run();
-  }
-  document.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+  // ------------------------------------------------------------------ input, keys, history
+  const insert = (t: string) => {
+    const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? input.value.length;
+    const pad = '⊕⊖⊗⊘'.includes(t) ? ` ${t} ` : t;
+    input.setRangeText(pad, a, b, 'end');
+    if (t.endsWith('(') && t.length > 1) { input.setRangeText(')', input.selectionStart!, input.selectionStart!, 'start'); }
+    input.focus(); run();
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-ins]').forEach((b) => b.addEventListener('click', () => insert(b.dataset.ins!)));
+  document.querySelectorAll<HTMLButtonElement>('[data-ex]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.ex!; run(true); }));
   input.addEventListener('input', () => run());
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { run(true); }
-    else if (e.key === 'Escape') input.blur();
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      const h = hist(); if (!h.length) return;
-      e.preventDefault();
-      histAt = Math.max(-1, Math.min(h.length - 1, histAt + (e.key === 'ArrowUp' ? 1 : -1)));
-      if (histAt >= 0) { input.value = h[histAt]; run(); }
-    }
+    if (e.key === '*') { e.preventDefault(); insert('⊗'); }
+    else if (e.key === 'Enter') { e.preventDefault(); remember(input.value); }
+    else if (e.key === 'ArrowUp' && result && result.steps.length > 1) { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
+    else if (e.key === 'ArrowDown' && result && result.steps.length > 1) { e.preventDefault(); sel = Math.min(result.steps.length - 1, sel + 1); render(); }
   });
-  const fold = (open) => {
-    const m = $('menu');
-    const o = open ?? m.classList.contains('folded');
-    m.classList.toggle('folded', !o);
-    $('fold').setAttribute('aria-expanded', String(o));
-    $('fold').textContent = o ? '▾' : '▸';
-  };
-  $('fold').onclick = () => fold();
-
-  // dock toggles
-  function syncDock() { document.querySelectorAll('.dock [data-t]').forEach((b) => b.classList.toggle('on', st[b.dataset.t])); }
-  document.querySelectorAll('.dock [data-t]').forEach((b) => (b.onclick = () => { st[b.dataset.t] = !st[b.dataset.t]; syncDock(); draw(); saveHash(); }));
-  $('zin').onclick = () => zoomAt(W / 2, H / 2, 1.4);
-  $('zout').onclick = () => zoomAt(W / 2, H / 2, 1 / 1.4);
-  $('zero').onclick = () => fit();
-  $('share').onclick = async () => {
-    saveHash();
-    try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'copied'; } catch (e) { $('share').textContent = 'in the URL'; }
-    setTimeout(() => ($('share').textContent = 'link'), 1400);
-  };
-
-  // history (kept in this browser)
-  let histAt = -1;
-  const hist = () => { try { return JSON.parse(localStorage.getItem('plec-play-hist') || '[]'); } catch (e) { return []; } };
-  function remember(src) {
-    src = src.trim(); if (!src) return;
-    const h = hist().filter((t) => t !== src); h.unshift(src);
-    try { localStorage.setItem('plec-play-hist', JSON.stringify(h.slice(0, 16))); } catch (e) {}
-    histAt = -1; showHist();
+  const HKEY = 'triaxial-history';
+  const loadHist = (): string[] => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch { return []; } };
+  function remember(src: string) {
+    if (!src.trim()) return;
+    const h = [src, ...loadHist().filter((x) => x !== src)].slice(0, 16);
+    try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch {}
+    showHist();
   }
   function showHist() {
-    const el = $('hist'); el.innerHTML = '';
-    const h = hist();
-    $('histbox').hidden = !h.length;
-    for (const t of h) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { input.value = t; run(); }; el.appendChild(b); }
-  }
-
-  // the URL remembers the mode, the expression and the overlays
-  let hashT;
-  function saveHash() {
-    clearTimeout(hashT);
-    hashT = setTimeout(() => {
-      const q = new URLSearchParams();
-      q.set('m', st.mode); if (input.value) q.set('e', input.value);
-      if (st.powers) q.set('p', '1'); if (!st.zones) q.set('z', '0'); if (!st.grid) q.set('g', '0');
-      history.replaceState(null, '', '#' + q.toString());
-    }, 250);
-  }
-  function loadHash() {
-    const q = new URLSearchParams(location.hash.slice(1));
-    const m = q.get('m');
-    st.powers = q.get('p') === '1'; st.zones = q.get('z') !== '0'; st.grid = q.get('g') !== '0';
-    input.value = q.get('e') ?? (m === 'plane' ? (st.powers ? '⟨3,1,0⟩' : '+2 + |3') : '+5 ◎ |7');
-    return m === 'plane' ? 'plane' : 'arms';
-  }
-
-  // keys (when not typing)
-  addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    const flipT = (k) => { st[k] = !st[k]; syncDock(); draw(); saveHash(); };
-    if (e.key === '/' || e.key === 'Enter') { e.preventDefault(); fold(true); input.focus(); input.select(); }
-    else if (e.key === 'm') setMode(st.mode === 'arms' ? 'plane' : 'arms');
-    else if (e.key === 'p') flipT('powers');
-    else if (e.key === 'z') flipT('zones');
-    else if (e.key === 'g') flipT('grid');
-    else if (e.key === 'n') fold();
-    else if (e.key === '0') $('zero').click();
-    else if (e.key === '=' || e.key === '+') $('zin').click();
-    else if (e.key === '-') $('zout').click();
-    else if (e.key.startsWith('Arrow')) {
-      const d = 40; st.ox += e.key === 'ArrowLeft' ? d : e.key === 'ArrowRight' ? -d : 0; st.oy += e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0; draw();
+    const box = $('hist'); box.replaceChildren();
+    for (const s of loadHist()) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+      b.addEventListener('click', () => { input.value = s; run(); });
+      box.appendChild(b);
     }
+    ($('histbox') as HTMLDetailsElement).hidden = !loadHist().length;
+  }
+  $('share').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'copied'; setTimeout(() => ($('share').textContent = 'link'), 1200); } catch {}
   });
-
-  // ------------------------------------------------------------------ go
-  const m0 = loadHash();
-  syncDock(); showHist();
-  window.addEventListener('resize', resize);
-  window.addEventListener('plec-theme', draw);
-  window.addEventListener('hashchange', () => { const m = loadHash(); syncDock(); setMode(m); fit(); });
-  resize();
-  st.scale = Math.max(30, Math.min(W, H) / 16);
-  // nudge the origin right of the menu on wide screens
-  if (W > 900) st.ox = 150;
-  if (matchMedia('(max-width: 700px)').matches) { st.oy = H * 0.18; fold(false); }
-  setMode(m0);
-  fit();
-  if (document.fonts) document.fonts.ready.then(draw);
+  const fromHash = () => {
+    const q = new URLSearchParams(location.hash.slice(1));
+    input.value = q.get('e') ?? '+5 ⊕ |7';
+    run();
+  };
+  addEventListener('hashchange', fromHash);
+  let rt: any; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 60); });
+  addEventListener('plec-theme', draw);
+  showHist();
+  fromHash();
+  input.focus();
 </script>
 
 <style is:global>
-  .play { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
-  .play canvas#stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
-
-  .play .menu {
-    position: absolute; top: 0.9rem; left: 0.9rem; width: min(25rem, calc(100% - 1.8rem));
-    max-height: calc(100% - 4.6rem); overflow: auto; overscroll-behavior: contain;
-    background: color-mix(in srgb, var(--card) 86%, transparent);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line); border-radius: 3px; padding: 0.55rem 0.75rem 0.7rem;
-    box-shadow: var(--shadow); font-size: 0.95rem; scrollbar-width: thin;
-  }
-  .play .menu.folded .body { display: none; }
-  .play .bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .play .ghost { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 0.9rem; padding: 0.2rem 0.4rem; }
-
-  .play .inrow { margin-top: 0.5rem; }
-  .play #expr {
-    width: 100%; box-sizing: border-box; font: 1.15rem var(--serif); color: var(--ink);
-    background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 0.25rem 0.1rem; outline: none;
-  }
-  .play #expr:focus { border-bottom-color: var(--focus); }
-  .play .answer { font-size: 1.35rem; margin: 0.35rem 0 0.1rem; min-height: 1.6rem; line-height: 1.35; }
-  .play .answer .eq { color: var(--soft); margin-right: 0.15rem; }
-  .play .or { color: var(--soft); font-style: italic; font-size: 0.85em; margin: 0 0.2rem; }
-
-  .play .keys { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.45rem 0 0.2rem; }
-  .play .keys button {
-    min-width: 1.9rem; height: 1.75rem; padding: 0 0.35rem; font: 0.95rem var(--serif); color: var(--ink);
-    background: transparent; border: 1px solid var(--faint); border-radius: 2px; cursor: pointer;
-  }
-  .play .keys button.w { font-size: 0.78rem; color: var(--soft); }
-  .play .keys button.r { color: var(--r); } .play .keys button.g { color: var(--g); } .play .keys button.b { color: var(--b); }
-  .play .keys button:hover, .play .chips button:hover { border-color: var(--soft); }
-
-  .play .err { color: var(--soft); font-size: 0.85rem; min-height: 0; border-left: 2px solid var(--r); padding-left: 0.5rem; margin: 0.4rem 0; }
-  .play .err:empty { display: none; }
-  .play .err .fix { font: 0.8rem var(--serif); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 0 0.55rem; cursor: pointer; margin-top: 0.25rem; }
-  .play .steps { margin: 0.45rem 0 0.2rem; padding-left: 1.3rem; font-size: 0.92rem; }
-  .play .steps.one { list-style: none; padding-left: 0; }
-  .play .steps li { padding: 0.12rem 0.2rem; border-radius: 2px; cursor: default; }
-  .play .steps li:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
-  .play .why { display: block; color: var(--soft); font-size: 0.78rem; font-style: italic; }
-  .play dd .why { display: inline; margin-left: 0.25rem; }
-  .play .notes { margin: 0.3rem 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--soft); }
-  .play .notes li { border-left: 2px solid var(--gold); padding-left: 0.5rem; margin: 0.25rem 0; }
-
-  .play .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.7rem; margin: 0.5rem 0 0.3rem; font-size: 0.86rem; border-top: 1px solid var(--faint); padding-top: 0.45rem; }
-  .play .facts:empty { display: none; }
-  .play .facts dt { color: var(--soft); font-size: 0.8rem; font-style: italic; padding-top: 0.05rem; }
-  .play .facts dd { margin: 0; }
-
-  .play details.more { border-top: 1px solid var(--faint); padding-top: 0.35rem; margin-top: 0.35rem; }
-  .play details.more summary { cursor: pointer; color: var(--soft); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; list-style: none; }
-  .play details.more summary::before { content: '+ '; }
-  .play details.more[open] summary::before { content: '− '; }
-  .play .chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.4rem 0 0.1rem; }
-  .play .chips button {
-    font: 0.86rem var(--serif); color: var(--ink); background: transparent; border: 1px solid var(--line);
-    border-radius: 2px; padding: 0.1rem 0.6rem; cursor: pointer; text-align: left;
-  }
-  .play #chips button span { color: var(--soft); font-size: 0.72rem; font-style: italic; margin-left: 0.35rem; }
-  .play .help { font-size: 0.84rem; color: var(--soft); line-height: 1.5; margin: 0.35rem 0; }
-  .play .help code { font-size: 0.8rem; }
-
-  .play .dock {
-    position: absolute; right: 0.9rem; bottom: 0.9rem; display: flex; align-items: center; gap: 0.2rem;
-    background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line); border-radius: 2px; padding: 0.2rem 0.35rem;
-  }
-  .play .dock button { border: 0; background: none; color: var(--soft); font: 0.82rem var(--serif); padding: 0.15rem 0.5rem; border-radius: 2px; cursor: pointer; min-width: 1.6rem; }
-  .play .dock button.on { color: var(--ink); background: color-mix(in srgb, var(--gold) 22%, transparent); }
-  .play .dock button:hover { color: var(--ink); }
-  .play .dock .sep { width: 1px; height: 1rem; background: var(--line); margin: 0 0.15rem; }
-  .play .status { position: absolute; left: 1rem; bottom: 1rem; font-size: 0.95rem; pointer-events: none; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
-  .play .status span { color: var(--soft); font-size: 0.8rem; margin-left: 0.4rem; }
-  .play[data-mode='arms'] .status { }
-
-  @media (max-width: 700px) {
-    .play .menu { top: 0.5rem; left: 0.5rem; width: calc(100% - 1rem); max-height: 52%; }
-    .play .status { bottom: 3.6rem; }
-    .play .dock { right: 50%; transform: translateX(50%); bottom: 0.6rem; }
-  }
+  .play { display: grid; grid-template-columns: minmax(20rem, 27rem) 1fr; height: 100%; }
+  @media (max-width: 820px) { .play { grid-template-columns: 1fr; grid-template-rows: auto 60vh; overflow: auto; height: auto; } :global(body.full) { overflow: auto; height: auto; } }
+  .side { overflow-y: auto; border: 0; border-right: 1px solid var(--line); box-shadow: none; border-radius: 0; padding: 1rem 1.1rem 2rem; }
+  .inrow { display: flex; gap: 0.4rem; }
+  #expr { flex: 1; width: auto; font-size: 1.35rem; padding: 0.4rem 0.6rem; }
+  .pad { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.25rem; margin: 0.6rem 0 0.3rem; }
+  .pad button { padding: 0.15rem 0; font-size: 1.05rem; }
+  .pad .sign { font-weight: 700; }
+  .pad .op { background: var(--paper); }
+  .fns { display: flex; flex-wrap: wrap; gap: 0.2rem 0.7rem; margin-bottom: 0.6rem; }
+  .answer { font-size: 1.7rem; min-height: 2.4rem; margin: 0.4rem 0 0.2rem; line-height: 1.3; }
+  .steps { padding-left: 1.3rem; margin: 0.4rem 0; }
+  .steps li { padding: 0.25rem 0.4rem; cursor: pointer; border-left: 3px solid transparent; }
+  .steps li.on { background: var(--paper); border-left-color: var(--gold); }
+  .steps.single li { cursor: default; }
+  .steps .st { display: block; }
+  .steps .why { display: block; font-size: 0.82rem; color: var(--soft); font-style: italic; }
+  .notes { padding-left: 1.1rem; font-size: 0.85rem; color: var(--soft); }
+  .brk { border: 1px dashed var(--line); padding: 0.5rem 0.8rem; margin: 0.6rem 0; }
+  .brk details { margin: 0.2rem 0; }
+  .brk ul { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; font-size: 0.85rem; }
+  .more { margin-top: 0.8rem; }
+  .more summary { cursor: pointer; font-style: italic; }
+  .howto { font-size: 0.88rem; padding-left: 1.1rem; }
+  .howto li { margin: 0.3rem 0; }
+  .stagewrap { position: relative; min-height: 0; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; background:
+    radial-gradient(circle, var(--faint) 1px, transparent 1.2px) 0 0 / 22px 22px; }
+  .legend { position: absolute; left: 1rem; right: 1rem; bottom: 0.6rem; margin: 0; text-align: center; font-size: 0.9rem; color: var(--soft); pointer-events: none; }
 </style>

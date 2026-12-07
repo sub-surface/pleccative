@@ -1,8 +1,8 @@
 ---
-import Base from '../layouts/Base.astro';
+import Base from '../../layouts/Base.astro';
 const t = (deg, r) => [Math.cos((deg * Math.PI) / 180) * r, -Math.sin((deg * Math.PI) / 180) * r];
 ---
-<Base title="Mandelbrot" description="The Mandelbrot set with a pleccative operator: the Plane, the Arms, the mirror and the fourth power."
+<Base title="Mandelbrot" description="The Mandelbrot set with a pleccative operator: the Plane, the triaxial numbers, the mirror and the fourth power."
   eyebrow="Pleccative numbers · pictures" heading="Mandelbrot"
   aside="Repeat z ↦ z² + c from z = 0, and keep c if z stays small. What changes when the + is pleccative?">
 
@@ -14,7 +14,7 @@ const t = (deg, r) => [Math.cos((deg * Math.PI) / 180) * r, -Math.sin((deg * Mat
 
   <div class="col">
     <p>The recipe uses one multiplication and one addition, so a pleccative version has to say which ones. Multiplication is settled:
-    sizes multiply, turns add. Addition is the real choice: the Plane’s honest +, or the Arms’ tug of war ◎. They give very different pictures.</p>
+    sizes multiply, turns add. Addition is the real choice: the Plane’s honest +, or the triaxial system’s tug of war ⊕. They give very different pictures.</p>
   </div>
 
   <div class="grid g2" style="margin-top:1.2rem">
@@ -22,7 +22,7 @@ const t = (deg, r) => [Math.cos((deg * Math.PI) / 180) * r, -Math.sin((deg * Mat
       <img src="/figs/mandel-classic.png" alt="the Mandelbrot set with the three rays drawn on top" loading="lazy" />
       <figcaption>The Plane fills out to the complex numbers, so this is <em>the</em> Mandelbrot set with the rays on top. Its spike points along
         the half-turn −1, between two rays. Along + it reaches ¼; along | and |², about 0.77. Honest, and not new.</figcaption></figure>
-    <figure class="card"><span class="eyebrow"><span class="n g">B</span>The Arms: <span class="f">(z × z) ◎ c</span></span>
+    <figure class="card"><span class="eyebrow"><span class="n g">B</span>The triaxial numbers: <span class="f">(z × z) ⊕ c</span></span>
       <svg viewBox="-110 -80 220 175" class="tripod" role="img" aria-label="three segments on the three rays">
         {[[30, '#E5262D', 0.25], [-90, '#12A150', 1.1009], [150, '#1F5FFF', 1.1009]].map(([d, c, L]) => {
           const [ex, ey] = t(d, 95), [lx, ly] = t(d, 60 * L);
@@ -51,7 +51,7 @@ const t = (deg, r) => [Math.cos((deg * Math.PI) / 180) * r, -Math.sin((deg * Mat
     <div class="card"><span class="eyebrow">What this says</span>
       <p>The fractal needs an addition that can be undone and ignores brackets: that is the Plane, and there the picture is the classical one.
       The tug of war gives something genuinely pleccative but one-dimensional, with a new constant ¼√(9 + 6√3) on the | and − rays.</p>
-      <p><a href="/mandelbrot.pdf">The one-page sheet (PDF)</a></p></div>
+      </div>
   </div>
 </Base>
 

@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+const rooms = [
+  ['/planar/debate', 'Planar vs axial', 'The two ways to add with a third sign, side by side: what the plane keeps, what the tripod keeps, and the snap that turns one into the other.'],
+  ['/planar/primes', 'Primes in the plane', 'Unique factorisation, which primes split (7 does, 5 does not), and the colour of every remainder mod p.'],
+  ['/planar/race', 'The colour race', 'Primes of the plane up to 10⁸, sorted by the ray they sit nearest. Red leads at every checkpoint.'],
+  ['/planar/mandelbrot', 'Mandelbrot', 'z² + c with the plane’s addition, with the tug of war, mirrored, and to the fourth power.'],
+  ['/planar/homes', 'Other homes', 'Hyperfields, six rays and orders: other places a third sign could live, and what each gives up.'],
+  ['/planar/gallery', 'Gallery', 'The pictures from the archived book: Newton fractals, domain colouring, a million primes.'],
+];
+---
+<Base title="The planar corner" description="Older work on the plane between the rays (the Eisenstein integers): primes, the colour race, Mandelbrot sets. Kept for interest; not maintained."
+  eyebrow="Under construction" heading="The planar corner"
+  aside="Older work, kept for interest. It is not maintained, it uses older notation, and some of it is incomplete or wrong.">
+
+  <div class="col">
+    <p>The triaxial numbers keep every number on one of the three rays and give up associativity. The other option the community discussed is to keep
+      associativity and let numbers fill the plane between the rays: +1, |1 and a third unit at equal angles, with only all three together cancelling. That
+      system is the ring of Eisenstein integers ℤ[ω], and it is where primes, factorisation and fractals behave classically.</p>
+    <p>We worked on it early on, before settling on the triaxial system as the main subject. What is here dates from that time. It mixes two notations
+      (the plane writes its third unit |², where the triaxial numbers write −) and calls things by older names, and a few claims were never checked
+      properly. The sketch <code>planar.typ</code> in the repository is the most careful account; the archived LaTeX book has the rest.</p>
+    <p class="idea">If you are new here, start with the <a href="/">triaxial numbers</a> instead. The plane is easier to understand once you know what the tripod
+      cannot do.</p>
+  </div>
+
+  <h2>What is in the corner</h2>
+  <div class="grid g3">
+    {rooms.map(([href, t, d]) => <a class="card room" href={href}><span class="eyebrow">{t}</span><p>{d}</p></a>)}
+  </div>
+
+  <h2>How the plane relates to the tripod</h2>
+  <div class="col">
+    <p>Place each triaxial number in the plane, +r on the red ray, |r on the green and −r on the blue (where the plane writes |²r). Add two of them as
+      arrows, and read off the three ray totals; subtracting the middle total from all three slides the point back onto a ray. The result is the
+      combination a ⊕ b. More generally the flat sum [a, b, c, …] is the plane’s sum, snapped once at the end. So the flat sum ignores order and brackets, and
+      combination does not: snapping after every step loses information that snapping once keeps.</p>
+  </div>
+</Base>
+
+<style>
+  .room { border-style: dashed; }
+  .room:hover { border-style: solid; }
+</style>

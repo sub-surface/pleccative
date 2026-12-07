@@ -768,7 +768,7 @@ function renderValue(X) {
   else p.append('Two left: ', colourSpan(live[0]), ' against ', colourSpan(live[1]), '. That is Conway’s Hackenbush, and its value is a number (see the engine).');
   box.append(p);
   if (!grey) {
-    const a = el('a', { class: 'out', href: `/play#m=plane&e=${encodeURIComponent(`⟨${r.join(',')}⟩`)}` }, `open ⟨${r.join(', ')}⟩ in the playground ↗`);
+    const a = el('a', { class: 'out', href: `/play#e=${encodeURIComponent(`[+${r[0]}, |${r[1]}, −${r[2]}]`)}` }, `its flat sum [+${r[0]}, |${r[1]}, −${r[2]}] in the playground ↗`);
     box.append(a);
   }
 }

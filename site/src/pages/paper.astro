@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import terms from '../data/terms.json';   // data/terms.toml: the same words are the site's tooltips
+import links from '../data/links.json';   // data/links.toml
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+// The certificate of the Lean check (tools/triaxial_cert.py), read at build time.
+const certPath = join(process.cwd(), '..', 'lean', 'Triaxial.cert.json');
+const cert = existsSync(certPath) ? JSON.parse(readFileSync(certPath, 'utf8')) : null;
+const repo = links.github?.url ?? 'https://github.com/sub-surface/pleccative';
+const blob = (p: string) => `${repo}/blob/main/${p}`;
+const parts = [
+  ['I', 'The triaxial numbers', ['Numbers on the tripod', 'Combination', 'Separation', 'Fusion and diffusion', 'Powers, roots and logarithms', 'Two obstructions']],
+  ['II', 'Further out', ['Nine signs and the Prüfer group', 'The golden and plastic numbers', 'The flat exponential', 'Sign tables']],
+  ['III', 'Other magnitudes', ['Halves and thirds: dyadics, surreal magnitudes, three-player games']],
+];
+const results = [
+  ['Middle-weight criterion', 'For a, b, c on three different rays, (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) exactly when the middle magnitude is at least the sum of the other two.', 'Theorem 3.7'],
+  ['Bracket gap', 'Every bracketing of three numbers on three rays lies at distance exactly the smallest magnitude from the flat sum.', 'Theorem 3.12'],
+  ['The last word wins', 'For random magnitudes the result lies on the ray of the last term combined with probability 2/3, and the two bracketings agree with probability 1/6.', 'Proposition 3.13'],
+  ['Mirabelle’s theorem', 'No continuous, commutative, associative operation on the tripod adds magnitudes along each ray.', 'Theorem 3.14'],
+  ['Separation', 'a ⊖ b always has one or two elements, and all of them have the same magnitude.', 'Theorem 4.2'],
+  ['Distributivity', 'Fusion distributes over combination, over separation and over the flat sum.', 'Theorem 5.3'],
+  ['No exponential', 'No non-constant map turns combination into a group operation, so there is no exp with exp(a ⊕ b) = exp a ⊗ exp b.', 'Theorem 7.2'],
+  ['The damped wave', 'The exponential series summed flat on the | ray vanishes at r = 2π(2m + 1)/(3√3) and is bounded by e^(−r/2).', 'Theorem 10.2'],
+];
+const bibtex = `@misc{triaxial2026,
+  title  = {Triaxial arithmetic: numbers with three signs},
+  author = {{The Pleccation Hub community} and Leon (editor)},
+  year   = {2026},
+  note   = {Living document, with a Lean 4 formalisation},
+  url    = {https://pleccative.subsurfaces.net/paper}
+}`;
+---
+<Base title="The paper" description="Triaxial arithmetic: the paper, with full proofs and references, the Lean files and the certificate of their check."
+  eyebrow="Read" heading="The paper"
+  aside="<i>Triaxial arithmetic: numbers with three signs.</i> About 30 pages, A4. A living document: corrections and additions are welcome.">
+
+  <div class="lead">
+    <a class="card pdf" href="/triaxial.pdf">
+      <span class="eyebrow">Download</span>
+      <span class="ttl">Triaxial arithmetic</span>
+      <span class="sub">Numbers with three signs</span>
+      <span class="hint">PDF · built from <code>triaxial.typ</code></span>
+    </a>
+    <div class="abs">
+      <p><b>Abstract.</b> A triaxial number is 0 or a pair consisting of a sign in ℤ<sub>3</sub> and a positive real magnitude. We study the arithmetic of
+        these numbers as it was developed on the Pleccation Hub server. Addition (<i>combination</i>) is the tug of war: equal signs add their magnitudes,
+        different signs subtract them. Multiplication (<i>fusion</i>) adds signs and multiplies magnitudes. Combination is commutative with identity 0,
+        every nonzero number has exactly two opposites, and we prove that (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) for three numbers on different rays exactly when the
+        middle magnitude is at least the sum of the other two. Fusion makes the nonzero numbers a group isomorphic to ℤ<sub>3</sub> × ℝ and distributes over
+        combination. We show that no map turns combination into a group operation, which rules out an exponential function, and that exponents are
+        naturally pairs in ℤ<sub>3</sub> × ℝ. Cube roots of −1 require nine signs; continuing gives the Prüfer 3-group. We describe the golden and plastic
+        numbers on three axes, the flat exponential series, sign tables, and the effect of replacing real magnitudes by surreal ones. Most results are verified in Lean 4.</p>
+    </div>
+  </div>
+
+  <h2>Contents</h2>
+  <ol class="parts">
+    {parts.map(([n, t, secs]) => (
+      <li><span class="pn">Part {n}</span> <i>{t}</i><ul>{(secs as string[]).map((s) => <li>{s}</li>)}</ul></li>
+    ))}
+    <li><span class="pn">Appendices</span> <i>The Lean certificate, computed data, contributions, references</i></li>
+  </ol>
+
+  <h2>Main results</h2>
+  <dl class="results">
+    {results.map(([t, d, r]) => <><dt>{t} <span class="hint">· {r}</span></dt><dd>{d}</dd></>)}
+  </dl>
+  <p class="hint">Try any of them in the <a href="/play">playground</a>; the bracket results are easiest to see with <code>brackets(…)</code>.</p>
+
+  <h2 id="lean">Checked by computer</h2>
+  <div class="col">
+    <p>Most statements in the paper carry a green tag naming a declaration in <a href={blob('lean/Triaxial.lean')}><code>lean/Triaxial.lean</code></a>, a Lean 4
+      file using Mathlib. A script checks that every tag names a real declaration, and records the result of compiling the file in a certificate.</p>
+  </div>
+  {cert && (
+    <div class="card cert">
+      <table class="tbl">
+        <tbody>
+          <tr><td>file</td><td><a href={blob(cert.file)}><code>{cert.file}</code></a></td></tr>
+          <tr><td>sha-256</td><td><code class="hash">{cert.sha256}</code></td></tr>
+          <tr><td>checked</td><td>{cert.date} with {cert.lean.replace(/^Lean \(version ([^,]+).*$/, 'Lean $1')}, Mathlib <code>{cert.mathlib.slice(0, 10)}</code></td></tr>
+          <tr><td>result</td><td><b class="g">{cert.errors} errors, {cert.warnings} warnings, {cert.sorry} sorry</b></td></tr>
+          <tr><td>contents</td><td>{cert.theorems} theorems and {cert.definitions} definitions ({cert.decls.length} declarations)</td></tr>
+          <tr><td>axioms</td><td>{cert.axioms_used.map((a: string) => <code>{a}</code>).reduce((acc: any[], x: any, i: number) => (i ? [...acc, ', ', x] : [x]), [])}{cert.nonstandard_axioms.length ? '' : ' (the standard three; nothing else)'}</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">The certificate: <a href={blob('lean/Triaxial.cert.json')}><code>lean/Triaxial.cert.json</code></a>; a map of every result and the declarations it rests on:
+        <a href={blob('lean/Triaxial.md')}><code>lean/Triaxial.md</code></a>. To check it yourself: <code>lake env lean lean/Triaxial.lean</code> in a Mathlib project.</p>
+    </div>
+  )}
+  <figure class="map">
+    <a href="/lean/Triaxial-map.png"><img src="/lean/Triaxial-map.png" alt="a map of the Lean file: each result as a node, linked to the declarations it uses" loading="lazy" /></a>
+    <figcaption>What the Lean file proves, and what each proof uses.</figcaption>
+  </figure>
+
+  <h2>Using it</h2>
+  <div class="col">
+    <p>The arithmetic is available as a small open API, the same code the playground runs. For example
+      <a href="/api/axial?op=combine&x=+5&y=|7"><code>/api/axial?op=combine&amp;x=+5&amp;y=|7</code></a> returns <code>|2</code>.
+      The operations are <code>combine</code>, <code>separate</code>, <code>fuse</code>, <code>diffuse</code>, <code>flat</code> (with <code>list=</code>),
+      <code>brackets</code>, <code>power</code> (with <code>n=</code>), <code>roots</code> and <code>eval</code> (any playground expression, with <code>e=</code>).
+      <a href="/api/axial">/api/axial</a> lists them all.</p>
+  </div>
+  <pre class="card bib">{bibtex}</pre>
+
+  <h2 id="words">Key words</h2>
+  <dl class="words card">
+    {Object.values(terms).filter((t: any) => !t.planar).map((t: any) => <div id={`w-${t.id}`}><dt><a href={t.see}>{t.word}</a></dt><dd>{t.tip}</dd></div>)}
+  </dl>
+
+  <h2 id="community">Join in</h2>
+  <div class="grid g3">
+    {Object.values(links).filter((l: any) => l.url).map((l: any) => <a class="card" href={l.url}><span class="eyebrow">{l.label}</span><p>{l.what}</p></a>)}
+  </div>
+  <p class="hint">Older material, including the 2026 LaTeX book that preceded the paper, is kept in the repository’s <a href={`${repo}/tree/main/archive`}><code>archive/</code></a> folder.</p>
+</Base>
+
+<style>
+  .lead { display: grid; grid-template-columns: 15rem 1fr; gap: 1.6rem; align-items: start; }
+  @media (max-width: 760px) { .lead { grid-template-columns: 1fr; } }
+  .pdf { display: grid; gap: 0.2rem; padding: 1.4rem 1.2rem; text-align: center; background:
+    linear-gradient(var(--card), var(--card)) padding-box, repeating-linear-gradient(-45deg, var(--r) 0 8px, var(--g) 8px 16px, var(--b) 16px 24px) border-box; border: 3px solid transparent; }
+  .pdf .ttl { font-size: 1.5rem; font-style: italic; line-height: 1.15; }
+  .pdf .sub { color: var(--soft); }
+  .abs p { margin: 0; font-size: 0.95rem; }
+  .parts { list-style: none; padding: 0; }
+  .parts > li { margin: 0.5rem 0; }
+  .parts .pn { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+  .parts ul { margin: 0.2rem 0; padding-left: 1.4rem; columns: 2 16rem; font-size: 0.95rem; }
+  .results dt { font-weight: 700; margin-top: 0.7rem; }
+  .results dd { margin: 0.1rem 0 0 1.2rem; }
+  .cert table td:first-child { color: var(--soft); text-align: left; white-space: nowrap; vertical-align: top; }
+  .cert table td:last-child { text-align: left; }
+  .cert .hash { word-break: break-all; font-size: 0.75em; }
+  .map { margin: 1.2rem 0; }
+  .map img { max-width: 34rem; margin: 0 auto; border: 1px solid var(--line); background: #fff; }
+  .map figcaption { text-align: center; }
+  .bib { font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.2rem 2rem; margin: 0.4rem 0 1rem; }
+  .words dt { font-weight: 700; margin-top: 0.5rem; } .words dd { margin: 0.1rem 0 0; color: var(--soft); font-size: 0.92rem; }
+</style>

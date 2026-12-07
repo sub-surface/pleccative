@@ -1,9 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
+import Base from '../../layouts/Base.astro';
 ---
-<Base title="Other homes" description="The Arms’ tug of war, hyperfields, six arms and orders: other homes for a third sign, and what each costs." eyebrow="Arms, Plane and others" heading="Other homes for a third sign" aside={`No system can have three closed arms, single answers and signs that multiply like turns all at once. The reason is that (−1)² = +1. So every home for a third sign gives something up. Here are the main ones to play with.`}>
+<Base title="Other homes" description="The triaxial system’s tug of war, hyperfields, six arms and orders: other homes for a third sign, and what each costs." eyebrow="Triaxial, planar and others" heading="Other homes for a third sign" aside={`No system can have three closed arms, single answers and signs that multiply like turns all at once. The reason is that (−1)² = +1. So every home for a third sign gives something up. Here are the main ones to play with.`}>
 
-  <h2>The Arms’ tug of war ◎: subtract the middle</h2>
+  <h2>The triaxial system’s tug of war ⊕: subtract the middle</h2>
   <div class="idea">Stay on the tripod at all costs. To add, pile up the colours, then remove the middle amount from all three. Whatever sticks out is the answer.</div>
   <div class="toy">
     <div class="panel">
@@ -18,7 +18,7 @@ import Base from '../layouts/Base.astro';
     </div>
   </div>
   <div class="col">
-    <p>A good way to picture the tug of war ◎ is as three ordinary number lines glued together at 0: red–green, green–blue and blue–red. Any two numbers on the tripod share one of these lines, and ◎ adds them as you would on that line. It is the only addition that does this. The price is that every number has <em>two</em> opposites: <span class="r">+1</span> cancels against both <span class="g">|1</span> and <span class="b">−1</span>. In ordinary arithmetic that is impossible, and here it makes brackets matter.<span class="note">With three different colours, the two bracketings agree exactly when the middle number is at least as big as the other two together. The proof is in the paper's Appendix A.</span></p>
+    <p>A good way to picture the tug of war ⊕ is as three ordinary number lines glued together at 0: red–green, green–blue and blue–red. Any two numbers on the tripod share one of these lines, and ⊕ adds them as you would on that line. It is the only addition that does this. The price is that every number has <em>two</em> opposites: <span class="r">+1</span> cancels against both <span class="g">|1</span> and <span class="b">−1</span>. In ordinary arithmetic that is impossible, and here it makes brackets matter.<span class="note">With three different colours, the two bracketings agree exactly when the middle number is at least as big as the other two together. The proof is in the paper's Appendix A.</span></p>
   </div>
 
   <h2>Hyperfields: the bigger number wins</h2>
@@ -55,10 +55,10 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <script>
-  import * as P from '../scripts/plec.js';
+  import * as P from '../../scripts/plec.js';
   const $ = (id) => document.getElementById(id);
   const ARMC = P.ARM;
-  const G = ['+', '|', '−']; // the Arms: the blue ray is −
+  const G = ['+', '|', '−']; // the triaxial numbers: the blue ray is −
   const tri = (i, n) => { const v = [0, 0, 0]; v[i] = n; return v; };
   // tripod number = {i, n}; n = 0 means 0
   const show = ({ i, n }) => (n === 0 ? '0' : `<span style="color:${ARMC[i]}">${G[i]}${n}</span>`);
@@ -70,7 +70,7 @@ import Base from '../layouts/Base.astro';
   const vec = ({ i, n }) => tri(i, n);
   const oplus = (x, y) => retract([0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]));
 
-  // ---------- the tug of war ◎ (the Arms)
+  // ---------- the tug of war ⊕ (the triaxial numbers)
   const state = [{ i: 1, n: 1 }, { i: 0, n: 1 }, { i: 2, n: 1 }];
   const pick = $('pick');
   state.forEach((s, k) => {
@@ -104,9 +104,9 @@ import Base from '../layouts/Base.astro';
     const xy = oplus(x, y), yz = oplus(y, z);
     const L = oplus(xy, z), R = oplus(x, yz);
     const same = L.n === R.n && (L.n === 0 || L.i === R.i);
-    $('m0out').innerHTML = `<p>${show(x)} ◎ ${show(y)} = ${show(xy)}</p><p class="hint">Recipe ${P.recipe([0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]))}: take away the middle amount, keep what sticks out.</p>`;
-    $('m0br').innerHTML = `<p>(${show(x)} ◎ ${show(y)}) ◎ ${show(z)} = <b>${show(L)}</b></p><p>${show(x)} ◎ (${show(y)} ◎ ${show(z)}) = <b>${show(R)}</b></p><p>${same ? '<span class="g">They agree.</span>' : '<span class="r">They disagree: brackets matter.</span>'}</p>`;
-    $('m0svg').innerHTML = bars(x, y, 20, `${G[x.i]}${x.n} ◎ ${G[y.i]}${y.n}`) + bars(xy, z, 200, `then ◎ ${G[z.i]}${z.n}`);
+    $('m0out').innerHTML = `<p>${show(x)} ⊕ ${show(y)} = ${show(xy)}</p><p class="hint">Recipe ${P.recipe([0, 1, 2].map((k) => vec(x)[k] + vec(y)[k]))}: take away the middle amount, keep what sticks out.</p>`;
+    $('m0br').innerHTML = `<p>(${show(x)} ⊕ ${show(y)}) ⊕ ${show(z)} = <b>${show(L)}</b></p><p>${show(x)} ⊕ (${show(y)} ⊕ ${show(z)}) = <b>${show(R)}</b></p><p>${same ? '<span class="g">They agree.</span>' : '<span class="r">They disagree: brackets matter.</span>'}</p>`;
+    $('m0svg').innerHTML = bars(x, y, 20, `${G[x.i]}${x.n} ⊕ ${G[y.i]}${y.n}`) + bars(xy, z, 200, `then ⊕ ${G[z.i]}${z.n}`);
   }
 
   // ---------- hyperfield

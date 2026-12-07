@@ -1,16 +1,20 @@
 // Cloudflare Worker for pleccative.subsurfaces.net.
 // Static pages come from the ASSETS binding (Astro's dist/). The Worker adds security and caching headers,
-// and serves a small JSON API that uses the same arithmetic as the site, so bots and other pages can compute with it:
+// and serves a small JSON API that uses the same arithmetic as the site (src/scripts/triaxial.js):
 //
-//   GET /api/arms?op=combine&x=+5&y=|7        tug of war ◎          -> { result: "|2", why: "..." }
-//   GET /api/arms?op=undo&x=|1&y=|2           every z with y ◎ z = x -> { results: ["+1", "−1"] }
-//   GET /api/arms?op=multiply&x=-1&y=-1       sizes multiply, turns add
-//   GET /api/arms?op=total&list=|5,4,-4       the fair (order-free) total
-//   GET /api/plane?op=mul&x=<2,1,0>&y=<3,1,0> add | sub | mul | div | norm | factor in the Plane (Eisenstein integers)
+//   GET /api/axial?op=combine&x=+5&y=|7         combination ⊕            -> { result: "|2", why: "..." }
+//   GET /api/axial?op=separate&x=|1&y=|2        every z with y ⊕ z = x   -> { results: ["+1", "−1"] }
+//   GET /api/axial?op=fuse&x=-1&y=-1            fusion ⊗: signs add, magnitudes multiply
+//   GET /api/axial?op=diffuse&x=|6&y=-2         diffusion ⊘
+//   GET /api/axial?op=flat&list=|5,4,-4         the flat sum, with the ray totals
+//   GET /api/axial?op=brackets&list=1,-1,1,|1   every bracketing of the list, grouped by value
+//   GET /api/axial?op=power&x=|2&n=5            integer powers
+//   GET /api/axial?op=roots&x=8&n=3             every n-th root
+//   GET /api/axial?op=eval&e=(|1 ⊖ |2) ⊗ -2     any playground expression
+//   GET /api/plane?op=mul&x=<2,1,0>&y=<3,1,0>   the planar corner: add | sub | mul | div | norm | factor (Eisenstein integers)
 //
-// Arms numbers: +5, |7, -3 (the community's blue sign '-', which is not the Plane's |^2).
-// Plane numbers: +3, |2, |^2 5, -4 (honest minus), <a,b,c> recipes, or sums like "+2 |3".
-import * as A from '../src/scripts/arms.js';
+// Triaxial numbers: +5, |7, -3 (or −3), |1/3. One sign each.
+import * as T from '../src/scripts/triaxial.js';
 import * as P from '../src/scripts/plec.js';
 import { HackenRoom, HackenLobby, cleanRoom } from './hb-room.js';
 import { HackenRatings, playerId } from './hb-ratings.js';
@@ -38,19 +42,42 @@ const json = (body, status = 200) =>
     },
   });
 
-function arms(q) {
+function axial(q) {
   const op = q.get('op') || 'combine';
-  if (op === 'total') {
-    const list = (q.get('list') || '').split(',').filter((s) => s.trim()).map(A.parse);
-    if (!list.length) throw new Error('give list=..., e.g. list=|5,4,-4');
-    const f = A.fairTotal(list);
-    return { op, input: list.map(A.show), totals: { '+': f.totals[0], '|': f.totals[1], '−': f.totals[2] }, takenOff: f.least, result: A.show(f.z) };
+  const list = () => {
+    const xs = (q.get('list') || '').split(',').filter((t) => t.trim()).map(T.parseNum);
+    if (!xs.length) throw new Error('give list=..., e.g. list=|5,4,-4');
+    return xs;
+  };
+  if (op === 'flat') {
+    const xs = list(), f = T.flat(xs);
+    return { op, input: xs.map(T.show), totals: { '+': f.totals[0], '|': f.totals[1], '−': f.totals[2] }, result: T.show(f.z) };
   }
-  const x = A.parse(q.get('x') ?? ''), y = A.parse(q.get('y') ?? '');
-  if (op === 'combine') { const { z, why } = A.combine(x, y); return { op, x: A.show(x), y: A.show(y), result: A.show(z), why }; }
-  if (op === 'undo') { const zs = A.undo(x, y); return { op, x: A.show(x), y: A.show(y), results: zs.map(A.show), meaning: 'every z with y ◎ z = x' }; }
-  if (op === 'multiply') return { op, x: A.show(x), y: A.show(y), result: A.show(A.multiply(x, y)) };
-  throw new Error('op must be combine, undo, multiply or total');
+  if (op === 'brackets') {
+    const xs = list(), b = T.bracketValues(xs);
+    return { op, input: xs.map(T.show), bracketings: b.count, flat: T.show(T.flat(xs).z),
+      values: b.groups.map((g) => ({ result: T.show(g.z), count: g.items.length, examples: g.items.slice(0, 5) })) };
+  }
+  if (op === 'eval') {
+    const e = q.get('e') ?? '';
+    const r = T.evaluate(e);
+    if (!r) throw new Error('give e=..., e.g. e=+5 ⊕ |7');
+    return { op, input: e, results: r.values.map(T.show), steps: r.steps.map((s) => ({ step: s.html.replace(/<[^>]+>/g, ''), why: s.why })),
+      ...(r.extra.reals ? { reals: r.extra.reals.map((x) => ({ label: x.label, value: x.pair ? [x.pair.k, x.pair.x] : x.v })) } : {}) };
+  }
+  const x = T.parseNum(q.get('x') ?? '');
+  if (op === 'power' || op === 'roots') {
+    const n = Number(q.get('n'));
+    if (!Number.isInteger(n)) throw new Error('give a whole number n=...');
+    if (op === 'power') return { op, x: T.show(x), n, result: T.show(T.pow(x, n)) };
+    return { op, x: T.show(x), n, results: T.roots(x, n).map(T.show) };
+  }
+  const y = T.parseNum(q.get('y') ?? '');
+  if (op === 'combine') { const { z, why } = T.cm(x, y); return { op, x: T.show(x), y: T.show(y), result: T.show(z), why }; }
+  if (op === 'separate') return { op, x: T.show(x), y: T.show(y), results: T.se(x, y).map(T.show), meaning: 'every z with y ⊕ z = x' };
+  if (op === 'fuse') return { op, x: T.show(x), y: T.show(y), result: T.show(T.fu(x, y)) };
+  if (op === 'diffuse') return { op, x: T.show(x), y: T.show(y), result: T.show(T.fi(x, y)) };
+  throw new Error('op must be combine, separate, fuse, diffuse, flat, brackets, power, roots or eval');
 }
 
 function plane(q) {
@@ -77,6 +104,16 @@ function plane(q) {
   }
   throw new Error('op must be add, sub, mul, div, norm or factor');
 }
+
+const INDEX = {
+  endpoints: {
+    '/api/axial': ['?op=combine&x=+5&y=|7', '?op=separate&x=|1&y=|2', '?op=fuse&x=-1&y=-1', '?op=diffuse&x=|6&y=-2', '?op=flat&list=|5,4,-4',
+      '?op=brackets&list=1,-1,1,|1', '?op=power&x=|2&n=5', '?op=roots&x=8&n=3', '?op=eval&e=(|1 ⊖ |2) ⊗ -2'],
+    '/api/plane': ['?op=mul&x=<2,1,0>&y=<3,1,0>', '?op=div&x=7&y=<3,1,0>', '?op=factor&x=7', '?op=norm&x=<5,2,0>'],
+  },
+  notation: 'Triaxial numbers: +5, |7, -3 (one sign each, any positive magnitude). /api/plane is the planar corner (Eisenstein integers): +3, |2, |^2 5, -4, <a,b,c>.',
+  paper: 'https://pleccative.subsurfaces.net/paper',
+};
 
 export default {
   async fetch(request, env) {
@@ -111,16 +148,11 @@ export default {
       if (request.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET' } });
       if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
       try {
-        if (url.pathname === '/api/arms') return json(arms(url.searchParams));
+        if (url.pathname === '/api/axial' && !url.search) return json(INDEX);
+        if (url.pathname === '/api/axial') return json(axial(url.searchParams));
         if (url.pathname === '/api/plane') return json(plane(url.searchParams));
-        if (url.pathname === '/api' || url.pathname === '/api/') return json({
-          endpoints: {
-            '/api/arms': ['?op=combine&x=+5&y=|7', '?op=undo&x=|1&y=|2', '?op=multiply&x=-1&y=-1', '?op=total&list=|5,4,-4'],
-            '/api/plane': ['?op=mul&x=<2,1,0>&y=<3,1,0>', '?op=div&x=7&y=<3,1,0>', '?op=factor&x=7', '?op=norm&x=<5,2,0>'],
-          },
-          notation: 'Arms: +5, |7, -3 (one sign each). Plane: +3, |2, |^2 5, -4 (honest minus), <a,b,c>.',
-        });
-        return json({ error: 'unknown endpoint', endpoints: ['/api/arms', '/api/plane'] }, 404);
+        if (url.pathname === '/api' || url.pathname === '/api/') return json(INDEX);
+        return json({ error: 'unknown endpoint', ...INDEX }, 404);
       } catch (e) {
         return json({ error: e.message }, 400);
       }

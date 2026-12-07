@@ -268,7 +268,7 @@ a cm (b cm c) = (a cm b) smash c quad "for all" a, b, c.
 $
 k observed that one case works, with separation (@separation) undoing the cancellation caused by the brackets.
 
-#proposition(name: [k @kassim])[If $a$, $b$, $c$ lie on three different rays with $|a| > |b| >= |c|$, then $a cm (b cm c) in (a cm b) se c$. (Here $(a cm b) se c$ has a single element, by @thm-se.)]
+#proposition(name: [Assimilation @kassim])[If $a$, $b$, $c$ lie on three different rays with $|a| > |b| >= |c|$, then $a cm (b cm c) in (a cm b) se c$. (Here $(a cm b) se c$ has a single element, by @thm-se.)]
 #lean("k_case_one")
 
 In general no assimilation exists, because $a cm b$ forgets too much.
@@ -342,7 +342,7 @@ The tug of war is not an arbitrary choice. Mirabelle showed that no continuous r
 
 So an addition on the tripod that adds magnitudes along each ray must give up continuity or associativity. Combination gives up associativity. Ellie showed that, among the operations that give it up, combination is distinguished.
 
-#proposition(name: [Ellie @ellie])[
+#proposition(name: [Non-expansiveness @ellie])[
   Combination does not increase distances: $d(x cm z, y cm z) <= d(x, y)$. Conversely, every operation that adds magnitudes along each ray and does not increase distances in either argument is combination.
 ]
 
@@ -1122,5 +1122,30 @@ Constants used in the text, with their OEIS entries where they exist:
   [largest value of $E$ off the $+$ ray, $e^(-2 pi slash (3 sqrt(3)))$], [$0.2984360592$], [not found],
   [roots of $k^N = 1 - k$ for $N = 4, 5, 9$], [$0.7244919590, 0.7548776662, 0.8243005632$], [not found],
 )))
+
+#heading(numbering: none)[Contributions] <contrib>
+
+This paper is a community effort, and most of its results were found in conversation on the |Pleccation Hub server. Snowval drew the original three-armed number line, and Granderutai runs the server. The people below are credited for specific results, in the order in which those results appear.
+
+#{
+  set par(first-line-indent: 0em, hanging-indent: 1.2em)
+  set text(size: 0.95em)
+  let c(who, what) = [*#who*: #what \ ]
+  c[Leppy, wilkal and Kali][the sign table of fusion and its alternatives.]
+  c[kurbusmax][the reference write-up of the operations.]
+  c[Otoor][the notation and definitions of combination, separation, fusion and diffusion; the step-by-step proof of distributivity (@thm-distrib); the draft @otoor from which this paper grew.]
+  c[Ellie][the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness; the uniqueness of fusion @ellie.]
+  c[mcbagz and 360Genius][subtracting the smallest total, which became the flat sum.]
+  c[Olivia Maxwell][the flat-sum notation, the bracket gap (@thm-gap), the proof of Mirabelle's theorem given here, the ray-pool method, and the flat exponential @olivia.]
+  c[Claud][the three-dimensional pictures of combination, and the observation that the last term combined tends to win @claud.]
+  c[Mirabelle][the theorem that no continuous associative addition exists on three rays (@thm-mirabelle) @mirabelle.]
+  c[k][assimilation @kassim.]
+  c[Nicole][multiplication as turns.]
+  c[Zappiks][triplication and branching inverses.]
+  c[BravoReturns and luna][the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
+  c[Leon][sign tables and table equations @leontables; editing this paper.]
+}
+
+The Lean formalisation (@cert), the computations in @data and much of the drafting were done by Leon with Claude (Anthropic). Errors are the editor's; corrections are welcome on the server or as issues on the repository.
 
 #bibliography("triaxial.bib", title: [References], style: "ieee")

@@ -3,7 +3,7 @@
     python tools/vectors.py           write site/test/vectors.json
     python tools/vectors.py --check   exit 1 if the file is stale
 
-site/test/engines.test.mjs checks site/src/scripts/arms.js and playmath.js against this file, so the Python
+site/test/engines.test.mjs checks site/src/scripts/triaxial.js against this file, so the Python
 reference and the site cannot silently disagree. Numbers are [ray, size] with rays 0, 1, 2 = +, |, -.
 """
 import itertools, json, os, random, sys
