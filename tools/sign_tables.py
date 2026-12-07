@@ -1,11 +1,12 @@
 """sign_tables.py -- pictures of Leon's sign tables with many signs, for triaxial.typ (Leon's tables).
 
-    python tools/sign_tables.py      writes figures/tables/*.png and figures/tables/power-tower.gif
+    python tools/sign_tables.py      writes figures/tables/*.png and figures/tables/power-tower.gif, and
+                                     compiles figures/tables/tiling.typ to tiling.png (if typst is installed)
 
 Colour is the direction of the turn: hue 0 (red) is +, a third (green) is -, two thirds (blue) is |.
 The power table: row n, column a, entry the sign of a^n, which is n*a turns out of N.
 """
-import colorsys, os
+import colorsys, os, shutil, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -84,6 +85,10 @@ def main():
     E = power(N)
     Image.fromarray(LUT[(E[units] * len(LUT)) // N], "RGB").resize((243, 162), Image.NEAREST).save(
         os.path.join(OUT, "powers-81-units.png"))
+    # 5. the tiling figure, laid out in Typst
+    typst = shutil.which("typst")
+    if typst:
+        subprocess.run([typst, "compile", os.path.join(OUT, "tiling.typ"), os.path.join(OUT, "tiling.png"), "--ppi", "200"], check=True)
     print("wrote", OUT, f"({len(frames)} frames)")
 
 

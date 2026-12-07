@@ -813,10 +813,14 @@ The animation `figures/tables/power-tower.gif` shows every $N$ from $3$ to $81$,
 
 *Adding the power table to itself makes copies.* $k$ copies of the table, $k E$, has entry $k n a$. Row $n$ of $k E$ is row $k n$ of $E$, and each row repeats $k$ times, so the picture shrinks into a $k times k$ grid of copies. Three copies are exact: $3 n a$ out of $81$ is $n a$ out of $27$, so *$3 E$ on $81$ signs is the $27$-sign table, tiled*: the tower read backwards, just like the fusion tables earlier.
 
+#figure(tfig("tiling.png"), caption: [Three copies of the $81$-sign table are the $27$-sign table, tiled (`figures/tables/tiling.typ`).])
+
+The other numbers of copies are near-copies, slightly sheared, because $81$ isn't divisible by $2$ or $4$:
+
 #align(center, grid(columns: 4, column-gutter: 0.6em,
   labelled([$E$, $81$ signs], tfig("power-81.png", w: 100pt)),
   labelled([$2 E$], tfig("power-81-times-2.png", w: 100pt)),
-  labelled([$3 E$: the $27$-sign table, tiled], tfig("power-81-times-3.png", w: 100pt)),
+  labelled([$3 E$: exact copies], tfig("power-81-times-3.png", w: 100pt)),
   labelled([$4 E$], tfig("power-81-times-4.png", w: 100pt)),
 ))
 
