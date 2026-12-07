@@ -7,11 +7,11 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 
 ## Certificate
 
-- File: `lean/OtoorsTypst.lean`, SHA-256 `3a5e1a4b60af7fe3…`
+- File: `lean/OtoorsTypst.lean`, SHA-256 `d03a9f75bc52d774…`
 - Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 114 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
+- 123 theorems and 25 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (130) or used by a proof here (7).
+- Every declaration is cited by the document (141) or used by a proof here (7).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
 
@@ -169,6 +169,17 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 | `table_sub` | theorem | **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. | Patterns in the tables |
 | `table_pow_add` | theorem | **Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`. | Patterns in the tables |
 | `table_fu_pow` | theorem | **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. | Patterns in the tables |
+| `table_transpose` | theorem | **Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `\|`). The fusion table is its own transpose. | Patterns in the tables |
+| `table_same_poly` | theorem | **Every sign table is a polynomial**: e.g. the "same sign?" table is `1 − (a − b)²`. | Patterns in the tables |
+| `tstep` | def | One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell. | Patterns in the tables |
+| `fib_tables_mirror` | theorem | **Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs). | Patterns in the tables |
+| `fib_tables_mirror_nine` | theorem | **With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back. | Patterns in the tables |
+| `fpas` | def | **Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above. | Patterns in the tables |
+| `fpas_eq_zpow` | theorem | **Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle. | Patterns in the tables |
+| `unit_same` | theorem | Two unit numbers on one ray make a `2`. | Patterns in the tables |
+| `unit_diff` | theorem | Two unit numbers on different rays cancel. | Patterns in the tables |
+| `two_one` | theorem | A `2` beats a `1` on another ray by `1`, from either side. | Patterns in the tables |
+| `unit_assoc_iff` | theorem | **Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different. | Patterns in the tables |
 
 ## §9 The famous constants: φ, Fibonacci and the plastic number
 

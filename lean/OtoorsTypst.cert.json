@@ -1,15 +1,15 @@
 {
  "file": "lean/OtoorsTypst.lean",
- "sha256": "3a5e1a4b60af7fe345bb92d2d695903dbe5fa664fcda84671545679754c2f1b4",
+ "sha256": "d03a9f75bc52d774439a35d1a5881ce1e49bd205ad593ee58f4aee12973003ca",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
  "date": "2026-12-07",
  "errors": 0,
  "warnings": 0,
  "sorry": 0,
- "theorems": 114,
- "definitions": 23,
- "results": 130,
+ "theorems": 123,
+ "definitions": 25,
+ "results": 141,
  "helpers": 7,
  "axioms_used": [
   "Classical.choice",
@@ -2434,9 +2434,237 @@
    ]
   },
   {
+   "name": "table_transpose",
+   "kind": "theorem",
+   "line": 790,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `|`). The fusion table is its own transpose.",
+   "plain": "Turning a table over mirrors it: the transpose of the diffusion table is its mirror, a − b = 2(b − a) (2 swaps − and |). The fusion table is its own transpose.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "table_same_poly",
+   "kind": "theorem",
+   "line": 793,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Every sign table is a polynomial**: e.g. the \"same sign?\" table is `1 − (a − b)²`.",
+   "plain": "Every sign table is a polynomial: e.g. the \"same sign?\" table is 1 − (a − b)².",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "tstep",
+   "kind": "def",
+   "line": 797,
+   "section": "§8 Patterns in the tables",
+   "doc": "One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell.",
+   "plain": "One step of Fibonacci on tables: (Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ), cell by cell.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [],
+   "axioms": null
+  },
+  {
+   "name": "fib_tables_mirror",
+   "kind": "theorem",
+   "line": 800,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs).",
+   "plain": "Four Fibonacci steps mirror any pair of tables, eight bring it back (three signs).",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign",
+    "tstep"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fib_tables_mirror_nine",
+   "kind": "theorem",
+   "line": 804,
+   "section": "§8 Patterns in the tables",
+   "doc": "**With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back.",
+   "plain": "With nine signs it takes twelve steps to mirror (8 = −1), so twenty-four to come back.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "tstep"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fpas",
+   "kind": "def",
+   "line": 808,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above.",
+   "plain": "Pascal's triangle by fusion: apex a, +1 outside, each cell the fusion of the two above.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "ANum",
+    "pOne",
+    "fu"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "fpas_eq_zpow",
+   "kind": "theorem",
+   "line": 816,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
+   "plain": "Every cell is a power of the apex: cell (n, k) is a ^ C(n, k), so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "ANum",
+    "zpow",
+    "zpow_zero",
+    "zpow_one",
+    "zpow_add",
+    "fpas"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "unit_same",
+   "kind": "theorem",
+   "line": 829,
+   "section": "§8 Patterns in the tables",
+   "doc": "Two unit numbers on one ray make a `2`.",
+   "plain": "Two unit numbers on one ray make a 2.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "unit_diff",
+   "kind": "theorem",
+   "line": 833,
+   "section": "§8 Patterns in the tables",
+   "doc": "Two unit numbers on different rays cancel.",
+   "plain": "Two unit numbers on different rays cancel.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "two_one",
+   "kind": "theorem",
+   "line": 837,
+   "section": "§8 Patterns in the tables",
+   "doc": "A `2` beats a `1` on another ray by `1`, from either side.",
+   "plain": "A 2 beats a 1 on another ray by 1, from either side.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign",
+    "cm",
+    "cm_mk_mk_eq_mk"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "unit_assoc_iff",
+   "kind": "theorem",
+   "line": 846,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different.",
+   "plain": "Where brackets matter, exactly: for unit numbers, (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) fails exactly when the three signs are all different.",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "uses": [
+    "Sign",
+    "cm",
+    "zero_cm",
+    "cm_zero",
+    "unit_same",
+    "unit_diff",
+    "two_one"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
    "name": "gold",
    "kind": "def",
-   "line": 791,
+   "line": 865,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray.",
    "plain": "The golden number on the axes: φ = (1 + √5)/2 on the + ray.",
@@ -2452,7 +2680,7 @@
   {
    "name": "gold_sq",
    "kind": "theorem",
-   "line": 794,
+   "line": 868,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ² = φ ⊕ +1`.",
    "plain": "φ² = φ ⊕ +1.",
@@ -2475,7 +2703,7 @@
   {
    "name": "gold_unique",
    "kind": "theorem",
-   "line": 800,
+   "line": 874,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`.",
    "plain": "The golden equation has one root on the axes: if x² = x ⊕ +1 then x = φ.",
@@ -2500,7 +2728,7 @@
   {
    "name": "gold_sub_one",
    "kind": "theorem",
-   "line": 821,
+   "line": 895,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ − 1 = 1/φ`.",
    "plain": "φ − 1 = 1/φ.",
@@ -2516,7 +2744,7 @@
   {
    "name": "psi_two",
    "kind": "theorem",
-   "line": 825,
+   "line": 899,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `|1/φ`.",
    "plain": "ψ splits in two: +1 ⊖ φ is the two opposites of 1/φ, −1/φ and |1/φ.",
@@ -2539,7 +2767,7 @@
   {
    "name": "gold_cm_psi",
    "kind": "theorem",
-   "line": 833,
+   "line": 907,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`).",
    "plain": "Both ψs add to φ to make +1 (φ ⊕ ψ = +1).",
@@ -2563,7 +2791,7 @@
   {
    "name": "gold_fu_psi",
    "kind": "theorem",
-   "line": 841,
+   "line": 915,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `|1`).",
    "plain": "… and fuse with φ to an opposite of +1 (φ ⊗ ψ = −1 or |1).",
@@ -2585,7 +2813,7 @@
   {
    "name": "psi_not_golden",
    "kind": "theorem",
-   "line": 847,
+   "line": 921,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Neither `ψ` solves the golden equation**: the conjugate leaves it.",
    "plain": "Neither ψ solves the golden equation: the conjugate leaves it.",
@@ -2610,7 +2838,7 @@
   {
    "name": "cube_golden_iff",
    "kind": "theorem",
-   "line": 857,
+   "line": 931,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `|`.",
    "plain": "The cube golden equation has a root on every ray: x³ = x ⊕ +1 exactly when m³ = m + 1 on + (the plastic number) or m³ = 1 − m on − and |.",
@@ -2633,7 +2861,7 @@
   {
    "name": "plastic_exists_unique",
    "kind": "theorem",
-   "line": 883,
+   "line": 957,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`.",
    "plain": "The plastic number ρ ≈ 1.3247: exactly one size with ρ³ = ρ + 1.",
@@ -2651,7 +2879,7 @@
   {
    "name": "kappa_exists_unique",
    "kind": "theorem",
-   "line": 896,
+   "line": 970,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `|`.",
    "plain": "Its partner κ ≈ 0.6823: exactly one size with κ³ = 1 − κ, sitting on − and on |.",
@@ -2669,7 +2897,7 @@
   {
    "name": "geom_of_root",
    "kind": "theorem",
-   "line": 914,
+   "line": 988,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan.",
    "plain": "Roots make sequences (by distributivity): if x ^ k = x ⊕ +1, the powers of x obey x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n. With k = 2, φ gives Fibonacci; with k = 3, each of the three roots gives Padovan.",
@@ -2696,7 +2924,7 @@
   {
    "name": "cfib",
    "kind": "def",
-   "line": 919,
+   "line": 993,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`.",
    "plain": "Fibonacci by combination: x₀ = a, x₁ = b, xₙ₊₂ = xₙ₊₁ ⊕ xₙ.",
@@ -2713,7 +2941,7 @@
   {
    "name": "cfib_one_one",
    "kind": "theorem",
-   "line": 925,
+   "line": 999,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers.",
    "plain": "Fibonacci lives on every ray: from +1, +1 (or σ1, σ1) combination gives the Fibonacci numbers.",
@@ -2735,7 +2963,7 @@
   {
    "name": "cfib_balanced",
    "kind": "theorem",
-   "line": 941,
+   "line": 1015,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray.",
    "plain": "The balanced tug of war: from +1 and ψ (−1/φ or |1/φ), combination-Fibonacci never ends: it shrinks by 1/φ each step, alternating between + and ψ's ray.",
@@ -2759,7 +2987,7 @@
   {
    "name": "binet_axes",
    "kind": "theorem",
-   "line": 972,
+   "line": 1046,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`.",
    "plain": "Binet's formula on the axes: φⁿ ⊖ ψₙ = √5 · Fₙ, where ψₙ is the balanced sequence above (either ψ). On the real line this is Fₙ = (φⁿ − ψⁿ)/√5.",
@@ -2787,7 +3015,7 @@
   {
    "name": "gold_eq_two_cos",
    "kind": "theorem",
-   "line": 996,
+   "line": 1070,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**φ is the pentagon's number**: `φ = 2 cos (π/5)`.",
    "plain": "φ is the pentagon's number: φ = 2 cos (π/5).",
@@ -2805,7 +3033,7 @@
   {
    "name": "gold_double",
    "kind": "theorem",
-   "line": 1001,
+   "line": 1075,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`).",
    "plain": "The doubling map swaps the golden pair: T(x) = x² − 2 sends φ − 1 ↦ −φ ↦ φ − 1 (2 cos θ ↦ 2 cos 2θ).",
@@ -2823,7 +3051,7 @@
   {
    "name": "nona",
    "kind": "def",
-   "line": 1006,
+   "line": 1080,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn.",
    "plain": "The nonagon numbers θₖ = 2 cos (2πk/9), one for each ninth of a turn.",
@@ -2837,7 +3065,7 @@
   {
    "name": "nona_double",
    "kind": "theorem",
-   "line": 1009,
+   "line": 1083,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map**: `θ₂ₖ = θₖ² − 2`.",
    "plain": "The doubling map: θ₂ₖ = θₖ² − 2.",
@@ -2857,7 +3085,7 @@
   {
    "name": "nona_cycle",
    "kind": "theorem",
-   "line": 1015,
+   "line": 1089,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps).",
    "plain": "… cycles the nonagon triple: θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁, a three-armed symmetry (the golden pair only swaps).",
@@ -2878,7 +3106,7 @@
   {
    "name": "nona_cubic",
    "kind": "theorem",
-   "line": 1023,
+   "line": 1097,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`).",
    "plain": "The nonagon's cubic: θ₁, θ₂, θ₄ are the three roots of x³ − 3x + 1 = 0 (the triaxial cousin of x² + x − 1 = 0, whose roots are the golden pair φ − 1, −φ).",

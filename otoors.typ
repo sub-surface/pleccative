@@ -162,6 +162,17 @@
 // e^{xP} = F0(x) + F1(x) P + F2(x) P²  (P = the cyclic shift, P³ = 1). Closed forms from the series.
 #let Fk(k, x) = (calc.exp(x) + 2 * calc.exp(-x / 2) * calc.cos(calc.sqrt(3) * x / 2 - 2 * calc.pi * k / 3)) / 3
 #let L2 = calc.ln(2)
+// tug-of-war numbers in the scripts: none = 0, (s, m) = sign s (0 +, 1 −, 2 |), size m
+#let tcm(a, b) = {
+  if a == none { return b }
+  if b == none { return a }
+  let (s, m) = a
+  let (t, n) = b
+  if s == t { return (s, m + n) }
+  if calc.abs(m - n) < 1e-9 { return none }
+  if n < m { (s, m - n) } else { (t, n - m) }
+}
+#let cfibs(a, b, N) = { let xs = (a, b); for i in range(N - 2) { xs.push(tcm(xs.at(-1), xs.at(-2))) }; xs }
 
 // =====================================================================================================
 
@@ -962,7 +973,60 @@ With the nine signs, the same game walks down the tower: the power table there h
   ))]),
 ))
 
+*Three copies of the nine-sign fusion table is the old table, tiled.* Tripling sends every nine-sign to an old sign, and it only remembers $a + b$ mod 3, so the result is the $3 times 3$ fusion table repeated in a $3 times 3$ pattern. That is the tower $ZZ_3 -> ZZ_9$ read backwards, drawn:
+
+#align(center, grid(columns: 2, column-gutter: 2em, align: bottom,
+  labelled[$F$, nine signs][#text(size: 8pt, table(columns: (15pt,) * 9, rows: 15pt, inset: 0pt, align: center + horizon, stroke: 0.3pt + luma(200),
+    ..range(9).map(b => range(9).map(a => table.cell(fill: ninecol(mod9(a + b)).lighten(55%))[])).flatten()))],
+  labelled[$3 F$: the old table, tiled][#text(size: 8pt, table(columns: (15pt,) * 9, rows: 15pt, inset: 0pt, align: center + horizon, stroke: 0.3pt + luma(200),
+    ..range(9).map(b => range(9).map(a => table.cell(fill: tint.at(mod3(a + b)))[#text(size: 8pt, signs.at(mod3(a + b)))])).flatten()))],
+))
+
+*Fibonacci on tables.* Since tables add, they can do Fibonacci: start with the diffusion table $T_0 = D$ and the fusion table $T_1 = F$, and let each table be the sum of the two before, $T_(n+2) = T_(n+1) + T_n$. The sequence comes back after *eight* steps, and halfway, at four, it is *the mirror image* of where it started:
+
+#{
+  let fm = (1, 0, 1, 1, 2, 0, 2, 2, 1, 0)   // Fibonacci mod 3 from F_(-1)
+  align(center, grid(columns: 5, column-gutter: 0.9em, row-gutter: 0.6em,
+    ..range(9).map(n => labelled[#text(size: 12pt)[$T_#n$#if n == 0 [ $= D$] else if n == 1 [ $= F$] else if n == 4 [: mirror of $T_0$] else if n == 8 [ $= T_0$]]][#grid3((a, b) => fm.at(n) * (a - b) + fm.at(n + 1) * (a + b), cs: 22pt)])))
+}
+
+Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are *Otoor's two quarantined tables*. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 9 does Fibonacci with sizes.)
+
+*Pascal's triangle by fusion.* Put a number $a$ at the top, $+1$ outside, and let each cell be the fusion of the two above. Every cell is a power of the top: row $n$, place $k$ holds $a^binom(n, k)$. #lean("fpas", "fpas_eq_zpow") With $a = -2$ the sizes are $2^binom(n, k)$ and the signs are Pascal's triangle mod 3, a *three-coloured Sierpiński triangle*:
+
+#figure(
+  {
+    let N = 27
+    let w = 9
+    let rows = ((1,),)
+    for n in range(1, N) {
+      let p = rows.at(-1)
+      rows.push(range(n + 1).map(k => mod3((if k > 0 { p.at(k - 1) } else { 0 }) + (if k < p.len() { p.at(k) } else { 0 }))))
+    }
+    box(width: N * w * 1pt, height: N * w * 1pt, for n in range(N) { for k in range(n + 1) {
+      place(top + left, dx: ((N - 1 - n) * w / 2 + k * w) * 1pt, dy: n * w * 1pt,
+        box(width: w * 1pt, height: w * 1pt, fill: if rows.at(n).at(k) == 0 { tint.at(0) } else { COL.at(rows.at(n).at(k)) }))
+    }})
+  },
+  caption: [Fusion's Pascal triangle from $-2$, 27 rows ($+$ pale, $-$ blue, $|$ green). The bottom third is three copies of the top third, and the *middle copy is the mirror image*: it is multiplied by $binom(2, 1) = 2$, which swaps $-$ and $|$. The same thing happens inside every copy, all the way down.],
+)
+
+*Where brackets matter, exactly.* Combine three unit numbers both ways round. Out of all $27$ choices of signs, the brackets matter in exactly $6$: *when all three arms pull at once*. #lean("unit_assoc_iff", "unit_same", "unit_diff", "two_one") With sizes too, the brackets can matter whenever three different signs meet.
+
+#align(center, grid(columns: 3, column-gutter: 1.6em,
+  ..range(3).map(u => labelled[third number $#signs.at(u) 1$][#table(
+    columns: (24pt,) * 4, rows: (24pt,) * 4, align: center + horizon, inset: 1pt,
+    [], ..range(3).map(sa => [$#signs.at(sa)$]),
+    ..range(3).map(t => ([$#signs.at(t)$],) + range(3).map(sa => {
+      let ok = tcm(tcm((sa, 1.0), (t, 1.0)), (u, 1.0)) == tcm((sa, 1.0), tcm((t, 1.0), (u, 1.0)))
+      if ok { text(fill: rgb("#12A150"))[✓] } else { table.cell(fill: rgb("#FBE3D6"))[#text(fill: rgb("#D9822B"))[✗]] }
+    })).flatten(),
+  )]),
+))
+
 *Fusion plus power is a shifted power.* Add the fusion table ($a + b$) to the power table ($a b$) cell by cell, then turn every entry by one more $-$ (sign $1$): $(a + b) + a b + 1 = (a + 1)(b + 1)$. So "fuse, then add the power, then turn by $-$" is the power table *with both labels moved on by one*. #lean("table_fu_pow")
+
+*Turning a table over.* The fusion table is its own transpose; turning the diffusion table over gives its *mirror* ($b - a = 2(a - b)$). #lean("table_transpose") And there are $3^9 = 19683$ sign tables in all, every one of them a *polynomial* in $a$ and $b$: for example, the "same sign?" table is $1 - (a - b)^2$. #lean("table_same_poly")
 
 *Every sign once in every row and column* (a *Latin square*): whatever $a$ and $c$ are, $a fu x = c$ has exactly one solution. Combination of unit numbers is the opposite: mostly $0$, because each number has two opposites.
 
@@ -989,17 +1053,6 @@ With the nine signs, the same game walks down the tower: the power table there h
 
 = The famous constants on the axes: $phi$, Fibonacci and the plastic number <constants>
 
-// tug-of-war numbers in the scripts: none = 0, (s, m) = sign s (0 +, 1 −, 2 |), size m
-#let tcm(a, b) = {
-  if a == none { return b }
-  if b == none { return a }
-  let (s, m) = a
-  let (t, n) = b
-  if s == t { return (s, m + n) }
-  if calc.abs(m - n) < 1e-9 { return none }
-  if n < m { (s, m - n) } else { (t, n - m) }
-}
-#let cfibs(a, b, N) = { let xs = (a, b); for i in range(N - 2) { xs.push(tcm(xs.at(-1), xs.at(-2))) }; xs }
 #let PHI = (1 + calc.sqrt(5)) / 2
 #let RHO = 1.3247179572
 #let KAP = 0.6823278038

@@ -785,6 +785,80 @@ theorem table_pow_add (k n s : Sign) : k * (n * s) = (k * n) * s := by ring
 /-- **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. -/
 theorem table_fu_pow (a b : Sign) : (a + b) + a * b + 1 = (a + 1) * (b + 1) := by ring
 
+/-- **Turning a table over mirrors it**: the transpose of the diffusion table is its mirror,
+`a − b = 2(b − a)` (`2` swaps `−` and `|`). The fusion table is its own transpose. -/
+theorem table_transpose (a b : Sign) : a - b = 2 * (b - a) := by revert a b; decide
+
+/-- **Every sign table is a polynomial**: e.g. the "same sign?" table is `1 − (a − b)²`. -/
+theorem table_same_poly (a b : Sign) : (if a = b then 1 else 0) = 1 - (a - b) ^ 2 := by
+  revert a b; decide
+
+/-- One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell. -/
+def tstep {G : Type*} [Add G] (p : G × G) : G × G := (p.2, p.1 + p.2)
+
+/-- **Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs). -/
+theorem fib_tables_mirror (p : Sign × Sign) : tstep^[4] p = (2 * p.1, 2 * p.2) := by
+  revert p; decide
+
+/-- **With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back. -/
+theorem fib_tables_mirror_nine (p : ZMod 9 × ZMod 9) : tstep^[12] p = (8 * p.1, 8 * p.2) := by
+  revert p; decide
+
+/-- **Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above. -/
+noncomputable def fpas (a : ANum) : ℕ → ℕ → ANum
+  | 0, 0 => a
+  | 0, _ + 1 => pOne
+  | n + 1, 0 => fpas a n 0
+  | n + 1, k + 1 => fu (fpas a n k) (fpas a n (k + 1))
+
+/-- **Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's
+triangle mod 3, a three-coloured Sierpiński triangle. -/
+theorem fpas_eq_zpow {a : ANum} (ha : a ≠ zero) (n k : ℕ) : fpas a n k = zpow a (n.choose k) := by
+  induction n generalizing k with
+  | zero =>
+    cases k with
+    | zero => simp [fpas, zpow_one]
+    | succ k => simp [fpas, zpow_zero]
+  | succ n ih =>
+    cases k with
+    | zero => simp [fpas, ih]
+    | succ k =>
+      rw [fpas, ih, ih, ← zpow_add ha, Nat.choose_succ_succ]; push_cast; rfl
+
+/-- Two unit numbers on one ray make a `2`. -/
+theorem unit_same (s : Sign) : cm (mk s 1 one_pos) (mk s 1 one_pos) = mk s 2 two_pos := by
+  simp only [cm, if_true, mk.injEq, true_and]; norm_num
+
+/-- Two unit numbers on different rays cancel. -/
+theorem unit_diff {s t : Sign} (h : s ≠ t) : cm (mk s 1 one_pos) (mk t 1 one_pos) = zero := by
+  simp [cm, h]
+
+/-- A `2` beats a `1` on another ray by `1`, from either side. -/
+theorem two_one {s t : Sign} (h : s ≠ t) :
+    cm (mk s 2 two_pos) (mk t 1 one_pos) = mk s 1 one_pos ∧
+      cm (mk t 1 one_pos) (mk s 2 two_pos) = mk s 1 one_pos := by
+  constructor
+  · rw [cm_mk_mk_eq_mk]; right; left; exact ⟨h, by norm_num, rfl, by norm_num⟩
+  · rw [cm_mk_mk_eq_mk]; right; right; exact ⟨Ne.symm h, by norm_num, rfl, by norm_num⟩
+
+/-- **Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly
+when the three signs are all different. -/
+theorem unit_assoc_iff (s t u : Sign) :
+    cm (cm (mk s 1 one_pos) (mk t 1 one_pos)) (mk u 1 one_pos) =
+      cm (mk s 1 one_pos) (cm (mk t 1 one_pos) (mk u 1 one_pos)) ↔ ¬ (s ≠ t ∧ t ≠ u ∧ s ≠ u) := by
+  by_cases hst : s = t
+  · subst hst
+    by_cases hsu : s = u
+    · subst hsu; simp only [unit_same]; simp [cm]; norm_num
+    · rw [unit_same, unit_diff hsu, (two_one hsu).1, cm_zero]; simp
+  · by_cases htu : t = u
+    · subst htu
+      rw [unit_diff hst, unit_same, zero_cm, (two_one (Ne.symm hst)).2]; simp
+    · by_cases hsu : s = u
+      · subst hsu; rw [unit_diff hst, unit_diff htu, zero_cm, cm_zero]; simp
+      · rw [unit_diff hst, unit_diff htu, zero_cm, cm_zero]
+        simp [hst, htu, hsu, Ne.symm hsu]
+
 /-! ## §9 The famous constants: φ, Fibonacci and the plastic number -/
 
 /-- **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. -/
