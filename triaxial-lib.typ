@@ -42,7 +42,7 @@
   columns: (cs,) * 3, rows: (cs,) * 3, align: center + horizon,
   ..range(3).map(b => range(3).map(a => cell(mod3(f(a, b))))).flatten(),
 )
-#let labelled(lab, body) = align(center, stack(spacing: 6pt, body, text(size: 13pt, lab)))
+#let labelled(lab, body) = align(center, stack(spacing: 6pt, body, text(size: 0.85em, lab)))
 #let pair(..xs) = align(center, grid(columns: xs.pos().len(), column-gutter: 2em, align: horizon, ..xs.pos()))
 
 // The nine signs (§6): ninths of a turn. The old signs are 0, 3, 6.
@@ -55,20 +55,21 @@
 #let ninecell(k) = table.cell(fill: ninecol(mod9(k)).lighten(80%))[#ninename.at(mod9(k))]
 
 // ---------------------------------------------------------------------------- blocks
-#let aside(body) = block(fill: luma(243), inset: 12pt, radius: 3pt, width: 100%, text(size: 14pt, body))
+#let aside(body) = block(fill: luma(243), inset: 12pt, radius: 3pt, width: 100%, text(size: 0.95em, body))
 #let theorem(name, body) = block(stroke: (left: 2.5pt + luma(140)), inset: (left: 12pt, y: 5pt), width: 100%)[*#name.* #body]
-#let proof(body) = block(inset: (left: 12pt), text(size: 15pt)[_Proof._ #body])
+#let proof(body) = block(inset: (left: 12pt), text(size: 0.95em)[_Proof._ #body])
 #let example(body) = block(stroke: 0.6pt + luma(190), inset: 10pt, radius: 3pt, width: 100%)[#text(fill: luma(90))[*Example.*] #body]
 #let num(x, d: 4) = str(calc.round(x, digits: d))
 #let callout(label, col, body) = block(width: 100%, inset: (left: 12pt, rest: 10pt), stroke: (left: 3pt + col),
-  fill: col.lighten(93%), radius: (right: 3pt), text(size: 14pt)[#text(fill: col.darken(25%), weight: "bold", label) #h(0.2em) #body])
+  fill: col.lighten(93%), radius: (right: 3pt), text(size: 0.92em)[#text(fill: col.darken(25%), weight: "bold", label) #h(0.2em) #body])
 #let works(body) = callout("✓ Works.", rgb("#12A150"), body)
 #let fix(body) = callout("✗ Needs fixing.", rgb("#D9822B"), body)
 #let proposal(body) = callout("◇ Proposal.", rgb("#1F5FFF"), body)
 #let openq(body) = callout("? Open question.", rgb("#8E44AD"), body)
+#let gotcha(body) = callout("⚠ A common mistake.", rgb("#C0392B"), body)
 // A Lean citation. tools/triaxial_cert.py checks every name here exists in lean/Triaxial.lean.
 #let lean(..names) = box(inset: (x: 4pt, y: 2pt), radius: 2pt, fill: rgb("#E9F5EC"),
-  text(size: 10pt, fill: rgb("#2E6B3A"))[✓ Lean: #names.pos().map(n => raw(n)).join(", ")])
+  text(size: 0.68em, fill: rgb("#2E6B3A"))[✓ Lean: #names.pos().map(n => raw(n)).join(", ")])
 
 // ---------------------------------------------------------------------------- pictures
 // Rays: + at 30°, − at 150°, | at 270° (each sign a third of a turn further round).
