@@ -261,6 +261,60 @@ theorem fi_tr {a b : ANum} (hb : b ≠ zero) : fi (tr a b) b = a := by
 theorem fi_pOne (a : ANum) : fi pOne a = inv a := by
   cases a <;> simp [fi, pOne, inv]
 
+/-! ## Fusion distributes over combination and separation
+
+Fusing by `a` turns every number by the same amount and scales every size by the same factor. Turning keeps
+"same sign" and "different signs" as they were, and scaling keeps "which size is bigger", so the tug of war
+comes out the same either way round. -/
+
+/-- `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c` (including `0`). -/
+theorem tr_cm (a b c : ANum) : tr a (cm b c) = cm (tr a b) (tr a c) := by
+  rcases a with _ | ⟨s, m, hm⟩
+  · simp
+  rcases b with _ | ⟨t, n, hn⟩
+  · simp [tr]
+  rcases c with _ | ⟨u, k, hk⟩
+  · simp [tr]
+  by_cases htu : t = u
+  · subst htu; simp [cm, tr, mul_add]
+  · have h' : s + t ≠ s + u := by simpa using htu
+    rcases lt_trichotomy k n with h | rfl | h
+    · simp [cm, tr, htu, h', h, mul_lt_mul_iff_right₀ hm, mul_sub]
+    · simp [cm, tr, htu, h']
+    · simp [cm, tr, htu, h', h, not_lt.mpr h.le, mul_lt_mul_iff_right₀ hm, mul_sub]
+
+/-- The other side, by commutativity: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`. -/
+theorem cm_tr (a b c : ANum) : tr (cm b c) a = cm (tr b a) (tr c a) := by
+  simp only [tr_comm _ a]; exact tr_cm a b c
+
+/-- Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`. -/
+theorem inv_tr_tr {a : ANum} (ha : a ≠ zero) (z : ANum) : tr (inv a) (tr a z) = z := by
+  rw [← tr_assoc, tr_comm (inv a) a, tr_inv ha, (pOne_isIdentity z).2]
+
+/-- `a ⊗ (b ⊖ c) = (a ⊗ b) ⊖ (a ⊗ c)` as sets, for `a ≠ 0`: fusing every answer of `b ⊖ c` by `a` gives
+exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`. -/
+theorem tr_se {a : ANum} (ha : a ≠ zero) (b c : ANum) :
+    tr a '' se b c = se (tr a b) (tr a c) := by
+  ext x
+  simp only [Set.mem_image, mem_se]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    rw [← tr_cm, hy]
+  · intro hx
+    refine ⟨tr (inv a) x, ?_, ?_⟩
+    · calc cm c (tr (inv a) x) = tr (inv a) (tr a (cm c (tr (inv a) x))) := (inv_tr_tr ha _).symm
+        _ = tr (inv a) (cm (tr a c) x) := by rw [tr_cm, ← tr_assoc, tr_inv ha, (pOne_isIdentity x).2]
+        _ = b := by rw [hx, inv_tr_tr ha]
+    · rw [← tr_assoc, tr_inv ha, (pOne_isIdentity x).2]
+
+/-- Fission is fusing by the inverse. -/
+theorem fi_eq_tr_inv (a b : ANum) : fi a b = tr a (inv b) := by
+  cases a <;> cases b <;> simp [fi, tr, inv, sub_eq_add_neg, div_eq_mul_inv]
+
+/-- So fission distributes on the right: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`. -/
+theorem fi_cm (a b c : ANum) : fi (cm a b) c = cm (fi a c) (fi b c) := by
+  simp only [fi_eq_tr_inv]; exact cm_tr _ a b
+
 /-! ## Exponentiation
 
 For a whole-number exponent `n` (positive, zero or negative):
