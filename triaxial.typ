@@ -20,7 +20,16 @@
 #set enum(indent: 1.5em)
 #set list(indent: 1.5em)
 #set heading(numbering: "1.")
-#show heading.where(level: 1): it => { if it.numbering != none { pagebreak(weak: true) }; v(0.4em); it; v(0.2em) }
+#set page(numbering: "1", number-align: center)
+#show heading.where(level: 1): it => {
+  if it.numbering != none {
+    pagebreak(weak: true)
+    v(0.4em)
+    grid(columns: (1fr, auto), align: (left + bottom, right + bottom), it,
+      link(<contents>, text(size: 10pt, fill: luma(150))[↑ contents]))
+    v(0.2em)
+  } else { v(0.4em); it; v(0.2em) }
+}
 
 #let ok(body) = body   // a plain paragraph (no box): results that are settled
 #let ellie(body) = callout("✎ Ellie's proof.", rgb("#8C6D46"), body)
@@ -33,7 +42,7 @@
 ]
 
 #v(0.6em)
-#outline(depth: 1, title: [Contents])
+#outline(depth: 1, title: [Contents]) <contents>
 
 #heading(level: 2, numbering: none, outlined: false)[Who did what]
 
@@ -44,11 +53,11 @@ The definitions of the operations and the first proofs are *Otoor's* ("An analys
 A triaxial number is a *turn* (its sign: $0$, $1$ or $2$ thirds of a turn) and a *size*. The rest is three ingredients, a bridge, and two walls:
 
 #block(stroke: 1pt + luma(170), inset: 12pt, radius: 4pt, width: 100%, text(size: 14pt)[
-- *The tripod.* Three rays meet at $0$; the distance between two numbers is measured along the rays (Section 1).
-- *Combination* is *twice the midpoint* along the tripod: a tug of war. It is the only sensible addition there, and brackets matter in it exactly when three different rays pull at once (Sections 2, 3).
-- *Fusion* adds turns and multiplies sizes. It is the only multiplication compatible with combination, and under it the nonzero numbers are just $ZZ_3 times RR$ (Sections 4, 5).
-- *The bridge:* fusing by any nonzero number is a symmetry of combination (distributivity). That is why Fibonacci, Binet's formula and the plastic number work on the axes (Section 8).
-- *Wall 1:* combination has no shadow in any group, so no $exp$ or $ln$ can turn $cm$ into $fu$. *Wall 2:* with finitely many signs a size can never become a turn, so powers of positive numbers stay positive (Section 6). Past the walls lies the plane (`planar.typ`).
+- *The tripod.* Three rays meet at $0$; the distance between two numbers is measured along the rays (@tripod).
+- *Combination* is *twice the midpoint* along the tripod: a tug of war. It is the only sensible addition there, and brackets matter in it exactly when three different rays pull at once (@combination, @separation).
+- *Fusion* adds turns and multiplies sizes. It is the only multiplication compatible with combination, and under it the nonzero numbers are just $ZZ_3 times RR$ (@fusion, @powers).
+- *The bridge:* fusing by any nonzero number is a symmetry of combination (distributivity). That is why Fibonacci, Binet's formula and the plastic number work on the axes (@constants).
+- *Wall 1:* combination has no shadow in any group, so no $exp$ or $ln$ can turn $cm$ into $fu$. *Wall 2:* with finitely many signs a size can never become a turn, so powers of positive numbers stay positive (@walls). Past the walls lies the plane (`planar.typ`).
 ])
 
 And almost every result is *the three-armed copy of a real-line fact*:
@@ -70,7 +79,7 @@ And almost every result is *the three-armed copy of a real-line fact*:
 
 // =================================================================
 
-= Numbers on the tripod
+= Numbers on the tripod <tripod>
 
 A triaxial number is either $0$ or a pair $(sg, m)$: a *sign* $sg$ and a *size* $m > 0$. The signs are thirds of a turn, added mod 3:
 
@@ -96,9 +105,11 @@ $
   caption: [The tripod. The distance from $+3$ to $-2$ is $5$: the path runs through $0$.],
 )
 
+#aside[*It already has a name.* Mathematicians call a set of rays glued at one point a *hedgehog* (each ray is a spine), and this distance the *British Rail metric*: every journey between two lines goes through London. The tripod is the hedgehog with three spines; the real line is the one with two. Almost everything below works on a hedgehog with any number of spines, and we'll say so when it matters.]
+
 // =================================================================
 
-= Combination
+= Combination <combination>
 
 == Twice the midpoint
 
@@ -128,7 +139,7 @@ Combination is commutative, $0$ is its identity (and one example is enough: if $
 
 == When brackets matter
 
-On one ray, combination is adding sizes; on two rays it is the real line, with one ray as $+$ and the other as $-$. Either way brackets don't matter. #lean("cm_assoc_same_sign") With three rays they do:
+On one ray, combination is adding sizes, and brackets don't matter. #lean("cm_assoc_same_sign") On two rays it is the real line, with one ray as $+$ and the other as $-$, so brackets don't matter there either (true, but not yet in Lean). With three rays they do:
 $
 (+1 cm |1) cm -1 = 0 cm -1 = -1, quad quad +1 cm (|1 cm -1) = +1 cm 0 = +1.
 $
@@ -146,7 +157,7 @@ So the tug of war isn't a choice: once sizes add along a ray and nothing is stre
 
 // =================================================================
 
-= Separation
+= Separation <separation>
 
 Separation undoes combination by *solving the equation* (Otoor; Ellie):
 $
@@ -184,7 +195,7 @@ $
 
 // =================================================================
 
-= Fusion and diffusion
+= Fusion and diffusion <fusion>
 
 == Fusion: add the turns, multiply the sizes
 
@@ -223,7 +234,7 @@ So Otoor's fusion is not one choice among many: it is *the* multiplication of th
 
 // =================================================================
 
-= Powers, roots and logarithms
+= Powers, roots and logarithms <powers>
 
 == Whole-number powers
 
@@ -261,7 +272,7 @@ Two facts about $ZZ_3$ explain the whole table: $3 = 0$, so *every cube is posit
 
 == Why there is no $exp$ or $ln$ of the usual kind
 
-Otoor's draft tried $a^b = exp(b ln a)$ with $exp$ a series. Two things stop it. A logarithm that turns fusion into combination *can't see the sign*: $ln(-2) = ln(+2) = ln(|2)$ (picture). #lean("log_forgets_sign") And no rule at all turns combination into fusion except the constant $+1$, because combination has no shadow in any group (Section 6). #lean("no_exponential") What does work is to take the logarithm *beside* the sign:
+Otoor's draft tried $a^b = exp(b ln a)$ with $exp$ a series. Two things stop it. A logarithm that turns fusion into combination *can't see the sign*: $ln(-2) = ln(+2) = ln(|2)$ (picture). #lean("log_forgets_sign") And no rule at all turns combination into fusion except the constant $+1$, because combination has no shadow in any group (@walls). #lean("no_exponential") What does work is to take the logarithm *beside* the sign:
 
 #figure(
   box(width: 400pt, height: 210pt, {
@@ -338,11 +349,11 @@ A whole number $n$ is the pair $(n mod 3, n)$, so this includes whole-number pow
 
 #aside[*So what about fractional powers?* With pairs they are fine and stay on the axes. "$1/2$" is the pair $(2, 1/2)$: multiplying it by $2 = (2, 2)$ gives $(4, 1) = (1, 1)$, which is $1$. That's the square root, and it is *unique*: $-2$ has exactly one square root, $|sqrt(2)$, because squaring never sends two signs to the same place (BravoReturns's "no repeated signs after squaring"). #lean("sqrt", "sqrt_sq", "sqrt_unique")
 
-But "$1/3$" has *no* pair: $3 = (0, 3)$, and $(0, 3)$ times anything has first part $0$, never $1$. A whole number $n$ can be divided by exactly when $3$ doesn't divide it. #lean("exponent_unit_iff") That is the exponent-side view of "cubes are always positive": $-1$ and $|1$ have no cube roots on the axes. #lean("no_cube_root") And a single real number can't serve as an exponent off the $+$ axis at all. #lean("no_real_exponential") Section 7 is what happens when you insist on cube roots anyway.]
+But "$1/3$" has *no* pair: $3 = (0, 3)$, and $(0, 3)$ times anything has first part $0$, never $1$. A whole number $n$ can be divided by exactly when $3$ doesn't divide it. #lean("exponent_unit_iff") That is the exponent-side view of "cubes are always positive": $-1$ and $|1$ have no cube roots on the axes. #lean("no_cube_root") And a single real number can't serve as an exponent off the $+$ axis at all. #lean("no_real_exponential") @eta is what happens when you insist on cube roots anyway.]
 
-What about $a^(|1)$, a *pleccative* exponent? Section 6 shows it can't be a turned copy of $a$ on the axes; `planar.typ` shows where it goes.
+What about $a^(|1)$, a *pleccative* exponent? @walls shows it can't be a turned copy of $a$ on the axes; `planar.typ` shows where it goes.
 
-= The two walls
+= The two walls <walls>
 
 #aside[This section is *proposals and explanations*, but every claim marked ✓ is proved. Category theory only asks one question: *which maps respect which operations?* Such a map is an *arrow*; an arrow with an arrow back is an *isomorphism* (the same thing in different clothes), and one from a structure to itself is a *symmetry*. A *group* is a structure whose operation has brackets that don't matter, an identity and inverses.]
 
@@ -352,7 +363,7 @@ $(T^*, fu)$ is a group, and $log$ is an isomorphism from it to $(ZZ_3 times RR, 
 
 == The symmetries
 
-Fusing by $a eq.not 0$ is a symmetry of combination (Section 4), and so is the mirror. Turning (three ways) and mirroring (two ways) move the three rays in all $6$ of their arrangements, and scaling stretches sizes: by Ellie's theorem these are *all* the symmetries of the tug of war.
+Fusing by $a eq.not 0$ is a symmetry of combination (@fusion), and so is the mirror. Turning (three ways) and mirroring (two ways) move the three rays in all $6$ of their arrangements, and scaling stretches sizes: by Ellie's theorem these are *all* the symmetries of the tug of war.
 
 #csquare($(b, c)$, $b cm c$, $(a fu b, a fu c)$, $a fu (b cm c)$, $cm$, $a fu$, $a fu$, $cm$)
 
@@ -388,7 +399,7 @@ A power map $a |-> a^e$ should be an arrow from $(T^*, fu)$ to itself: $(a fu b)
 - turns to sizes: only $0$, because $3 v = 0$ forces $v = 0$;
 - *sizes to turns: only $0$*, with no continuity needed: $x = 3 dot (x slash 3)$, and three times any turn is $+$. The same holds for $9$ signs, $27$, any finite number. #lean("no_size_to_sign")
 
-So *the continuous power maps are exactly the pairs $(k, x)$* of Section 5 (the second piece is standard, not yet in Lean), and *every power map keeps positive numbers positive*. #lean("power_keeps_positive") The pairs form a number system $ZZ_3 times RR$, added and multiplied part by part; a whole number $n$ sits inside as $(n mod 3, n)$, and can be divided by exactly when $3 divides.not n$. #lean("exponent_unit_iff") Its first part is the field $FF_3$: *fusion adds signs, powers multiply them*, and $(a fu b)^n = a^n fu b^n$ is just $n(sg_a + sg_b) = n sg_a + n sg_b$.
+So *the continuous power maps are exactly the pairs $(k, x)$* of @powers (the second piece is standard, not yet in Lean), and *every power map keeps positive numbers positive*. #lean("power_keeps_positive") The pairs form a number system $ZZ_3 times RR$, added and multiplied part by part; a whole number $n$ sits inside as $(n mod 3, n)$, and can be divided by exactly when $3 divides.not n$. #lean("exponent_unit_iff") Its first part is the field $FF_3$: *fusion adds signs, powers multiply them*, and $(a fu b)^n = a^n fu b^n$ is just $n(sg_a + sg_b) = n sg_a + n sg_b$.
 
 #pair(
   labelled[fusion adds signs][#otable($fu$, (a, b) => a + b, cs: 30pt)],
@@ -408,7 +419,7 @@ The Discord asked for a *pleconator*: a $p$ with $p fu a = +1$ *and* $p fu (+1 f
 
 // =================================================================
 
-= $eta$ and $mu$: the triaxial imaginaries
+= $eta$ and $mu$: the triaxial imaginaries <eta>
 
 BravoReturns started this on the Discord (05/12/2026):
 
@@ -434,18 +445,25 @@ $eta^3 = -1$, so three $eta$s make one $-$: *$eta$ has sign $1 slash 3$*, a thir
   [sign], ..([$0$], [$1/3$], [$2/3$], [$1$], [$4/3$], [$5/3$], [$2$], [$7/3$], [$8/3$]),
   [name], ..range(9).map(k => table.cell(fill: ninecol(k).lighten(80%))[#ninename.at(k)]),
 )))
-Signs still *add mod 3*, sizes multiply as before: $eta fu eta = (1/3 + 1/3, 1 times 1) = (2/3, 1) = mu$. (Multiplying every sign by $3$ gives whole numbers mod $9$ instead, which is how the Lean file counts them: same arithmetic, other units.) Here is every sign's square, cube, fourth, sixth and ninth power (*read across*):
+Signs still *add mod 3*, sizes multiply as before: $eta fu eta = (1/3 + 1/3, 1 times 1) = (2/3, 1) = mu$. (Multiplying every sign by $3$ gives whole numbers mod $9$ instead, which is how the Lean file counts them: same arithmetic, other units.) Here is every power of every sign, up to the ninth (*read across* for one sign's powers, *down* for one power of every sign; the old axes are the rows with a thick line above):
 
 #{
-  let ps = (1, 2, 3, 4, 6, 9)
-  align(center, text(size: 13pt, table(
-    columns: (44pt,) * (ps.len()), rows: 26pt, align: center + horizon,
+  let ps = range(1, 10)
+  align(center, text(size: 12.5pt, table(
+    columns: (44pt,) * (ps.len()), rows: 25pt, align: center + horizon,
+    stroke: (x, y) => (rest: 0.5pt + luma(120), top: if y > 0 and calc.rem(y - 1, 3) == 0 { 1.6pt } else { 0.5pt + luma(120) },
+      right: if x == 2 or x == 5 { 1.6pt } else { 0.5pt + luma(120) }),
     ..ps.map(p => if p == 1 { [$x$] } else { [$x^#p$] }),
     ..range(9).map(k => ps.map(p => ninecell(p * k))).flatten(),
   )))
 } #lean("Sign9", "toNine", "toNine_add", "eta", "mu")
 
 #ok[Reading off the $eta$ row: $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$, $eta^6 = |1 = mu^3$. All as BravoReturns and luna said. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six") (Here $-eta$ means $-1 fu eta$: $eta$ turned a further third of a turn.) And $eta^9 = +1$, with no smaller power doing it. #lean("eta_order")]
+
+*Three things to read off the table* (each is "multiply the sign by $n$ mod $9$", so they can be checked by hand):
+- *Columns $x^2, x^4, x^5, x^7, x^8$ are shuffles*: every sign appears exactly once. These are the powers $n$ that $3$ doesn't divide, and each can be undone, so every sign has exactly one square root, one fifth root, and so on. Follow squaring from $eta$: $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$, all six new signs in one loop, while the old $-$ and $|$ swap and $+$ stays put.
+- *Columns $x^3$ and $x^6$ collapse three to one*, onto the old axes: cube roots come in threes.
+- *Count the $+1$s going down a column*: $x^n = +1$ has $1$, $3$ or $9$ solutions, the largest of these that divides $n$. Nine for $x^9$, three for $x^3$ and $x^6$ (the old axes: they are the cube roots of $+1$), one otherwise.
 
 == Questions from the Discord, answered
 
@@ -469,9 +487,28 @@ Signs still *add mod 3*, sizes multiply as before: $eta fu eta = (1/3 + 1/3, 1 t
     ..range(3).map(k => (signcell(k), $arrow.r$, signcell(mod3(3 * k)))).flatten()))],
 )
 
-#openq[*Is that the end?* No: $eta$ itself has no cube root among the nine signs, #lean("eta_no_cube_root") so adding one needs signs in *ninths* ($27$ signs), then $27$ths ($81$ signs), and so on: in the limit every fraction with a power of $3$ on the bottom is a sign, and they fill the circle densely (squares stay fine all the way #lean("nine_sq_inj")). In the limit the turns *are* the circle, and that is where $pi$ appears (`planar.typ`).]
+== Where the tower ends: the Prüfer group
 
-#proposal[*Combination on nine arms.* Ellie's description, *twice the midpoint along the star*, works for any number of arms, and on two arms it is ordinary addition. On nine arms it is Otoor's rule unchanged: same arm, sizes add; different arms, the bigger wins by the difference. Fusion still distributes over it (turning keeps "same arm or not"), and every result of Sections 2–4 carries over, including "brackets matter exactly when three arms pull". The price: $eta$ cancels $+1$, though they are only $40 degree$ apart. The alternative, $a + b eta + c eta^2$ as points *off* the arms, is planar (`planar.typ`).]
+*Why keep going?* We added $eta$ because $-1$ had no cube root. Now $eta$ has none either: no nine-sign cubes to $eta$. #lean("eta_no_cube_root") So we add signs in *ninths of a turn* ($27$ signs), whose cube roots need $27$ths ($81$ signs), and so on. Each level contains the one before, and squares never cause trouble on the way. #lean("nine_sq_inj")
+
+#figure(
+  grid(columns: 4, column-gutter: 0.6em, align: center + horizon,
+    labelled[$3$ signs][#rays(3, size: 120, len: 44, col: k => COL.at(k))],
+    labelled[$9$ signs][#rays(9, size: 120, len: 44, col: k => ninecol(k), thick: k => if calc.rem(k, 3) == 0 { 2pt } else { 0.8pt })],
+    labelled[$27$ signs][#rays(27, size: 120, len: 44, col: k => if calc.rem(k, 9) == 0 { COL.at(calc.quo(k, 9)) } else if calc.rem(k, 3) == 0 { luma(120) } else { luma(190) }, thick: k => if calc.rem(k, 9) == 0 { 2pt } else { 0.6pt })],
+    labelled[$81$ signs][#rays(81, size: 120, len: 44, col: k => if calc.rem(k, 27) == 0 { COL.at(calc.quo(k, 27)) } else { luma(200) }, thick: k => if calc.rem(k, 27) == 0 { 2pt } else { 0.4pt })],
+  ),
+  caption: [The tower of signs. Every level keeps the one before it (darker) and puts two new arms between each pair.],
+)
+
+All the levels together have a name: the *Prüfer $3$-group*, written $ZZ(3^infinity)$ (after Heinz Prüfer, 1923). Its signs are the fractions of a turn with a power of $3$ on the bottom. Knowing its name tells us four things for free (these are standard facts, not in our Lean file):
+
++ *The tower is finished there.* Every sign in $ZZ(3^infinity)$ has a cube root, indeed an $n$-th root for every $n$, and it is the smallest system of turns containing $+, -, |$ with that property. Roots are not unique: a sign has exactly *three* cube roots, a third of a turn apart, just like the three cube roots of $-1$.
++ *Half a turn is never a sign.* $1 slash 2$ has no power of $3$ on the bottom, so the real line's $-1$ never appears, and neither does $i$ (a quarter turn): the tower is three-armed all the way up. It fills the circle densely, but full of gaps; it is *not* the circle.
++ *Exponents grow up too.* At $3$ signs an exponent multiplies the sign mod $3$; at $9$, mod $9$; at the top, by a *$3$-adic integer*: a number written in base $3$ with infinitely many digits going left, which knows its remainder mod $3$, mod $9$, mod $27$, … all at once. So the exponent pairs of @powers become ($3$-adic integer, real number).
++ *Wall 2 bends but holds.* Our proof that a size can't become a turn used one fixed $N$: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign") In $ZZ(3^infinity)$ no single $N$ works, and indeed additive maps from sizes to turns *exist*, but only wild ones that need the axiom of choice. Every *continuous* one is still zero (the signs are countable, the sizes a continuum). So powers of positive numbers stay positive, and $pi$ still arrives only with the full circle (`planar.typ`).
+
+#proposal[*Combination on nine arms.* Ellie's description, *twice the midpoint along the star*, works for any number of arms, and on two arms it is ordinary addition. On nine arms it is Otoor's rule unchanged: same arm, sizes add; different arms, the bigger wins by the difference. Fusion still distributes over it (turning keeps "same arm or not"), and every result of @combination to @fusion carries over, including "brackets matter exactly when three arms pull". Ellie's bracket rule ($|b| >= |a| + |c|$) holds unchanged on nine arms: checked on 100,000 random triples, and her proof never counts the arms. The price: $eta$ cancels $+1$, though they are only $40 degree$ apart. The alternative, $a + b eta + c eta^2$ as points *off* the arms, is planar (`planar.typ`).]
 
 // =================================================================
 
@@ -503,7 +540,7 @@ Fibonacci's rule is "add the last two". On the axes, *combine* the last two:
 $
 x_(n+2) = x_(n+1) cm x_n.
 $
-Start with $+1, +1$ and nothing ever pulls the other way: $+1, +1, +2, +3, +5, +8, dots$ The Fibonacci numbers live on every ray (start with $-1, -1$ for the $-$ ray). #lean("cfib", "cfib_one_one") And the powers of $phi$ obey the rule exactly, for the reason the real ones do: multiply $phi^2 = phi cm 1$ through by $phi^n$, which is allowed because *fusion distributes over combination* (Section 4). #lean("geom_of_root")
+Start with $+1, +1$ and nothing ever pulls the other way: $+1, +1, +2, +3, +5, +8, dots$ The Fibonacci numbers live on every ray (start with $-1, -1$ for the $-$ ray). #lean("cfib", "cfib_one_one") And the powers of $phi$ obey the rule exactly, for the reason the real ones do: multiply $phi^2 = phi cm 1$ through by $phi^n$, which is allowed because *fusion distributes over combination* (@fusion). #lean("geom_of_root")
 
 The new thing is what happens with *two different signs*. Then each step is a tug of war, and usually it ends: one side wins, and from then on the sequence grows like Fibonacci on the winner's ray. There is exactly one starting ratio where neither side ever wins:
 
@@ -530,7 +567,7 @@ On the real line, $F_n = (phi^n - psi^n) slash sqrt(5)$. On the axes, take $psi_
 $
 phi^n se psi_n = sqrt(5) F_n quad "for every" n >= 1, "with either" psi.
 $
-#lean("binet_axes") When $n$ is even, $psi_n$ is on the $+$ ray and separation subtracts; when $n$ is odd, $psi_n$ is on the other ray and separation *adds* (Section 3: different signs, sizes add). That is precisely the $-(-)$ in the real formula, done by the tug of war:
+#lean("binet_axes") When $n$ is even, $psi_n$ is on the $+$ ray and separation subtracts; when $n$ is odd, $psi_n$ is on the other ray and separation *adds* (@separation; different signs, sizes add). That is precisely the $-(-)$ in the real formula, done by the tug of war:
 
 #{
   let F = fibs(12)
@@ -551,7 +588,7 @@ $
 
 == Cubes instead of squares: the plastic number
 
-On the real line, *squaring* forgets the sign, so the golden equation $x^2 = x + 1$ has one root on each of the two sides. On the axes it is *cubing* that forgets the sign (Section 7). So the triaxial golden equation is
+On the real line, *squaring* forgets the sign, so the golden equation $x^2 = x + 1$ has one root on each of the two sides. On the axes it is *cubing* that forgets the sign (@eta). So the triaxial golden equation is
 $
 x^3 = x cm +1.
 $
@@ -593,6 +630,27 @@ $
   ),
   caption: [The three solutions of the triaxial Padovan rule $x_(n+3) = x_(n+1) cm x_n$ that are powers: one per ray. The two shrinking ones are spirals of thirds of a turn.],
 )
+
+== Any number of arms: one root per arm
+
+The two golden equations are one pattern. On a hedgehog with $N$ arms, the equation
+$
+x^N = x cm +1
+$
+has *exactly one root on every arm*. On $+$ it is the size $r > 1$ with $r^N = r + 1$; on every other arm it is the same size $k < 1$ with $k^N = 1 - k$.
+
+#proof[An $N$-th power of any sign is $+$ (the sign is multiplied by $N$). So $x cm +1$ must land on $+$. On the $+$ arm that reads $m^N = m + 1$: one solution, since $m^N - m$ climbs from below $1$ to infinity once $m > 1$. On any other arm, $x$ must lose the tug of war: $m < 1$ and $m^N = 1 - m$, one solution since the left side climbs and the right side falls.]
+
+#{
+  let bis(f, lo, hi) = { let (a, b) = (lo, hi); for i in range(60) { let c = (a + b) / 2; if f(a) * f(c) <= 0 { b = c } else { a = c } }; a }
+  align(center, text(size: 13pt, table(columns: 4, inset: 6pt, align: center,
+    table.header([*arms* $N$], [*root on* $+$], [*root on every other arm*], [*name*]),
+    ..((2, [$phi$ and $psi$: the real line]), (3, [$rho$ and $kappa$: plastic]), (4, []), (9, [with $eta$])).map(((n, name)) => (
+      [$#n$], [$#num(bis(m => calc.pow(m, n) - m - 1, 1, 2))$], [$#num(bis(m => calc.pow(m, n) + m - 1, 0, 1))$], name)).flatten(),
+  )))
+}
+
+So the golden ratio and the plastic number are the first two of a family, one per hedgehog. A side effect: on nine arms the golden and plastic equations find *no* roots on the new $eta$ arms (the signs don't match); it takes $x^9$ to reach them.
 
 #openq[*Is there a triaxial Binet formula for Padovan?* On the real line, the Padovan numbers are $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha, overline(alpha)$ are the other two roots of $x^3 = x + 1$; but those are *complex* (size $approx 0.869$), off the axes. On the axes the other roots are $-kappa$ and $|kappa$ instead. Can the Padovan numbers be built from $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ with $cm$ and $se$? (Combination isn't associative, so the order of combining would matter.)]
 
@@ -673,7 +731,7 @@ With the nine signs, the same game walks down the tower: the power table there h
     ..range(9).map(n => labelled[#text(size: 12pt)[$T_#n$#if n == 0 [ $= D$] else if n == 1 [ $= F$] else if n == 4 [: mirror of $T_0$] else if n == 8 [ $= T_0$]]][#grid3((a, b) => fm.at(n) * (a - b) + fm.at(n + 1) * (a + b), cs: 22pt)])))
 }
 
-Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are Leon's tables, the two halves of $2F$ above. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 8 does Fibonacci with sizes.)
+Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are Leon's tables, the two halves of $2F$ above. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. @constants does Fibonacci with sizes.)
 
 *Pascal's triangle by fusion.* Put a number $a$ at the top, $+1$ outside, and let each cell be the fusion of the two above. Every cell is a power of the top: row $n$, place $k$ holds $a^binom(n, k)$. #lean("fpas", "fpas_eq_zpow") With $a = -2$ the sizes are $2^binom(n, k)$ and the signs are Pascal's triangle mod 3, a *three-coloured Sierpiński triangle*:
 
