@@ -1,15 +1,15 @@
 {
  "file": "lean/OtoorsTypst.lean",
- "sha256": "31511566fc9b7bb8337e204ac36f40ced80b7d2f5b05f9374d4787ca699a9f4e",
+ "sha256": "5b9207181b55fa46d978d9806ae4dbb1f1dd74a9f6e984b1e7801912fb6d3417",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
  "date": "2026-12-07",
  "errors": 0,
  "warnings": 0,
  "sorry": 0,
- "theorems": 131,
+ "theorems": 134,
  "definitions": 28,
- "results": 149,
+ "results": 152,
  "helpers": 10,
  "axioms_used": [
   "Classical.choice",
@@ -908,9 +908,78 @@
    ]
   },
   {
+   "name": "cm_assoc_two_rays",
+   "kind": "theorem",
+   "line": 369,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**On two rays brackets don't matter**: two rays are the real line.",
+   "plain": "On two rays brackets don't matter: two rays are the real line.",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "Sign",
+    "cm",
+    "zero_cm",
+    "cm_zero"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "no_assimilation",
+   "kind": "theorem",
+   "line": 379,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "No operation repairs the brackets: `a ⊕ (b ⊕ c)` is not a function of `a ⊕ b` and `c`.",
+   "plain": "No operation repairs the brackets: a ⊕ (b ⊕ c) is not a function of a ⊕ b and c.",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "Sign",
+    "ANum",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "k_case_one",
+   "kind": "theorem",
+   "line": 392,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "k's first case (\"On Assimilation\"): if `a` outweighs `b`, and `b` outweighs `c`, on three rays, then `a ⊕ (b ⊕ c)` is an answer of `(a ⊕ b) ⊖ c`.",
+   "plain": "k's first case (\"On Assimilation\"): if a outweighs b, and b outweighs c, on three rays, then a ⊕ (b ⊕ c) is an answer of (a ⊕ b) ⊖ c.",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "Sign",
+    "cm",
+    "zero_cm",
+    "cm_zero",
+    "se"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
    "name": "fu",
    "kind": "def",
-   "line": 371,
+   "line": 405,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`.",
    "plain": "Fusion: signs add (in ℤ/3), magnitudes multiply; anything fused with 0 is 0.",
@@ -926,7 +995,7 @@
   {
    "name": "fu_zero",
    "kind": "theorem",
-   "line": 377,
+   "line": 411,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`a ⊗ 0 = 0`.",
    "plain": "a ⊗ 0 = 0.",
@@ -947,7 +1016,7 @@
   {
    "name": "zero_fu",
    "kind": "theorem",
-   "line": 379,
+   "line": 413,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`0 ⊗ a = 0`.",
    "plain": "0 ⊗ a = 0.",
@@ -968,7 +1037,7 @@
   {
    "name": "fu_comm",
    "kind": "theorem",
-   "line": 382,
+   "line": 416,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusion is commutative.",
    "plain": "Fusion is commutative.",
@@ -989,7 +1058,7 @@
   {
    "name": "fu_assoc",
    "kind": "theorem",
-   "line": 386,
+   "line": 420,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusion is associative.",
    "plain": "Fusion is associative.",
@@ -1010,7 +1079,7 @@
   {
    "name": "pOne_isIdentity",
    "kind": "theorem",
-   "line": 390,
+   "line": 424,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`+1` is the identity of fusion.",
    "plain": "+1 is the identity of fusion.",
@@ -1032,7 +1101,7 @@
   {
    "name": "inv",
    "kind": "def",
-   "line": 394,
+   "line": 428,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "The inverse of a nonzero number: turn back, undo the size.",
    "plain": "The inverse of a nonzero number: turn back, undo the size.",
@@ -1048,7 +1117,7 @@
   {
    "name": "fu_inv",
    "kind": "theorem",
-   "line": 399,
+   "line": 433,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`a ⊗ a⁻¹ = +1` for `a ≠ 0`.",
    "plain": "a ⊗ a⁻¹ = +1 for a ≠ 0.",
@@ -1071,7 +1140,7 @@
   {
    "name": "inv_unique",
    "kind": "theorem",
-   "line": 405,
+   "line": 439,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "…and the inverse is unique.",
    "plain": "…and the inverse is unique.",
@@ -1094,7 +1163,7 @@
   {
    "name": "fi",
    "kind": "def",
-   "line": 417,
+   "line": 451,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Diffusion**: signs subtract, magnitudes divide. (Meaningful for `b ≠ 0`; dividing by `0` gives `0`.)",
    "plain": "Diffusion: signs subtract, magnitudes divide. (Meaningful for b ≠ 0; dividing by 0 gives 0.)",
@@ -1110,7 +1179,7 @@
   {
    "name": "fi_fu",
    "kind": "theorem",
-   "line": 423,
+   "line": 457,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Diffusion undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`.",
    "plain": "Diffusion undoes fusion: (a ⊗ b) ⊘ b = a for b ≠ 0.",
@@ -1132,7 +1201,7 @@
   {
    "name": "fi_eq_fu_inv",
    "kind": "theorem",
-   "line": 432,
+   "line": 466,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Diffusion is fusing by the inverse: `a ⊘ b = a ⊗ b⁻¹`.",
    "plain": "Diffusion is fusing by the inverse: a ⊘ b = a ⊗ b⁻¹.",
@@ -1155,7 +1224,7 @@
   {
    "name": "fu_cm",
    "kind": "theorem",
-   "line": 436,
+   "line": 470,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion distributes over combination**: `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c`.",
    "plain": "Fusion distributes over combination: a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c), for every a, b, c.",
@@ -1177,7 +1246,7 @@
   {
    "name": "cm_fu",
    "kind": "theorem",
-   "line": 452,
+   "line": 486,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "…on the other side too: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`.",
    "plain": "…on the other side too: (b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a).",
@@ -1201,7 +1270,7 @@
   {
    "name": "inv_fu_fu",
    "kind": "theorem",
-   "line": 456,
+   "line": 490,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`.",
    "plain": "Fusing by a ≠ 0 can be undone: a⁻¹ ⊗ (a ⊗ z) = z.",
@@ -1227,7 +1296,7 @@
   {
    "name": "fu_se",
    "kind": "theorem",
-   "line": 461,
+   "line": 495,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion distributes over separation**, as sets: fusing every answer of `b ⊖ c` by `a ≠ 0` gives exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`.",
    "plain": "Fusion distributes over separation, as sets: fusing every answer of b ⊖ c by a ≠ 0 gives exactly the answers of (a ⊗ b) ⊖ (a ⊗ c).",
@@ -1257,7 +1326,7 @@
   {
    "name": "fi_cm",
    "kind": "theorem",
-   "line": 476,
+   "line": 510,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Diffusion distributes on the right**: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`.",
    "plain": "Diffusion distributes on the right: (a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c).",
@@ -1281,7 +1350,7 @@
   {
    "name": "fi_not_left_distrib",
    "kind": "theorem",
-   "line": 480,
+   "line": 514,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**…but not on the left**: `+1 ⊘ (+1 ⊕ +1) = +½`, while `(+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2`.",
    "plain": "…but not on the left: +1 ⊘ (+1 ⊕ +1) = +½, while (+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2.",
@@ -1303,7 +1372,7 @@
   {
    "name": "zpow",
    "kind": "def",
-   "line": 488,
+   "line": 522,
    "section": "§5 Powers",
    "doc": "**Whole-number powers**: `a ^ n = (n · σ_a, m_a ^ n)`, the sign multiplied by `n` in `ℤ/3`. `0 ^ 0 = +1`; `0 ^ n = 0` otherwise.",
    "plain": "Whole-number powers: a ^ n = (n · σ_a, m_a ^ n), the sign multiplied by n in ℤ/3. 0 ^ 0 = +1; 0 ^ n = 0 otherwise.",
@@ -1321,7 +1390,7 @@
   {
    "name": "zpow_zero",
    "kind": "theorem",
-   "line": 493,
+   "line": 527,
    "section": "§5 Powers",
    "doc": "`a ^ 0 = +1`.",
    "plain": "a ^ 0 = +1.",
@@ -1343,7 +1412,7 @@
   {
    "name": "zpow_one",
    "kind": "theorem",
-   "line": 497,
+   "line": 531,
    "section": "§5 Powers",
    "doc": "`a ^ 1 = a`.",
    "plain": "a ^ 1 = a.",
@@ -1364,7 +1433,7 @@
   {
    "name": "zpow_add",
    "kind": "theorem",
-   "line": 501,
+   "line": 535,
    "section": "§5 Powers",
    "doc": "**Powers add**: `a ^ (p + q) = a ^ p ⊗ a ^ q`.",
    "plain": "Powers add: a ^ (p + q) = a ^ p ⊗ a ^ q.",
@@ -1386,7 +1455,7 @@
   {
    "name": "zpow_succ",
    "kind": "theorem",
-   "line": 507,
+   "line": 541,
    "section": "§5 Powers",
    "doc": "**A power is repeated fusion**: `a ^ (n + 1) = a ^ n ⊗ a` (Otoor's definition).",
    "plain": "A power is repeated fusion: a ^ (n + 1) = a ^ n ⊗ a (Otoor's definition).",
@@ -1410,7 +1479,7 @@
   {
    "name": "zpow_neg",
    "kind": "theorem",
-   "line": 511,
+   "line": 545,
    "section": "§5 Powers",
    "doc": "**A negative power is a diffusion**: `a ^ (−n) = +1 ⊘ a ^ n`.",
    "plain": "A negative power is a diffusion: a ^ (−n) = +1 ⊘ a ^ n.",
@@ -1433,7 +1502,7 @@
   {
    "name": "zpow_mul",
    "kind": "theorem",
-   "line": 517,
+   "line": 551,
    "section": "§5 Powers",
    "doc": "**Powers multiply**: `a ^ (p q) = (a ^ p) ^ q`.",
    "plain": "Powers multiply: a ^ (p q) = (a ^ p) ^ q.",
@@ -1454,7 +1523,7 @@
   {
    "name": "fu_zpow",
    "kind": "theorem",
-   "line": 522,
+   "line": 556,
    "section": "§5 Powers",
    "doc": "**Powers spread over fusion**: `(a ⊗ b) ^ n = a ^ n ⊗ b ^ n`.",
    "plain": "Powers spread over fusion: (a ⊗ b) ^ n = a ^ n ⊗ b ^ n.",
@@ -1476,7 +1545,7 @@
   {
    "name": "zpow_sign_add_three",
    "kind": "theorem",
-   "line": 527,
+   "line": 561,
    "section": "§5 Powers",
    "doc": "**The sign repeats every three powers**: `a ^ (n + 3)` has the sign of `a ^ n`.",
    "plain": "The sign repeats every three powers: a ^ (n + 3) has the sign of a ^ n.",
@@ -1497,7 +1566,7 @@
   {
    "name": "zpow_two_sign",
    "kind": "theorem",
-   "line": 534,
+   "line": 568,
    "section": "§5 Powers",
    "doc": "**A square has the sign of the inverse**: squaring swaps `−` and `|` (since `2 = −1` in `ℤ/3`).",
    "plain": "A square has the sign of the inverse: squaring swaps − and | (since 2 = −1 in ℤ/3).",
@@ -1518,7 +1587,7 @@
   {
    "name": "mOne_sq",
    "kind": "theorem",
-   "line": 540,
+   "line": 574,
    "section": "§5 Powers",
    "doc": "`(−1) ⊗ (−1) = |1` (not `+1`: that is the uniaxial answer).",
    "plain": "(−1) ⊗ (−1) = |1 (not +1: that is the uniaxial answer).",
@@ -1541,7 +1610,7 @@
   {
    "name": "cube_sign",
    "kind": "theorem",
-   "line": 544,
+   "line": 578,
    "section": "§5 Powers",
    "doc": "**Every cube lands on `+`**: `x ⊗ x ⊗ x` has sign `3 σ = 0`.",
    "plain": "Every cube lands on +: x ⊗ x ⊗ x has sign 3 σ = 0.",
@@ -1563,7 +1632,7 @@
   {
    "name": "no_cube_root",
    "kind": "theorem",
-   "line": 549,
+   "line": 583,
    "section": "§5 Powers",
    "doc": "…so a number off the `+` ray is no cube: `−1` and `|1` have no cube root on the axes.",
    "plain": "…so a number off the + ray is no cube: −1 and |1 have no cube root on the axes.",
@@ -1587,7 +1656,7 @@
   {
    "name": "sqrt",
    "kind": "def",
-   "line": 556,
+   "line": 590,
    "section": "§5 Powers",
    "doc": "The square root: the sign times `2` (which is `½` in `ℤ/3`), the ordinary root of the size.",
    "plain": "The square root: the sign times 2 (which is ½ in ℤ/3), the ordinary root of the size.",
@@ -1603,7 +1672,7 @@
   {
    "name": "sqrt_sq",
    "kind": "theorem",
-   "line": 561,
+   "line": 595,
    "section": "§5 Powers",
    "doc": "`√a ⊗ √a = a`.",
    "plain": "√a ⊗ √a = a.",
@@ -1625,7 +1694,7 @@
   {
    "name": "sqrt_unique",
    "kind": "theorem",
-   "line": 569,
+   "line": 603,
    "section": "§5 Powers",
    "doc": "**Every number has exactly one square root** (no `±`): if `x ⊗ x = a` then `x = √a`.",
    "plain": "Every number has exactly one square root (no ±): if x ⊗ x = a then x = √a.",
@@ -1648,7 +1717,7 @@
   {
    "name": "no_real_exponential",
    "kind": "theorem",
-   "line": 579,
+   "line": 613,
    "section": "§5 Powers",
    "doc": "**No real exponent for a base off `+`.** If `x ↦ E x` turns `+` into `⊗`, then `E 1` is on `+`: `E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓)` is a cube.",
    "plain": "No real exponent for a base off +. If x ↦ E x turns + into ⊗, then E 1 is on +: E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓) is a cube.",
@@ -1671,7 +1740,7 @@
   {
    "name": "lg",
    "kind": "def",
-   "line": 590,
+   "line": 624,
    "section": "§5 Powers",
    "doc": "**The logarithm**: a nonzero number's sign, and the natural log of its size, in `ℤ/3 × ℝ`. (`0 ↦ (0, 0)` by convention; `0` has no logarithm.)",
    "plain": "The logarithm: a nonzero number's sign, and the natural log of its size, in ℤ/3 × ℝ. (0 ↦ (0, 0) by convention; 0 has no logarithm.)",
@@ -1688,7 +1757,7 @@
   {
    "name": "lg_fu",
    "kind": "theorem",
-   "line": 595,
+   "line": 629,
    "section": "§5 Powers",
    "doc": "**The logarithm turns fusion into adding**: `log (a ⊗ b) = log a + log b`.",
    "plain": "The logarithm turns fusion into adding: log (a ⊗ b) = log a + log b.",
@@ -1711,7 +1780,7 @@
   {
    "name": "lg_zpow",
    "kind": "theorem",
-   "line": 604,
+   "line": 638,
    "section": "§5 Powers",
    "doc": "**…and powers into multiplying**: `log (a ^ n) = n · log a`.",
    "plain": "…and powers into multiplying: log (a ^ n) = n · log a.",
@@ -1733,7 +1802,7 @@
   {
    "name": "lg_inj",
    "kind": "theorem",
-   "line": 609,
+   "line": 643,
    "section": "§5 Powers",
    "doc": "**Nothing is lost**: two nonzero numbers with the same logarithm are equal.",
    "plain": "Nothing is lost: two nonzero numbers with the same logarithm are equal.",
@@ -1755,7 +1824,7 @@
   {
    "name": "lg_surj",
    "kind": "theorem",
-   "line": 622,
+   "line": 656,
    "section": "§5 Powers",
    "doc": "**Every pair is a logarithm**: `(σ, x) = log (σ, eˣ)`. With `lg_fu` and `lg_inj`: the nonzero numbers under fusion are the same group as `ℤ/3 × ℝ` under adding.",
    "plain": "Every pair is a logarithm: (σ, x) = log (σ, eˣ). With lg_fu and lg_inj: the nonzero numbers under fusion are the same group as ℤ/3 × ℝ under adding.",
@@ -1777,7 +1846,7 @@
   {
    "name": "log_forgets_sign",
    "kind": "theorem",
-   "line": 627,
+   "line": 661,
    "section": "§5 Powers",
    "doc": "**A triaxial `ln` cannot keep the sign.** If `L` turns fusion into combination, then `L` gives the same answer for `+m`, `−m` and `|m`. (So Otoor's `a ^ b = exp(b ⊗ ln a)` cannot tell `−2` from `+2`.)",
    "plain": "A triaxial ln cannot keep the sign. If L turns fusion into combination, then L gives the same answer for +m, −m and |m. (So Otoor's a ^ b = exp(b ⊗ ln a) cannot tell −2 from +2.)",
@@ -1804,7 +1873,7 @@
   {
    "name": "epow",
    "kind": "def",
-   "line": 660,
+   "line": 694,
    "section": "§5 Powers",
    "doc": "**Exponent pairs**: `a ^ (k, x) = (k · σ_a, m_a ^ x)`. The first part (in `ℤ/3`) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
    "plain": "Exponent pairs: a ^ (k, x) = (k · σ_a, m_a ^ x). The first part (in ℤ/3) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
@@ -1821,7 +1890,7 @@
   {
    "name": "zpow_eq_epow",
    "kind": "theorem",
-   "line": 665,
+   "line": 699,
    "section": "§5 Powers",
    "doc": "A whole number `n` is the pair `(n mod 3, n)`.",
    "plain": "A whole number n is the pair (n mod 3, n).",
@@ -1843,7 +1912,7 @@
   {
    "name": "epow_add",
    "kind": "theorem",
-   "line": 671,
+   "line": 705,
    "section": "§5 Powers",
    "doc": "**Pair exponents add**: `a ^ (e + f) = a ^ e ⊗ a ^ f`.",
    "plain": "Pair exponents add: a ^ (e + f) = a ^ e ⊗ a ^ f.",
@@ -1866,7 +1935,7 @@
   {
    "name": "epow_mul",
    "kind": "theorem",
-   "line": 678,
+   "line": 712,
    "section": "§5 Powers",
    "doc": "**Pair exponents multiply**: `(a ^ e) ^ f = a ^ (e f)`.",
    "plain": "Pair exponents multiply: (a ^ e) ^ f = a ^ (e f).",
@@ -1888,7 +1957,7 @@
   {
    "name": "fu_epow",
    "kind": "theorem",
-   "line": 685,
+   "line": 719,
    "section": "§5 Powers",
    "doc": "**Pair exponents spread over fusion**: `(a ⊗ b) ^ e = a ^ e ⊗ b ^ e`.",
    "plain": "Pair exponents spread over fusion: (a ⊗ b) ^ e = a ^ e ⊗ b ^ e.",
@@ -1911,7 +1980,7 @@
   {
    "name": "epow_size",
    "kind": "theorem",
-   "line": 694,
+   "line": 728,
    "section": "§5 Powers",
    "doc": "`(0, 1)` keeps the size and forgets the sign.",
    "plain": "(0, 1) keeps the size and forgets the sign.",
@@ -1932,7 +2001,7 @@
   {
    "name": "mirror",
    "kind": "def",
-   "line": 698,
+   "line": 732,
    "section": "§5 Powers",
    "doc": "**The mirror**: swap `−` and `|`, keep the size.",
    "plain": "The mirror: swap − and |, keep the size.",
@@ -1949,7 +2018,7 @@
   {
    "name": "mirror_eq_epow",
    "kind": "theorem",
-   "line": 703,
+   "line": 737,
    "section": "§5 Powers",
    "doc": "`(2, 1)` is the mirror.",
    "plain": "(2, 1) is the mirror.",
@@ -1972,7 +2041,7 @@
   {
    "name": "inv_eq_epow",
    "kind": "theorem",
-   "line": 709,
+   "line": 743,
    "section": "§5 Powers",
    "doc": "`(2, −1)` is the inverse.",
    "plain": "(2, −1) is the inverse.",
@@ -1995,7 +2064,7 @@
   {
    "name": "sqrt_eq_epow",
    "kind": "theorem",
-   "line": 716,
+   "line": 750,
    "section": "§5 Powers",
    "doc": "`(2, ½)` is the square root.",
    "plain": "(2, ½) is the square root.",
@@ -2017,7 +2086,7 @@
   {
    "name": "exponent_unit_iff",
    "kind": "theorem",
-   "line": 723,
+   "line": 757,
    "section": "§5 Powers",
    "doc": "**Which whole numbers have an inverse among exponent pairs**: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
    "plain": "Which whole numbers have an inverse among exponent pairs: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
@@ -2038,7 +2107,7 @@
   {
    "name": "Sign9",
    "kind": "abbrev",
-   "line": 741,
+   "line": 775,
    "section": "§6 η and μ: nine signs",
    "doc": "Nine signs: ninths of a turn.",
    "plain": "Nine signs: ninths of a turn.",
@@ -2052,7 +2121,7 @@
   {
    "name": "toNine",
    "kind": "def",
-   "line": 744,
+   "line": 778,
    "section": "§6 η and μ: nine signs",
    "doc": "The old signs inside the nine: a third of a turn is three ninths (`+ ↦ 0`, `− ↦ 3`, `| ↦ 6`).",
    "plain": "The old signs inside the nine: a third of a turn is three ninths (+ ↦ 0, − ↦ 3, | ↦ 6).",
@@ -2069,7 +2138,7 @@
   {
    "name": "toNine_add",
    "kind": "theorem",
-   "line": 747,
+   "line": 781,
    "section": "§6 η and μ: nine signs",
    "doc": "The old signs still fuse the same way inside the nine.",
    "plain": "The old signs still fuse the same way inside the nine.",
@@ -2090,7 +2159,7 @@
   {
    "name": "eta",
    "kind": "def",
-   "line": 750,
+   "line": 784,
    "section": "§6 η and μ: nine signs",
    "doc": "`η`: one ninth of a turn.",
    "plain": "η: one ninth of a turn.",
@@ -2106,7 +2175,7 @@
   {
    "name": "mu",
    "kind": "def",
-   "line": 752,
+   "line": 786,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ`: two ninths of a turn.",
    "plain": "μ: two ninths of a turn.",
@@ -2122,7 +2191,7 @@
   {
    "name": "eta_cube",
    "kind": "theorem",
-   "line": 755,
+   "line": 789,
    "section": "§6 η and μ: nine signs",
    "doc": "`η³ = −1`.",
    "plain": "η³ = −1.",
@@ -2143,7 +2212,7 @@
   {
    "name": "mu_cube",
    "kind": "theorem",
-   "line": 757,
+   "line": 791,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ³ = |1`.",
    "plain": "μ³ = |1.",
@@ -2164,7 +2233,7 @@
   {
    "name": "mu_eq_eta_sq",
    "kind": "theorem",
-   "line": 759,
+   "line": 793,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ = η²`.",
    "plain": "μ = η².",
@@ -2184,7 +2253,7 @@
   {
    "name": "eta_four",
    "kind": "theorem",
-   "line": 761,
+   "line": 795,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁴ = −η` (luna).",
    "plain": "η⁴ = −η (luna).",
@@ -2205,7 +2274,7 @@
   {
    "name": "eta_five",
    "kind": "theorem",
-   "line": 763,
+   "line": 797,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁵ = −μ` (luna).",
    "plain": "η⁵ = −μ (luna).",
@@ -2227,7 +2296,7 @@
   {
    "name": "eta_six",
    "kind": "theorem",
-   "line": 765,
+   "line": 799,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁶ = |1 = μ³` (BravoReturns).",
    "plain": "η⁶ = |1 = μ³ (BravoReturns).",
@@ -2249,7 +2318,7 @@
   {
    "name": "mu_sq",
    "kind": "theorem",
-   "line": 767,
+   "line": 801,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ² = η⁴ = −η` (not `η`).",
    "plain": "μ² = η⁴ = −η (not η).",
@@ -2271,7 +2340,7 @@
   {
    "name": "eta_order",
    "kind": "theorem",
-   "line": 769,
+   "line": 803,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁹ = +1`, and no smaller power of `η` is `+1`.",
    "plain": "η⁹ = +1, and no smaller power of η is +1.",
@@ -2291,7 +2360,7 @@
   {
    "name": "cube_roots_of_mOne",
    "kind": "theorem",
-   "line": 771,
+   "line": 805,
    "section": "§6 η and μ: nine signs",
    "doc": "`−1` has three cube roots among the nine signs: `η`, `−η`, `|η` (`1, 4, 7`).",
    "plain": "−1 has three cube roots among the nine signs: η, −η, |η (1, 4, 7).",
@@ -2312,7 +2381,7 @@
   {
    "name": "cube_on_axes",
    "kind": "theorem",
-   "line": 773,
+   "line": 807,
    "section": "§6 η and μ: nine signs",
    "doc": "Every cube of a nine-sign is back on one of the three axes.",
    "plain": "Every cube of a nine-sign is back on one of the three axes.",
@@ -2335,7 +2404,7 @@
   {
    "name": "eta_no_cube_root",
    "kind": "theorem",
-   "line": 775,
+   "line": 809,
    "section": "§6 η and μ: nine signs",
    "doc": "**`η` itself has no cube root among the nine signs** (so adding cube roots never ends).",
    "plain": "η itself has no cube root among the nine signs (so adding cube roots never ends).",
@@ -2356,7 +2425,7 @@
   {
    "name": "nine_sq_inj",
    "kind": "theorem",
-   "line": 777,
+   "line": 811,
    "section": "§6 η and μ: nine signs",
    "doc": "Squares still never collide: every nine-sign has exactly one square root.",
    "plain": "Squares still never collide: every nine-sign has exactly one square root.",
@@ -2376,7 +2445,7 @@
   {
    "name": "fourth_roots_of_one",
    "kind": "theorem",
-   "line": 779,
+   "line": 813,
    "section": "§6 η and μ: nine signs",
    "doc": "**No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`.",
    "plain": "No new fourth roots of +1: x⁴ = +1 only for x = +1, even with η.",
@@ -2396,7 +2465,7 @@
   {
    "name": "mirror_cm",
    "kind": "theorem",
-   "line": 784,
+   "line": 818,
    "section": "§7 The category-theory view",
    "doc": "**The mirror respects combination**: swapping `−` and `|` before or after combining gives the same.",
    "plain": "The mirror respects combination: swapping − and | before or after combining gives the same.",
@@ -2418,7 +2487,7 @@
   {
    "name": "mirror_fu",
    "kind": "theorem",
-   "line": 793,
+   "line": 827,
    "section": "§7 The category-theory view",
    "doc": "**…and fusion.**",
    "plain": "…and fusion.",
@@ -2440,7 +2509,7 @@
   {
    "name": "cm_hom_trivial",
    "kind": "theorem",
-   "line": 798,
+   "line": 832,
    "section": "§7 The category-theory view",
    "doc": "**Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity.",
    "plain": "Combination has no shadow in any group. If f turns combination into a group's operation, then f sends every number to the identity.",
@@ -2467,7 +2536,7 @@
   {
    "name": "no_exponential",
    "kind": "theorem",
-   "line": 827,
+   "line": 861,
    "section": "§7 The category-theory view",
    "doc": "**No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.)",
    "plain": "No exponential turns combination into fusion: if E never gives 0 and E (a ⊕ b) = E a ⊗ E b, then E is the constant +1. (Take logarithms and use cm_hom_trivial.)",
@@ -2495,7 +2564,7 @@
   {
    "name": "pleconator",
    "kind": "theorem",
-   "line": 833,
+   "line": 867,
    "section": "§7 The category-theory view",
    "doc": "**Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`.",
    "plain": "Pleconators exist only for +1. If p ⊗ a = +1 and p ⊗ a⁻¹ = +1, then a = +1.",
@@ -2522,13 +2591,14 @@
   {
    "name": "no_size_to_sign",
    "kind": "theorem",
-   "line": 846,
+   "line": 880,
    "section": "§7 The category-theory view",
    "doc": "**A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`.",
    "plain": "A size can't become a sign: every additive map from the real line to the signs ℤ/N (three signs, nine, twenty-seven, …) is zero, because x = N · (x/N) and N times any sign is +.",
    "role": "result",
    "cited_in": [
     "The two walls",
+    "eta and mu: the triaxial imaginaries",
     "Planar: Sizes into turns: where pi comes in, and what 2^(|1) is"
    ],
    "uses": [],
@@ -2541,7 +2611,7 @@
   {
    "name": "power_keeps_positive",
    "kind": "theorem",
-   "line": 856,
+   "line": 890,
    "section": "§7 The category-theory view",
    "doc": "**So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`.",
    "plain": "So powers keep positive numbers positive: a power map that respects fusion is, through the logarithm, an additive map of ℤ/N × ℝ; any such map sends the + line to itself. With three signs or with any finite tower of ηs, 2 ^ e is positive for every exponent e.",
@@ -2562,7 +2632,7 @@
   {
    "name": "circle_turns",
    "kind": "theorem",
-   "line": 864,
+   "line": 898,
    "section": "§7 The category-theory view",
    "doc": "**The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed.",
    "plain": "The circle can: on the circle of turns, a size does become a turn (π turns into a half turn, not 0). This is the map behind e^{iθ}, and the first place π is needed.",
@@ -2580,7 +2650,7 @@
   {
    "name": "table_add",
    "kind": "theorem",
-   "line": 869,
+   "line": 903,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`.",
    "plain": "Fusion table + diffusion table = twice the column: (a + b) + (a − b) = 2a, the sign of a².",
@@ -2600,7 +2670,7 @@
   {
    "name": "table_sub",
    "kind": "theorem",
-   "line": 872,
+   "line": 906,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`.",
    "plain": "Fusion table − diffusion table = twice the row: (a + b) − (a − b) = 2b, the sign of b².",
@@ -2620,7 +2690,7 @@
   {
    "name": "table_pow_add",
    "kind": "theorem",
-   "line": 876,
+   "line": 910,
    "section": "§8 Patterns in the tables",
    "doc": "**Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`.",
    "plain": "Adding the power table to itself: k copies of the sign of aⁿ is the sign of a^(kn). Twice swaps the columns 1, 2; three times is all +.",
@@ -2640,7 +2710,7 @@
   {
    "name": "table_fu_pow",
    "kind": "theorem",
-   "line": 879,
+   "line": 913,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`.",
    "plain": "Fusion plus power is a shifted power: (a + b) + ab + 1 = (a + 1)(b + 1).",
@@ -2660,7 +2730,7 @@
   {
    "name": "table_transpose",
    "kind": "theorem",
-   "line": 883,
+   "line": 917,
    "section": "§8 Patterns in the tables",
    "doc": "**Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `|`). The fusion table is its own transpose.",
    "plain": "Turning a table over mirrors it: the transpose of the diffusion table is its mirror, a − b = 2(b − a) (2 swaps − and |). The fusion table is its own transpose.",
@@ -2680,7 +2750,7 @@
   {
    "name": "table_same_poly",
    "kind": "theorem",
-   "line": 886,
+   "line": 920,
    "section": "§8 Patterns in the tables",
    "doc": "**Every sign table is a polynomial**: e.g. the \"same sign?\" table is `1 − (a − b)²`.",
    "plain": "Every sign table is a polynomial: e.g. the \"same sign?\" table is 1 − (a − b)².",
@@ -2700,7 +2770,7 @@
   {
    "name": "tstep",
    "kind": "def",
-   "line": 890,
+   "line": 924,
    "section": "§8 Patterns in the tables",
    "doc": "One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell.",
    "plain": "One step of Fibonacci on tables: (Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ), cell by cell.",
@@ -2714,7 +2784,7 @@
   {
    "name": "fib_tables_mirror",
    "kind": "theorem",
-   "line": 893,
+   "line": 927,
    "section": "§8 Patterns in the tables",
    "doc": "**Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs).",
    "plain": "Four Fibonacci steps mirror any pair of tables, eight bring it back (three signs).",
@@ -2735,7 +2805,7 @@
   {
    "name": "fib_tables_mirror_nine",
    "kind": "theorem",
-   "line": 897,
+   "line": 931,
    "section": "§8 Patterns in the tables",
    "doc": "**With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back.",
    "plain": "With nine signs it takes twelve steps to mirror (8 = −1), so twenty-four to come back.",
@@ -2755,7 +2825,7 @@
   {
    "name": "fpas",
    "kind": "def",
-   "line": 901,
+   "line": 935,
    "section": "§8 Patterns in the tables",
    "doc": "**Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above.",
    "plain": "Pascal's triangle by fusion: apex a, +1 outside, each cell the fusion of the two above.",
@@ -2773,7 +2843,7 @@
   {
    "name": "fpas_eq_zpow",
    "kind": "theorem",
-   "line": 909,
+   "line": 943,
    "section": "§8 Patterns in the tables",
    "doc": "**Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
    "plain": "Every cell is a power of the apex: cell (n, k) is a ^ C(n, k), so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
@@ -2798,7 +2868,7 @@
   {
    "name": "unit_same",
    "kind": "theorem",
-   "line": 922,
+   "line": 956,
    "section": "§8 Patterns in the tables",
    "doc": "Two unit numbers on one ray make a `2`.",
    "plain": "Two unit numbers on one ray make a 2.",
@@ -2819,7 +2889,7 @@
   {
    "name": "unit_diff",
    "kind": "theorem",
-   "line": 926,
+   "line": 960,
    "section": "§8 Patterns in the tables",
    "doc": "Two unit numbers on different rays cancel.",
    "plain": "Two unit numbers on different rays cancel.",
@@ -2840,7 +2910,7 @@
   {
    "name": "two_one",
    "kind": "theorem",
-   "line": 930,
+   "line": 964,
    "section": "§8 Patterns in the tables",
    "doc": "A `2` beats a `1` on another ray by `1`, from either side.",
    "plain": "A 2 beats a 1 on another ray by 1, from either side.",
@@ -2862,7 +2932,7 @@
   {
    "name": "unit_assoc_iff",
    "kind": "theorem",
-   "line": 939,
+   "line": 973,
    "section": "§8 Patterns in the tables",
    "doc": "**Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different.",
    "plain": "Where brackets matter, exactly: for unit numbers, (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) fails exactly when the three signs are all different.",
@@ -2888,7 +2958,7 @@
   {
    "name": "gold",
    "kind": "def",
-   "line": 958,
+   "line": 992,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray.",
    "plain": "The golden number on the axes: φ = (1 + √5)/2 on the + ray.",
@@ -2904,7 +2974,7 @@
   {
    "name": "gold_sq",
    "kind": "theorem",
-   "line": 961,
+   "line": 995,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ² = φ ⊕ +1`.",
    "plain": "φ² = φ ⊕ +1.",
@@ -2927,7 +2997,7 @@
   {
    "name": "gold_unique",
    "kind": "theorem",
-   "line": 967,
+   "line": 1001,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`.",
    "plain": "The golden equation has one root on the axes: if x² = x ⊕ +1 then x = φ.",
@@ -2952,7 +3022,7 @@
   {
    "name": "gold_sub_one",
    "kind": "theorem",
-   "line": 988,
+   "line": 1022,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ − 1 = 1/φ`.",
    "plain": "φ − 1 = 1/φ.",
@@ -2968,7 +3038,7 @@
   {
    "name": "psi_two",
    "kind": "theorem",
-   "line": 992,
+   "line": 1026,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `|1/φ`.",
    "plain": "ψ splits in two: +1 ⊖ φ is the two opposites of 1/φ, −1/φ and |1/φ.",
@@ -2991,7 +3061,7 @@
   {
    "name": "gold_cm_psi",
    "kind": "theorem",
-   "line": 1000,
+   "line": 1034,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`).",
    "plain": "Both ψs add to φ to make +1 (φ ⊕ ψ = +1).",
@@ -3015,7 +3085,7 @@
   {
    "name": "gold_fu_psi",
    "kind": "theorem",
-   "line": 1008,
+   "line": 1042,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `|1`).",
    "plain": "… and fuse with φ to an opposite of +1 (φ ⊗ ψ = −1 or |1).",
@@ -3037,7 +3107,7 @@
   {
    "name": "psi_not_golden",
    "kind": "theorem",
-   "line": 1014,
+   "line": 1048,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Neither `ψ` solves the golden equation**: the conjugate leaves it.",
    "plain": "Neither ψ solves the golden equation: the conjugate leaves it.",
@@ -3062,7 +3132,7 @@
   {
    "name": "cube_golden_iff",
    "kind": "theorem",
-   "line": 1024,
+   "line": 1058,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `|`.",
    "plain": "The cube golden equation has a root on every ray: x³ = x ⊕ +1 exactly when m³ = m + 1 on + (the plastic number) or m³ = 1 − m on − and |.",
@@ -3085,7 +3155,7 @@
   {
    "name": "plastic_exists_unique",
    "kind": "theorem",
-   "line": 1050,
+   "line": 1084,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`.",
    "plain": "The plastic number ρ ≈ 1.3247: exactly one size with ρ³ = ρ + 1.",
@@ -3103,7 +3173,7 @@
   {
    "name": "kappa_exists_unique",
    "kind": "theorem",
-   "line": 1063,
+   "line": 1097,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `|`.",
    "plain": "Its partner κ ≈ 0.6823: exactly one size with κ³ = 1 − κ, sitting on − and on |.",
@@ -3121,7 +3191,7 @@
   {
    "name": "geom_of_root",
    "kind": "theorem",
-   "line": 1081,
+   "line": 1115,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan.",
    "plain": "Roots make sequences (by distributivity): if x ^ k = x ⊕ +1, the powers of x obey x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n. With k = 2, φ gives Fibonacci; with k = 3, each of the three roots gives Padovan.",
@@ -3148,7 +3218,7 @@
   {
    "name": "cfib",
    "kind": "def",
-   "line": 1086,
+   "line": 1120,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`.",
    "plain": "Fibonacci by combination: x₀ = a, x₁ = b, xₙ₊₂ = xₙ₊₁ ⊕ xₙ.",
@@ -3165,7 +3235,7 @@
   {
    "name": "cfib_one_one",
    "kind": "theorem",
-   "line": 1092,
+   "line": 1126,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers.",
    "plain": "Fibonacci lives on every ray: from +1, +1 (or σ1, σ1) combination gives the Fibonacci numbers.",
@@ -3187,7 +3257,7 @@
   {
    "name": "cfib_balanced",
    "kind": "theorem",
-   "line": 1108,
+   "line": 1142,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray.",
    "plain": "The balanced tug of war: from +1 and ψ (−1/φ or |1/φ), combination-Fibonacci never ends: it shrinks by 1/φ each step, alternating between + and ψ's ray.",
@@ -3211,7 +3281,7 @@
   {
    "name": "binet_axes",
    "kind": "theorem",
-   "line": 1139,
+   "line": 1173,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`.",
    "plain": "Binet's formula on the axes: φⁿ ⊖ ψₙ = √5 · Fₙ, where ψₙ is the balanced sequence above (either ψ). On the real line this is Fₙ = (φⁿ − ψⁿ)/√5.",
@@ -3239,7 +3309,7 @@
   {
    "name": "gold_eq_two_cos",
    "kind": "theorem",
-   "line": 1163,
+   "line": 1197,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**φ is the pentagon's number**: `φ = 2 cos (π/5)`.",
    "plain": "φ is the pentagon's number: φ = 2 cos (π/5).",
@@ -3257,7 +3327,7 @@
   {
    "name": "gold_double",
    "kind": "theorem",
-   "line": 1168,
+   "line": 1202,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`).",
    "plain": "The doubling map swaps the golden pair: T(x) = x² − 2 sends φ − 1 ↦ −φ ↦ φ − 1 (2 cos θ ↦ 2 cos 2θ).",
@@ -3275,7 +3345,7 @@
   {
    "name": "nona",
    "kind": "def",
-   "line": 1173,
+   "line": 1207,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn.",
    "plain": "The nonagon numbers θₖ = 2 cos (2πk/9), one for each ninth of a turn.",
@@ -3289,7 +3359,7 @@
   {
    "name": "nona_double",
    "kind": "theorem",
-   "line": 1176,
+   "line": 1210,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map**: `θ₂ₖ = θₖ² − 2`.",
    "plain": "The doubling map: θ₂ₖ = θₖ² − 2.",
@@ -3309,7 +3379,7 @@
   {
    "name": "nona_cycle",
    "kind": "theorem",
-   "line": 1182,
+   "line": 1216,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps).",
    "plain": "… cycles the nonagon triple: θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁, a three-armed symmetry (the golden pair only swaps).",
@@ -3330,7 +3400,7 @@
   {
    "name": "nona_cubic",
    "kind": "theorem",
-   "line": 1190,
+   "line": 1224,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`).",
    "plain": "The nonagon's cubic: θ₁, θ₂, θ₄ are the three roots of x³ − 3x + 1 = 0 (the triaxial cousin of x² + x − 1 = 0, whose roots are the golden pair φ − 1, −φ).",

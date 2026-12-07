@@ -31,6 +31,7 @@
   } else { v(0.4em); it; v(0.2em) }
 }
 
+#let smash = $bar.o$   // k's assimilation
 #let ok(body) = body   // a plain paragraph (no box): results that are settled
 #let ellie(body) = callout("✎ Ellie's proof.", rgb("#8C6D46"), body)
 
@@ -139,7 +140,7 @@ Combination is commutative, $0$ is its identity (and one example is enough: if $
 
 == When brackets matter
 
-On one ray, combination is adding sizes, and brackets don't matter. #lean("cm_assoc_same_sign") On two rays it is the real line, with one ray as $+$ and the other as $-$, so brackets don't matter there either (true, but not yet in Lean). With three rays they do:
+On one ray, combination is adding sizes, and brackets don't matter. #lean("cm_assoc_same_sign") On two rays it is the real line, with one ray as $+$ and the other as $-$, so brackets don't matter there either. #lean("cm_assoc_two_rays") With three rays they do:
 $
 (+1 cm |1) cm -1 = 0 cm -1 = -1, quad quad +1 cm (|1 cm -1) = +1 cm 0 = +1.
 $
@@ -148,6 +149,12 @@ $
 
 How far apart the two answers land is $2 max(0, min(|a|, |b|, |c|, |a| + |c| - |b|))$ (Ellie; checked numerically). And brackets *have* to matter, for a reason that has nothing to do with the details: every number has *two* opposites ($+1 cm -1 = +1 cm |1 = 0$), and with brackets that don't matter an opposite would be unique. #lean("inverse_unique", "IsIdentity", "identity_unique")
 #proof[If $x cm y = x cm z = 0$ and brackets didn't matter, then $y = y cm (x cm z) = (y cm x) cm z = z$.]
+
+*Can a cleverer operation fix the brackets?* k's paper "On Assimilation" (the name is Vandell's) looks for an operation $smash$ with $a cm (b cm c) = (a cm b) smash c$. Part of it is right: when $a$ outweighs $b$ and $b$ outweighs $c$, on three rays, the answer is $(a cm b) se c$: *separating* $c$ undoes the cancellation the brackets caused. #lean("k_case_one") But no operation can do it in general, because $a cm b$ forgets too much. Take $c = |1.5$:
+$
++1 cm (-1 cm |1.5) = +0.5, quad quad +2 cm (-2 cm |1.5) = +1.5,
+$
+yet $+1 cm -1 = +2 cm -2 = 0$ in both. Same inputs to $smash$, different answers. #lean("no_assimilation") (So the defect formula above, which uses all three sizes, is the right shape of answer. In k's second case, sub-case 2, the step "$a cm b = (sg_a, m_a - m_b)$" needs $m_a >= m_b$, which fails there: $+1 cm (-3 cm |2.5) = +0.5$, but $(+1 cm -3) se |2.5 = -4.5$.)
 
 == Combination is forced
 

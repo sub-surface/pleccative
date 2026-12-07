@@ -7,11 +7,11 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 
 ## Certificate
 
-- File: `lean/OtoorsTypst.lean`, SHA-256 `31511566fc9b7bb8…`
+- File: `lean/OtoorsTypst.lean`, SHA-256 `5b9207181b55fa46…`
 - Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 131 theorems and 28 definitions; 0 errors, 0 warnings, 0 `sorry`
+- 134 theorems and 28 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (149) or used by a proof here (10).
+- Every declaration is cited by the document (152) or used by a proof here (10).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
 
@@ -73,6 +73,9 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `tdist_cm_left` | theorem | Combining with `z` moves a number exactly `\|z\|` along the tripod: `d(y ⊕ z, y) = \|z\|`. | Separation |
 | `size_of_mem_se` | theorem | **Separation measures distance**: every answer of `x ⊖ y` has size `d(x, y)`. | Separation |
 | `assoc_three_rays` | theorem | — | Combination |
+| `cm_assoc_two_rays` | theorem | **On two rays brackets don't matter**: two rays are the real line. | Combination |
+| `no_assimilation` | theorem | No operation repairs the brackets: `a ⊕ (b ⊕ c)` is not a function of `a ⊕ b` and `c`. | Combination |
+| `k_case_one` | theorem | k's first case ("On Assimilation"): if `a` outweighs `b`, and `b` outweighs `c`, on three rays, then `a ⊕ (b ⊕ c)` is an answer of `(a ⊕ b) ⊖ c`. | Combination |
 
 ## §4 Fusion ⊗ and diffusion ⊘
 
@@ -168,7 +171,7 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `cm_hom_trivial` | theorem | **Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity. | The two walls |
 | `no_exponential` | theorem | **No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.) | Powers, roots and logarithms; The two walls |
 | `pleconator` | theorem | **Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`. | The two walls |
-| `no_size_to_sign` | theorem | **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. | The two walls; Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
+| `no_size_to_sign` | theorem | **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. | The two walls; eta and mu: the triaxial imaginaries; Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
 | `power_keeps_positive` | theorem | **So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`. | The two walls; Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
 | `circle_turns` | theorem | **The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed. | Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
 

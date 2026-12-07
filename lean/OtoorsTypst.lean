@@ -365,6 +365,40 @@ theorem assoc_three_rays {s t u : Sign} (hst : s ≠ t) (htu : t ≠ u) (hsu : s
   split_ifs <;> simp only [cm, hsu, hts, hut, hus, if_false, zero_cm, cm_zero] <;> (try split_ifs) <;>
     simp_all <;> first | (constructor <;> intro <;> linarith) | (intro; linarith) | linarith | skip
 
+/-- **On two rays brackets don't matter**: two rays are the real line. -/
+theorem cm_assoc_two_rays {s t : Sign} (hst : s ≠ t) {u v w : Sign} (hu : u = s ∨ u = t) (hv : v = s ∨ v = t)
+    (hw : w = s ∨ w = t) {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    cm (cm (mk u a ha) (mk v b hb)) (mk w c hc) = cm (mk u a ha) (cm (mk v b hb) (mk w c hc)) := by
+  have hts := Ne.symm hst
+  rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> rcases hw with rfl | rfl <;>
+    simp only [cm, hst, hts, if_true, if_false] <;> (try split_ifs) <;>
+    (try simp only [cm, hst, hts, if_true, if_false, zero_cm, cm_zero]) <;> (try split_ifs) <;> simp_all <;>
+    first | linarith | ring | skip
+
+/-- No operation repairs the brackets: `a ⊕ (b ⊕ c)` is not a function of `a ⊕ b` and `c`. -/
+theorem no_assimilation : ¬ ∃ op : ANum → ANum → ANum, ∀ a b c, cm a (cm b c) = op (cm a b) c := by
+  rintro ⟨op, h⟩
+  have h01 : (0 : Sign) ≠ 1 := by decide
+  have h12 : (1 : Sign) ≠ 2 := by decide
+  have h1 := h (mk 0 1 one_pos) (mk 1 1 one_pos) (mk 2 (3 / 2) (by norm_num))
+  have h2 := h (mk 0 2 two_pos) (mk 1 2 two_pos) (mk 2 (3 / 2) (by norm_num))
+  rw [show cm (mk 0 2 two_pos) (mk 1 2 two_pos) = cm (mk 0 1 one_pos) (mk 1 1 one_pos) by
+    simp [cm, h01], ← h1] at h2
+  have h02 : (0 : Sign) ≠ 2 := by decide
+  norm_num [cm, h01, h12, h02, h01.symm, h12.symm] at h2
+
+/-- k's first case ("On Assimilation"): if `a` outweighs `b`, and `b` outweighs `c`, on three rays, then
+`a ⊕ (b ⊕ c)` is an answer of `(a ⊕ b) ⊖ c`. -/
+theorem k_case_one {s t u : Sign} (hst : s ≠ t) (htu : t ≠ u) (hsu : s ≠ u) {a b c : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hab : b < a) (hbc : c ≤ b) :
+    cm (mk s a ha) (cm (mk t b hb) (mk u c hc)) ∈ se (cm (mk s a ha) (mk t b hb)) (mk u c hc) := by
+  have hts := Ne.symm hst; have hut := Ne.symm htu; have hus := Ne.symm hsu
+  show cm _ _ = _
+  simp only [cm, hst, htu, hsu, hts, hut, hus, if_false, hab]; split_ifs <;>
+    simp only [cm, hst, htu, hsu, hts, hut, hus, if_false, if_true, zero_cm, cm_zero] <;> (try split_ifs) <;>
+    simp_all <;>
+    first | linarith | (rw [dif_neg (by linarith), dif_pos (by linarith)]; simp only [mk.injEq, true_and]; ring) | skip
+
 /-! ## §4 Fusion ⊗ and diffusion ⊘ -/
 
 /-- **Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`. -/
