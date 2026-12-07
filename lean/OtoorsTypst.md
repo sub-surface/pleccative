@@ -7,11 +7,11 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 
 ## Certificate
 
-- File: `lean/OtoorsTypst.lean`, SHA-256 `d442f469ec8d5ac3…`
+- File: `lean/OtoorsTypst.lean`, SHA-256 `fa11cab58a3f0f8c…`
 - Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 90 theorems and 20 definitions; 0 errors, 0 warnings, 0 `sorry`
+- 109 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (104) or used by a proof here (6).
+- Every declaration is cited by the document (125) or used by a proof here (7).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
 
@@ -164,3 +164,30 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 |---|---|---|---|
 | `table_add` | theorem | **Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`. | Patterns in the tables |
 | `table_sub` | theorem | **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. | Patterns in the tables |
+
+## §9 The famous constants: φ, Fibonacci and the plastic number
+
+| name | kind | what it says | in the document |
+|---|---|---|---|
+| `gold` | def | **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_sq` | theorem | `φ² = φ ⊕ +1`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_unique` | theorem | **The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_sub_one` | theorem | `φ − 1 = 1/φ`. | _helper_ |
+| `psi_two` | theorem | **`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `\|1/φ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_cm_psi` | theorem | **Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`). | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_fu_psi` | theorem | **… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `\|1`). | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `psi_not_golden` | theorem | **Neither `ψ` solves the golden equation**: the conjugate leaves it. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `cube_golden_iff` | theorem | **The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `\|`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `plastic_exists_unique` | theorem | **The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `kappa_exists_unique` | theorem | **Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `\|`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `geom_of_root` | theorem | **Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `cfib` | def | **Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `cfib_one_one` | theorem | **Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `cfib_balanced` | theorem | **The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `\|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `binet_axes` | theorem | **Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold_eq_two_cos` | theorem | **φ is the pentagon's number**: `φ = 2 cos (π/5)`. | Leaving the axes: pi, phi and Euler |
+| `gold_double` | theorem | **The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`). | Leaving the axes: pi, phi and Euler |
+| `nona` | def | The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn. | Leaving the axes: pi, phi and Euler |
+| `nona_double` | theorem | **The doubling map**: `θ₂ₖ = θₖ² − 2`. | Leaving the axes: pi, phi and Euler |
+| `nona_cycle` | theorem | **… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps). | Leaving the axes: pi, phi and Euler |
+| `nona_cubic` | theorem | **The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`). | Leaving the axes: pi, phi and Euler |

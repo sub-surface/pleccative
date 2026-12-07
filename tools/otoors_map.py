@@ -19,7 +19,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 CERT = os.path.join(ROOT, "lean", "OtoorsTypst.cert.json")
 OUT = os.path.join(ROOT, "lean", "OtoorsTypst-map.png")
 SKIP = {"ANum", "Sign"}
-PALETTE = ["#E5262D", "#1F5FFF", "#12A150", "#F28E2B", "#8E44AD", "#17A2B8", "#C2185B", "#8C6D46"]
+PALETTE = ["#E5262D", "#1F5FFF", "#12A150", "#F28E2B", "#8E44AD", "#17A2B8", "#C2185B", "#8C6D46", "#D4A017"]
 GAP = 2.5          # empty slots between sections
 
 

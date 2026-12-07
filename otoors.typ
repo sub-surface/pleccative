@@ -198,7 +198,8 @@ This is a living document. The main text is Otoor's. Around it are four kinds of
     [6. $eta$ and $mu$], [✓ BravoReturns's reasoning is right: they are the triaxial $i$],
     [7. Categories], [◇ new: why no exponential can exist, and what exponents really are],
     [8. Patterns], [✓ every table correct; the meaning: *they are squares*],
-    [9. Leaving the axes], [◇ where $pi$ and Euler come in (planar: kept apart from the rest)],
+    [9. Constants], [◇ new: $phi$, Fibonacci and Binet on the axes; the plastic number is the three-armed golden ratio],
+    [10. Leaving the axes], [◇ where $pi$ and Euler come in, and Euler from the Fibonacci side (planar: kept apart)],
   )),
   caption: [What works and what doesn't in Otoor's draft.],
 )
@@ -259,6 +260,8 @@ This is a living document. The main text is Otoor's. Around it are four kinds of
     [$arbi$],[the inverse of $arbo$],
     [$iden(arbo)$],[the identity element of some binary operation $arbo$],
     [$eta, mu$],[the cube roots of $-1$ and $|1$ (Section 6)],
+    [$phi, psi$],[the golden ratio $(1 + sqrt(5)) slash 2$ and its partner (Section 9)],
+    [$rho, kappa$],[the plastic number $approx 1.3247$ and its partner $approx 0.6823$ (Section 9)],
   )),
   caption: [Basic symbols]
 )
@@ -961,9 +964,194 @@ So the quarantined tables are the *squaring* tables, and since squaring swaps $-
 
 // =================================================================
 
-= Leaving the axes: $pi$ and Euler
+= The famous constants on the axes: $phi$, Fibonacci and the plastic number <constants>
 
-#aside[*This section is planar*: it leaves the axes on purpose, to answer the community's questions about $pi$ and Euler. Nothing earlier depends on it, and the Lean certificate doesn't cover it (the numbers here are computed, not proved). The plan is to split the planar research off into its own document.]
+// tug-of-war numbers in the scripts: none = 0, (s, m) = sign s (0 +, 1 −, 2 |), size m
+#let tcm(a, b) = {
+  if a == none { return b }
+  if b == none { return a }
+  let (s, m) = a
+  let (t, n) = b
+  if s == t { return (s, m + n) }
+  if calc.abs(m - n) < 1e-9 { return none }
+  if n < m { (s, m - n) } else { (t, n - m) }
+}
+#let cfibs(a, b, N) = { let xs = (a, b); for i in range(N - 2) { xs.push(tcm(xs.at(-1), xs.at(-2))) }; xs }
+#let PHI = (1 + calc.sqrt(5)) / 2
+#let RHO = 1.3247179572
+#let KAP = 0.6823278038
+#let fibs(N) = { let f = (0, 1); for i in range(N) { f.push(f.at(-1) + f.at(-2)) }; f }
+// a sequence of tug-of-war numbers drawn on the axes, joined in order
+#let walk(xs, scale, col, size: 200, unit: 70, reach: 1, labels: 3, maxr: 1.25) = {
+  let shown = xs.filter(x => x != none and x.at(1) <= maxr)
+  let P(x) = armxy(x.at(0), x.at(1) * scale)
+  doodle(size: size, unit: unit, reach: reach,
+    segs: range(shown.len() - 1).map(i => (P(shown.at(i)), P(shown.at(i + 1)), 0.9pt + col)),
+    pts: shown.enumerate().map(((i, x)) => (P(x), if i < labels { $x_#i$ } else { [] }, COL.at(x.at(0)))))
+}
+
+Leon asked on the Discord: _"Since $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$, is the $n$-th Fibonacci number $(phi^n - psi^n) slash sqrt(5)$?"_ Yes. That is *Binet's formula*, and it is exact: $(phi^5 - psi^5) slash sqrt(5) = 5$, $(phi^10 - psi^10) slash sqrt(5) = 55$. This section asks which of it survives *on the axes*, where every value has one sign and one size, and adding is the tug of war. The short answer:
+
+#block(stroke: 1pt + luma(170), inset: 12pt, radius: 4pt, width: 100%, text(size: 14pt)[
+- $phi$ lives on the axes, and is the *only* solution of $x^2 = x cm +1$ there.
+- Its partner $psi = 1 - phi$ *splits in two*: $-1 slash phi$ and $|1 slash phi$, the two opposites.
+- Fibonacci by combination works on every ray, and Binet's formula holds on the axes in the form $phi^n se psi_n = sqrt(5) F_n$.
+- But Fibonacci is a *two-armed* story (squares, two signs). The three-armed story is $x^3 = x cm +1$: it has *one root on each ray*, and its sequence is *Padovan's*.
+])
+
+== The golden equation: $phi$ is there, $psi$ splits in two
+
+The golden ratio is the positive solution of $x^2 = x + 1$. On the axes, read the square as fusion and the $+$ as combination:
+$
+x fu x = x cm +1.
+$
+$phi approx +#num(PHI)$ solves it: $phi^2 = phi + 1$ on the $+$ ray. Is there anything on the other rays? *No*, and the reason is a sign count. If $x$ has sign $sg$, then $x^2$ has sign $2 sg$, but $x cm +1$ has sign $sg$ or $+$. For $sg = -$, $2 sg = |$; for $sg = |$, $2 sg = -$: never a match. #lean("gold", "gold_sq", "gold_unique")
+
+On the real line the same equation has *two* roots, $phi$ on the $+$ side and $psi = 1 - phi approx -#num(PHI - 1)$ on the $-$ side, one per ray. Where did $psi$ go? Ask the axes for $1 - phi$ directly. Separation gives two answers, because $phi$ is bigger than $1$:
+$
++1 se phi = {-1 slash phi, quad |1 slash phi}, quad quad 1 slash phi = phi - 1 approx #num(PHI - 1).
+$
+#lean("psi_two") *$psi$ splits into the two opposites of $1 slash phi$.* Both keep the two famous relations between $phi$ and $psi$ (the roots add to $1$ and multiply to "minus $1$"):
+$
+phi cm psi = +1, quad quad phi fu psi = "an opposite of" +1 quad (-1 "or" |1).
+$
+#lean("gold_cm_psi", "gold_fu_psi") What they lose is the equation itself: neither $psi$ solves $x^2 = x cm +1$. On the axes the golden equation has one root, not two. #lean("psi_not_golden")
+
+#figure(
+  grid(columns: 3, column-gutter: 1.2em, align: center + bottom,
+    labelled[real line: $x^2 = x + 1$][#box(width: 170pt, height: 120pt, {
+      place(top + left, dy: 60pt, line(start: (5pt, 0pt), end: (165pt, 0pt), stroke: 1.4pt + luma(60)))
+      for (x, lab, c) in ((PHI, $phi$, COL.at(0)), (-(PHI - 1), $psi$, COL.at(1)), (0, $0$, black)) {
+        let px = 85 + x * 45
+        place(top + left, dx: px * 1pt - 3.5pt, dy: 56.5pt, circle(radius: 3.5pt, fill: c))
+        place(top + left, dx: px * 1pt - 8pt, dy: 66pt, text(size: 13pt, fill: c, lab))
+      }
+      place(top + left, dx: 155pt, dy: 40pt, text(size: 14pt, fill: COL.at(0), $+$))
+      place(top + left, dx: 8pt, dy: 40pt, text(size: 14pt, fill: COL.at(1), $-$))
+    })],
+    labelled[axes: $x^2 = x cm 1$][#doodle(size: 170, unit: 45, reach: 1, pts: ((armxy(0, PHI), $phi$, COL.at(0)),),
+      rings: ())],
+    labelled[and $+1 se phi$][#doodle(size: 170, unit: 45, reach: 1, pts: ((armxy(0, PHI), $phi$, COL.at(0)), (armxy(1, PHI - 1), $psi$, COL.at(1)), (armxy(2, PHI - 1), $psi$, COL.at(2))))],
+  ),
+  caption: [The golden equation has one root on each side of the real line (left), but only one on the axes (middle). Asking for $psi = 1 - phi$ on the axes gives the two opposites of $1 slash phi$ (right).],
+)
+
+== Fibonacci by combination
+
+Fibonacci's rule is "add the last two". On the axes, *combine* the last two:
+$
+x_(n+2) = x_(n+1) cm x_n.
+$
+Start with $+1, +1$ and nothing ever pulls the other way: $+1, +1, +2, +3, +5, +8, dots$ The Fibonacci numbers live on every ray (start with $-1, -1$ for the $-$ ray). #lean("cfib", "cfib_one_one") And the powers of $phi$ obey the rule exactly, for the reason the real ones do: multiply $phi^2 = phi cm 1$ through by $phi^n$, which is allowed because *fusion distributes over combination* (Section 4). #lean("geom_of_root")
+
+The new thing is what happens with *two different signs*. Then each step is a tug of war, and usually it ends: one side wins, and from then on the sequence grows like Fibonacci on the winner's ray. There is exactly one starting ratio where neither side ever wins:
+
+#theorem[The balanced tug of war][Start with $+1$ and $psi = -1 slash phi$ (or $|1 slash phi$). Then the sequence never settles: it alternates between the two rays and shrinks by $1 slash phi$ each step,
+$
++1, quad -0.618, quad +0.382, quad -0.236, quad +0.146, quad dots, quad x_n = (plus.minus) phi^(-n).
+$
+] #lean("cfib_balanced")
+
+The reason is $1 - 1 slash phi = 1 slash phi^2$: each new term is the gap between the last two, and that gap is exactly the next power down. Start with any other ratio and the balance tips. Below $1 slash phi$ the $+$ side wins; above it, the other side wins (computed, not in Lean):
+
+#figure(
+  grid(columns: 3, column-gutter: 0.8em, align: center + bottom,
+    labelled[seeds $+1, -0.55$: $+$ wins][#walk(cfibs((0, 1.0), (1, 0.55), 14), 1, luma(110), size: 175, unit: 62)],
+    labelled[seeds $+1, -1 slash phi$: balanced][#walk(cfibs((0, 1.0), (1, PHI - 1), 14), 1, luma(110), size: 175, unit: 62)],
+    labelled[seeds $+1, -0.7$: $-$ wins][#walk(cfibs((0, 1.0), (1, 0.7), 14), 1, luma(110), size: 175, unit: 62)],
+  ),
+  caption: [Fibonacci by combination, starting from two different signs. Each grey step joins a term to the next. Only the golden ratio keeps the tug of war going forever, zig-zagging into $0$.],
+)
+
+== Binet's formula on the axes
+
+On the real line, $F_n = (phi^n - psi^n) slash sqrt(5)$. On the axes, take $psi_n$ to be the balanced sequence above ($+1, psi, +1 slash phi^2, dots$). Then:
+$
+phi^n se psi_n = sqrt(5) F_n quad "for every" n >= 1, "with either" psi.
+$
+#lean("binet_axes") When $n$ is even, $psi_n$ is on the $+$ ray and separation subtracts; when $n$ is odd, $psi_n$ is on the other ray and separation *adds* (Section 3: different signs, sizes add). That is precisely the $-(-)$ in the real formula, done by the tug of war:
+
+#{
+  let F = fibs(12)
+  let xs = cfibs((0, 1.0), (1, PHI - 1), 9)
+  align(center, text(size: 13pt, table(
+    columns: 6, align: center + horizon, inset: 6pt,
+    table.header([$n$], [$phi^n$], [$psi_n$], [$phi^n se psi_n$], [$div sqrt(5)$], [$F_n$]),
+    ..range(1, 9).map(n => {
+      let (s, m) = xs.at(n)
+      let r = if s == 0 { calc.pow(PHI, n) - m } else { calc.pow(PHI, n) + m }
+      ([$#n$], [$+#num(calc.pow(PHI, n), d: 3)$], table.cell(fill: tint.at(s))[$#signs.at(s)#num(m, d: 3)$],
+       [$+#num(r, d: 3)$], [$+#num(r / calc.sqrt(5), d: 3)$], [$#F.at(n)$])
+    }).flatten(),
+  )))
+}
+
+#proposal[*Why $psi_n$ and not $psi^n$.* On the real line $psi_n$ _is_ the power $psi^n$: it alternates because $(-1)^2 = +1$. On the axes, powers of $-1 slash phi$ turn *a third of a turn* each time ($-1 fu -1 = |1$), visiting all three rays, so they are not the balanced sequence. The real line's two-step alternation has no fusion power behind it on the axes. This is the same clash as everywhere in this document: *Fibonacci is a two-armed story*. The axes' own version should be built from cubes, and it is.]
+
+== Cubes instead of squares: the plastic number
+
+On the real line, *squaring* forgets the sign, so the golden equation $x^2 = x + 1$ has one root on each of the two sides. On the axes it is *cubing* that forgets the sign (Section 6). So the triaxial golden equation is
+$
+x^3 = x cm +1.
+$
+And it has *exactly one root on each ray*:
+- on $+$: $rho^3 = rho + 1$, $rho approx #num(RHO)$, the *plastic number*;
+- on $-$ and on $|$: the size $kappa approx #num(KAP)$ with $kappa^3 = 1 - kappa$, giving $-kappa$ and $|kappa$.
+
+#lean("cube_golden_iff", "plastic_exists_unique", "kappa_exists_unique") Compare the real line exactly: $phi^2 = phi + 1$ on the $+$ side, and $|psi|^2 = 1 - |psi|$ on the $-$ side. *The same pattern, with three arms instead of two.*
+
+#figure(
+  grid(columns: 2, column-gutter: 2em, align: center + bottom,
+    labelled[real line: $x^2 = x + 1$, a root per side][#box(width: 190pt, height: 150pt, {
+      place(top + left, dy: 75pt, line(start: (5pt, 0pt), end: (185pt, 0pt), stroke: 1.4pt + luma(60)))
+      for (x, lab, c) in ((PHI, $phi$, COL.at(0)), (-(PHI - 1), $psi$, COL.at(1)), (0, $0$, black)) {
+        let px = 95 + x * 50
+        place(top + left, dx: px * 1pt - 3.5pt, dy: 71.5pt, circle(radius: 3.5pt, fill: c))
+        place(top + left, dx: px * 1pt - 8pt, dy: 81pt, text(size: 13pt, fill: c, lab))
+      }
+    })],
+    labelled[axes: $x^3 = x cm 1$, a root per ray][#doodle(size: 190, unit: 55, reach: 1, pts: (
+      (armxy(0, RHO), $rho$, COL.at(0)), (armxy(1, KAP), $-kappa$, COL.at(1)), (armxy(2, KAP), $|kappa$, COL.at(2))))],
+  ),
+  caption: [The golden equation of each world has one root on each of its rays.],
+)
+
+The sequence that goes with $x^3 = x + 1$ is *Padovan's*: $x_(n+3) = x_(n+1) + x_n$, i.e. $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, dots$, whose ratios tend to $rho$. On the axes, *each of the three roots gives a sequence of powers that obeys it*:
+$
+x_(n+3) = x_(n+1) cm x_n quad "for" x_n = rho^n, quad (-kappa)^n, quad (|kappa)^n.
+$
+#lean("geom_of_root") (Same proof as for $phi$: multiply $x^3 = x cm 1$ through by $x^n$.) The powers of $-kappa$ turn a third of a turn each step, visiting $-$, $|$, $+$ in turn, and shrink: *this* is the triaxial $psi^n$. Where the real $psi^n$ flips between two sides, the triaxial one turns through three.
+
+#figure(
+  grid(columns: 3, column-gutter: 0.8em, align: center + bottom,
+    labelled[$rho^n$: grows on $+$][#walk(range(5).map(n => (0, calc.pow(RHO, n))), 1, COL.at(0), size: 175, unit: 40, reach: 2, maxr: 3.2)],
+    labelled[$(-kappa)^n$: turns one way][#walk(range(12).map(n => (calc.rem(n, 3), calc.pow(KAP, n))), 1, luma(110), size: 175, unit: 62)],
+    labelled[$(|kappa)^n$: turns the other][#walk(range(12).map(n => (calc.rem(2 * n, 3), calc.pow(KAP, n))), 1, luma(110), size: 175, unit: 62)],
+  ),
+  caption: [The three solutions of the triaxial Padovan rule $x_(n+3) = x_(n+1) cm x_n$ that are powers: one per ray. The two shrinking ones are spirals of thirds of a turn.],
+)
+
+#figure(
+  text(size: 13pt, table(
+    columns: (auto, 1fr, 1fr), align: (left, left, left), inset: 6pt,
+    table.header([], [*real line* (two signs)], [*axes* (three signs)]),
+    [forgets the sign], [squaring], [cubing],
+    [golden equation], [$x^2 = x + 1$], [$x^3 = x cm 1$],
+    [its roots], [$phi$ on $+$, $psi$ on $-$], [$rho$ on $+$, $-kappa$, $|kappa$],
+    [the sequence], [Fibonacci: $x_(n+2) = x_(n+1) + x_n$], [Padovan: $x_(n+3) = x_(n+1) cm x_n$],
+    [the shrinking root's powers], [flip between 2 sides], [turn through 3 rays],
+    [Binet's formula], [exact], [? (open)],
+  )),
+  caption: [The real line's golden ratio and the axes' plastic number play the same part.],
+)
+
+#openq[*Is there a triaxial Binet formula for Padovan?* On the real line, the Padovan numbers are $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha, overline(alpha)$ are the other two roots of $x^3 = x + 1$; but those are *complex* (size $approx 0.869$), off the axes. On the axes the other roots are $-kappa$ and $|kappa$ instead. Can the Padovan numbers be built from $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ with $cm$ and $se$? (Combination isn't associative, so the order of combining would matter.)]
+
+// =================================================================
+
+= Leaving the axes: $pi$, $phi$ and Euler
+
+#aside[*This section is planar*: it leaves the axes on purpose, to answer the community's questions about $pi$ and Euler. Nothing earlier depends on it. The facts about $phi$, $cos$ and the nonagon are in Lean; the matrix exponentials are computed, not proved. The plan is to split the planar research off into its own document.]
 
 == Euler's identity is already on the axes
 
@@ -993,6 +1181,40 @@ $
 e^((2 pi slash 3) K) = P, quad quad e^(2 pi K) = I.
 $
 In words: *a third of a turn is the exponential of $2pi/3$ times $K$*, just as $e^(i theta)$ turns by $theta$; and a whole turn is the exponential of $2 pi$. (Checked numerically to 12 decimal places.) $K$ is the triaxial $i$ of the plane: in the complex picture, $K$ becomes exactly $i$.
+
+== Euler from the Fibonacci side
+
+Binet's formula and Euler's formula are *the same machine*. Put them side by side:
+$
+F_n = (phi^n - psi^n) / (phi - psi), quad quad quad (sin n theta) / (sin theta) = (z^n - overline(z)^n) / (z - overline(z)), quad z = e^(i theta).
+$
+Both say: a two-step rule has two *geometric* solutions; subtract them and divide by the gap. The rules are
+#align(center, text(size: 14pt, table(
+  columns: 4, align: center + horizon, inset: 6pt,
+  table.header([], [*rule*], [*its two roots*], [*roots multiply to*]),
+  [Fibonacci], [$x_(n+2) = x_(n+1) + x_n$], [$phi, psi$: on the line], [$-1$],
+  [turning by $theta$], [$x_(n+2) = 2 cos theta dot x_(n+1) - x_n$], [$e^(plus.minus i theta)$: on the circle], [$+1$],
+)))
+The only difference is that one sign, $-1$ against $+1$, and $i$ converts one into the other: $F_n = i^(n-1) U_(n-1)(-i slash 2)$, where $U_(n-1)(cos theta) = sin n theta slash sin theta$. *Fibonacci is Euler's sine at an imaginary angle.* (Check: $n = 3$ gives $i^2 dot (-2) = 2 = F_3$.)
+
+*Where $phi$ meets $pi$.* The golden ratio is the pentagon's number:
+$
+phi = 2 cos (pi / 5) = e^(i pi slash 5) + e^(-i pi slash 5).
+$
+#lean("gold_eq_two_cos") Every number $2 cos theta$ has a partner, $2 cos 2 theta = (2 cos theta)^2 - 2$: *the doubling map* $T(x) = x^2 - 2$. On the golden pair it is a swap, $phi - 1 arrow.r.long.bar -phi arrow.r.long.bar phi - 1$: two arms, like the two signs of the real line. #lean("gold_double")
+
+*The three-armed version is the nonagon.* Take ninths of a turn, the angles of $eta$ from Section 6, and the numbers $theta_k = 2 cos(2 pi k slash 9)$. Then doubling *cycles three of them*:
+$
+theta_1 arrow.r.long.bar theta_2 arrow.r.long.bar theta_4 arrow.r.long.bar theta_8 = theta_1, quad quad theta_1 approx 1.532, quad theta_2 approx 0.347, quad theta_4 approx -1.879,
+$
+and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") So where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a *triple turned* by doubling. That is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane.
+
+#figure(
+  rays(9, size: 230, len: 80, col: k => if k in (1, 2, 4, 8, 7, 5) { ninecol(k) } else { luma(200) }, lab: k => ninename.at(k), thick: k => if k in (1, 2, 4, 8, 7, 5) { 1.8pt } else { 0.8pt }),
+  caption: [Doubling the angle walks $eta arrow.r mu arrow.r eta^4 = -eta arrow.r eta^8 = |mu arrow.r eta^16 = eta^7 = |eta arrow.r eta^14 = eta^5 = -mu arrow.r eta$: the six ninths that aren't old axes, visited in one cycle. Pairing each with its mirror image gives the three nonagon numbers, turned one step each time.],
+)
+
+*And the axes' own Euler.* On the real line, Euler's $e^(i pi) = -1$ is "half a turn"; it needs $pi$ because a half turn is measured round a circle. On the axes, *a third of a turn is already a number*: $-1$, with $-1 fu -1 fu -1 = +1$. The axes come with their own $e^(2 pi i slash 3)$ built in, and $pi$ only appears when the turning is made continuous, as above.
 
 #openq[Can a pleccative exponent be defined *on the axes* (the triaxial spirit), or does every honest $a^(|1)$ leave them? Section 7 limits the options: it can't turn $cm$ into $fu$. A natural next step is to see whether $eta$ and the tower of Section 6 give the axes enough directions to hold $2^(|1)$ approximately.]
 

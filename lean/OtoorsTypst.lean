@@ -756,4 +756,255 @@ theorem table_add (a b : Sign) : (a + b) + (a - b) = 2 * a := by ring
 /-- **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. -/
 theorem table_sub (a b : Sign) : (a + b) - (a - b) = 2 * b := by ring
 
+/-! ## §9 The famous constants: φ, Fibonacci and the plastic number -/
+
+/-- **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. -/
+noncomputable def gold : ANum := mk 0 Real.goldenRatio Real.goldenRatio_pos
+
+/-- `φ² = φ ⊕ +1`. -/
+theorem gold_sq : zpow gold 2 = cm gold pOne := by
+  simp only [zpow, gold, cm, pOne, if_true, mk.injEq]
+  refine ⟨by simp, ?_⟩
+  simp [Real.goldenRatio_sq]
+
+/-- **The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`. -/
+theorem gold_unique {x : ANum} (h : zpow x 2 = cm x pOne) : x = gold := by
+  rcases x with _ | ⟨s, m, hm⟩
+  · simp [zpow, cm, pOne] at h
+  · have h2 : ((2 : ℤ) : Sign) = 2 := rfl
+    have sg : ∀ s : Sign, s ≠ 0 → 2 * s ≠ s ∧ 2 * s ≠ 0 := by decide
+    simp only [zpow, cm, pOne, h2, zpow_ofNat] at h
+    split_ifs at h with h0 h1 h1'
+    · subst h0
+      simp only [mk.injEq] at h
+      simp only [gold, mk.injEq, true_and]
+      have h3 : (m - Real.goldenRatio) * (m + Real.goldenRatio - 1) = 0 := by
+        linear_combination h.2 - Real.goldenRatio_sq
+      rcases mul_eq_zero.1 h3 with h4 | h4
+      · linarith
+      · linarith [Real.one_lt_goldenRatio]
+    · simp only [mk.injEq] at h
+      exact absurd h.1 (sg s h0).1
+    · simp only [mk.injEq] at h
+      exact absurd h.1 (sg s h0).2
+
+/-- `φ − 1 = 1/φ`. -/
+theorem gold_sub_one : Real.goldenRatio - 1 = Real.goldenRatio⁻¹ := by
+  rw [Real.inv_goldenRatio, ← Real.one_sub_goldenConj]; ring
+
+/-- **`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `|1/φ`. -/
+theorem psi_two : se pOne gold =
+    {mk 1 (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio),
+     mk 2 (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio)} := by
+  rw [show pOne = mk 0 1 one_pos from rfl, gold,
+    se_same_lt 0 one_pos Real.goldenRatio_pos Real.one_lt_goldenRatio]
+  simp only [zero_add]
+
+/-- **Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`). -/
+theorem gold_cm_psi {t : Sign} (ht : t ≠ 0) :
+    cm gold (mk t (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio)) = pOne := by
+  show cm (mk 0 _ _) (mk t _ _) = mk 0 1 one_pos
+  rw [cm_mk_mk_eq_mk]
+  right; left
+  exact ⟨fun h => ht h.symm, by linarith, rfl, by ring⟩
+
+/-- **… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `|1`). -/
+theorem gold_fu_psi (t : Sign) :
+    fu gold (mk t (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio)) = mk t 1 one_pos := by
+  simp only [gold, fu, zero_add, mk.injEq, true_and]
+  linear_combination Real.goldenRatio_sq
+
+/-- **Neither `ψ` solves the golden equation**: the conjugate leaves it. -/
+theorem psi_not_golden {t : Sign} (ht : t ≠ 0) :
+    zpow (mk t (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio)) 2 ≠
+      cm (mk t (Real.goldenRatio - 1) (sub_pos.mpr Real.one_lt_goldenRatio)) pOne := by
+  intro h
+  have := gold_unique h
+  simp only [gold, mk.injEq] at this
+  exact ht this.1
+
+/-- **The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on
+`+` (the plastic number) or `m³ = 1 − m` on `−` and `|`. -/
+theorem cube_golden_iff (s : Sign) {m : ℝ} (hm : 0 < m) :
+    zpow (mk s m hm) 3 = cm (mk s m hm) pOne ↔ (s = 0 ∧ m ^ 3 = m + 1) ∨ (s ≠ 0 ∧ m ^ 3 = 1 - m) := by
+  have h3 : ((3 : ℤ) : Sign) = 0 := rfl
+  simp only [zpow, cm, pOne, h3, zero_mul, zpow_ofNat]
+  split_ifs with h0 h1 h1'
+  · subst h0; simp
+  · simp only [mk.injEq]
+    constructor
+    · rintro ⟨h, -⟩; exact absurd h.symm h0
+    · rintro (⟨h, -⟩ | ⟨-, h⟩)
+      · exact absurd h h0
+      · nlinarith [pow_pos hm 3]
+  · simp only [mk.injEq, true_and]
+    constructor
+    · intro h; exact Or.inr ⟨h0, h⟩
+    · rintro (⟨h, -⟩ | ⟨-, h⟩)
+      · exact absurd h h0
+      · exact h
+  · have hm1 : m = 1 := by linarith [not_lt.1 h1, not_lt.1 h1']
+    subst hm1
+    simp only [reduceCtorEq, false_iff, not_or, not_and]
+    constructor
+    · intro h; exact absurd h h0
+    · intro _; norm_num
+
+/-- **The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`. -/
+theorem plastic_exists_unique : ∃! m : ℝ, 0 < m ∧ m ^ 3 = m + 1 := by
+  obtain ⟨m, hm, hm3⟩ : ∃ m ∈ Set.Icc (1 : ℝ) 2, m ^ 3 - m - 1 = 0 := by
+    have := intermediate_value_Icc (show (1 : ℝ) ≤ 2 by norm_num)
+      (f := fun m : ℝ => m ^ 3 - m - 1) (by fun_prop)
+    exact this ⟨by norm_num, by norm_num⟩
+  refine ⟨m, ⟨by linarith [hm.1], by linarith⟩, fun k ⟨hk, hk3⟩ => ?_⟩
+  have hk1 : 1 < k := by nlinarith [sq_nonneg (k - 1), sq_nonneg k]
+  have : (k - m) * (k ^ 2 + k * m + m ^ 2 - 1) = 0 := by linear_combination hk3 - hm3
+  rcases mul_eq_zero.1 this with h | h
+  · linarith
+  · nlinarith [hm.1]
+
+/-- **Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `|`. -/
+theorem kappa_exists_unique : ∃! m : ℝ, 0 < m ∧ m ^ 3 = 1 - m := by
+  obtain ⟨m, hm, hm3⟩ : ∃ m ∈ Set.Icc (0 : ℝ) 1, m ^ 3 + m - 1 = 0 := by
+    have := intermediate_value_Icc (show (0 : ℝ) ≤ 1 by norm_num)
+      (f := fun m : ℝ => m ^ 3 + m - 1) (by fun_prop)
+    exact this ⟨by norm_num, by norm_num⟩
+  have hm0 : 0 < m := by
+    rcases hm.1.lt_or_eq with h | h
+    · exact h
+    · subst h; norm_num at hm3
+  refine ⟨m, ⟨hm0, by linarith⟩, fun k ⟨hk, hk3⟩ => ?_⟩
+  have : (k - m) * (k ^ 2 + k * m + m ^ 2 + 1) = 0 := by linear_combination hk3 - hm3
+  rcases mul_eq_zero.1 this with h | h
+  · linarith
+  · nlinarith [sq_nonneg k, sq_nonneg m, mul_pos hk hm0]
+
+/-- **Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey
+`x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three
+roots gives Padovan. -/
+theorem geom_of_root {x : ANum} (hx : x ≠ zero) {k : ℤ} (h : zpow x k = cm x pOne) (n : ℤ) :
+    zpow x (n + k) = cm (zpow x (n + 1)) (zpow x n) := by
+  rw [zpow_add hx, h, fu_cm, ← zpow_succ hx, (pOne_isIdentity _).1]
+
+/-- **Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`. -/
+noncomputable def cfib (a b : ANum) : ℕ → ANum
+  | 0 => a
+  | 1 => b
+  | n + 2 => cm (cfib a b (n + 1)) (cfib a b n)
+
+/-- **Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers. -/
+theorem cfib_one_one (s : Sign) (n : ℕ) :
+    cfib (mk s 1 one_pos) (mk s 1 one_pos) n =
+      mk s (Nat.fib (n + 1)) (by exact_mod_cast Nat.fib_pos.mpr n.succ_pos) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n with
+    | 0 => simp [cfib]
+    | 1 => simp [cfib]
+    | n + 2 =>
+      rw [cfib, ih (n + 1) (by omega), ih n (by omega), cm_mk_mk_eq_mk]
+      left
+      refine ⟨rfl, rfl, ?_⟩
+      rw [show n + 2 + 1 = (n + 1) + 2 by ring, Nat.fib_add_two]; push_cast; ring
+
+/-- **The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `|1/φ`), combination-Fibonacci never
+ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray. -/
+theorem cfib_balanced {t : Sign} (ht : t ≠ 0) (n : ℕ) :
+    cfib pOne (mk t Real.goldenRatio⁻¹ (inv_pos.mpr Real.goldenRatio_pos)) n =
+      mk (if Even n then 0 else t) (Real.goldenRatio⁻¹ ^ n)
+        (pow_pos (inv_pos.mpr Real.goldenRatio_pos) n) := by
+  set r := Real.goldenRatio⁻¹ with hr
+  have r0 : 0 < r := inv_pos.mpr Real.goldenRatio_pos
+  have r1 : r < 1 := inv_lt_one_of_one_lt₀ Real.one_lt_goldenRatio
+  have r2 : r * r + r = 1 := by
+    rw [hr, ← gold_sub_one]; linear_combination Real.goldenRatio_sq
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n with
+    | 0 => simp [cfib, pOne]
+    | 1 => simp [cfib]
+    | n + 2 =>
+      rw [cfib, ih (n + 1) (by omega), ih n (by omega), cm_mk_mk_eq_mk]
+      right; right
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · by_cases he : Even n
+        · have : ¬ Even (n + 1) := by simp [Nat.even_add_one, he]
+          simp [he, this, ht]
+        · have : Even (n + 1) := by simp [Nat.even_add_one, he]
+          simp [he, this, Ne.symm ht]
+      · rw [pow_succ]; exact mul_lt_of_lt_one_right (pow_pos r0 n) r1
+      · simp [Nat.even_add]
+      · have e1 : r ^ (n + 2) = r ^ n * (r * r) := by ring
+        have e2 : r ^ (n + 1) = r ^ n * r := by ring
+        rw [e1, e2]; linear_combination (r ^ n) * r2
+
+/-- **Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above
+(either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`. -/
+theorem binet_axes {t : Sign} (ht : t ≠ 0) {n : ℕ} (hn : 0 < n) :
+    se (zpow gold n) (cfib pOne (mk t Real.goldenRatio⁻¹ (inv_pos.mpr Real.goldenRatio_pos)) n) =
+      {mk 0 (√5 * Nat.fib n) (mul_pos (by positivity) (by exact_mod_cast Nat.fib_pos.mpr hn))} := by
+  have r0 : 0 < Real.goldenRatio⁻¹ := inv_pos.mpr Real.goldenRatio_pos
+  have hψ : Real.goldenConj = -Real.goldenRatio⁻¹ := by rw [Real.inv_goldenRatio]; ring
+  have key : √5 * Nat.fib n = Real.goldenRatio ^ n - Real.goldenConj ^ n := by
+    rw [Real.coe_fib_eq]; field_simp
+  have hlt : Real.goldenRatio⁻¹ ^ n < Real.goldenRatio ^ n :=
+    pow_lt_pow_left₀ (by linarith [inv_lt_one_of_one_lt₀ Real.one_lt_goldenRatio, Real.one_lt_goldenRatio])
+      r0.le hn.ne'
+  have e : zpow gold n = mk 0 (Real.goldenRatio ^ n) (pow_pos Real.goldenRatio_pos n) := by
+    simp [zpow, gold]
+  rw [cfib_balanced ht n, e]
+  rcases Nat.even_or_odd n with he | ho
+  · simp only [if_pos he]
+    rw [se_same_gt 0 _ _ hlt]
+    simp only [Set.singleton_eq_singleton_iff, mk.injEq, true_and]
+    rw [key, hψ, neg_pow, he.neg_one_pow]; ring
+  · simp only [if_neg (Nat.not_even_iff_odd.mpr ho)]
+    rw [se_diff _ _ (Ne.symm ht)]
+    simp only [Set.singleton_eq_singleton_iff, mk.injEq, true_and]
+    rw [key, hψ, neg_pow, ho.neg_one_pow]; ring
+
+/-- **φ is the pentagon's number**: `φ = 2 cos (π/5)`. -/
+theorem gold_eq_two_cos : Real.goldenRatio = 2 * Real.cos (Real.pi / 5) := by
+  rw [Real.cos_pi_div_five]; unfold Real.goldenRatio; ring
+
+/-- **The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1`
+(`2 cos θ ↦ 2 cos 2θ`). -/
+theorem gold_double :
+    (Real.goldenRatio - 1) ^ 2 - 2 = -Real.goldenRatio ∧ (-Real.goldenRatio) ^ 2 - 2 = Real.goldenRatio - 1 := by
+  constructor <;> linear_combination Real.goldenRatio_sq
+
+/-- The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn. -/
+noncomputable def nona (k : ℕ) : ℝ := 2 * Real.cos (2 * Real.pi * k / 9)
+
+/-- **The doubling map**: `θ₂ₖ = θₖ² − 2`. -/
+theorem nona_double (k : ℕ) : nona (2 * k) = nona k ^ 2 - 2 := by
+  unfold nona; push_cast
+  rw [show 2 * Real.pi * (2 * k) / 9 = 2 * (2 * Real.pi * k / 9) by ring, Real.cos_two_mul]; ring
+
+/-- **… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair
+only swaps). -/
+theorem nona_cycle : nona 2 = nona 1 ^ 2 - 2 ∧ nona 4 = nona 2 ^ 2 - 2 ∧ nona 1 = nona 4 ^ 2 - 2 := by
+  refine ⟨by simpa using nona_double 1, by simpa using nona_double 2, ?_⟩
+  rw [← show nona (2 * 4) = nona 4 ^ 2 - 2 from nona_double 4]
+  unfold nona; push_cast
+  rw [show (2 : ℝ) * Real.pi * 8 / 9 = 2 * Real.pi - 2 * Real.pi * 1 / 9 by ring, Real.cos_two_pi_sub]
+
+/-- **The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of
+`x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`). -/
+theorem nona_cubic : ∀ k ∈ ({1, 2, 4} : Finset ℕ), nona k ^ 3 - 3 * nona k + 1 = 0 := by
+  have h1 : nona 1 ^ 3 - 3 * nona 1 + 1 = 0 := by
+    have h := Real.cos_three_mul (2 * Real.pi * (1 : ℕ) / 9)
+    rw [show 3 * (2 * Real.pi * ((1 : ℕ) : ℝ) / 9) = Real.pi - Real.pi / 3 by push_cast; ring,
+      Real.cos_pi_sub, Real.cos_pi_div_three] at h
+    unfold nona; linear_combination (-2) * h
+  have step : ∀ x : ℝ, x ^ 3 - 3 * x + 1 = 0 → (x ^ 2 - 2) ^ 3 - 3 * (x ^ 2 - 2) + 1 = 0 :=
+    fun x hx => by linear_combination (x ^ 3 - 3 * x - 1) * hx
+  obtain ⟨c2, c4, -⟩ := nona_cycle
+  intro k hk
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+  rcases hk with rfl | rfl | rfl
+  · exact h1
+  · rw [c2]; exact step _ h1
+  · rw [c4, c2]; exact step _ (step _ h1)
+
 end OtoorsTypst

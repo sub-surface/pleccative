@@ -1,16 +1,16 @@
 {
  "file": "lean/OtoorsTypst.lean",
- "sha256": "d442f469ec8d5ac3a7abae101723374205297423654d0717512b72512db12dfd",
+ "sha256": "fa11cab58a3f0f8cb3606a26e01b1d0c783c2b4d01496901b3b68b5b4b29bed6",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
  "date": "2026-12-07",
  "errors": 0,
  "warnings": 0,
  "sorry": 0,
- "theorems": 90,
- "definitions": 20,
- "results": 104,
- "helpers": 6,
+ "theorems": 109,
+ "definitions": 23,
+ "results": 125,
+ "helpers": 7,
  "axioms_used": [
   "Classical.choice",
   "Quot.sound",
@@ -2327,6 +2327,469 @@
    ],
    "uses": [
     "Sign"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold",
+   "kind": "def",
+   "line": 762,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray.",
+   "plain": "The golden number on the axes: φ = (1 + √5)/2 on the + ray.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "ANum"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "gold_sq",
+   "kind": "theorem",
+   "line": 765,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "`φ² = φ ⊕ +1`.",
+   "plain": "φ² = φ ⊕ +1.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "pOne",
+    "cm",
+    "zpow",
+    "gold"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_unique",
+   "kind": "theorem",
+   "line": 771,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`.",
+   "plain": "The golden equation has one root on the axes: if x² = x ⊕ +1 then x = φ.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "ANum",
+    "pOne",
+    "cm",
+    "zpow",
+    "gold"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_sub_one",
+   "kind": "theorem",
+   "line": 792,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "`φ − 1 = 1/φ`.",
+   "plain": "φ − 1 = 1/φ.",
+   "role": "helper",
+   "cited_in": [],
+   "uses": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "psi_two",
+   "kind": "theorem",
+   "line": 796,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `|1/φ`.",
+   "plain": "ψ splits in two: +1 ⊖ φ is the two opposites of 1/φ, −1/φ and |1/φ.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "pOne",
+    "se",
+    "se_same_lt",
+    "gold"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_cm_psi",
+   "kind": "theorem",
+   "line": 804,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`).",
+   "plain": "Both ψs add to φ to make +1 (φ ⊕ ψ = +1).",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "pOne",
+    "cm",
+    "cm_mk_mk_eq_mk",
+    "gold"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_fu_psi",
+   "kind": "theorem",
+   "line": 812,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `|1`).",
+   "plain": "… and fuse with φ to an opposite of +1 (φ ⊗ ψ = −1 or |1).",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "fu",
+    "gold"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "psi_not_golden",
+   "kind": "theorem",
+   "line": 818,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Neither `ψ` solves the golden equation**: the conjugate leaves it.",
+   "plain": "Neither ψ solves the golden equation: the conjugate leaves it.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "pOne",
+    "cm",
+    "zpow",
+    "gold",
+    "gold_unique"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cube_golden_iff",
+   "kind": "theorem",
+   "line": 828,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `|`.",
+   "plain": "The cube golden equation has a root on every ray: x³ = x ⊕ +1 exactly when m³ = m + 1 on + (the plastic number) or m³ = 1 − m on − and |.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "pOne",
+    "cm",
+    "zpow"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "plastic_exists_unique",
+   "kind": "theorem",
+   "line": 854,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`.",
+   "plain": "The plastic number ρ ≈ 1.3247: exactly one size with ρ³ = ρ + 1.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "kappa_exists_unique",
+   "kind": "theorem",
+   "line": 867,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `|`.",
+   "plain": "Its partner κ ≈ 0.6823: exactly one size with κ³ = 1 − κ, sitting on − and on |.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "geom_of_root",
+   "kind": "theorem",
+   "line": 885,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan.",
+   "plain": "Roots make sequences (by distributivity): if x ^ k = x ⊕ +1, the powers of x obey x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n. With k = 2, φ gives Fibonacci; with k = 3, each of the three roots gives Padovan.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "ANum",
+    "pOne",
+    "cm",
+    "pOne_isIdentity",
+    "fu_cm",
+    "zpow",
+    "zpow_add",
+    "zpow_succ"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cfib",
+   "kind": "def",
+   "line": 890,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`.",
+   "plain": "Fibonacci by combination: x₀ = a, x₁ = b, xₙ₊₂ = xₙ₊₁ ⊕ xₙ.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "ANum",
+    "cm"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "cfib_one_one",
+   "kind": "theorem",
+   "line": 896,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers.",
+   "plain": "Fibonacci lives on every ray: from +1, +1 (or σ1, σ1) combination gives the Fibonacci numbers.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "cm_mk_mk_eq_mk",
+    "cfib"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cfib_balanced",
+   "kind": "theorem",
+   "line": 912,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray.",
+   "plain": "The balanced tug of war: from +1 and ψ (−1/φ or |1/φ), combination-Fibonacci never ends: it shrinks by 1/φ each step, alternating between + and ψ's ray.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "pOne",
+    "cm_mk_mk_eq_mk",
+    "gold_sub_one",
+    "cfib"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "binet_axes",
+   "kind": "theorem",
+   "line": 943,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`.",
+   "plain": "Binet's formula on the axes: φⁿ ⊖ ψₙ = √5 · Fₙ, where ψₙ is the balanced sequence above (either ψ). On the real line this is Fₙ = (φⁿ − ψⁿ)/√5.",
+   "role": "result",
+   "cited_in": [
+    "The famous constants on the axes: phi, Fibonacci and the plastic number"
+   ],
+   "uses": [
+    "Sign",
+    "pOne",
+    "se",
+    "se_diff",
+    "se_same_gt",
+    "zpow",
+    "gold",
+    "cfib",
+    "cfib_balanced"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_eq_two_cos",
+   "kind": "theorem",
+   "line": 967,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**φ is the pentagon's number**: `φ = 2 cos (π/5)`.",
+   "plain": "φ is the pentagon's number: φ = 2 cos (π/5).",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "gold_double",
+   "kind": "theorem",
+   "line": 972,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`).",
+   "plain": "The doubling map swaps the golden pair: T(x) = x² − 2 sends φ − 1 ↦ −φ ↦ φ − 1 (2 cos θ ↦ 2 cos 2θ).",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "nona",
+   "kind": "def",
+   "line": 977,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn.",
+   "plain": "The nonagon numbers θₖ = 2 cos (2πk/9), one for each ninth of a turn.",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [],
+   "axioms": null
+  },
+  {
+   "name": "nona_double",
+   "kind": "theorem",
+   "line": 980,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The doubling map**: `θ₂ₖ = θₖ² − 2`.",
+   "plain": "The doubling map: θ₂ₖ = θₖ² − 2.",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [
+    "nona"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "nona_cycle",
+   "kind": "theorem",
+   "line": 986,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps).",
+   "plain": "… cycles the nonagon triple: θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁, a three-armed symmetry (the golden pair only swaps).",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [
+    "nona",
+    "nona_double"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "nona_cubic",
+   "kind": "theorem",
+   "line": 994,
+   "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
+   "doc": "**The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`).",
+   "plain": "The nonagon's cubic: θ₁, θ₂, θ₄ are the three roots of x³ − 3x + 1 = 0 (the triaxial cousin of x² + x − 1 = 0, whose roots are the golden pair φ − 1, −φ).",
+   "role": "result",
+   "cited_in": [
+    "Leaving the axes: pi, phi and Euler"
+   ],
+   "uses": [
+    "nona",
+    "nona_cycle"
    ],
    "axioms": [
     "propext",
