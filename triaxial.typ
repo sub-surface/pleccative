@@ -37,7 +37,7 @@
 
 #heading(level: 2, numbering: none, outlined: false)[Who did what]
 
-The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Leon* on their powers and Otoor on the fractional signs. The table games are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/OtoorsTypst.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
+The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Leon* on their powers and Otoor on the fractional signs. The tables are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/OtoorsTypst.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
 
 #heading(level: 2, numbering: none, outlined: false)[The whole document in one picture]
 
@@ -601,7 +601,7 @@ $
 
 = Leon's tables <tables>
 
-Every operation on signs is a $3 times 3$ table (the *column* is $a$, the *row* is $b$), and tables can be added cell by cell, which is *fusing the results*. These games are Leon's. Write the signs as numbers $0, 1, 2$ and name the three basic tables:
+Every operation on signs is a $3 times 3$ table (the *column* is $a$, the *row* is $b$), and tables can be added cell by cell, which is *fusing the results*. Write the signs as numbers $0, 1, 2$ and name the three basic tables:
 $
 F = a + b, quad quad D = a - b, quad quad E = a b,
 $
@@ -673,7 +673,7 @@ With the nine signs, the same game walks down the tower: the power table there h
     ..range(9).map(n => labelled[#text(size: 12pt)[$T_#n$#if n == 0 [ $= D$] else if n == 1 [ $= F$] else if n == 4 [: mirror of $T_0$] else if n == 8 [ $= T_0$]]][#grid3((a, b) => fm.at(n) * (a - b) + fm.at(n + 1) * (a + b), cs: 22pt)])))
 }
 
-Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are the two halves of $2F$ above. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 8 does Fibonacci with sizes.)
+Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are Leon's tables, the two halves of $2F$ above. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 8 does Fibonacci with sizes.)
 
 *Pascal's triangle by fusion.* Put a number $a$ at the top, $+1$ outside, and let each cell be the fusion of the two above. Every cell is a power of the top: row $n$, place $k$ holds $a^binom(n, k)$. #lean("fpas", "fpas_eq_zpow") With $a = -2$ the sizes are $2^binom(n, k)$ and the signs are Pascal's triangle mod 3, a *three-coloured Sierpiński triangle*:
 

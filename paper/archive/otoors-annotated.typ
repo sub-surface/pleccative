@@ -909,7 +909,7 @@ The Discord asked for a *pleconator*: a $p$ with $p fu a = +1$ *and* $p fu (+1 f
 
 // =================================================================
 
-= Patterns in the tables
+= Leon's tables
 
 NOTE: this stuff should be quarantined. This is too scary for the general public. BE WARNED.
 
@@ -942,7 +942,6 @@ So the quarantined tables are the *squaring* tables, and since squaring swaps $-
 
 == Taking the tables further
 
-#aside[*Leon's tables.* The ideas in this part, adding tables to themselves, multiples of the fusion table, the power table added to itself and walked down the $eta$ tower, are Leon's; the review checked them and wrote them up.]
 
 *Multiples of the fusion table are power tables.* Adding $F$ to itself $n$ times gives $n F$, the sign table of $(a fu b)^n$. After three it repeats:
 
@@ -990,7 +989,7 @@ With the nine signs, the same game walks down the tower: the power table there h
     ..range(9).map(n => labelled[#text(size: 12pt)[$T_#n$#if n == 0 [ $= D$] else if n == 1 [ $= F$] else if n == 4 [: mirror of $T_0$] else if n == 8 [ $= T_0$]]][#grid3((a, b) => fm.at(n) * (a - b) + fm.at(n + 1) * (a + b), cs: 22pt)])))
 }
 
-Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are *Otoor's two quarantined tables*. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 9 does Fibonacci with sizes.)
+Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are *Leon's two quarantined tables*. The Fibonacci sequence of tables walks through both. This works for *any* two starting tables: four Fibonacci steps multiply everything by $2$, which swaps $-$ and $|$. #lean("tstep", "fib_tables_mirror") With nine signs it takes twelve steps to reach the mirror and twenty-four to come back. #lean("fib_tables_mirror_nine") (These are the Fibonacci numbers mod 3 and mod 9: $0, 1, 1, 2, 0, 2, 2, 1, 0, dots$, with $F_4 = 3$ and $F_5 = 5 equiv 2$. Section 9 does Fibonacci with sizes.)
 
 *Pascal's triangle by fusion.* Put a number $a$ at the top, $+1$ outside, and let each cell be the fusion of the two above. Every cell is a power of the top: row $n$, place $k$ holds $a^binom(n, k)$. #lean("fpas", "fpas_eq_zpow") With $a = -2$ the sizes are $2^binom(n, k)$ and the signs are Pascal's triangle mod 3, a *three-coloured Sierpiński triangle*:
 
