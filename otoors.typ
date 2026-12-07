@@ -1011,6 +1011,13 @@ Every theorem cited in this document with a ✓ Lean tag is proved in `lean/Otoo
   #cert.results declarations are cited in this document; the other #cert.helpers are helpers used by their proofs.
 ])
 
+#figure(
+  image("lean/OtoorsTypst-map.png", width: 100%),
+  caption: [The map of the Lean file. Every declaration sits on the circle, grouped by section of this document. A curve joins each one to the earlier results its proof uses (coloured) or the definitions it uses (grey). Big dots are the workhorses: combination `cm`, fusion `fu`, and the separation cases. Drawn by `tools/otoors_map.py`.],
+)
+
+The table below lists the same declarations in words.
+
 #{
   set text(size: 10pt)
   let secs = ()

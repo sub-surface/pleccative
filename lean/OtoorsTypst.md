@@ -13,6 +13,8 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
 - Every declaration is cited by the document (104) or used by a proof here (6).
 
+![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
+
 ## §1 Triaxial numbers
 
 | name | kind | what it says | in the document |

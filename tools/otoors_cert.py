@@ -1,6 +1,7 @@
 """otoors_cert.py -- keep otoors.typ and lean/OtoorsTypst.lean in step, and certify the Lean.
 
-    python tools/otoors_cert.py            run Lean, then write lean/OtoorsTypst.cert.json and lean/OtoorsTypst.md
+    python tools/otoors_cert.py            run Lean, then write lean/OtoorsTypst.cert.json, lean/OtoorsTypst.md
+                                           and the picture lean/OtoorsTypst-map.png (tools/otoors_map.py)
     python tools/otoors_cert.py --check    no Lean: check citations both ways, and that the certificate is current
 
 What is checked (both modes):
@@ -63,14 +64,29 @@ def parse_doc(src):
     return cites
 
 
+def code_only(text):
+    """Lean source without comments and docstrings, so a name mentioned in prose doesn't count as a use."""
+    text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
+    return re.sub(r"--[^\n]*", " ", text)
+
+
+def add_uses(decls):
+    """d["uses"]: the earlier declarations that d's statement or proof refers to by name."""
+    for i, d in enumerate(decls):
+        code = code_only(d["body"])
+        d["uses"] = [o["name"] for o in decls[:i]
+                     if re.search(rf"(?<![\w.']){re.escape(o['name'])}(?![\w'])", code)]
+
+
 def cross_check(decls, cites):
     names = {d["name"] for d in decls}
     errors = [f"otoors.typ cites `{n}`, which is not in lean/OtoorsTypst.lean" for n in cites if n not in names]
+    add_uses(decls)
     for d in decls:
         if d["name"] in cites:
             d["role"], d["cited_in"] = "result", cites[d["name"]]
             continue
-        used = any(re.search(rf"(?<![\w.']){re.escape(d['name'])}(?![\w'])", o["body"]) for o in decls if o is not d)
+        used = any(d["name"] in o["uses"] for o in decls)
         if used:
             d["role"], d["cited_in"] = "helper", []
         else:
@@ -117,7 +133,7 @@ def write_outputs(decls, axioms, version, rev, sha):
         theorems=len(thms), definitions=len(decls) - len(thms),
         results=sum(d["role"] == "result" for d in decls), helpers=sum(d["role"] == "helper" for d in decls),
         axioms_used=sorted({a for d in thms for a in (d["axioms"] or [])}), nonstandard_axioms=nonstd,
-        decls=[{k: d[k] for k in ("name", "kind", "line", "section", "doc", "plain", "role", "cited_in", "axioms")} for d in decls],
+        decls=[{k: d[k] for k in ("name", "kind", "line", "section", "doc", "plain", "role", "cited_in", "uses", "axioms")} for d in decls],
     )
     with open(JSON_OUT, "w", encoding="utf8", newline="\n") as f:
         json.dump(cert, f, ensure_ascii=False, indent=1)
@@ -132,7 +148,9 @@ def write_outputs(decls, axioms, version, rev, sha):
          f"- {cert['theorems']} theorems and {cert['definitions']} definitions; 0 errors, 0 warnings, 0 `sorry`",
          f"- Axioms used: {', '.join(cert['axioms_used']) or 'none'}"
          + (" (Lean's three standard axioms only)" if not nonstd else f"; **non-standard: {', '.join(nonstd)}**"),
-         f"- Every declaration is cited by the document ({cert['results']}) or used by a proof here ({cert['helpers']}).", ""]
+         f"- Every declaration is cited by the document ({cert['results']}) or used by a proof here ({cert['helpers']}).", "",
+         "![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses]"
+         "(OtoorsTypst-map.png)", ""]
     sec = None
     for d in decls:
         if d["section"] != sec:
@@ -168,6 +186,7 @@ def main():
     if problems:
         print("Lean did not certify the file:\n" + "\n".join(problems[:40])); sys.exit(1)
     write_outputs(decls, axioms, version, rev, sha)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "otoors_map.py")], check=True)
     print(f"certified {len(decls)} declarations; wrote lean/OtoorsTypst.cert.json and lean/OtoorsTypst.md")
 
 
