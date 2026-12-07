@@ -11,6 +11,7 @@ Checks:
     lean      every Lean name cited anywhere exists in lean/   (book, canon, community, site, data)
     ledgers   every claims ledger in code/ passes
     typst     every .typ document compiles                     (skipped if typst is missing)
+    otoors    otoors.typ and lean/OtoorsTypst.lean cite each other, certificate current
     site      node --test site/test/                           (skipped if node is missing)
 Exit status 1 if anything fails. The same script runs in CI (.github/workflows/check.yml).
 """
@@ -176,6 +177,13 @@ def _():
             if code:
                 bad.append(f"{f}\n      " + out[:800])
     return not bad, f"{len(docs) - len(bad)}/{len(docs)} Typst documents compile" + ("\n" + "\n".join(bad) if bad else "")
+
+
+# ------------------------------------------------------------------------------------------------ otoors
+@check("otoors")
+def _():
+    code, out = run([PY, "tools/otoors_cert.py", "--check"])
+    return code == 0, out
 
 
 # ------------------------------------------------------------------------------------------------ site

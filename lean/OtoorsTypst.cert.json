@@ -1,0 +1,1808 @@
+{
+ "file": "lean/OtoorsTypst.lean",
+ "sha256": "d442f469ec8d5ac3a7abae101723374205297423654d0717512b72512db12dfd",
+ "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+ "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+ "date": "2026-12-07",
+ "errors": 0,
+ "warnings": 0,
+ "sorry": 0,
+ "theorems": 90,
+ "definitions": 20,
+ "results": 104,
+ "helpers": 6,
+ "axioms_used": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "nonstandard_axioms": [],
+ "decls": [
+  {
+   "name": "Sign",
+   "kind": "abbrev",
+   "line": 33,
+   "section": "§1 Triaxial numbers",
+   "doc": "The three signs are `ℤ/3`: `+` is 0, `−` is 1, `|` is 2.",
+   "plain": "The three signs are ℤ/3: + is 0, − is 1, | is 2.",
+   "role": "result",
+   "cited_in": [
+    "Defining triaxial numbers"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "ANum",
+   "kind": "inductive",
+   "line": 37,
+   "section": "§1 Triaxial numbers",
+   "doc": "A triaxial number: `0`, or a sign and a magnitude `m > 0`. Equality is equality of the pair, and `0` has no sign, so \"`+0 = −0 = |0`\" needs no proof: there is only one `0`.",
+   "plain": "A triaxial number: 0, or a sign and a magnitude m > 0. Equality is equality of the pair, and 0 has no sign, so \"+0 = −0 = |0\" needs no proof: there is only one 0.",
+   "role": "result",
+   "cited_in": [
+    "Defining triaxial numbers"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "pOne",
+   "kind": "def",
+   "line": 44,
+   "section": "§1 Triaxial numbers",
+   "doc": "The unit number `+1`.",
+   "plain": "The unit number +1.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "mOne",
+   "kind": "def",
+   "line": 46,
+   "section": "§1 Triaxial numbers",
+   "doc": "The unit number `−1`.",
+   "plain": "The unit number −1.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "bOne",
+   "kind": "def",
+   "line": 48,
+   "section": "§1 Triaxial numbers",
+   "doc": "The unit number `|1`.",
+   "plain": "The unit number |1.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "IsIdentity",
+   "kind": "def",
+   "line": 53,
+   "section": "§2 Operations: identities and inverses",
+   "doc": "`e` is a two-sided identity for `op`: `a op e = e op a = a` for every `a`.",
+   "plain": "e is a two-sided identity for op: a op e = e op a = a for every a.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "identity_unique",
+   "kind": "theorem",
+   "line": 56,
+   "section": "§2 Operations: identities and inverses",
+   "doc": "**An operation has at most one two-sided identity**: `e₁ = e₁ ∘ e₂ = e₂`.",
+   "plain": "An operation has at most one two-sided identity: e₁ = e₁ ∘ e₂ = e₂.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations"
+   ],
+   "axioms": []
+  },
+  {
+   "name": "inverse_unique",
+   "kind": "theorem",
+   "line": 62,
+   "section": "§2 Operations: identities and inverses",
+   "doc": "**If brackets don't matter, inverses are unique.** In an associative operation with identity `e`, `x ∘ a = e` and `a ∘ y = e` force `x = y`.",
+   "plain": "If brackets don't matter, inverses are unique. In an associative operation with identity e, x ∘ a = e and a ∘ y = e force x = y.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "The category-theory view"
+   ],
+   "axioms": []
+  },
+  {
+   "name": "cm",
+   "kind": "def",
+   "line": 75,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Combination** (the tug of war): same sign, sizes add; different signs, the bigger size wins by the difference; equal sizes on different rays cancel to `0`. `0` is handled first because it has no sign.",
+   "plain": "Combination (the tug of war): same sign, sizes add; different signs, the bigger size wins by the difference; equal sizes on different rays cancel to 0. 0 is handled first because it has no sign.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "zero_cm",
+   "kind": "theorem",
+   "line": 85,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`0 ⊕ a = a`.",
+   "plain": "0 ⊕ a = a.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_zero",
+   "kind": "theorem",
+   "line": 87,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`a ⊕ 0 = a`.",
+   "plain": "a ⊕ 0 = a.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zero_isIdentity",
+   "kind": "theorem",
+   "line": 90,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`0` is the identity of combination.",
+   "plain": "0 is the identity of combination.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_eq_self",
+   "kind": "theorem",
+   "line": 93,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**One example is enough**: if `a ⊕ e = a` for a single `a ≠ 0`, then `e = 0`.",
+   "plain": "One example is enough: if a ⊕ e = a for a single a ≠ 0, then e = 0.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_comm",
+   "kind": "theorem",
+   "line": 105,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Combination is commutative: `a ⊕ b = b ⊕ a`.",
+   "plain": "Combination is commutative: a ⊕ b = b ⊕ a.",
+   "role": "result",
+   "cited_in": [
+    "Introduction",
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_assoc_same_sign",
+   "kind": "theorem",
+   "line": 122,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Three numbers on one ray: brackets don't matter.",
+   "plain": "Three numbers on one ray: brackets don't matter.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_not_assoc",
+   "kind": "theorem",
+   "line": 127,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Brackets matter** in general: `(+1 ⊕ |1) ⊕ −1 = −1` but `+1 ⊕ (|1 ⊕ −1) = +1`.",
+   "plain": "Brackets matter in general: (+1 ⊕ |1) ⊕ −1 = −1 but +1 ⊕ (|1 ⊕ −1) = +1.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_mk_mk_eq_zero",
+   "kind": "theorem",
+   "line": 134,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "When two nonzero numbers combine to `0`: different signs, equal sizes.",
+   "plain": "When two nonzero numbers combine to 0: different signs, equal sizes.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_mk_mk_eq_mk",
+   "kind": "theorem",
+   "line": 140,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "When two nonzero numbers combine to a given nonzero number: the three lines of the definition.",
+   "plain": "When two nonzero numbers combine to a given nonzero number: the three lines of the definition.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se",
+   "kind": "def",
+   "line": 148,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Separation**: `a ⊖ b` is the set of every `x` with `b ⊕ x = a`.",
+   "plain": "Separation: a ⊖ b is the set of every x with b ⊕ x = a.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "mem_se",
+   "kind": "theorem",
+   "line": 151,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`x` is an answer of `a ⊖ b` exactly when `b ⊕ x = a`.",
+   "plain": "x is an answer of a ⊖ b exactly when b ⊕ x = a.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "other_sign",
+   "kind": "theorem",
+   "line": 154,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Any sign other than `t` is `t + 1` or `t + 2`.",
+   "plain": "Any sign other than t is t + 1 or t + 2.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sign_add_one_ne",
+   "kind": "theorem",
+   "line": 158,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`t ≠ t + 1`.",
+   "plain": "t ≠ t + 1.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sign_add_two_ne",
+   "kind": "theorem",
+   "line": 160,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`t ≠ t + 2`.",
+   "plain": "t ≠ t + 2.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sign_add_one_ne_add_two",
+   "kind": "theorem",
+   "line": 162,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "`t + 1 ≠ t + 2`: the two other signs are different.",
+   "plain": "t + 1 ≠ t + 2: the two other signs are different.",
+   "role": "helper",
+   "cited_in": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_zero_right",
+   "kind": "theorem",
+   "line": 165,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, `b = 0`: `a ⊖ 0 = {a}`.",
+   "plain": "Separation, b = 0: a ⊖ 0 = {a}.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_zero_left",
+   "kind": "theorem",
+   "line": 170,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, **`a = 0`, `b ≠ 0`** (the case missing from the Typst): the two *opposites* of `b`, the numbers of the same size on the two other rays.",
+   "plain": "Separation, a = 0, b ≠ 0 (the case missing from the Typst): the two *opposites* of b, the numbers of the same size on the two other rays.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "two_opposites",
+   "kind": "theorem",
+   "line": 187,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Every nonzero number has exactly two opposites.**",
+   "plain": "Every nonzero number has exactly two opposites.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_diff",
+   "kind": "theorem",
+   "line": 193,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, different signs: one answer, on `a`'s ray, of size `m_a + m_b`.",
+   "plain": "Separation, different signs: one answer, on a's ray, of size m_a + m_b.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_same_gt",
+   "kind": "theorem",
+   "line": 203,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, same sign, `m_a > m_b`: one answer, `(σ, m_a − m_b)`.",
+   "plain": "Separation, same sign, m_a > m_b: one answer, (σ, m_a − m_b).",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_self",
+   "kind": "theorem",
+   "line": 213,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, `a = b`: `a ⊖ a = {0}`.",
+   "plain": "Separation, a = b: a ⊖ a = {0}.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_same_lt",
+   "kind": "theorem",
+   "line": 224,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Separation, **same sign, `m_a < m_b`: two answers**, on the two other rays, of size `m_b − m_a`.",
+   "plain": "Separation, same sign, m_a < m_b: two answers, on the two other rays, of size m_b − m_a.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_nonempty",
+   "kind": "theorem",
+   "line": 244,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Separation always has an answer.**",
+   "plain": "Separation always has an answer.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "se_ncard_le_two",
+   "kind": "theorem",
+   "line": 260,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**…and never more than two.**",
+   "plain": "…and never more than two.",
+   "role": "result",
+   "cited_in": [
+    "Combination and separation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu",
+   "kind": "def",
+   "line": 278,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`.",
+   "plain": "Fusion: signs add (in ℤ/3), magnitudes multiply; anything fused with 0 is 0.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "fu_zero",
+   "kind": "theorem",
+   "line": 284,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "`a ⊗ 0 = 0`.",
+   "plain": "a ⊗ 0 = 0.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zero_fu",
+   "kind": "theorem",
+   "line": 286,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "`0 ⊗ a = 0`.",
+   "plain": "0 ⊗ a = 0.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_comm",
+   "kind": "theorem",
+   "line": 289,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "Fusion is commutative.",
+   "plain": "Fusion is commutative.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_assoc",
+   "kind": "theorem",
+   "line": 293,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "Fusion is associative.",
+   "plain": "Fusion is associative.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "pOne_isIdentity",
+   "kind": "theorem",
+   "line": 297,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "`+1` is the identity of fusion.",
+   "plain": "+1 is the identity of fusion.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "inv",
+   "kind": "def",
+   "line": 301,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "The inverse of a nonzero number: turn back, undo the size.",
+   "plain": "The inverse of a nonzero number: turn back, undo the size.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "fu_inv",
+   "kind": "theorem",
+   "line": 306,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "`a ⊗ a⁻¹ = +1` for `a ≠ 0`.",
+   "plain": "a ⊗ a⁻¹ = +1 for a ≠ 0.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "inv_unique",
+   "kind": "theorem",
+   "line": 312,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "…and the inverse is unique.",
+   "plain": "…and the inverse is unique.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fi",
+   "kind": "def",
+   "line": 324,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**Diffusion**: signs subtract, magnitudes divide. (Meaningful for `b ≠ 0`; dividing by `0` gives `0`.)",
+   "plain": "Diffusion: signs subtract, magnitudes divide. (Meaningful for b ≠ 0; dividing by 0 gives 0.)",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "fi_fu",
+   "kind": "theorem",
+   "line": 330,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "Diffusion undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`.",
+   "plain": "Diffusion undoes fusion: (a ⊗ b) ⊘ b = a for b ≠ 0.",
+   "role": "result",
+   "cited_in": [
+    "Defining operations",
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fi_eq_fu_inv",
+   "kind": "theorem",
+   "line": 339,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "Diffusion is fusing by the inverse: `a ⊘ b = a ⊗ b⁻¹`.",
+   "plain": "Diffusion is fusing by the inverse: a ⊘ b = a ⊗ b⁻¹.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_cm",
+   "kind": "theorem",
+   "line": 343,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**Fusion distributes over combination**: `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c`.",
+   "plain": "Fusion distributes over combination: a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c), for every a, b, c.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_fu",
+   "kind": "theorem",
+   "line": 359,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "…on the other side too: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`.",
+   "plain": "…on the other side too: (b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a).",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "inv_fu_fu",
+   "kind": "theorem",
+   "line": 363,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`.",
+   "plain": "Fusing by a ≠ 0 can be undone: a⁻¹ ⊗ (a ⊗ z) = z.",
+   "role": "result",
+   "cited_in": [
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_se",
+   "kind": "theorem",
+   "line": 368,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**Fusion distributes over separation**, as sets: fusing every answer of `b ⊖ c` by `a ≠ 0` gives exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`.",
+   "plain": "Fusion distributes over separation, as sets: fusing every answer of b ⊖ c by a ≠ 0 gives exactly the answers of (a ⊗ b) ⊖ (a ⊗ c).",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fi_cm",
+   "kind": "theorem",
+   "line": 383,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**Diffusion distributes on the right**: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`.",
+   "plain": "Diffusion distributes on the right: (a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c).",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fi_not_left_distrib",
+   "kind": "theorem",
+   "line": 387,
+   "section": "§4 Fusion ⊗ and diffusion ⊘",
+   "doc": "**…but not on the left**: `+1 ⊘ (+1 ⊕ +1) = +½`, while `(+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2`.",
+   "plain": "…but not on the left: +1 ⊘ (+1 ⊕ +1) = +½, while (+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2.",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow",
+   "kind": "def",
+   "line": 395,
+   "section": "§5 Powers",
+   "doc": "**Whole-number powers**: `a ^ n = (n · σ_a, m_a ^ n)`, the sign multiplied by `n` in `ℤ/3`. `0 ^ 0 = +1`; `0 ^ n = 0` otherwise.",
+   "plain": "Whole-number powers: a ^ n = (n · σ_a, m_a ^ n), the sign multiplied by n in ℤ/3. 0 ^ 0 = +1; 0 ^ n = 0 otherwise.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "zpow_zero",
+   "kind": "theorem",
+   "line": 400,
+   "section": "§5 Powers",
+   "doc": "`a ^ 0 = +1`.",
+   "plain": "a ^ 0 = +1.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_one",
+   "kind": "theorem",
+   "line": 404,
+   "section": "§5 Powers",
+   "doc": "`a ^ 1 = a`.",
+   "plain": "a ^ 1 = a.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_add",
+   "kind": "theorem",
+   "line": 408,
+   "section": "§5 Powers",
+   "doc": "**Powers add**: `a ^ (p + q) = a ^ p ⊗ a ^ q`.",
+   "plain": "Powers add: a ^ (p + q) = a ^ p ⊗ a ^ q.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_succ",
+   "kind": "theorem",
+   "line": 414,
+   "section": "§5 Powers",
+   "doc": "**A power is repeated fusion**: `a ^ (n + 1) = a ^ n ⊗ a` (Otoor's definition).",
+   "plain": "A power is repeated fusion: a ^ (n + 1) = a ^ n ⊗ a (Otoor's definition).",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_neg",
+   "kind": "theorem",
+   "line": 418,
+   "section": "§5 Powers",
+   "doc": "**A negative power is a diffusion**: `a ^ (−n) = +1 ⊘ a ^ n`.",
+   "plain": "A negative power is a diffusion: a ^ (−n) = +1 ⊘ a ^ n.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_mul",
+   "kind": "theorem",
+   "line": 424,
+   "section": "§5 Powers",
+   "doc": "**Powers multiply**: `a ^ (p q) = (a ^ p) ^ q`.",
+   "plain": "Powers multiply: a ^ (p q) = (a ^ p) ^ q.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_zpow",
+   "kind": "theorem",
+   "line": 429,
+   "section": "§5 Powers",
+   "doc": "**Powers spread over fusion**: `(a ⊗ b) ^ n = a ^ n ⊗ b ^ n`.",
+   "plain": "Powers spread over fusion: (a ⊗ b) ^ n = a ^ n ⊗ b ^ n.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_sign_add_three",
+   "kind": "theorem",
+   "line": 434,
+   "section": "§5 Powers",
+   "doc": "**The sign repeats every three powers**: `a ^ (n + 3)` has the sign of `a ^ n`.",
+   "plain": "The sign repeats every three powers: a ^ (n + 3) has the sign of a ^ n.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "zpow_two_sign",
+   "kind": "theorem",
+   "line": 441,
+   "section": "§5 Powers",
+   "doc": "**A square has the sign of the inverse**: squaring swaps `−` and `|` (since `2 = −1` in `ℤ/3`).",
+   "plain": "A square has the sign of the inverse: squaring swaps − and | (since 2 = −1 in ℤ/3).",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mOne_sq",
+   "kind": "theorem",
+   "line": 447,
+   "section": "§5 Powers",
+   "doc": "`(−1) ⊗ (−1) = |1` (not `+1`: that is the uniaxial answer).",
+   "plain": "(−1) ⊗ (−1) = |1 (not +1: that is the uniaxial answer).",
+   "role": "result",
+   "cited_in": [
+    "Fusion and diffusion",
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cube_sign",
+   "kind": "theorem",
+   "line": 451,
+   "section": "§5 Powers",
+   "doc": "**Every cube lands on `+`**: `x ⊗ x ⊗ x` has sign `3 σ = 0`.",
+   "plain": "Every cube lands on +: x ⊗ x ⊗ x has sign 3 σ = 0.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "no_cube_root",
+   "kind": "theorem",
+   "line": 456,
+   "section": "§5 Powers",
+   "doc": "…so a number off the `+` ray is no cube: `−1` and `|1` have no cube root on the axes.",
+   "plain": "…so a number off the + ray is no cube: −1 and |1 have no cube root on the axes.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sqrt",
+   "kind": "def",
+   "line": 463,
+   "section": "§5 Powers",
+   "doc": "The square root: the sign times `2` (which is `½` in `ℤ/3`), the ordinary root of the size.",
+   "plain": "The square root: the sign times 2 (which is ½ in ℤ/3), the ordinary root of the size.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "sqrt_sq",
+   "kind": "theorem",
+   "line": 468,
+   "section": "§5 Powers",
+   "doc": "`√a ⊗ √a = a`.",
+   "plain": "√a ⊗ √a = a.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sqrt_unique",
+   "kind": "theorem",
+   "line": 476,
+   "section": "§5 Powers",
+   "doc": "**Every number has exactly one square root** (no `±`): if `x ⊗ x = a` then `x = √a`.",
+   "plain": "Every number has exactly one square root (no ±): if x ⊗ x = a then x = √a.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "no_real_exponential",
+   "kind": "theorem",
+   "line": 486,
+   "section": "§5 Powers",
+   "doc": "**No real exponent for a base off `+`.** If `x ↦ E x` turns `+` into `⊗`, then `E 1` is on `+`: `E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓)` is a cube.",
+   "plain": "No real exponent for a base off +. If x ↦ E x turns + into ⊗, then E 1 is on +: E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓) is a cube.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "lg",
+   "kind": "def",
+   "line": 497,
+   "section": "§5 Powers",
+   "doc": "**The logarithm**: a nonzero number's sign, and the natural log of its size, in `ℤ/3 × ℝ`. (`0 ↦ (0, 0)` by convention; `0` has no logarithm.)",
+   "plain": "The logarithm: a nonzero number's sign, and the natural log of its size, in ℤ/3 × ℝ. (0 ↦ (0, 0) by convention; 0 has no logarithm.)",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "lg_fu",
+   "kind": "theorem",
+   "line": 502,
+   "section": "§5 Powers",
+   "doc": "**The logarithm turns fusion into adding**: `log (a ⊗ b) = log a + log b`.",
+   "plain": "The logarithm turns fusion into adding: log (a ⊗ b) = log a + log b.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "lg_zpow",
+   "kind": "theorem",
+   "line": 511,
+   "section": "§5 Powers",
+   "doc": "**…and powers into multiplying**: `log (a ^ n) = n · log a`.",
+   "plain": "…and powers into multiplying: log (a ^ n) = n · log a.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "lg_inj",
+   "kind": "theorem",
+   "line": 516,
+   "section": "§5 Powers",
+   "doc": "**Nothing is lost**: two nonzero numbers with the same logarithm are equal.",
+   "plain": "Nothing is lost: two nonzero numbers with the same logarithm are equal.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "lg_surj",
+   "kind": "theorem",
+   "line": 529,
+   "section": "§5 Powers",
+   "doc": "**Every pair is a logarithm**: `(σ, x) = log (σ, eˣ)`. With `lg_fu` and `lg_inj`: the nonzero numbers under fusion are the same group as `ℤ/3 × ℝ` under adding.",
+   "plain": "Every pair is a logarithm: (σ, x) = log (σ, eˣ). With lg_fu and lg_inj: the nonzero numbers under fusion are the same group as ℤ/3 × ℝ under adding.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "log_forgets_sign",
+   "kind": "theorem",
+   "line": 534,
+   "section": "§5 Powers",
+   "doc": "**A triaxial `ln` cannot keep the sign.** If `L` turns fusion into combination, then `L` gives the same answer for `+m`, `−m` and `|m`. (So Otoor's `a ^ b = exp(b ⊗ ln a)` cannot tell `−2` from `+2`.)",
+   "plain": "A triaxial ln cannot keep the sign. If L turns fusion into combination, then L gives the same answer for +m, −m and |m. (So Otoor's a ^ b = exp(b ⊗ ln a) cannot tell −2 from +2.)",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "epow",
+   "kind": "def",
+   "line": 567,
+   "section": "§5 Powers",
+   "doc": "**Exponent pairs**: `a ^ (k, x) = (k · σ_a, m_a ^ x)`. The first part (in `ℤ/3`) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
+   "plain": "Exponent pairs: a ^ (k, x) = (k · σ_a, m_a ^ x). The first part (in ℤ/3) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "zpow_eq_epow",
+   "kind": "theorem",
+   "line": 572,
+   "section": "§5 Powers",
+   "doc": "A whole number `n` is the pair `(n mod 3, n)`.",
+   "plain": "A whole number n is the pair (n mod 3, n).",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "epow_add",
+   "kind": "theorem",
+   "line": 578,
+   "section": "§5 Powers",
+   "doc": "**Pair exponents add**: `a ^ (e + f) = a ^ e ⊗ a ^ f`.",
+   "plain": "Pair exponents add: a ^ (e + f) = a ^ e ⊗ a ^ f.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "epow_mul",
+   "kind": "theorem",
+   "line": 585,
+   "section": "§5 Powers",
+   "doc": "**Pair exponents multiply**: `(a ^ e) ^ f = a ^ (e f)`.",
+   "plain": "Pair exponents multiply: (a ^ e) ^ f = a ^ (e f).",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu_epow",
+   "kind": "theorem",
+   "line": 592,
+   "section": "§5 Powers",
+   "doc": "**Pair exponents spread over fusion**: `(a ⊗ b) ^ e = a ^ e ⊗ b ^ e`.",
+   "plain": "Pair exponents spread over fusion: (a ⊗ b) ^ e = a ^ e ⊗ b ^ e.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "epow_size",
+   "kind": "theorem",
+   "line": 601,
+   "section": "§5 Powers",
+   "doc": "`(0, 1)` keeps the size and forgets the sign.",
+   "plain": "(0, 1) keeps the size and forgets the sign.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mirror",
+   "kind": "def",
+   "line": 605,
+   "section": "§5 Powers",
+   "doc": "**The mirror**: swap `−` and `|`, keep the size.",
+   "plain": "The mirror: swap − and |, keep the size.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "mirror_eq_epow",
+   "kind": "theorem",
+   "line": 610,
+   "section": "§5 Powers",
+   "doc": "`(2, 1)` is the mirror.",
+   "plain": "(2, 1) is the mirror.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "inv_eq_epow",
+   "kind": "theorem",
+   "line": 616,
+   "section": "§5 Powers",
+   "doc": "`(2, −1)` is the inverse.",
+   "plain": "(2, −1) is the inverse.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "sqrt_eq_epow",
+   "kind": "theorem",
+   "line": 623,
+   "section": "§5 Powers",
+   "doc": "`(2, ½)` is the square root.",
+   "plain": "(2, ½) is the square root.",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "exponent_unit_iff",
+   "kind": "theorem",
+   "line": 630,
+   "section": "§5 Powers",
+   "doc": "**Which whole numbers have an inverse among exponent pairs**: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
+   "plain": "Which whole numbers have an inverse among exponent pairs: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "Sign9",
+   "kind": "abbrev",
+   "line": 648,
+   "section": "§6 η and μ: nine signs",
+   "doc": "Nine signs: ninths of a turn.",
+   "plain": "Nine signs: ninths of a turn.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "toNine",
+   "kind": "def",
+   "line": 651,
+   "section": "§6 η and μ: nine signs",
+   "doc": "The old signs inside the nine: a third of a turn is three ninths (`+ ↦ 0`, `− ↦ 3`, `| ↦ 6`).",
+   "plain": "The old signs inside the nine: a third of a turn is three ninths (+ ↦ 0, − ↦ 3, | ↦ 6).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "toNine_add",
+   "kind": "theorem",
+   "line": 654,
+   "section": "§6 η and μ: nine signs",
+   "doc": "The old signs still fuse the same way inside the nine.",
+   "plain": "The old signs still fuse the same way inside the nine.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta",
+   "kind": "def",
+   "line": 657,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η`: one ninth of a turn.",
+   "plain": "η: one ninth of a turn.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "mu",
+   "kind": "def",
+   "line": 659,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`μ`: two ninths of a turn.",
+   "plain": "μ: two ninths of a turn.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "eta_cube",
+   "kind": "theorem",
+   "line": 662,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η³ = −1`.",
+   "plain": "η³ = −1.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mu_cube",
+   "kind": "theorem",
+   "line": 664,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`μ³ = |1`.",
+   "plain": "μ³ = |1.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mu_eq_eta_sq",
+   "kind": "theorem",
+   "line": 666,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`μ = η²`.",
+   "plain": "μ = η².",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta_four",
+   "kind": "theorem",
+   "line": 668,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η⁴ = −η` (luna).",
+   "plain": "η⁴ = −η (luna).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta_five",
+   "kind": "theorem",
+   "line": 670,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η⁵ = −μ` (luna).",
+   "plain": "η⁵ = −μ (luna).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta_six",
+   "kind": "theorem",
+   "line": 672,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η⁶ = |1 = μ³` (BravoReturns).",
+   "plain": "η⁶ = |1 = μ³ (BravoReturns).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mu_sq",
+   "kind": "theorem",
+   "line": 674,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`μ² = η⁴ = −η` (not `η`).",
+   "plain": "μ² = η⁴ = −η (not η).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta_order",
+   "kind": "theorem",
+   "line": 676,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`η⁹ = +1`, and no smaller power of `η` is `+1`.",
+   "plain": "η⁹ = +1, and no smaller power of η is +1.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cube_roots_of_mOne",
+   "kind": "theorem",
+   "line": 678,
+   "section": "§6 η and μ: nine signs",
+   "doc": "`−1` has three cube roots among the nine signs: `η`, `−η`, `|η` (`1, 4, 7`).",
+   "plain": "−1 has three cube roots among the nine signs: η, −η, |η (1, 4, 7).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cube_on_axes",
+   "kind": "theorem",
+   "line": 680,
+   "section": "§6 η and μ: nine signs",
+   "doc": "Every cube of a nine-sign is back on one of the three axes.",
+   "plain": "Every cube of a nine-sign is back on one of the three axes.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "eta_no_cube_root",
+   "kind": "theorem",
+   "line": 682,
+   "section": "§6 η and μ: nine signs",
+   "doc": "**`η` itself has no cube root among the nine signs** (so adding cube roots never ends).",
+   "plain": "η itself has no cube root among the nine signs (so adding cube roots never ends).",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "nine_sq_inj",
+   "kind": "theorem",
+   "line": 684,
+   "section": "§6 η and μ: nine signs",
+   "doc": "Squares still never collide: every nine-sign has exactly one square root.",
+   "plain": "Squares still never collide: every nine-sign has exactly one square root.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fourth_roots_of_one",
+   "kind": "theorem",
+   "line": 686,
+   "section": "§6 η and μ: nine signs",
+   "doc": "**No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`.",
+   "plain": "No new fourth roots of +1: x⁴ = +1 only for x = +1, even with η.",
+   "role": "result",
+   "cited_in": [
+    "eta and mu: the triaxial imaginaries"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mirror_cm",
+   "kind": "theorem",
+   "line": 691,
+   "section": "§7 The category-theory view",
+   "doc": "**The mirror respects combination**: swapping `−` and `|` before or after combining gives the same.",
+   "plain": "The mirror respects combination: swapping − and | before or after combining gives the same.",
+   "role": "result",
+   "cited_in": [
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "mirror_fu",
+   "kind": "theorem",
+   "line": 700,
+   "section": "§7 The category-theory view",
+   "doc": "**…and fusion.**",
+   "plain": "…and fusion.",
+   "role": "result",
+   "cited_in": [
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_hom_trivial",
+   "kind": "theorem",
+   "line": 705,
+   "section": "§7 The category-theory view",
+   "doc": "**Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity.",
+   "plain": "Combination has no shadow in any group. If f turns combination into a group's operation, then f sends every number to the identity.",
+   "role": "result",
+   "cited_in": [
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "no_exponential",
+   "kind": "theorem",
+   "line": 734,
+   "section": "§7 The category-theory view",
+   "doc": "**No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.)",
+   "plain": "No exponential turns combination into fusion: if E never gives 0 and E (a ⊕ b) = E a ⊗ E b, then E is the constant +1. (Take logarithms and use cm_hom_trivial.)",
+   "role": "result",
+   "cited_in": [
+    "Exponentiation",
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "pleconator",
+   "kind": "theorem",
+   "line": 740,
+   "section": "§7 The category-theory view",
+   "doc": "**Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`.",
+   "plain": "Pleconators exist only for +1. If p ⊗ a = +1 and p ⊗ a⁻¹ = +1, then a = +1.",
+   "role": "result",
+   "cited_in": [
+    "The category-theory view"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "table_add",
+   "kind": "theorem",
+   "line": 754,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`.",
+   "plain": "Fusion table + diffusion table = twice the column: (a + b) + (a − b) = 2a, the sign of a².",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "table_sub",
+   "kind": "theorem",
+   "line": 757,
+   "section": "§8 Patterns in the tables",
+   "doc": "**Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`.",
+   "plain": "Fusion table − diffusion table = twice the row: (a + b) − (a − b) = 2b, the sign of b².",
+   "role": "result",
+   "cited_in": [
+    "Patterns in the tables"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  }
+ ]
+}
