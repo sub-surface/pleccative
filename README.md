@@ -27,6 +27,7 @@ an honest minus also exists and is a different number. See [`canon/CANON.md`](ca
 | Folder | What lives there | Start with |
 |---|---|---|
 | [`canon/`](canon/) | Community reference: notation, rules, worked examples | `PINNED.md` (one screen), then `CANON.md` |
+| [`triaxial.typ`](triaxial.typ), [`planar.typ`](planar.typ) | *Triaxial arithmetic*: the community write-up in Otoor's notation (⊕ = ◎, ⊗ = ×), checked against `lean/OtoorsTypst.lean`; and its planar sketch. Shared helpers in `triaxial-lib.typ`, pictures in [`figures/`](figures/) | `typst compile triaxial.typ` |
 | [`community/`](community/) | Work by people on the server, open problems, how to propose things | `community/README.md` |
 | [`paper/`](paper/) | Every LaTeX document: the book, the primer, cheat sheets, notes, posters | `paper/README.md` |
 | [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib) | `lean/README.md` |

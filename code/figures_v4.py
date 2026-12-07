@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "paper", "figs", "v4")
 os.makedirs(OUT, exist_ok=True)
 
-for f in glob.glob(r"C:/Users/Leon/AppData/Local/Programs/MiKTeX/fonts/opentype/public/tex-gyre/texgyrepagella-*.otf"):
+# TeX Gyre Pagella from a TeX installation; set PLEC_FONT_DIR to the folder holding texgyrepagella-*.otf
+for f in glob.glob(os.path.join(os.environ.get("PLEC_FONT_DIR", os.path.expanduser("~/AppData/Local/Programs/MiKTeX/fonts/opentype/public/tex-gyre")), "texgyrepagella-*.otf")):
     font_manager.fontManager.addfont(f)
 plt.rcParams.update({"font.family": "TeX Gyre Pagella", "mathtext.fontset": "cm", "font.size": 10})
 
@@ -138,7 +139,7 @@ def race(px=420):
 
 
 def zoom():
-    fr = r"C:/Users/Leon/AppData/Local/Temp/claude/s/506484168904/scratchpad/zoom/frames"
+    fr = os.environ.get("PLEC_ZOOM_FRAMES", os.path.join(HERE, "..", "build", "zoom-frames"))   # frames from code/mandel_zoom.py
     ks = [0, 105, 210, 300, 419]
     ims = [Image.open(os.path.join(fr, f"f{k:04d}.png")).convert("RGB").resize((360, 360)) for k in ks]
     gap = 10

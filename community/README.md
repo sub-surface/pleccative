@@ -10,6 +10,12 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 - [`identities.typ`](identities.typ): identities, inverses, anticombination, negation, injectivity and the maps
   that respect the operations, on the Arms and in the Plane. From the voice chats; checks in
   `code/identities_check.py` (I1–I16).
+- [`../triaxial.typ`](../triaxial.typ): *Triaxial arithmetic*, the community's write-up of the axial system in
+  Otoor's notation (⊕ combination = ◎, ⊗ fusion = ×), grown from Otoor's draft with Ellie's tripod geometry,
+  BravoReturns's η and μ, k's assimilation and Leon's tables. Every Lean tag is checked against
+  `lean/OtoorsTypst.lean` (`python tools/otoors_cert.py`). Its planar companion is
+  [`../planar.typ`](../planar.typ); the first annotated review is archived at
+  `paper/archive/otoors-annotated.typ`.
 
 ## Index
 
@@ -18,6 +24,9 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 | *Pleccative Mathematics* (22 pp) | Olivia Maxwell | Arms | Flat sum `[x₁,…,xₙ]`; trilemma; bracket gap; ray-pool equation solving; flat polynomials; 3-ray Fourier matrix; damped wave E(\|r); Mandelbrot; dimension; 14 problems, 17 Q&As |
 | *An attempt to formalize fundamental operations* (4 pp) | kurbusmax (proofreading and TikZ: clanker) | Arms | Clean reference for +, −, ×, ÷, powers and roots; `x\|y` as `x + \|y` |
 | *Pleccatives as triples* (2 pp) | whiteboard, author not named | Plane | Triples ℕ³ with ⟨1,1,1⟩ ~ 0 form a group, and it is the Plane; "the arm called − is a direction, not the negative of +" |
+| *An analysis of triaxial arithmetic* | Otoor | Arms | Combination, separation (one or two answers), fusion and diffusion with distributivity, exponentiation table; the basis of `triaxial.typ` |
+| *A dive into pleccatives* | Ellie | Arms | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
+| *On Assimilation* | k (name: Vandell) | Arms | Brackets case by case; when `a` outweighs `b` and `c`, `a ⊕ (b ⊕ c) = (a ⊕ b) ⊖ c` (Lean: `k_case_one`); no single operation works in general (`no_assimilation`) |
 | *Pleccative Math* (8 pp) | Lei_Sutton | Arms | Gentle intro; first, second and third order operations; ‖ ("???ion", idea by matthew); open questions about x^\|1 |
 
 ## How they fit with this repo

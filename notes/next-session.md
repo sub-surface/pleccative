@@ -219,3 +219,13 @@ of `paper/pleccative.tex` (v3) and `paper/foundations.tex`. Bring both documents
   arms_check §8); ch11 Mandelbrot credit to Olivia; ch13 credits.
 - Next: foundations.tex rewrite (step 5); Lean: bracket gap, flat exponential (open problems 1–2). Leon has questions
   about injectivity.
+
+## §17 Triaxial documents (2026-12-07)
+- Otoor's annotated review became `triaxial.typ` (axes) + `planar.typ` (plane sketch); helpers `triaxial-lib.typ`;
+  the review is frozen at `paper/archive/otoors-annotated.typ`. Lean: `lean/OtoorsTypst.lean` (162 decls), checked
+  both ways by `tools/otoors_cert.py` (part of `check.py`).
+- Credits: Otoor (draft), Ellie (tripod geometry, forced theorems), BravoReturns (η/μ), k + Vandell (assimilation),
+  Leon (tables; Leon is also "Hugh Chungus" on the server: credit as Leon).
+- Figures: `tools/sign_tables.py` → `figures/tables/` (power tables 3–243, GIF, copies, roots; tiling.typ).
+- Open (Lean): Ellie's non-expansiveness and uniqueness theorems; her bracket rule and one-root-per-arm for any number
+  of arms (needs ANum generalised over the sign group). Leon previews Typst in VS Code (Tinymist).
