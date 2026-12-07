@@ -272,6 +272,99 @@ theorem se_ncard_le_two (a b : ANum) : (se a b).ncard ≤ 2 := by
         · rw [se_same_lt s hm hn h]; exact (Set.ncard_insert_le _ _).trans (by simp)
       · simp [se_diff hm hn hst]
 
+/-! ### The tripod: distance and geometric combination -/
+
+/-- The size `|x|` of a number (`0` for `0`). -/
+noncomputable def size : ANum → ℝ
+  | zero => 0
+  | mk _ m _ => m
+
+/-- **Distance along the tripod**: same ray, the gap; different rays, the path through `0`. -/
+noncomputable def tdist : ANum → ANum → ℝ
+  | zero, y => size y
+  | mk _ m _, zero => m
+  | mk s m _, mk t n _ => if s = t then |m - n| else m + n
+
+/-- Halve a number's size: the point halfway between it and `0`. -/
+noncomputable def half : ANum → ANum
+  | zero => zero
+  | mk s m hm => mk s (m / 2) (by positivity)
+
+/-- Distance between two nonzero numbers, unfolded. -/
+theorem tdist_mk_mk {s t : Sign} {m n : ℝ} (hm : 0 < m) (hn : 0 < n) :
+    tdist (mk s m hm) (mk t n hn) = if s = t then |m - n| else m + n := rfl
+
+/-- The three ways two numbers on rays `s ≠ t` combine. -/
+theorem cm_diff_gt {s t : Sign} (hst : s ≠ t) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (h : n < m) :
+    cm (mk s m hm) (mk t n hn) = mk s (m - n) (sub_pos.mpr h) := by simp [cm, hst, h]
+theorem cm_diff_lt {s t : Sign} (hst : s ≠ t) {m n : ℝ} (hm : 0 < m) (hn : 0 < n) (h : m < n) :
+    cm (mk s m hm) (mk t n hn) = mk t (n - m) (sub_pos.mpr h) := by
+  simp [cm, hst, h, not_lt.2 h.le]
+theorem cm_diff_eq {s t : Sign} (hst : s ≠ t) {m : ℝ} (hm hn : 0 < m) :
+    cm (mk s m hm) (mk t m hn) = zero := by simp [cm, hst]
+
+/-- **Combination is twice the midpoint**: half of `x ⊕ y` lies exactly halfway along the tripod path
+from `x` to `y`. -/
+theorem half_cm_midpoint (x y : ANum) :
+    tdist x (half (cm x y)) = tdist x y / 2 ∧ tdist (half (cm x y)) y = tdist x y / 2 := by
+  rcases x with _ | ⟨s, m, hm⟩ <;> rcases y with _ | ⟨t, n, hn⟩
+  · exact ⟨by simp [cm, half, tdist, size], by simp [cm, half, tdist, size]⟩
+  · show tdist zero (mk t (n / 2) _) = n / 2 ∧ tdist (mk t (n / 2) _) (mk t n hn) = n / 2
+    rw [tdist_mk_mk, if_pos rfl, abs_of_neg (by linarith)]
+    exact ⟨rfl, by ring⟩
+  · show tdist (mk s m hm) (mk s (m / 2) _) = m / 2 ∧ tdist (mk s (m / 2) _) zero = m / 2
+    rw [tdist_mk_mk, if_pos rfl, abs_of_pos (by linarith)]
+    exact ⟨by ring, rfl⟩
+  · by_cases hst : s = t
+    · subst hst
+      have e : cm (mk s m hm) (mk s n hn) = mk s (m + n) (add_pos hm hn) := by simp [cm]
+      rw [e, half, tdist_mk_mk, tdist_mk_mk, tdist_mk_mk, if_pos rfl, if_pos rfl, if_pos rfl,
+        show m - (m + n) / 2 = (m - n) / 2 by ring, show (m + n) / 2 - n = (m - n) / 2 by ring,
+        abs_div, abs_two]
+      exact ⟨rfl, rfl⟩
+    · rcases lt_trichotomy n m with h | h | h
+      · rw [cm_diff_gt hst hm hn h, half, tdist_mk_mk, tdist_mk_mk, tdist_mk_mk, if_pos rfl,
+          if_neg hst, if_neg hst, abs_of_pos (by linarith)]
+        constructor <;> ring
+      · subst h
+        rw [cm_diff_eq hst hm hn, tdist_mk_mk, if_neg hst]
+        refine ⟨?_, ?_⟩ <;> simp only [half, tdist, size] <;> ring
+      · rw [cm_diff_lt hst hm hn h, half, tdist_mk_mk, tdist_mk_mk, tdist_mk_mk, if_pos rfl,
+          if_neg hst, if_neg hst, abs_of_neg (by linarith)]
+        constructor <;> ring
+
+/-- Combining with `z` moves a number exactly `|z|` along the tripod: `d(y ⊕ z, y) = |z|`. -/
+theorem tdist_cm_left (y z : ANum) : tdist (cm y z) y = size z := by
+  rcases y with _ | ⟨s, m, hm⟩ <;> rcases z with _ | ⟨t, n, hn⟩
+  · rfl
+  · rfl
+  · show tdist (mk s m hm) (mk s m hm) = 0
+    rw [tdist_mk_mk, if_pos rfl, sub_self, abs_zero]
+  · by_cases hst : s = t
+    · subst hst
+      have e : cm (mk s m hm) (mk s n hn) = mk s (m + n) (add_pos hm hn) := by simp [cm]
+      rw [e, tdist_mk_mk, if_pos rfl, abs_of_pos (by linarith)]; simp [size]
+    · rcases lt_trichotomy n m with h | h | h
+      · rw [cm_diff_gt hst hm hn h, tdist_mk_mk, if_pos rfl, abs_of_neg (by linarith)]
+        simp [size]
+      · subst h; rw [cm_diff_eq hst hm hn]; rfl
+      · rw [cm_diff_lt hst hm hn h, tdist_mk_mk, if_neg (Ne.symm hst)]; simp [size]
+
+/-- **Separation measures distance**: every answer of `x ⊖ y` has size `d(x, y)`. -/
+theorem size_of_mem_se {x y z : ANum} (h : z ∈ se x y) : size z = tdist x y := by
+  have h' : cm y z = x := h
+  rw [← h', tdist_cm_left]
+
+
+theorem assoc_three_rays {s t u : Sign} (hst : s ≠ t) (htu : t ≠ u) (hsu : s ≠ u) {a b c : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    cm (cm (mk s a ha) (mk t b hb)) (mk u c hc) = cm (mk s a ha) (cm (mk t b hb) (mk u c hc)) ↔
+      a + c ≤ b := by
+  have hts := Ne.symm hst; have hut := Ne.symm htu; have hus := Ne.symm hsu
+  simp only [cm, hst, htu, if_false]
+  split_ifs <;> simp only [cm, hsu, hts, hut, hus, if_false, zero_cm, cm_zero] <;> (try split_ifs) <;>
+    simp_all <;> first | (constructor <;> intro <;> linarith) | (intro; linarith) | linarith | skip
+
 /-! ## §4 Fusion ⊗ and diffusion ⊘ -/
 
 /-- **Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`. -/

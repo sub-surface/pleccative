@@ -180,7 +180,7 @@
   #text(size: 30pt)[*An analysis of triaxial arithmetic*] \
   #v(2pt)
   #text(size: 14pt)[Written by Otoor with the help of |Pleccation Hub] \
-  #text(size: 12pt, fill: luma(90))[Annotated edition: review notes, proposals and a Lean certificate]
+  #text(size: 12pt, fill: luma(90))[Annotated edition (archived 2026-12-07; the living version is `triaxial.typ`)]
 ]
 
 #v(0.6em)
@@ -1280,33 +1280,6 @@ and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are
 
 // =================================================================
 
-= The Lean certificate <cert>
+= The Lean certificate (frozen)
 
-#let cert = json("lean/OtoorsTypst.cert.json")
-
-Every theorem cited in this document with a ✓ Lean tag is proved in `lean/OtoorsTypst.lean`, and every theorem in that file is cited here or used by one that is. The check was made by `python tools/otoors_cert.py`:
-
-#block(stroke: 1pt + rgb("#12A150"), inset: 12pt, radius: 4pt, width: 100%, text(size: 13pt)[
-  *Certificate.* File `lean/OtoorsTypst.lean` (SHA-256 #raw(cert.sha256.slice(0, 16))…), checked #cert.date with #cert.lean, Mathlib #raw(cert.mathlib.slice(0, 12)). \
-  *#cert.theorems theorems and #cert.definitions definitions; #cert.errors errors, #cert.warnings warnings, #cert.sorry `sorry`.* \
-  Axioms used: #cert.axioms_used.join(", ") #if cert.nonstandard_axioms.len() == 0 [(Lean's three standard axioms, nothing else)]. \
-  #cert.results declarations are cited in this document; the other #cert.helpers are helpers used by their proofs.
-])
-
-#figure(
-  image("lean/OtoorsTypst-map.png", width: 100%),
-  caption: [The map of the Lean file. Every declaration sits on the circle, grouped by section of this document. A curve joins each one to the earlier results its proof uses (coloured) or the definitions it uses (grey). Big dots are the workhorses: combination `cm`, fusion `fu`, and the separation cases. Drawn by `tools/otoors_map.py`.],
-)
-
-Below, every declaration by section: *black* ones are cited in this document, #text(fill: luma(130))[grey] ones are helpers used by their proofs. Each one's statement in words is in the map, `lean/OtoorsTypst.md`.
-
-#{
-  set text(size: 10.5pt)
-  let secs = ()
-  for d in cert.decls { if d.section not in secs { secs.push(d.section) } }
-  for s in secs {
-    block(above: 0.8em, below: 0.3em, text(size: 11.5pt, weight: "bold", s))
-    par(justify: false, cert.decls.filter(d => d.section == s).map(d =>
-      if d.role == "result" { raw(d.name) } else { text(fill: luma(130), raw(d.name)) }).join(h(0.7em)))
-  }
-}
+This is the annotated review edition of Otoor's draft, frozen on 2026-12-07 at commit `ad1e46c`. At that point every ✓ tag was proved in `lean/OtoorsTypst.lean` (148 declarations, 0 errors, 0 `sorry`, only Lean's three standard axioms). The living version of this material is `triaxial.typ`, and its certificate is printed there.

@@ -11,7 +11,7 @@ Checks:
     lean      every Lean name cited anywhere exists in lean/   (book, canon, community, site, data)
     ledgers   every claims ledger in code/ passes
     typst     every .typ document compiles                     (skipped if typst is missing)
-    otoors    otoors.typ and lean/OtoorsTypst.lean cite each other, certificate current
+    otoors    triaxial.typ, planar.typ and lean/OtoorsTypst.lean cite each other, certificate current
     site      node --test site/test/                           (skipped if node is missing)
 Exit status 1 if anything fails. The same script runs in CI (.github/workflows/check.yml).
 """

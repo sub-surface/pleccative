@@ -1,16 +1,16 @@
 {
  "file": "lean/OtoorsTypst.lean",
- "sha256": "d03a9f75bc52d774439a35d1a5881ce1e49bd205ad593ee58f4aee12973003ca",
+ "sha256": "31511566fc9b7bb8337e204ac36f40ced80b7d2f5b05f9374d4787ca699a9f4e",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
  "date": "2026-12-07",
  "errors": 0,
  "warnings": 0,
  "sorry": 0,
- "theorems": 123,
- "definitions": 25,
- "results": 141,
- "helpers": 7,
+ "theorems": 131,
+ "definitions": 28,
+ "results": 149,
+ "helpers": 10,
  "axioms_used": [
   "Classical.choice",
   "Quot.sound",
@@ -27,7 +27,7 @@
    "plain": "The three signs are ℤ/3: + is 0, − is 1, | is 2.",
    "role": "result",
    "cited_in": [
-    "Defining triaxial numbers"
+    "Numbers on the tripod"
    ],
    "uses": [],
    "axioms": null
@@ -41,7 +41,7 @@
    "plain": "A triaxial number: 0, or a sign and a magnitude m > 0. Equality is equality of the pair, and 0 has no sign, so \"+0 = −0 = |0\" needs no proof: there is only one 0.",
    "role": "result",
    "cited_in": [
-    "Defining triaxial numbers"
+    "Numbers on the tripod"
    ],
    "uses": [
     "Sign"
@@ -57,7 +57,7 @@
    "plain": "The unit number +1.",
    "role": "result",
    "cited_in": [
-    "Fusion and diffusion"
+    "Numbers on the tripod"
    ],
    "uses": [
     "ANum"
@@ -73,7 +73,7 @@
    "plain": "The unit number −1.",
    "role": "result",
    "cited_in": [
-    "Fusion and diffusion"
+    "Numbers on the tripod"
    ],
    "uses": [
     "ANum"
@@ -89,7 +89,7 @@
    "plain": "The unit number |1.",
    "role": "result",
    "cited_in": [
-    "Fusion and diffusion"
+    "Numbers on the tripod"
    ],
    "uses": [
     "ANum"
@@ -105,7 +105,7 @@
    "plain": "e is a two-sided identity for op: a op e = e op a = a for every a.",
    "role": "result",
    "cited_in": [
-    "Defining operations"
+    "Combination"
    ],
    "uses": [],
    "axioms": null
@@ -119,7 +119,7 @@
    "plain": "An operation has at most one two-sided identity: e₁ = e₁ ∘ e₂ = e₂.",
    "role": "result",
    "cited_in": [
-    "Defining operations"
+    "Combination"
    ],
    "uses": [
     "IsIdentity"
@@ -135,8 +135,8 @@
    "plain": "If brackets don't matter, inverses are unique. In an associative operation with identity e, x ∘ a = e and a ∘ y = e force x = y.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
-    "The category-theory view"
+    "Combination",
+    "The two walls"
    ],
    "uses": [
     "IsIdentity"
@@ -152,7 +152,7 @@
    "plain": "Combination (the tug of war): same sign, sizes add; different signs, the bigger size wins by the difference; equal sizes on different rays cancel to 0. 0 is handled first because it has no sign.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "ANum"
@@ -168,7 +168,7 @@
    "plain": "0 ⊕ a = a.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "ANum",
@@ -189,7 +189,7 @@
    "plain": "a ⊕ 0 = a.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "ANum",
@@ -210,7 +210,7 @@
    "plain": "0 is the identity of combination.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "IsIdentity",
@@ -233,7 +233,7 @@
    "plain": "One example is enough: if a ⊕ e = a for a single a ≠ 0, then e = 0.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "ANum",
@@ -255,7 +255,7 @@
    "role": "result",
    "cited_in": [
     "Introduction",
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "ANum",
@@ -276,7 +276,7 @@
    "plain": "Three numbers on one ray: brackets don't matter.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "Sign",
@@ -297,7 +297,7 @@
    "plain": "Brackets matter in general: (+1 ⊕ |1) ⊕ −1 = −1 but +1 ⊕ (|1 ⊕ −1) = +1.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Combination"
    ],
    "uses": [
     "Sign",
@@ -359,7 +359,7 @@
    "plain": "Separation: a ⊖ b is the set of every x with b ⊕ x = a.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -376,7 +376,7 @@
    "plain": "x is an answer of a ⊖ b exactly when b ⊕ x = a.",
    "role": "result",
    "cited_in": [
-    "Defining operations"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -470,7 +470,7 @@
    "plain": "Separation, b = 0: a ⊖ 0 = {a}.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -491,8 +491,7 @@
    "plain": "Separation, a = 0, b ≠ 0 (the case missing from the Typst): the two *opposites* of b, the numbers of the same size on the two other rays.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "Sign",
@@ -518,7 +517,7 @@
    "plain": "Every nonzero number has exactly two opposites.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "Sign",
@@ -541,8 +540,7 @@
    "plain": "Separation, different signs: one answer, on a's ray, of size m_a + m_b.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "Sign",
@@ -564,7 +562,7 @@
    "plain": "Separation, same sign, m_a > m_b: one answer, (σ, m_a − m_b).",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "Sign",
@@ -586,8 +584,7 @@
    "plain": "Separation, a = b: a ⊖ a = {0}.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -609,8 +606,7 @@
    "plain": "Separation, same sign, m_a < m_b: two answers, on the two other rays, of size m_b − m_a.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "Sign",
@@ -636,7 +632,7 @@
    "plain": "Separation always has an answer.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -663,7 +659,7 @@
    "plain": "…and never more than two.",
    "role": "result",
    "cited_in": [
-    "Combination and separation"
+    "Separation"
    ],
    "uses": [
     "ANum",
@@ -682,9 +678,239 @@
    ]
   },
   {
-   "name": "fu",
+   "name": "size",
    "kind": "def",
    "line": 278,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "The size `|x|` of a number (`0` for `0`).",
+   "plain": "The size |x| of a number (0 for 0).",
+   "role": "result",
+   "cited_in": [
+    "Numbers on the tripod"
+   ],
+   "uses": [
+    "ANum"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "tdist",
+   "kind": "def",
+   "line": 283,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Distance along the tripod**: same ray, the gap; different rays, the path through `0`.",
+   "plain": "Distance along the tripod: same ray, the gap; different rays, the path through 0.",
+   "role": "result",
+   "cited_in": [
+    "Numbers on the tripod"
+   ],
+   "uses": [
+    "ANum",
+    "size"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "half",
+   "kind": "def",
+   "line": 289,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Halve a number's size: the point halfway between it and `0`.",
+   "plain": "Halve a number's size: the point halfway between it and 0.",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "ANum"
+   ],
+   "axioms": null
+  },
+  {
+   "name": "tdist_mk_mk",
+   "kind": "theorem",
+   "line": 294,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Distance between two nonzero numbers, unfolded.",
+   "plain": "Distance between two nonzero numbers, unfolded.",
+   "role": "result",
+   "cited_in": [
+    "Numbers on the tripod"
+   ],
+   "uses": [
+    "Sign",
+    "tdist"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_diff_gt",
+   "kind": "theorem",
+   "line": 298,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "The three ways two numbers on rays `s ≠ t` combine.",
+   "plain": "The three ways two numbers on rays s ≠ t combine.",
+   "role": "helper",
+   "cited_in": [],
+   "uses": [
+    "Sign",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_diff_lt",
+   "kind": "theorem",
+   "line": 300,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "",
+   "plain": "",
+   "role": "helper",
+   "cited_in": [],
+   "uses": [
+    "Sign",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "cm_diff_eq",
+   "kind": "theorem",
+   "line": 303,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "",
+   "plain": "",
+   "role": "helper",
+   "cited_in": [],
+   "uses": [
+    "Sign",
+    "cm"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "half_cm_midpoint",
+   "kind": "theorem",
+   "line": 308,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Combination is twice the midpoint**: half of `x ⊕ y` lies exactly halfway along the tripod path from `x` to `y`.",
+   "plain": "Combination is twice the midpoint: half of x ⊕ y lies exactly halfway along the tripod path from x to y.",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "ANum",
+    "cm",
+    "size",
+    "tdist",
+    "half",
+    "tdist_mk_mk",
+    "cm_diff_gt",
+    "cm_diff_lt",
+    "cm_diff_eq"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "tdist_cm_left",
+   "kind": "theorem",
+   "line": 337,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "Combining with `z` moves a number exactly `|z|` along the tripod: `d(y ⊕ z, y) = |z|`.",
+   "plain": "Combining with z moves a number exactly |z| along the tripod: d(y ⊕ z, y) = |z|.",
+   "role": "result",
+   "cited_in": [
+    "Separation"
+   ],
+   "uses": [
+    "ANum",
+    "cm",
+    "size",
+    "tdist",
+    "tdist_mk_mk",
+    "cm_diff_gt",
+    "cm_diff_lt",
+    "cm_diff_eq"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "size_of_mem_se",
+   "kind": "theorem",
+   "line": 354,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "**Separation measures distance**: every answer of `x ⊖ y` has size `d(x, y)`.",
+   "plain": "Separation measures distance: every answer of x ⊖ y has size d(x, y).",
+   "role": "result",
+   "cited_in": [
+    "Separation"
+   ],
+   "uses": [
+    "ANum",
+    "cm",
+    "se",
+    "size",
+    "tdist",
+    "tdist_cm_left"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "assoc_three_rays",
+   "kind": "theorem",
+   "line": 359,
+   "section": "§3 Combination ⊕ and separation ⊖",
+   "doc": "",
+   "plain": "",
+   "role": "result",
+   "cited_in": [
+    "Combination"
+   ],
+   "uses": [
+    "Sign",
+    "cm",
+    "zero_cm",
+    "cm_zero"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ]
+  },
+  {
+   "name": "fu",
+   "kind": "def",
+   "line": 371,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`.",
    "plain": "Fusion: signs add (in ℤ/3), magnitudes multiply; anything fused with 0 is 0.",
@@ -700,7 +926,7 @@
   {
    "name": "fu_zero",
    "kind": "theorem",
-   "line": 284,
+   "line": 377,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`a ⊗ 0 = 0`.",
    "plain": "a ⊗ 0 = 0.",
@@ -721,7 +947,7 @@
   {
    "name": "zero_fu",
    "kind": "theorem",
-   "line": 286,
+   "line": 379,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`0 ⊗ a = 0`.",
    "plain": "0 ⊗ a = 0.",
@@ -742,7 +968,7 @@
   {
    "name": "fu_comm",
    "kind": "theorem",
-   "line": 289,
+   "line": 382,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusion is commutative.",
    "plain": "Fusion is commutative.",
@@ -763,7 +989,7 @@
   {
    "name": "fu_assoc",
    "kind": "theorem",
-   "line": 293,
+   "line": 386,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusion is associative.",
    "plain": "Fusion is associative.",
@@ -784,7 +1010,7 @@
   {
    "name": "pOne_isIdentity",
    "kind": "theorem",
-   "line": 297,
+   "line": 390,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`+1` is the identity of fusion.",
    "plain": "+1 is the identity of fusion.",
@@ -806,7 +1032,7 @@
   {
    "name": "inv",
    "kind": "def",
-   "line": 301,
+   "line": 394,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "The inverse of a nonzero number: turn back, undo the size.",
    "plain": "The inverse of a nonzero number: turn back, undo the size.",
@@ -822,13 +1048,12 @@
   {
    "name": "fu_inv",
    "kind": "theorem",
-   "line": 306,
+   "line": 399,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "`a ⊗ a⁻¹ = +1` for `a ≠ 0`.",
    "plain": "a ⊗ a⁻¹ = +1 for a ≠ 0.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
     "Fusion and diffusion"
    ],
    "uses": [
@@ -846,7 +1071,7 @@
   {
    "name": "inv_unique",
    "kind": "theorem",
-   "line": 312,
+   "line": 405,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "…and the inverse is unique.",
    "plain": "…and the inverse is unique.",
@@ -869,7 +1094,7 @@
   {
    "name": "fi",
    "kind": "def",
-   "line": 324,
+   "line": 417,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Diffusion**: signs subtract, magnitudes divide. (Meaningful for `b ≠ 0`; dividing by `0` gives `0`.)",
    "plain": "Diffusion: signs subtract, magnitudes divide. (Meaningful for b ≠ 0; dividing by 0 gives 0.)",
@@ -885,13 +1110,12 @@
   {
    "name": "fi_fu",
    "kind": "theorem",
-   "line": 330,
+   "line": 423,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Diffusion undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`.",
    "plain": "Diffusion undoes fusion: (a ⊗ b) ⊘ b = a for b ≠ 0.",
    "role": "result",
    "cited_in": [
-    "Defining operations",
     "Fusion and diffusion"
    ],
    "uses": [
@@ -908,7 +1132,7 @@
   {
    "name": "fi_eq_fu_inv",
    "kind": "theorem",
-   "line": 339,
+   "line": 432,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Diffusion is fusing by the inverse: `a ⊘ b = a ⊗ b⁻¹`.",
    "plain": "Diffusion is fusing by the inverse: a ⊘ b = a ⊗ b⁻¹.",
@@ -931,14 +1155,13 @@
   {
    "name": "fu_cm",
    "kind": "theorem",
-   "line": 343,
+   "line": 436,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion distributes over combination**: `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c`.",
    "plain": "Fusion distributes over combination: a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c), for every a, b, c.",
    "role": "result",
    "cited_in": [
-    "Fusion and diffusion",
-    "The category-theory view"
+    "Fusion and diffusion"
    ],
    "uses": [
     "ANum",
@@ -954,7 +1177,7 @@
   {
    "name": "cm_fu",
    "kind": "theorem",
-   "line": 359,
+   "line": 452,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "…on the other side too: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`.",
    "plain": "…on the other side too: (b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a).",
@@ -978,13 +1201,13 @@
   {
    "name": "inv_fu_fu",
    "kind": "theorem",
-   "line": 363,
+   "line": 456,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`.",
    "plain": "Fusing by a ≠ 0 can be undone: a⁻¹ ⊗ (a ⊗ z) = z.",
    "role": "result",
    "cited_in": [
-    "The category-theory view"
+    "Fusion and diffusion"
    ],
    "uses": [
     "ANum",
@@ -1004,7 +1227,7 @@
   {
    "name": "fu_se",
    "kind": "theorem",
-   "line": 368,
+   "line": 461,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Fusion distributes over separation**, as sets: fusing every answer of `b ⊖ c` by `a ≠ 0` gives exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`.",
    "plain": "Fusion distributes over separation, as sets: fusing every answer of b ⊖ c by a ≠ 0 gives exactly the answers of (a ⊗ b) ⊖ (a ⊗ c).",
@@ -1034,7 +1257,7 @@
   {
    "name": "fi_cm",
    "kind": "theorem",
-   "line": 383,
+   "line": 476,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**Diffusion distributes on the right**: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`.",
    "plain": "Diffusion distributes on the right: (a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c).",
@@ -1058,7 +1281,7 @@
   {
    "name": "fi_not_left_distrib",
    "kind": "theorem",
-   "line": 387,
+   "line": 480,
    "section": "§4 Fusion ⊗ and diffusion ⊘",
    "doc": "**…but not on the left**: `+1 ⊘ (+1 ⊕ +1) = +½`, while `(+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2`.",
    "plain": "…but not on the left: +1 ⊘ (+1 ⊕ +1) = +½, while (+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2.",
@@ -1080,13 +1303,13 @@
   {
    "name": "zpow",
    "kind": "def",
-   "line": 395,
+   "line": 488,
    "section": "§5 Powers",
    "doc": "**Whole-number powers**: `a ^ n = (n · σ_a, m_a ^ n)`, the sign multiplied by `n` in `ℤ/3`. `0 ^ 0 = +1`; `0 ^ n = 0` otherwise.",
    "plain": "Whole-number powers: a ^ n = (n · σ_a, m_a ^ n), the sign multiplied by n in ℤ/3. 0 ^ 0 = +1; 0 ^ n = 0 otherwise.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1098,13 +1321,13 @@
   {
    "name": "zpow_zero",
    "kind": "theorem",
-   "line": 400,
+   "line": 493,
    "section": "§5 Powers",
    "doc": "`a ^ 0 = +1`.",
    "plain": "a ^ 0 = +1.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1120,13 +1343,13 @@
   {
    "name": "zpow_one",
    "kind": "theorem",
-   "line": 404,
+   "line": 497,
    "section": "§5 Powers",
    "doc": "`a ^ 1 = a`.",
    "plain": "a ^ 1 = a.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1141,13 +1364,13 @@
   {
    "name": "zpow_add",
    "kind": "theorem",
-   "line": 408,
+   "line": 501,
    "section": "§5 Powers",
    "doc": "**Powers add**: `a ^ (p + q) = a ^ p ⊗ a ^ q`.",
    "plain": "Powers add: a ^ (p + q) = a ^ p ⊗ a ^ q.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1163,13 +1386,13 @@
   {
    "name": "zpow_succ",
    "kind": "theorem",
-   "line": 414,
+   "line": 507,
    "section": "§5 Powers",
    "doc": "**A power is repeated fusion**: `a ^ (n + 1) = a ^ n ⊗ a` (Otoor's definition).",
    "plain": "A power is repeated fusion: a ^ (n + 1) = a ^ n ⊗ a (Otoor's definition).",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1187,13 +1410,13 @@
   {
    "name": "zpow_neg",
    "kind": "theorem",
-   "line": 418,
+   "line": 511,
    "section": "§5 Powers",
    "doc": "**A negative power is a diffusion**: `a ^ (−n) = +1 ⊘ a ^ n`.",
    "plain": "A negative power is a diffusion: a ^ (−n) = +1 ⊘ a ^ n.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1210,13 +1433,13 @@
   {
    "name": "zpow_mul",
    "kind": "theorem",
-   "line": 424,
+   "line": 517,
    "section": "§5 Powers",
    "doc": "**Powers multiply**: `a ^ (p q) = (a ^ p) ^ q`.",
    "plain": "Powers multiply: a ^ (p q) = (a ^ p) ^ q.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1231,13 +1454,13 @@
   {
    "name": "fu_zpow",
    "kind": "theorem",
-   "line": 429,
+   "line": 522,
    "section": "§5 Powers",
    "doc": "**Powers spread over fusion**: `(a ⊗ b) ^ n = a ^ n ⊗ b ^ n`.",
    "plain": "Powers spread over fusion: (a ⊗ b) ^ n = a ^ n ⊗ b ^ n.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1253,13 +1476,13 @@
   {
    "name": "zpow_sign_add_three",
    "kind": "theorem",
-   "line": 434,
+   "line": 527,
    "section": "§5 Powers",
    "doc": "**The sign repeats every three powers**: `a ^ (n + 3)` has the sign of `a ^ n`.",
    "plain": "The sign repeats every three powers: a ^ (n + 3) has the sign of a ^ n.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1274,13 +1497,13 @@
   {
    "name": "zpow_two_sign",
    "kind": "theorem",
-   "line": 441,
+   "line": 534,
    "section": "§5 Powers",
    "doc": "**A square has the sign of the inverse**: squaring swaps `−` and `|` (since `2 = −1` in `ℤ/3`).",
    "plain": "A square has the sign of the inverse: squaring swaps − and | (since 2 = −1 in ℤ/3).",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1295,7 +1518,7 @@
   {
    "name": "mOne_sq",
    "kind": "theorem",
-   "line": 447,
+   "line": 540,
    "section": "§5 Powers",
    "doc": "`(−1) ⊗ (−1) = |1` (not `+1`: that is the uniaxial answer).",
    "plain": "(−1) ⊗ (−1) = |1 (not +1: that is the uniaxial answer).",
@@ -1318,13 +1541,13 @@
   {
    "name": "cube_sign",
    "kind": "theorem",
-   "line": 451,
+   "line": 544,
    "section": "§5 Powers",
    "doc": "**Every cube lands on `+`**: `x ⊗ x ⊗ x` has sign `3 σ = 0`.",
    "plain": "Every cube lands on +: x ⊗ x ⊗ x has sign 3 σ = 0.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
+    "Powers, roots and logarithms",
     "eta and mu: the triaxial imaginaries"
    ],
    "uses": [
@@ -1340,13 +1563,13 @@
   {
    "name": "no_cube_root",
    "kind": "theorem",
-   "line": 456,
+   "line": 549,
    "section": "§5 Powers",
    "doc": "…so a number off the `+` ray is no cube: `−1` and `|1` have no cube root on the axes.",
    "plain": "…so a number off the + ray is no cube: −1 and |1 have no cube root on the axes.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
+    "Powers, roots and logarithms",
     "eta and mu: the triaxial imaginaries"
    ],
    "uses": [
@@ -1364,13 +1587,13 @@
   {
    "name": "sqrt",
    "kind": "def",
-   "line": 463,
+   "line": 556,
    "section": "§5 Powers",
    "doc": "The square root: the sign times `2` (which is `½` in `ℤ/3`), the ordinary root of the size.",
    "plain": "The square root: the sign times 2 (which is ½ in ℤ/3), the ordinary root of the size.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum"
@@ -1380,13 +1603,13 @@
   {
    "name": "sqrt_sq",
    "kind": "theorem",
-   "line": 468,
+   "line": 561,
    "section": "§5 Powers",
    "doc": "`√a ⊗ √a = a`.",
    "plain": "√a ⊗ √a = a.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1402,13 +1625,13 @@
   {
    "name": "sqrt_unique",
    "kind": "theorem",
-   "line": 476,
+   "line": 569,
    "section": "§5 Powers",
    "doc": "**Every number has exactly one square root** (no `±`): if `x ⊗ x = a` then `x = √a`.",
    "plain": "Every number has exactly one square root (no ±): if x ⊗ x = a then x = √a.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
+    "Powers, roots and logarithms",
     "eta and mu: the triaxial imaginaries"
    ],
    "uses": [
@@ -1425,13 +1648,13 @@
   {
    "name": "no_real_exponential",
    "kind": "theorem",
-   "line": 486,
+   "line": 579,
    "section": "§5 Powers",
    "doc": "**No real exponent for a base off `+`.** If `x ↦ E x` turns `+` into `⊗`, then `E 1` is on `+`: `E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓)` is a cube.",
    "plain": "No real exponent for a base off +. If x ↦ E x turns + into ⊗, then E 1 is on +: E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓) is a cube.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1448,13 +1671,13 @@
   {
    "name": "lg",
    "kind": "def",
-   "line": 497,
+   "line": 590,
    "section": "§5 Powers",
    "doc": "**The logarithm**: a nonzero number's sign, and the natural log of its size, in `ℤ/3 × ℝ`. (`0 ↦ (0, 0)` by convention; `0` has no logarithm.)",
    "plain": "The logarithm: a nonzero number's sign, and the natural log of its size, in ℤ/3 × ℝ. (0 ↦ (0, 0) by convention; 0 has no logarithm.)",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1465,14 +1688,14 @@
   {
    "name": "lg_fu",
    "kind": "theorem",
-   "line": 502,
+   "line": 595,
    "section": "§5 Powers",
    "doc": "**The logarithm turns fusion into adding**: `log (a ⊗ b) = log a + log b`.",
    "plain": "The logarithm turns fusion into adding: log (a ⊗ b) = log a + log b.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
-    "The category-theory view"
+    "Powers, roots and logarithms",
+    "The two walls"
    ],
    "uses": [
     "ANum",
@@ -1488,13 +1711,13 @@
   {
    "name": "lg_zpow",
    "kind": "theorem",
-   "line": 511,
+   "line": 604,
    "section": "§5 Powers",
    "doc": "**…and powers into multiplying**: `log (a ^ n) = n · log a`.",
    "plain": "…and powers into multiplying: log (a ^ n) = n · log a.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1510,14 +1733,14 @@
   {
    "name": "lg_inj",
    "kind": "theorem",
-   "line": 516,
+   "line": 609,
    "section": "§5 Powers",
    "doc": "**Nothing is lost**: two nonzero numbers with the same logarithm are equal.",
    "plain": "Nothing is lost: two nonzero numbers with the same logarithm are equal.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
-    "The category-theory view"
+    "Powers, roots and logarithms",
+    "The two walls"
    ],
    "uses": [
     "ANum",
@@ -1532,14 +1755,14 @@
   {
    "name": "lg_surj",
    "kind": "theorem",
-   "line": 529,
+   "line": 622,
    "section": "§5 Powers",
    "doc": "**Every pair is a logarithm**: `(σ, x) = log (σ, eˣ)`. With `lg_fu` and `lg_inj`: the nonzero numbers under fusion are the same group as `ℤ/3 × ℝ` under adding.",
    "plain": "Every pair is a logarithm: (σ, x) = log (σ, eˣ). With lg_fu and lg_inj: the nonzero numbers under fusion are the same group as ℤ/3 × ℝ under adding.",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
-    "The category-theory view"
+    "Powers, roots and logarithms",
+    "The two walls"
    ],
    "uses": [
     "Sign",
@@ -1554,13 +1777,13 @@
   {
    "name": "log_forgets_sign",
    "kind": "theorem",
-   "line": 534,
+   "line": 627,
    "section": "§5 Powers",
    "doc": "**A triaxial `ln` cannot keep the sign.** If `L` turns fusion into combination, then `L` gives the same answer for `+m`, `−m` and `|m`. (So Otoor's `a ^ b = exp(b ⊗ ln a)` cannot tell `−2` from `+2`.)",
    "plain": "A triaxial ln cannot keep the sign. If L turns fusion into combination, then L gives the same answer for +m, −m and |m. (So Otoor's a ^ b = exp(b ⊗ ln a) cannot tell −2 from +2.)",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1581,13 +1804,13 @@
   {
    "name": "epow",
    "kind": "def",
-   "line": 567,
+   "line": 660,
    "section": "§5 Powers",
    "doc": "**Exponent pairs**: `a ^ (k, x) = (k · σ_a, m_a ^ x)`. The first part (in `ℤ/3`) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
    "plain": "Exponent pairs: a ^ (k, x) = (k · σ_a, m_a ^ x). The first part (in ℤ/3) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1598,13 +1821,13 @@
   {
    "name": "zpow_eq_epow",
    "kind": "theorem",
-   "line": 572,
+   "line": 665,
    "section": "§5 Powers",
    "doc": "A whole number `n` is the pair `(n mod 3, n)`.",
    "plain": "A whole number n is the pair (n mod 3, n).",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1620,13 +1843,13 @@
   {
    "name": "epow_add",
    "kind": "theorem",
-   "line": 578,
+   "line": 671,
    "section": "§5 Powers",
    "doc": "**Pair exponents add**: `a ^ (e + f) = a ^ e ⊗ a ^ f`.",
    "plain": "Pair exponents add: a ^ (e + f) = a ^ e ⊗ a ^ f.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1643,13 +1866,13 @@
   {
    "name": "epow_mul",
    "kind": "theorem",
-   "line": 585,
+   "line": 678,
    "section": "§5 Powers",
    "doc": "**Pair exponents multiply**: `(a ^ e) ^ f = a ^ (e f)`.",
    "plain": "Pair exponents multiply: (a ^ e) ^ f = a ^ (e f).",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1665,13 +1888,13 @@
   {
    "name": "fu_epow",
    "kind": "theorem",
-   "line": 592,
+   "line": 685,
    "section": "§5 Powers",
    "doc": "**Pair exponents spread over fusion**: `(a ⊗ b) ^ e = a ^ e ⊗ b ^ e`.",
    "plain": "Pair exponents spread over fusion: (a ⊗ b) ^ e = a ^ e ⊗ b ^ e.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1688,13 +1911,13 @@
   {
    "name": "epow_size",
    "kind": "theorem",
-   "line": 601,
+   "line": 694,
    "section": "§5 Powers",
    "doc": "`(0, 1)` keeps the size and forgets the sign.",
    "plain": "(0, 1) keeps the size and forgets the sign.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1709,13 +1932,14 @@
   {
    "name": "mirror",
    "kind": "def",
-   "line": 605,
+   "line": 698,
    "section": "§5 Powers",
    "doc": "**The mirror**: swap `−` and `|`, keep the size.",
    "plain": "The mirror: swap − and |, keep the size.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Fusion and diffusion",
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum"
@@ -1725,13 +1949,13 @@
   {
    "name": "mirror_eq_epow",
    "kind": "theorem",
-   "line": 610,
+   "line": 703,
    "section": "§5 Powers",
    "doc": "`(2, 1)` is the mirror.",
    "plain": "(2, 1) is the mirror.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1748,13 +1972,13 @@
   {
    "name": "inv_eq_epow",
    "kind": "theorem",
-   "line": 616,
+   "line": 709,
    "section": "§5 Powers",
    "doc": "`(2, −1)` is the inverse.",
    "plain": "(2, −1) is the inverse.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "Sign",
@@ -1771,13 +1995,13 @@
   {
    "name": "sqrt_eq_epow",
    "kind": "theorem",
-   "line": 623,
+   "line": 716,
    "section": "§5 Powers",
    "doc": "`(2, ½)` is the square root.",
    "plain": "(2, ½) is the square root.",
    "role": "result",
    "cited_in": [
-    "Exponentiation"
+    "Powers, roots and logarithms"
    ],
    "uses": [
     "ANum",
@@ -1793,14 +2017,14 @@
   {
    "name": "exponent_unit_iff",
    "kind": "theorem",
-   "line": 630,
+   "line": 723,
    "section": "§5 Powers",
    "doc": "**Which whole numbers have an inverse among exponent pairs**: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
    "plain": "Which whole numbers have an inverse among exponent pairs: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.)",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
-    "The category-theory view"
+    "Powers, roots and logarithms",
+    "The two walls"
    ],
    "uses": [
     "Sign"
@@ -1814,7 +2038,7 @@
   {
    "name": "Sign9",
    "kind": "abbrev",
-   "line": 648,
+   "line": 741,
    "section": "§6 η and μ: nine signs",
    "doc": "Nine signs: ninths of a turn.",
    "plain": "Nine signs: ninths of a turn.",
@@ -1828,7 +2052,7 @@
   {
    "name": "toNine",
    "kind": "def",
-   "line": 651,
+   "line": 744,
    "section": "§6 η and μ: nine signs",
    "doc": "The old signs inside the nine: a third of a turn is three ninths (`+ ↦ 0`, `− ↦ 3`, `| ↦ 6`).",
    "plain": "The old signs inside the nine: a third of a turn is three ninths (+ ↦ 0, − ↦ 3, | ↦ 6).",
@@ -1845,7 +2069,7 @@
   {
    "name": "toNine_add",
    "kind": "theorem",
-   "line": 654,
+   "line": 747,
    "section": "§6 η and μ: nine signs",
    "doc": "The old signs still fuse the same way inside the nine.",
    "plain": "The old signs still fuse the same way inside the nine.",
@@ -1866,7 +2090,7 @@
   {
    "name": "eta",
    "kind": "def",
-   "line": 657,
+   "line": 750,
    "section": "§6 η and μ: nine signs",
    "doc": "`η`: one ninth of a turn.",
    "plain": "η: one ninth of a turn.",
@@ -1882,7 +2106,7 @@
   {
    "name": "mu",
    "kind": "def",
-   "line": 659,
+   "line": 752,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ`: two ninths of a turn.",
    "plain": "μ: two ninths of a turn.",
@@ -1898,7 +2122,7 @@
   {
    "name": "eta_cube",
    "kind": "theorem",
-   "line": 662,
+   "line": 755,
    "section": "§6 η and μ: nine signs",
    "doc": "`η³ = −1`.",
    "plain": "η³ = −1.",
@@ -1919,7 +2143,7 @@
   {
    "name": "mu_cube",
    "kind": "theorem",
-   "line": 664,
+   "line": 757,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ³ = |1`.",
    "plain": "μ³ = |1.",
@@ -1940,7 +2164,7 @@
   {
    "name": "mu_eq_eta_sq",
    "kind": "theorem",
-   "line": 666,
+   "line": 759,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ = η²`.",
    "plain": "μ = η².",
@@ -1960,7 +2184,7 @@
   {
    "name": "eta_four",
    "kind": "theorem",
-   "line": 668,
+   "line": 761,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁴ = −η` (luna).",
    "plain": "η⁴ = −η (luna).",
@@ -1981,7 +2205,7 @@
   {
    "name": "eta_five",
    "kind": "theorem",
-   "line": 670,
+   "line": 763,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁵ = −μ` (luna).",
    "plain": "η⁵ = −μ (luna).",
@@ -2003,7 +2227,7 @@
   {
    "name": "eta_six",
    "kind": "theorem",
-   "line": 672,
+   "line": 765,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁶ = |1 = μ³` (BravoReturns).",
    "plain": "η⁶ = |1 = μ³ (BravoReturns).",
@@ -2025,7 +2249,7 @@
   {
    "name": "mu_sq",
    "kind": "theorem",
-   "line": 674,
+   "line": 767,
    "section": "§6 η and μ: nine signs",
    "doc": "`μ² = η⁴ = −η` (not `η`).",
    "plain": "μ² = η⁴ = −η (not η).",
@@ -2047,7 +2271,7 @@
   {
    "name": "eta_order",
    "kind": "theorem",
-   "line": 676,
+   "line": 769,
    "section": "§6 η and μ: nine signs",
    "doc": "`η⁹ = +1`, and no smaller power of `η` is `+1`.",
    "plain": "η⁹ = +1, and no smaller power of η is +1.",
@@ -2067,7 +2291,7 @@
   {
    "name": "cube_roots_of_mOne",
    "kind": "theorem",
-   "line": 678,
+   "line": 771,
    "section": "§6 η and μ: nine signs",
    "doc": "`−1` has three cube roots among the nine signs: `η`, `−η`, `|η` (`1, 4, 7`).",
    "plain": "−1 has three cube roots among the nine signs: η, −η, |η (1, 4, 7).",
@@ -2088,14 +2312,14 @@
   {
    "name": "cube_on_axes",
    "kind": "theorem",
-   "line": 680,
+   "line": 773,
    "section": "§6 η and μ: nine signs",
    "doc": "Every cube of a nine-sign is back on one of the three axes.",
    "plain": "Every cube of a nine-sign is back on one of the three axes.",
    "role": "result",
    "cited_in": [
     "eta and mu: the triaxial imaginaries",
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2111,7 +2335,7 @@
   {
    "name": "eta_no_cube_root",
    "kind": "theorem",
-   "line": 682,
+   "line": 775,
    "section": "§6 η and μ: nine signs",
    "doc": "**`η` itself has no cube root among the nine signs** (so adding cube roots never ends).",
    "plain": "η itself has no cube root among the nine signs (so adding cube roots never ends).",
@@ -2132,7 +2356,7 @@
   {
    "name": "nine_sq_inj",
    "kind": "theorem",
-   "line": 684,
+   "line": 777,
    "section": "§6 η and μ: nine signs",
    "doc": "Squares still never collide: every nine-sign has exactly one square root.",
    "plain": "Squares still never collide: every nine-sign has exactly one square root.",
@@ -2152,7 +2376,7 @@
   {
    "name": "fourth_roots_of_one",
    "kind": "theorem",
-   "line": 686,
+   "line": 779,
    "section": "§6 η and μ: nine signs",
    "doc": "**No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`.",
    "plain": "No new fourth roots of +1: x⁴ = +1 only for x = +1, even with η.",
@@ -2172,13 +2396,13 @@
   {
    "name": "mirror_cm",
    "kind": "theorem",
-   "line": 691,
+   "line": 784,
    "section": "§7 The category-theory view",
    "doc": "**The mirror respects combination**: swapping `−` and `|` before or after combining gives the same.",
    "plain": "The mirror respects combination: swapping − and | before or after combining gives the same.",
    "role": "result",
    "cited_in": [
-    "The category-theory view"
+    "Fusion and diffusion"
    ],
    "uses": [
     "ANum",
@@ -2194,13 +2418,13 @@
   {
    "name": "mirror_fu",
    "kind": "theorem",
-   "line": 700,
+   "line": 793,
    "section": "§7 The category-theory view",
    "doc": "**…and fusion.**",
    "plain": "…and fusion.",
    "role": "result",
    "cited_in": [
-    "The category-theory view"
+    "Fusion and diffusion"
    ],
    "uses": [
     "ANum",
@@ -2216,13 +2440,13 @@
   {
    "name": "cm_hom_trivial",
    "kind": "theorem",
-   "line": 705,
+   "line": 798,
    "section": "§7 The category-theory view",
    "doc": "**Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity.",
    "plain": "Combination has no shadow in any group. If f turns combination into a group's operation, then f sends every number to the identity.",
    "role": "result",
    "cited_in": [
-    "The category-theory view"
+    "The two walls"
    ],
    "uses": [
     "Sign",
@@ -2243,14 +2467,14 @@
   {
    "name": "no_exponential",
    "kind": "theorem",
-   "line": 734,
+   "line": 827,
    "section": "§7 The category-theory view",
    "doc": "**No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.)",
    "plain": "No exponential turns combination into fusion: if E never gives 0 and E (a ⊕ b) = E a ⊗ E b, then E is the constant +1. (Take logarithms and use cm_hom_trivial.)",
    "role": "result",
    "cited_in": [
-    "Exponentiation",
-    "The category-theory view"
+    "Powers, roots and logarithms",
+    "The two walls"
    ],
    "uses": [
     "ANum",
@@ -2271,13 +2495,13 @@
   {
    "name": "pleconator",
    "kind": "theorem",
-   "line": 740,
+   "line": 833,
    "section": "§7 The category-theory view",
    "doc": "**Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`.",
    "plain": "Pleconators exist only for +1. If p ⊗ a = +1 and p ⊗ a⁻¹ = +1, then a = +1.",
    "role": "result",
    "cited_in": [
-    "The category-theory view"
+    "The two walls"
    ],
    "uses": [
     "ANum",
@@ -2298,14 +2522,14 @@
   {
    "name": "no_size_to_sign",
    "kind": "theorem",
-   "line": 753,
+   "line": 846,
    "section": "§7 The category-theory view",
    "doc": "**A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`.",
    "plain": "A size can't become a sign: every additive map from the real line to the signs ℤ/N (three signs, nine, twenty-seven, …) is zero, because x = N · (x/N) and N times any sign is +.",
    "role": "result",
    "cited_in": [
-    "The category-theory view",
-    "Leaving the axes: pi, phi and Euler"
+    "The two walls",
+    "Planar: Sizes into turns: where pi comes in, and what 2^(|1) is"
    ],
    "uses": [],
    "axioms": [
@@ -2317,14 +2541,14 @@
   {
    "name": "power_keeps_positive",
    "kind": "theorem",
-   "line": 763,
+   "line": 856,
    "section": "§7 The category-theory view",
    "doc": "**So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`.",
    "plain": "So powers keep positive numbers positive: a power map that respects fusion is, through the logarithm, an additive map of ℤ/N × ℝ; any such map sends the + line to itself. With three signs or with any finite tower of ηs, 2 ^ e is positive for every exponent e.",
    "role": "result",
    "cited_in": [
-    "The category-theory view",
-    "Leaving the axes: pi, phi and Euler"
+    "The two walls",
+    "Planar: Sizes into turns: where pi comes in, and what 2^(|1) is"
    ],
    "uses": [
     "no_size_to_sign"
@@ -2338,13 +2562,13 @@
   {
    "name": "circle_turns",
    "kind": "theorem",
-   "line": 771,
+   "line": 864,
    "section": "§7 The category-theory view",
    "doc": "**The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed.",
    "plain": "The circle can: on the circle of turns, a size does become a turn (π turns into a half turn, not 0). This is the map behind e^{iθ}, and the first place π is needed.",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Sizes into turns: where pi comes in, and what 2^(|1) is"
    ],
    "uses": [],
    "axioms": [
@@ -2356,13 +2580,13 @@
   {
    "name": "table_add",
    "kind": "theorem",
-   "line": 776,
+   "line": 869,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`.",
    "plain": "Fusion table + diffusion table = twice the column: (a + b) + (a − b) = 2a, the sign of a².",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2376,13 +2600,13 @@
   {
    "name": "table_sub",
    "kind": "theorem",
-   "line": 779,
+   "line": 872,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`.",
    "plain": "Fusion table − diffusion table = twice the row: (a + b) − (a − b) = 2b, the sign of b².",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2396,13 +2620,13 @@
   {
    "name": "table_pow_add",
    "kind": "theorem",
-   "line": 783,
+   "line": 876,
    "section": "§8 Patterns in the tables",
    "doc": "**Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`.",
    "plain": "Adding the power table to itself: k copies of the sign of aⁿ is the sign of a^(kn). Twice swaps the columns 1, 2; three times is all +.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2416,13 +2640,13 @@
   {
    "name": "table_fu_pow",
    "kind": "theorem",
-   "line": 786,
+   "line": 879,
    "section": "§8 Patterns in the tables",
    "doc": "**Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`.",
    "plain": "Fusion plus power is a shifted power: (a + b) + ab + 1 = (a + 1)(b + 1).",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2436,13 +2660,13 @@
   {
    "name": "table_transpose",
    "kind": "theorem",
-   "line": 790,
+   "line": 883,
    "section": "§8 Patterns in the tables",
    "doc": "**Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `|`). The fusion table is its own transpose.",
    "plain": "Turning a table over mirrors it: the transpose of the diffusion table is its mirror, a − b = 2(b − a) (2 swaps − and |). The fusion table is its own transpose.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2456,13 +2680,13 @@
   {
    "name": "table_same_poly",
    "kind": "theorem",
-   "line": 793,
+   "line": 886,
    "section": "§8 Patterns in the tables",
    "doc": "**Every sign table is a polynomial**: e.g. the \"same sign?\" table is `1 − (a − b)²`.",
    "plain": "Every sign table is a polynomial: e.g. the \"same sign?\" table is 1 − (a − b)².",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign"
@@ -2476,13 +2700,13 @@
   {
    "name": "tstep",
    "kind": "def",
-   "line": 797,
+   "line": 890,
    "section": "§8 Patterns in the tables",
    "doc": "One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell.",
    "plain": "One step of Fibonacci on tables: (Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ), cell by cell.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [],
    "axioms": null
@@ -2490,13 +2714,13 @@
   {
    "name": "fib_tables_mirror",
    "kind": "theorem",
-   "line": 800,
+   "line": 893,
    "section": "§8 Patterns in the tables",
    "doc": "**Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs).",
    "plain": "Four Fibonacci steps mirror any pair of tables, eight bring it back (three signs).",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2511,13 +2735,13 @@
   {
    "name": "fib_tables_mirror_nine",
    "kind": "theorem",
-   "line": 804,
+   "line": 897,
    "section": "§8 Patterns in the tables",
    "doc": "**With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back.",
    "plain": "With nine signs it takes twelve steps to mirror (8 = −1), so twenty-four to come back.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "tstep"
@@ -2531,13 +2755,13 @@
   {
    "name": "fpas",
    "kind": "def",
-   "line": 808,
+   "line": 901,
    "section": "§8 Patterns in the tables",
    "doc": "**Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above.",
    "plain": "Pascal's triangle by fusion: apex a, +1 outside, each cell the fusion of the two above.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "ANum",
@@ -2549,13 +2773,13 @@
   {
    "name": "fpas_eq_zpow",
    "kind": "theorem",
-   "line": 816,
+   "line": 909,
    "section": "§8 Patterns in the tables",
    "doc": "**Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
    "plain": "Every cell is a power of the apex: cell (n, k) is a ^ C(n, k), so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "ANum",
@@ -2574,13 +2798,13 @@
   {
    "name": "unit_same",
    "kind": "theorem",
-   "line": 829,
+   "line": 922,
    "section": "§8 Patterns in the tables",
    "doc": "Two unit numbers on one ray make a `2`.",
    "plain": "Two unit numbers on one ray make a 2.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2595,13 +2819,13 @@
   {
    "name": "unit_diff",
    "kind": "theorem",
-   "line": 833,
+   "line": 926,
    "section": "§8 Patterns in the tables",
    "doc": "Two unit numbers on different rays cancel.",
    "plain": "Two unit numbers on different rays cancel.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2616,13 +2840,13 @@
   {
    "name": "two_one",
    "kind": "theorem",
-   "line": 837,
+   "line": 930,
    "section": "§8 Patterns in the tables",
    "doc": "A `2` beats a `1` on another ray by `1`, from either side.",
    "plain": "A 2 beats a 1 on another ray by 1, from either side.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2638,13 +2862,13 @@
   {
    "name": "unit_assoc_iff",
    "kind": "theorem",
-   "line": 846,
+   "line": 939,
    "section": "§8 Patterns in the tables",
    "doc": "**Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different.",
    "plain": "Where brackets matter, exactly: for unit numbers, (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) fails exactly when the three signs are all different.",
    "role": "result",
    "cited_in": [
-    "Patterns in the tables"
+    "Leon's tables"
    ],
    "uses": [
     "Sign",
@@ -2664,7 +2888,7 @@
   {
    "name": "gold",
    "kind": "def",
-   "line": 865,
+   "line": 958,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray.",
    "plain": "The golden number on the axes: φ = (1 + √5)/2 on the + ray.",
@@ -2680,7 +2904,7 @@
   {
    "name": "gold_sq",
    "kind": "theorem",
-   "line": 868,
+   "line": 961,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ² = φ ⊕ +1`.",
    "plain": "φ² = φ ⊕ +1.",
@@ -2703,7 +2927,7 @@
   {
    "name": "gold_unique",
    "kind": "theorem",
-   "line": 874,
+   "line": 967,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`.",
    "plain": "The golden equation has one root on the axes: if x² = x ⊕ +1 then x = φ.",
@@ -2728,7 +2952,7 @@
   {
    "name": "gold_sub_one",
    "kind": "theorem",
-   "line": 895,
+   "line": 988,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "`φ − 1 = 1/φ`.",
    "plain": "φ − 1 = 1/φ.",
@@ -2744,7 +2968,7 @@
   {
    "name": "psi_two",
    "kind": "theorem",
-   "line": 899,
+   "line": 992,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `|1/φ`.",
    "plain": "ψ splits in two: +1 ⊖ φ is the two opposites of 1/φ, −1/φ and |1/φ.",
@@ -2767,7 +2991,7 @@
   {
    "name": "gold_cm_psi",
    "kind": "theorem",
-   "line": 907,
+   "line": 1000,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`).",
    "plain": "Both ψs add to φ to make +1 (φ ⊕ ψ = +1).",
@@ -2791,7 +3015,7 @@
   {
    "name": "gold_fu_psi",
    "kind": "theorem",
-   "line": 915,
+   "line": 1008,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `|1`).",
    "plain": "… and fuse with φ to an opposite of +1 (φ ⊗ ψ = −1 or |1).",
@@ -2813,7 +3037,7 @@
   {
    "name": "psi_not_golden",
    "kind": "theorem",
-   "line": 921,
+   "line": 1014,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Neither `ψ` solves the golden equation**: the conjugate leaves it.",
    "plain": "Neither ψ solves the golden equation: the conjugate leaves it.",
@@ -2838,7 +3062,7 @@
   {
    "name": "cube_golden_iff",
    "kind": "theorem",
-   "line": 931,
+   "line": 1024,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `|`.",
    "plain": "The cube golden equation has a root on every ray: x³ = x ⊕ +1 exactly when m³ = m + 1 on + (the plastic number) or m³ = 1 − m on − and |.",
@@ -2861,7 +3085,7 @@
   {
    "name": "plastic_exists_unique",
    "kind": "theorem",
-   "line": 957,
+   "line": 1050,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`.",
    "plain": "The plastic number ρ ≈ 1.3247: exactly one size with ρ³ = ρ + 1.",
@@ -2879,7 +3103,7 @@
   {
    "name": "kappa_exists_unique",
    "kind": "theorem",
-   "line": 970,
+   "line": 1063,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `|`.",
    "plain": "Its partner κ ≈ 0.6823: exactly one size with κ³ = 1 − κ, sitting on − and on |.",
@@ -2897,7 +3121,7 @@
   {
    "name": "geom_of_root",
    "kind": "theorem",
-   "line": 988,
+   "line": 1081,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan.",
    "plain": "Roots make sequences (by distributivity): if x ^ k = x ⊕ +1, the powers of x obey x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n. With k = 2, φ gives Fibonacci; with k = 3, each of the three roots gives Padovan.",
@@ -2924,7 +3148,7 @@
   {
    "name": "cfib",
    "kind": "def",
-   "line": 993,
+   "line": 1086,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`.",
    "plain": "Fibonacci by combination: x₀ = a, x₁ = b, xₙ₊₂ = xₙ₊₁ ⊕ xₙ.",
@@ -2941,7 +3165,7 @@
   {
    "name": "cfib_one_one",
    "kind": "theorem",
-   "line": 999,
+   "line": 1092,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers.",
    "plain": "Fibonacci lives on every ray: from +1, +1 (or σ1, σ1) combination gives the Fibonacci numbers.",
@@ -2963,7 +3187,7 @@
   {
    "name": "cfib_balanced",
    "kind": "theorem",
-   "line": 1015,
+   "line": 1108,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray.",
    "plain": "The balanced tug of war: from +1 and ψ (−1/φ or |1/φ), combination-Fibonacci never ends: it shrinks by 1/φ each step, alternating between + and ψ's ray.",
@@ -2987,7 +3211,7 @@
   {
    "name": "binet_axes",
    "kind": "theorem",
-   "line": 1046,
+   "line": 1139,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`.",
    "plain": "Binet's formula on the axes: φⁿ ⊖ ψₙ = √5 · Fₙ, where ψₙ is the balanced sequence above (either ψ). On the real line this is Fₙ = (φⁿ − ψⁿ)/√5.",
@@ -3015,13 +3239,13 @@
   {
    "name": "gold_eq_two_cos",
    "kind": "theorem",
-   "line": 1070,
+   "line": 1163,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**φ is the pentagon's number**: `φ = 2 cos (π/5)`.",
    "plain": "φ is the pentagon's number: φ = 2 cos (π/5).",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [],
    "axioms": [
@@ -3033,13 +3257,13 @@
   {
    "name": "gold_double",
    "kind": "theorem",
-   "line": 1075,
+   "line": 1168,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`).",
    "plain": "The doubling map swaps the golden pair: T(x) = x² − 2 sends φ − 1 ↦ −φ ↦ φ − 1 (2 cos θ ↦ 2 cos 2θ).",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [],
    "axioms": [
@@ -3051,13 +3275,13 @@
   {
    "name": "nona",
    "kind": "def",
-   "line": 1080,
+   "line": 1173,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn.",
    "plain": "The nonagon numbers θₖ = 2 cos (2πk/9), one for each ninth of a turn.",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [],
    "axioms": null
@@ -3065,13 +3289,13 @@
   {
    "name": "nona_double",
    "kind": "theorem",
-   "line": 1083,
+   "line": 1176,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The doubling map**: `θ₂ₖ = θₖ² − 2`.",
    "plain": "The doubling map: θ₂ₖ = θₖ² − 2.",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [
     "nona"
@@ -3085,13 +3309,13 @@
   {
    "name": "nona_cycle",
    "kind": "theorem",
-   "line": 1089,
+   "line": 1182,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps).",
    "plain": "… cycles the nonagon triple: θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁, a three-armed symmetry (the golden pair only swaps).",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [
     "nona",
@@ -3106,13 +3330,13 @@
   {
    "name": "nona_cubic",
    "kind": "theorem",
-   "line": 1097,
+   "line": 1190,
    "section": "§9 The famous constants: φ, Fibonacci and the plastic number",
    "doc": "**The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`).",
    "plain": "The nonagon's cubic: θ₁, θ₂, θ₄ are the three roots of x³ − 3x + 1 = 0 (the triaxial cousin of x² + x − 1 = 0, whose roots are the golden pair φ − 1, −φ).",
    "role": "result",
    "cited_in": [
-    "Leaving the axes: pi, phi and Euler"
+    "Planar: Euler from the Fibonacci side"
    ],
    "uses": [
     "nona",

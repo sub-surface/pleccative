@@ -5,7 +5,7 @@
 Every declaration sits on a circle, grouped by section in file order (clockwise from the top). A curve joins
 each declaration to the earlier ones its statement or proof uses: coloured when it uses a theorem, faint
 grey when it uses a definition (the two basic types, ANum and Sign, are used everywhere and left out).
-Dot size = how many later declarations use it. Filled dot = cited in otoors.typ; hollow = helper;
+Dot size = how many later declarations use it. Filled dot = cited in triaxial.typ or planar.typ; hollow = helper;
 square = definition. Run tools/otoors_cert.py first: it records what each declaration uses.
 """
 import json, math, os
@@ -109,7 +109,7 @@ def main():
     # legend
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], marker="o", ls="", color=colour[s], markersize=9, label=s) for s in sections]
-    handles += [Line2D([], [], marker="o", ls="", color="#555", markersize=8, label="cited in otoors.typ"),
+    handles += [Line2D([], [], marker="o", ls="", color="#555", markersize=8, label="cited in the documents"),
                 Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor="#555", markersize=8, label="helper (used by a proof)"),
                 Line2D([], [], marker="s", ls="", color="#555", markersize=8, label="definition")]
     ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.045), ncol=4, frameon=False, fontsize=9.5,
