@@ -7,11 +7,11 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 
 ## Certificate
 
-- File: `lean/OtoorsTypst.lean`, SHA-256 `fa11cab58a3f0f8c…`
+- File: `lean/OtoorsTypst.lean`, SHA-256 `c00c0b65c4e39c93…`
 - Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 109 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
+- 112 theorems and 23 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (125) or used by a proof here (7).
+- Every declaration is cited by the document (128) or used by a proof here (7).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](OtoorsTypst-map.png)
 
@@ -157,6 +157,9 @@ What the Lean file proves about Otoor's triaxial arithmetic (`otoors.typ`), sect
 | `cm_hom_trivial` | theorem | **Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity. | The category-theory view |
 | `no_exponential` | theorem | **No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.) | Exponentiation; The category-theory view |
 | `pleconator` | theorem | **Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`. | The category-theory view |
+| `no_size_to_sign` | theorem | **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. | The category-theory view; Leaving the axes: pi, phi and Euler |
+| `power_keeps_positive` | theorem | **So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`. | The category-theory view; Leaving the axes: pi, phi and Euler |
+| `circle_turns` | theorem | **The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed. | Leaving the axes: pi, phi and Euler |
 
 ## §8 Patterns in the tables
 

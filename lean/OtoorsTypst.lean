@@ -748,6 +748,28 @@ theorem pleconator {p a : ANum} (h1 : fu p a = pOne) (h2 : fu p (inv a) = pOne) 
     simp only [pOne, mk.injEq]
     exact h3
 
+/-- **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three
+signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. -/
+theorem no_size_to_sign (N : ℕ) [NeZero N] (f : ℝ →+ ZMod N) : f = 0 := by
+  ext x
+  have hN : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
+  have h : f x = N • f (x / N) := by
+    rw [← map_nsmul, nsmul_eq_mul, mul_div_cancel₀ x hN]
+  rw [AddMonoidHom.zero_apply, h, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
+
+/-- **So powers keep positive numbers positive**: a power map that respects fusion is, through the
+logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or
+with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`. -/
+theorem power_keeps_positive (N : ℕ) [NeZero N] (E : ZMod N × ℝ →+ ZMod N × ℝ) (y : ℝ) :
+    (E (0, y)).1 = 0 := by
+  have h := DFunLike.congr_fun
+    (no_size_to_sign N ((AddMonoidHom.fst _ _).comp (E.comp (AddMonoidHom.inr _ _)))) y
+  simpa using h
+
+/-- **The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half
+turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed. -/
+theorem circle_turns : Real.Angle.coeHom Real.pi ≠ 0 := Real.Angle.pi_ne_zero
+
 /-! ## §8 Patterns in the tables -/
 
 /-- **Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`. -/

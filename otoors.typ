@@ -177,12 +177,7 @@
 
 #heading(level: 2, numbering: none, outlined: false)[How to read this edition]
 
-This is a living document. The main text is Otoor's. Around it are four kinds of box:
-
-#works[the text is right. The small green tag #lean("cm_comm") names the theorem in `lean/OtoorsTypst.lean` that checks it.]
-#fix[something in the text is wrong or missing. The box says exactly what, and how to mend it.]
-#proposal[a suggestion from the review. *Not yet agreed* by the community: argue with it!]
-#openq[nobody knows yet.]
+This is a living document. The main text is Otoor's. Around it are four kinds of box: #text(fill: rgb("#12A150"))[*✓ Works*] (the text is right; a green tag like #lean("cm_comm") names the theorem in `lean/OtoorsTypst.lean` that checks it), #text(fill: rgb("#D9822B"))[*✗ Needs fixing*] (what is wrong, and how to mend it), #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] (from the review, *not yet agreed*: argue with it!) and #text(fill: rgb("#8E44AD"))[*? Open question*] (nobody knows yet).
 
 #heading(level: 2, numbering: none, outlined: false)[At a glance: the state of the draft]
 
@@ -203,6 +198,36 @@ This is a living document. The main text is Otoor's. Around it are four kinds of
   )),
   caption: [What works and what doesn't in Otoor's draft.],
 )
+
+#heading(level: 2, numbering: none, outlined: false)[The whole document in one picture]
+
+A triaxial number is a *turn* (its sign: $0$, $1$ or $2$ thirds of a turn) and a *size*. Everything below is one of three ingredients, one bridge, or one of two walls:
+
+#block(stroke: 1pt + luma(170), inset: 12pt, radius: 4pt, width: 100%, text(size: 14pt)[
+- *Turns and sizes.* Fusion adds turns and multiplies sizes, so the nonzero numbers under $fu$ are just $ZZ_3 times RR$ (through $log$). Powers, roots, logs, exponent pairs, $eta$, $mu$ and every sign table are facts about this one group (Sections 5, 6, 8).
+- *Combination*, the tug of war, is the one operation that isn't a group: brackets matter (Section 3).
+- *The bridge:* fusing by any nonzero number is a symmetry of combination (distributivity, Section 4). That is why Fibonacci, Binet's formula and the plastic number work on the axes (Section 9).
+- *Wall 1:* combination has no shadow in any group, so no $exp$ or $ln$ can turn $cm$ into $fu$ (Section 7).
+- *Wall 2:* with three signs, or nine, or any finite number, *a size can never become a turn*. So powers of positive numbers stay positive, $2^(|1)$ has to leave the axes, and $pi$ appears exactly when the turns become a circle (Sections 7, 10).
+])
+
+And almost every result is *the three-armed copy of a real-line fact*:
+
+#figure(
+  text(size: 13pt, table(
+    columns: (auto, 1fr, 1fr), inset: 5pt, align: (left, left, left),
+    table.header([], [*real line*: 2 signs], [*axes*: 3 signs]),
+    [forgets the sign], [squaring], [cubing],
+    [needs a new number], [$sqrt(-1) = i$: 4 directions], [$root(3, -1) = eta$: 9 directions],
+    [one step of turning], [$-1$, half a turn], [$-1$, a third of a turn],
+    [golden equation], [$x^2 = x + 1$: $phi, psi$, one per side], [$x^3 = x cm 1$: $rho, -kappa, |kappa$, one per ray],
+    [its sequence], [Fibonacci], [Padovan],
+    [shrinking powers], [flip between 2 sides], [turn through 3 rays],
+    [doubling $2 cos theta$], [swaps a pair (pentagon)], [cycles a triple (nonagon)],
+    [adding], [brackets don't matter], [brackets matter],
+  )),
+  caption: [The Rosetta table: the same ideas with two arms and with three.],
+) <rosetta>
 
 #heading(level: 2, numbering: none, outlined: false)[Symbols used in this document]
 
@@ -673,20 +698,7 @@ Here is Otoor's table made horizontal, so the pattern shows: the powers of $+2$,
   ))
 }
 
-#figure(
-  {
-    let r = 1.3
-    let ps = range(0, 9).map(n => armxy(mod3(n), calc.pow(r, n)))
-    doodle(size: 340, unit: 17, reach: 8,
-      segs: range(8).map(n => (ps.at(n), ps.at(n + 1), (paint: luma(150), thickness: 0.7pt, dash: "dotted"))),
-      pts: range(0, 9).map(n => (ps.at(n), $n = #n$, COL.at(mod3(n)))))
-  },
-  caption: [The powers of $(-, 1.3)$: each power turns a third further round and grows by $1.3$. Every value is on an axis.],
-)
-
-#aside[*Two facts about $ZZ_3$ explain the whole table.*
-- *$3 = 0$:* three equal turns make a whole turn, so *every cube is positive*. #lean("cube_sign")
-- *$2 = -1$:* doubling a turn is the same as reversing it, so *squaring swaps $-$ and $|$* and fixes $+$: a square has the sign of the inverse. #lean("zpow_two_sign")]
+Two facts about $ZZ_3$ explain the whole table: $3 = 0$, so *every cube is positive* #lean("cube_sign"); and $2 = -1$, so *squaring swaps $-$ and $|$*, giving a square the sign of the inverse #lean("zpow_two_sign").
 
 #proposal[*Step 2: a logarithm that keeps the sign.* Don't make $ln a$ a triaxial number; keep the sign *beside* it:
 $
@@ -750,7 +762,7 @@ A whole number $n$ is the pair $(n mod 3, n)$, so this includes Step 1. The laws
 
 But "$1/3$" has *no* pair: $3 = (0, 3)$, and $(0, 3)$ times anything has first part $0$, never $1$. A whole number $n$ can be divided by exactly when $3$ doesn't divide it. #lean("exponent_unit_iff") That is the exponent-side view of "cubes are always positive": $-1$ and $|1$ have no cube roots on the axes. #lean("no_cube_root") And a single real number can't serve as an exponent off the $+$ axis at all. #lean("no_real_exponential") Section 6 is what happens when you insist on cube roots anyway.]
 
-#openq[*Pleccative exponents.* What is $a^(|1)$? Whatever the community decides, one thing is now certain: no rule $a^x$ with a *triaxial* exponent $x$ can satisfy $a^(x cm y) = a^x fu a^y$ for all $x, y$ (Section 7). So a pleccative exponent must either give up that law, or be built from pairs, or leave the axes (Section 9 shows what happens if it leaves).]
+#openq[*Pleccative exponents.* What is $a^(|1)$? Two walls stand in the way. No rule with $a^(x cm y) = a^x fu a^y$ exists (Section 7). And any power that respects fusion keeps positive numbers positive, with three signs or any finite tower of $eta$s (Section 7), so $2^(|1)$ can't be a turned $2$ on the axes. Section 10 shows where it goes instead.]
 
 // =================================================================
 
@@ -775,7 +787,7 @@ _Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. Ther
 
 == The nine signs
 
-$eta^3 = -1$, and $-1$ is a third of a turn, so $eta$ is *a ninth of a turn*. Its powers visit nine directions, and the old three are every third one:
+$eta^3 = -1$, and $-1$ is a third of a turn, so $eta$ is *a ninth of a turn*. Its powers visit nine directions (drawn above, and again in Section 10), and the old three are every third one:
 $
 + = 0 slash 9, quad - = 3 slash 9, quad | = 6 slash 9 "of a turn".
 $
@@ -792,17 +804,20 @@ Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every si
 
 #works[Reading off the $eta$ row: $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$, $eta^6 = |1 = mu^3$. All as BravoReturns and luna said. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six") (Here $-eta$ means $-1 fu eta$: $eta$ turned a further third of a turn.) And $eta^9 = +1$, with no smaller power doing it. #lean("eta_order")]
 
-#figure(
-  rays(9, size: 250, len: 88, col: k => ninecol(k), lab: k => ninename.at(k), thick: k => if calc.rem(k, 3) == 0 { 2.2pt } else { 1pt }),
-  caption: [The nine signs, each a ninth of a turn from the next. $eta$ sits between $+$ and $-$, a third of the way.],
-)
-
 == Questions from the Discord, answered
 
-#example[*"Is $eta^2 = |1$?"* No: $eta^2 = mu$, two ninths of a turn. It takes six: $eta^6 = |1$.]
-#example[*"Is $mu^2 = eta$?"* No: $mu^2 = eta^4 = -eta$. Read it in the table: the $mu$ row, $x^2$ column. #lean("mu_sq")]
-#example[*"Does the 4th root of unity have a solution in $eta$?"* No new ones: $x^4 = +1$ only for $x = +1$, among all nine signs. $4$ shares no factor with $9$, so fourth powers (like squares) just shuffle the signs. #lean("fourth_roots_of_one") So there is no triaxial "$i$" in the sense of a fourth root of unity: $i$ is a *uniaxial* idea (two signs, then four). Here the natural roots are cube roots (three signs, then nine).]
-#example[*"Why is it a cube root, when $|^2$ is $-$ and $-^2$ is $+$?"* Careful: $-^2$ is *$|$*, not $+$. #lean("mOne_sq") Squares *shuffle* the signs (swap $-$ and $|$); cubes *collapse* them (everything to $+$):]
+#{
+  set text(size: 13.5pt)
+  table(columns: (auto, 1fr), inset: 6pt, align: (left, left),
+    table.header([*asked on the Discord*], [*answer*]),
+    [Is $eta^2 = |1$?], [No: $eta^2 = mu$, two ninths of a turn. It takes six: $eta^6 = |1$.],
+    [Is $mu^2 = eta$?], [No: $mu^2 = eta^4 = -eta$ (the $mu$ row, $x^2$ column). #lean("mu_sq")],
+    [Is there a 4th root of unity in $eta$?], [No new ones: $x^4 = +1$ only for $x = +1$. $4$ shares no factor with $9$, so 4th powers just shuffle the signs. $i$ is a two-armed idea; here the natural roots are cube roots. #lean("fourth_roots_of_one")],
+    [Is $eta$ the only cube root of $-1$?], [There are three, $eta$, $-eta$, $|eta$ (at $1, 4, 7$ ninths); picking one is a convention, like $i$ against $-i$. So $eta^2 in {mu, -mu, |mu}$, as BravoReturns said. #lean("cube_roots_of_mOne")],
+    [Do nine-signs cube back onto the axes?], [Always. #lean("cube_on_axes")],
+    [Why a cube root, when $|^2$ is $-$ and $-^2$ is $+$?], [Careful: $-^2$ is $|$, not $+$. #lean("mOne_sq") Squares *shuffle* the signs; cubes *collapse* them:],
+  )
+}
 
 #pair(
   labelled[squaring: a shuffle][#text(size: 14pt, table(columns: 3, align: center + horizon, inset: 6pt, stroke: none,
@@ -815,7 +830,7 @@ Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every si
 
 #example[*"Do the nine signs ever cube back onto the old axes?"* Always: every cube of a nine-sign is on $+$, $-$ or $|$. #lean("cube_on_axes")]
 
-#openq[*Is that the end?* No: $eta$ itself has no cube root among the nine signs. #lean("eta_no_cube_root") Adding one needs $27$ signs, then $81$, and so on forever. Each step fills in more directions between the old ones (squares stay fine all the way: #lean("nine_sq_inj")). Where this leads is Section 9: in the limit the directions fill the whole circle, and that is where $pi$ appears.
+#openq[*Is that the end?* No: $eta$ itself has no cube root among the nine signs, #lean("eta_no_cube_root") so adding one needs $27$ signs, then $81$, and so on: a tower $ZZ_3 -> ZZ_9 -> ZZ_27 -> dots$ whose turns $k slash 3^j$ fill the circle densely (squares stay fine all the way #lean("nine_sq_inj")). In the limit the turns *are* the circle, and that is where $pi$ appears (Section 10).
 
 *How does combination work on nine axes?* Nobody has decided yet. The simplest rule is Otoor's, unchanged: same axis, sizes add; different axes, the bigger wins. Fusion would still distribute over it (the proof only uses "turning keeps same and different"). But then $eta$ cancels $+1$, which may or may not be what we want. The other option on the Discord, $CC_p = {a + b eta + c eta^2 | a, b, c in PP}$, keeps sums of different directions as new points *off* the axes: that is a planar construction, like the Plane, and gives up the "everything on an axis" spirit.]
 
@@ -823,15 +838,7 @@ Signs now add mod 9 instead of mod 3, sizes multiply as before. Here is every si
 
 = The category-theory view
 
-#aside[This section is *proposals and explanations*, but every claim marked ✓ is proved. Category theory sounds scary, but it only asks one question: *which maps respect which operations?* The answers explain, in one place, why exponentials fail and what exponents really are.]
-
-== The vocabulary in five lines
-
-- A *structure* is a set with operations: $(T, cm)$ is the triaxial numbers with combination; $(T^*, fu)$ is the nonzero ones with fusion.
-- An *arrow* $f: A -> B$ between two structures is a map that respects the operation: $f(x cm y) = f(x) cm f(y)$, say.
-- Arrows compose: do one, then the other. That's all a *category* is.
-- An *isomorphism* is an arrow with an arrow back: the two structures are the same thing in different clothes. An *automorphism* is an isomorphism from a structure to itself: a *symmetry*.
-- A *group* is a structure whose operation has brackets that don't matter, an identity, and inverses.
+#aside[This section is *proposals and explanations*, but every claim marked ✓ is proved. Category theory only asks one question: *which maps respect which operations?* Such a map is an *arrow*; an arrow with an arrow back is an *isomorphism* (the same thing in different clothes), and one from a structure to itself is a *symmetry*. A *group* is a structure whose operation has brackets that don't matter, an identity and inverses.]
 
 == Fusion is a group, and log is an isomorphism
 
@@ -870,24 +877,20 @@ The moral: *exponents must come from a group*. The obvious candidate is $ZZ_3 ti
 
 == Exponents are the arrows from fusion to itself
 
-A power map $a |-> a^e$ should be an arrow from $(T^*, fu)$ to itself: $(a fu b)^e = a^e fu b^e$. Through $log$, that's an arrow from $ZZ_3 times RR$ to itself. Those are easy to list:
+A power map $a |-> a^e$ should be an arrow from $(T^*, fu)$ to itself: $(a fu b)^e = a^e fu b^e$. Through $log$, that's an arrow from $ZZ_3 times RR$ to itself, built from four pieces:
 
-- from $ZZ_3$ to $ZZ_3$: multiply by some $k in ZZ_3$;
-- from $RR$ to $RR$ (continuous ones): multiply by some $x in RR$;
-- from $ZZ_3$ to $RR$: only $0$, because $3 v = 0$ forces $v = 0$;
-- from $RR$ to $ZZ_3$ (continuous ones): only $0$, because the real line is in one piece and can't jump between three values.
+- turns to turns: multiply by some $k in ZZ_3$;
+- sizes to sizes (continuous ones): multiply by some $x in RR$;
+- turns to sizes: only $0$, because $3 v = 0$ forces $v = 0$;
+- *sizes to turns: only $0$*, with no continuity needed: $x = 3 dot (x slash 3)$, and three times any turn is $+$. The same holds for $9$ signs, $27$, any finite number. #lean("no_size_to_sign")
 
-So *the continuous power maps are exactly the pairs $(k, x)$* of Section 5. (This argument is standard, but not yet checked in Lean.) The pairs themselves form a number system, $ZZ_3 times RR$, added and multiplied part by part, and a whole number $n$ sits inside as $(n mod 3, n)$. It can be divided by exactly when $3 divides.not n$. #lean("exponent_unit_iff")
-
-== The signs are a field
-
-Fusion *adds* signs; powers *multiply* them. With both, the three signs are $FF_3$, the smallest field with an odd number of elements, and the law $(a fu b)^n = a^n fu b^n$ is just its distributive law $n(sg_a + sg_b) = n sg_a + n sg_b$.
+So *the continuous power maps are exactly the pairs $(k, x)$* of Section 5 (the second piece is standard, not yet in Lean), and *every power map keeps positive numbers positive*. #lean("power_keeps_positive") The pairs form a number system $ZZ_3 times RR$, added and multiplied part by part; a whole number $n$ sits inside as $(n mod 3, n)$, and can be divided by exactly when $3 divides.not n$. #lean("exponent_unit_iff") Its first part is the field $FF_3$: *fusion adds signs, powers multiply them*, and $(a fu b)^n = a^n fu b^n$ is just $n(sg_a + sg_b) = n sg_a + n sg_b$.
 
 #pair(
   labelled[fusion adds signs][#otable($fu$, (a, b) => a + b, cs: 30pt)],
   labelled[powers multiply them: sign of $a^n$][#table(
     columns: (30pt,) * 4, rows: (30pt,) * 4, align: center + horizon,
-    [$n \\ sg$], ..signs,
+    [$n$], ..signs,
     ..range(3).map(n => ([$#n$],) + range(3).map(s => signcell(mod3(n * s)))).flatten(),
   )],
 )
@@ -895,10 +898,6 @@ Fusion *adds* signs; powers *multiply* them. With both, the three signs are $FF_
 == Pleconators, in one line
 
 The Discord asked for a *pleconator*: a $p$ with $p fu a = +1$ *and* $p fu (+1 fi a) = +1$. In a group, inverses are unique #lean("inverse_unique"), so $p = +1 fi a$, and then $(+1 fi a)^2 = +1$, so $a = +1$. #lean("pleconator") A second inverse can only exist if fusion stops being associative, which would also break every law of exponents.
-
-== Nine signs, and beyond
-
-The tower of Section 6 is a chain of arrows $ZZ_3 -> ZZ_9 -> ZZ_27 -> dots$, each sending a sign to three times itself. Its limit is the set of all turns $k slash 3^j$, which is spread densely round the circle; filling in the gaps gives the whole circle. The circle is where $pi$ lives (Section 9).
 
 // =================================================================
 
@@ -990,14 +989,7 @@ So the quarantined tables are the *squaring* tables, and since squaring swaps $-
     pts: shown.enumerate().map(((i, x)) => (P(x), if i < labels { $x_#i$ } else { [] }, COL.at(x.at(0)))))
 }
 
-Leon asked on the Discord: _"Since $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$, is the $n$-th Fibonacci number $(phi^n - psi^n) slash sqrt(5)$?"_ Yes. That is *Binet's formula*, and it is exact: $(phi^5 - psi^5) slash sqrt(5) = 5$, $(phi^10 - psi^10) slash sqrt(5) = 55$. This section asks which of it survives *on the axes*, where every value has one sign and one size, and adding is the tug of war. The short answer:
-
-#block(stroke: 1pt + luma(170), inset: 12pt, radius: 4pt, width: 100%, text(size: 14pt)[
-- $phi$ lives on the axes, and is the *only* solution of $x^2 = x cm +1$ there.
-- Its partner $psi = 1 - phi$ *splits in two*: $-1 slash phi$ and $|1 slash phi$, the two opposites.
-- Fibonacci by combination works on every ray, and Binet's formula holds on the axes in the form $phi^n se psi_n = sqrt(5) F_n$.
-- But Fibonacci is a *two-armed* story (squares, two signs). The three-armed story is $x^3 = x cm +1$: it has *one root on each ray*, and its sequence is *Padovan's*.
-])
+Leon asked on the Discord: _"Since $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$, is the $n$-th Fibonacci number $(phi^n - psi^n) slash sqrt(5)$?"_ Yes: that is *Binet's formula*, and it is exact ($(phi^5 - psi^5) slash sqrt(5) = 5$). This section asks how much of it survives *on the axes*. In short: $phi$ survives, $psi$ splits in two, Binet survives in a new form, and the axes' own golden ratio is the *plastic number* (see the Rosetta table, page 1).
 
 == The golden equation: $phi$ is there, $psi$ splits in two
 
@@ -1015,26 +1007,7 @@ $
 $
 phi cm psi = +1, quad quad phi fu psi = "an opposite of" +1 quad (-1 "or" |1).
 $
-#lean("gold_cm_psi", "gold_fu_psi") What they lose is the equation itself: neither $psi$ solves $x^2 = x cm +1$. On the axes the golden equation has one root, not two. #lean("psi_not_golden")
-
-#figure(
-  grid(columns: 3, column-gutter: 1.2em, align: center + bottom,
-    labelled[real line: $x^2 = x + 1$][#box(width: 170pt, height: 120pt, {
-      place(top + left, dy: 60pt, line(start: (5pt, 0pt), end: (165pt, 0pt), stroke: 1.4pt + luma(60)))
-      for (x, lab, c) in ((PHI, $phi$, COL.at(0)), (-(PHI - 1), $psi$, COL.at(1)), (0, $0$, black)) {
-        let px = 85 + x * 45
-        place(top + left, dx: px * 1pt - 3.5pt, dy: 56.5pt, circle(radius: 3.5pt, fill: c))
-        place(top + left, dx: px * 1pt - 8pt, dy: 66pt, text(size: 13pt, fill: c, lab))
-      }
-      place(top + left, dx: 155pt, dy: 40pt, text(size: 14pt, fill: COL.at(0), $+$))
-      place(top + left, dx: 8pt, dy: 40pt, text(size: 14pt, fill: COL.at(1), $-$))
-    })],
-    labelled[axes: $x^2 = x cm 1$][#doodle(size: 170, unit: 45, reach: 1, pts: ((armxy(0, PHI), $phi$, COL.at(0)),),
-      rings: ())],
-    labelled[and $+1 se phi$][#doodle(size: 170, unit: 45, reach: 1, pts: ((armxy(0, PHI), $phi$, COL.at(0)), (armxy(1, PHI - 1), $psi$, COL.at(1)), (armxy(2, PHI - 1), $psi$, COL.at(2))))],
-  ),
-  caption: [The golden equation has one root on each side of the real line (left), but only one on the axes (middle). Asking for $psi = 1 - phi$ on the axes gives the two opposites of $1 slash phi$ (right).],
-)
+#lean("gold_cm_psi", "gold_fu_psi") What they lose is the equation itself: neither $psi$ solves $x^2 = x cm +1$, so on the axes it has one root, not two (figure in Section 9.4). #lean("psi_not_golden")
 
 == Fibonacci by combination
 
@@ -1101,19 +1074,21 @@ And it has *exactly one root on each ray*:
 #lean("cube_golden_iff", "plastic_exists_unique", "kappa_exists_unique") Compare the real line exactly: $phi^2 = phi + 1$ on the $+$ side, and $|psi|^2 = 1 - |psi|$ on the $-$ side. *The same pattern, with three arms instead of two.*
 
 #figure(
-  grid(columns: 2, column-gutter: 2em, align: center + bottom,
-    labelled[real line: $x^2 = x + 1$, a root per side][#box(width: 190pt, height: 150pt, {
-      place(top + left, dy: 75pt, line(start: (5pt, 0pt), end: (185pt, 0pt), stroke: 1.4pt + luma(60)))
+  grid(columns: 3, column-gutter: 0.8em, align: center + bottom,
+    labelled[real line: $x^2 = x + 1$][#box(width: 165pt, height: 150pt, {
+      place(top + left, dy: 75pt, line(start: (5pt, 0pt), end: (160pt, 0pt), stroke: 1.4pt + luma(60)))
       for (x, lab, c) in ((PHI, $phi$, COL.at(0)), (-(PHI - 1), $psi$, COL.at(1)), (0, $0$, black)) {
-        let px = 95 + x * 50
+        let px = 82 + x * 45
         place(top + left, dx: px * 1pt - 3.5pt, dy: 71.5pt, circle(radius: 3.5pt, fill: c))
         place(top + left, dx: px * 1pt - 8pt, dy: 81pt, text(size: 13pt, fill: c, lab))
       }
     })],
-    labelled[axes: $x^3 = x cm 1$, a root per ray][#doodle(size: 190, unit: 55, reach: 1, pts: (
+    labelled[axes: $x^2 = x cm 1$ and $1 se phi$][#doodle(size: 165, unit: 45, reach: 1, pts: (
+      (armxy(0, PHI), $phi$, COL.at(0)), (armxy(1, PHI - 1), $psi$, COL.at(1).lighten(40%)), (armxy(2, PHI - 1), $psi$, COL.at(2).lighten(40%))))],
+    labelled[axes: $x^3 = x cm 1$][#doodle(size: 165, unit: 50, reach: 1, pts: (
       (armxy(0, RHO), $rho$, COL.at(0)), (armxy(1, KAP), $-kappa$, COL.at(1)), (armxy(2, KAP), $|kappa$, COL.at(2))))],
   ),
-  caption: [The golden equation of each world has one root on each of its rays.],
+  caption: [Left: the real golden equation has a root on each side. Middle: on the axes $x^2 = x cm 1$ has only $phi$; the two pale $psi$s are $1 se phi$, which don't solve it. Right: the cube equation has a root on every ray.],
 )
 
 The sequence that goes with $x^3 = x + 1$ is *Padovan's*: $x_(n+3) = x_(n+1) + x_n$, i.e. $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, dots$, whose ratios tend to $rho$. On the axes, *each of the three roots gives a sequence of powers that obeys it*:
@@ -1131,35 +1106,52 @@ $
   caption: [The three solutions of the triaxial Padovan rule $x_(n+3) = x_(n+1) cm x_n$ that are powers: one per ray. The two shrinking ones are spirals of thirds of a turn.],
 )
 
-#figure(
-  text(size: 13pt, table(
-    columns: (auto, 1fr, 1fr), align: (left, left, left), inset: 6pt,
-    table.header([], [*real line* (two signs)], [*axes* (three signs)]),
-    [forgets the sign], [squaring], [cubing],
-    [golden equation], [$x^2 = x + 1$], [$x^3 = x cm 1$],
-    [its roots], [$phi$ on $+$, $psi$ on $-$], [$rho$ on $+$, $-kappa$, $|kappa$],
-    [the sequence], [Fibonacci: $x_(n+2) = x_(n+1) + x_n$], [Padovan: $x_(n+3) = x_(n+1) cm x_n$],
-    [the shrinking root's powers], [flip between 2 sides], [turn through 3 rays],
-    [Binet's formula], [exact], [? (open)],
-  )),
-  caption: [The real line's golden ratio and the axes' plastic number play the same part.],
-)
-
 #openq[*Is there a triaxial Binet formula for Padovan?* On the real line, the Padovan numbers are $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha, overline(alpha)$ are the other two roots of $x^3 = x + 1$; but those are *complex* (size $approx 0.869$), off the axes. On the axes the other roots are $-kappa$ and $|kappa$ instead. Can the Padovan numbers be built from $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ with $cm$ and $se$? (Combination isn't associative, so the order of combining would matter.)]
 
 // =================================================================
 
 = Leaving the axes: $pi$, $phi$ and Euler
 
-#aside[*This section is planar*: it leaves the axes on purpose, to answer the community's questions about $pi$ and Euler. Nothing earlier depends on it. The facts about $phi$, $cos$ and the nonagon are in Lean; the matrix exponentials are computed, not proved. The plan is to split the planar research off into its own document.]
+#aside[*This section is planar*: it leaves the axes on purpose, to answer the community's questions about $pi$, Euler and $2^(|1)$. Nothing earlier depends on it. The facts about turning, $phi$, $cos$ and the nonagon are in Lean; the matrix exponentials are computed, not proved. The plan is to split the planar research off into its own document.]
 
 == Euler's identity is already on the axes
 
-$e^(i pi) + 1 = 0$ says, in the end, that *the two square roots of $1$ cancel*: $+1$ and $-1$. The triaxial version: *the three cube roots of $+1$ cancel*. They are $+1$, $-1$ and $|1$, all on the axes, and counted together they make $0$. (With brackets it depends on the order, $(+1 cm -1) cm |1 = |1$; counted all at once, as a flat sum, each pair cancels and nothing is left. This is the $(0, 0, 0)$ that showed up on the Discord's 3D graphs.)
+$e^(i pi) = -1$ says that half a turn is a number; it needs $pi$ only because a half turn is measured round a circle. On the axes *a third of a turn is already a number*, $-1$, with $-1 fu -1 fu -1 = +1$: the axes come with their own $e^(2 pi i slash 3)$ built in. And $e^(i pi) + 1 = 0$, "the two square roots of $1$ cancel", has the triaxial version *the three cube roots of $+1$ cancel*: $+1$, $-1$ and $|1$, counted together as a flat sum, make $0$. (With brackets it depends on the order, $(+1 cm -1) cm |1 = |1$. The flat sum is the $(0, 0, 0)$ on the Discord's 3D graphs.)
 
-== Where $pi$ comes in
+== Sizes into turns: where $pi$ comes in, and what $2^(|1)$ is
 
-On the axes, angles are counted in *turns*: a third of a turn, a ninth. Nothing is round, so $pi$, which is a property of circles (half a turn measured along the circle), never appears. It appears exactly when the signs fill in the circle (the end of Section 6), and you measure a turn by its length, $2 pi$.
+The open question at the end of Section 5 has an answer, and $eta$ and $mu$ are part of it.
+
+*On the axes: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a *size* ($ln 2$) into a *turn*. Section 7 proves that's impossible with three signs, and with nine, or $27$, or any finite level of the $eta$ tower: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So *every power of a positive number is positive*, however many $eta$s we add.
+
+*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed (half a turn is $pi$, not $0$). #lean("circle_turns") So *$pi$ appears exactly when sizes are allowed to become turns*. In the plane, BravoReturns's $2^(|1) = e^((ln 2) P)$ is
+$
+2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "axis".
+$
+
+*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ ($8$ ninths), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so *no level of the tower ever hits it*; each level gets closer:
+
+#grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
+  text(size: 13pt, table(columns: 3, inset: 5pt, align: center,
+    table.header([*signs*], [*nearest turn*], [*off by*]),
+    [$3$], [$+$ ($0$)], [$34.4 degree$],
+    [$9$], [$|mu$ ($-1 slash 9$)], [$5.6 degree$],
+    [$27$], [$-3 slash 27 = -1 slash 9$], [$5.6 degree$],
+    [$81$], [$-8 slash 81$], [$1.16 degree$],
+    [$243$], [$-23 slash 243$], [$0.32 degree$],
+    [$729$], [$-70 slash 729$], [$0.17 degree$],
+  )),
+  box(width: 200pt, height: 200pt, {
+    place(top + left, rays(9, size: 200, len: 70, col: k => if k == 8 { ninecol(k) } else if calc.rem(k, 3) == 0 { COL.at(calc.quo(k, 3)) } else { luma(200) }, lab: k => if calc.rem(k, 3) == 0 or k == 8 { ninename.at(k) } else { [] }, thick: k => if calc.rem(k, 3) == 0 { 1.8pt } else { 0.8pt }))
+    let a = 30deg - 34.394deg
+    let r = 70 / calc.sqrt(2)
+    place(top + left, line(start: (100pt, 100pt), end: ((100 + r * calc.cos(a)) * 1pt, (100 - r * calc.sin(a)) * 1pt), stroke: (paint: black, dash: "dashed", thickness: 1pt)))
+    place(top + left, dx: (100 + r * calc.cos(a)) * 1pt - 4pt, dy: (100 - r * calc.sin(a)) * 1pt - 4pt, circle(radius: 4pt, fill: black))
+    place(top + left, dx: (100 + r * calc.cos(a)) * 1pt - 4pt, dy: (100 - r * calc.sin(a)) * 1pt + 6pt, text(size: 12pt)[$2^(|1)$])
+  }),
+)
+
+So the answer to the community's question: *$eta$ and $mu$ point $2^(|1)$ in roughly the right direction, but only the full circle holds it, and the full circle is where $pi$ lives.* (Its size is exactly $1 slash sqrt(2)$: proved in `Exponent.lean`.)
 
 == Euler's formula needs the plane
 
@@ -1207,16 +1199,7 @@ $
 $
 theta_1 arrow.r.long.bar theta_2 arrow.r.long.bar theta_4 arrow.r.long.bar theta_8 = theta_1, quad quad theta_1 approx 1.532, quad theta_2 approx 0.347, quad theta_4 approx -1.879,
 $
-and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") So where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a *triple turned* by doubling. That is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane.
-
-#figure(
-  rays(9, size: 230, len: 80, col: k => if k in (1, 2, 4, 8, 7, 5) { ninecol(k) } else { luma(200) }, lab: k => ninename.at(k), thick: k => if k in (1, 2, 4, 8, 7, 5) { 1.8pt } else { 0.8pt }),
-  caption: [Doubling the angle walks $eta arrow.r mu arrow.r eta^4 = -eta arrow.r eta^8 = |mu arrow.r eta^16 = eta^7 = |eta arrow.r eta^14 = eta^5 = -mu arrow.r eta$: the six ninths that aren't old axes, visited in one cycle. Pairing each with its mirror image gives the three nonagon numbers, turned one step each time.],
-)
-
-*And the axes' own Euler.* On the real line, Euler's $e^(i pi) = -1$ is "half a turn"; it needs $pi$ because a half turn is measured round a circle. On the axes, *a third of a turn is already a number*: $-1$, with $-1 fu -1 fu -1 = +1$. The axes come with their own $e^(2 pi i slash 3)$ built in, and $pi$ only appears when the turning is made continuous, as above.
-
-#openq[Can a pleccative exponent be defined *on the axes* (the triaxial spirit), or does every honest $a^(|1)$ leave them? Section 7 limits the options: it can't turn $cm$ into $fu$. A natural next step is to see whether $eta$ and the tower of Section 6 give the axes enough directions to hold $2^(|1)$ approximately.]
+and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") So where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a *triple turned* by doubling. That is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane, and doubling walks the six ninths that aren't old axes in one cycle, $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$.
 
 // =================================================================
 
@@ -1238,21 +1221,15 @@ Every theorem cited in this document with a ✓ Lean tag is proved in `lean/Otoo
   caption: [The map of the Lean file. Every declaration sits on the circle, grouped by section of this document. A curve joins each one to the earlier results its proof uses (coloured) or the definitions it uses (grey). Big dots are the workhorses: combination `cm`, fusion `fu`, and the separation cases. Drawn by `tools/otoors_map.py`.],
 )
 
-The table below lists the same declarations in words.
+Below, every declaration by section: *black* ones are cited in this document, #text(fill: luma(130))[grey] ones are helpers used by their proofs. Each one's statement in words is in the map, `lean/OtoorsTypst.md`.
 
 #{
-  set text(size: 10pt)
+  set text(size: 10.5pt)
   let secs = ()
   for d in cert.decls { if d.section not in secs { secs.push(d.section) } }
   for s in secs {
-    block(above: 1em, below: 0.4em, text(size: 12pt, weight: "bold", s))
-    table(
-      columns: (auto, 1fr, auto), inset: 4pt, align: (left, left, left), stroke: 0.4pt + luma(200),
-      ..cert.decls.filter(d => d.section == s).map(d => (
-        raw(d.name),
-        d.plain,
-        if d.role == "result" { text(fill: rgb("#2E6B3A"), d.cited_in.join("; ")) } else { text(fill: luma(120))[helper] },
-      )).flatten(),
-    )
+    block(above: 0.8em, below: 0.3em, text(size: 11.5pt, weight: "bold", s))
+    par(justify: false, cert.decls.filter(d => d.section == s).map(d =>
+      if d.role == "result" { raw(d.name) } else { text(fill: luma(130), raw(d.name)) }).join(h(0.7em)))
   }
 }
