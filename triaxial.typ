@@ -29,7 +29,7 @@
   #text(size: 30pt)[*Triaxial arithmetic*] \
   #v(2pt)
   #text(size: 14pt)[Numbers on three axes: a community document of |Pleccation Hub] \
-  #text(size: 12pt, fill: luma(90))[Otoor · Ellie · BravoReturns · Leon · luna · Hugh Chungus · and the Discord]
+  #text(size: 12pt, fill: luma(90))[Otoor · Ellie · BravoReturns · Leon · luna · and the Discord]
 ]
 
 #v(0.6em)
@@ -37,7 +37,7 @@
 
 #heading(level: 2, numbering: none, outlined: false)[Who did what]
 
-The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Hugh Chungus* on their powers and Otoor on the fractional signs. The table games are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/OtoorsTypst.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
+The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Leon* on their powers and Otoor on the fractional signs. The table games are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/OtoorsTypst.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
 
 #heading(level: 2, numbering: none, outlined: false)[The whole document in one picture]
 
