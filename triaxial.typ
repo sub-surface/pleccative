@@ -795,6 +795,38 @@ Look who turns up: $T_2 = F + D$ and $T_7 = F - D$ are Leon's tables, the two ha
   )))
 }
 
+== Many signs: the power table as a picture
+
+Climb the tower of @eta and keep drawing Leon's power table: row $n$, column $a$, the entry is the sign of $a^n$, which is $n a$ turns out of $N$. Draw each sign as its *colour*, going round the rainbow as the turn goes round: red is $+$, green is $-$, blue is $|$, and the new signs fill in between. (The fusion table is less exciting: adding turns just gives diagonal rainbow stripes, the same at every $N$.)
+
+#let tfig(name, w: 100%) = image("figures/tables/" + name, width: w, scaling: "pixelated")
+#align(center, grid(columns: 5, column-gutter: 0.5em,
+  ..((3, [$3$ signs]), (9, [$9$]), (27, [$27$]), (81, [$81$]), (243, [$243$ (zoom in)])).map(((n, lab)) =>
+    labelled(lab, tfig("power-" + str(n) + ".png", w: 88pt)))))
+
+The animation `figures/tables/power-tower.gif` shows every $N$ from $3$ to $81$, then every third one up to $243$, pausing on the levels of the tower. Here is what forms as $N$ grows (computed, not in Lean):
+- *The edges are slow rainbows.* Row $0$ and column $0$ are all red ($a^0 = +1$). Rows $1, 2, 3$ go round the rainbow once, twice, three times.
+- *Top and bottom are mirror images.* Row $N - n$ is row $n$ with every colour mirrored ($-$ and $|$ swapped), because $-n a$ is the mirror of $n a$. With $n a = a n$, which flips the picture across its diagonal, that gives the picture its four-fold symmetry.
+- *The middle is a checkerboard, and it never settles.* Near $n = N slash 2$, each step along a row turns almost exactly *half a turn*, so neighbouring cells nearly flip to the opposite colour. But half a turn is never a sign at any level (@eta, the Prüfer group), so the flip is always slightly off: the error drifts slowly across the row, and that drift is the rings.
+- *The rings are hyperbolas.* One colour sits where $n a$ is the same number of turns, the curves $n a = c + j N$: a whole family of hyperbolas, nested ever more tightly as $N$ grows.
+- *The thirds collapse.* Rows and columns divisible by $3$ use only a third of the colours; at $81$ signs, rows $27$ and $54$ use only red, green and blue: three cubings land on the old axes. Every row that $3$ doesn't divide uses each colour exactly once.
+
+*Adding the power table to itself makes copies.* $k$ copies of the table, $k E$, has entry $k n a$. Row $n$ of $k E$ is row $k n$ of $E$, and each row repeats $k$ times, so the picture shrinks into a $k times k$ grid of copies. Three copies are exact: $3 n a$ out of $81$ is $n a$ out of $27$, so *$3 E$ on $81$ signs is the $27$-sign table, tiled*: the tower read backwards, just like the fusion tables earlier.
+
+#align(center, grid(columns: 4, column-gutter: 0.6em,
+  labelled([$E$, $81$ signs], tfig("power-81.png", w: 100pt)),
+  labelled([$2 E$], tfig("power-81-times-2.png", w: 100pt)),
+  labelled([$3 E$: the $27$-sign table, tiled], tfig("power-81-times-3.png", w: 100pt)),
+  labelled([$4 E$], tfig("power-81-times-4.png", w: 100pt)),
+))
+
+*Dividing scrambles.* Dividing the exponent is taking roots: for $n$ that $3$ doesn't divide, every sign has exactly one $n$-th root (@eta), with sign $n^(-1) a$, where $n^(-1)$ is the number with $n dot n^(-1) = 1$ out of $81$. So the root table is the power table with its rows *reordered*, row $n$ taking the place of row $n^(-1)$. Multiplying the exponent keeps neighbouring rows together (copies); inverting it sends neighbours far apart, and the rings dissolve into noise:
+
+#align(center, grid(columns: 2, column-gutter: 1.2em,
+  labelled([powers $a^n$, the $54$ rows $3 divides.not n$], tfig("powers-81-units.png", w: 170pt)),
+  labelled([roots $a^(1 slash n)$, same rows], tfig("roots-81.png", w: 170pt)),
+))
+
 // =================================================================
 
 = The Lean certificate <cert>
