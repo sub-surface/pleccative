@@ -13,7 +13,7 @@ Render: `python -m manim -qh hackenbush3.py ThreePlayerHackenbush`. The output l
 | who loses | the player who has no move on their turn (**one loser**) | the last player to move wins (one winner). For separate colours this gives the same information (the winner is the player who moves just before the loser), but in stacked positions the coalition incentives differ |
 | turn order | Red → Green → Blue, i.e. the turn of ×\|: + → \| → \|² | the reverse order gives the mirror image: swap green and blue, i.e. take the complex conjugate |
 | ground | one root vertex (the hub), so the tree *is* the tripod drawing | a ground line with three separate trees; nothing changes |
-| picture | arm angles and palette from `code/figures.py` (+ at 30°, \| at −90°, \|² at 150°) | |
+| picture | arm angles and palette from `archive/v4/code/figures.py` (+ at 30°, \| at −90°, \|² at 150°) | |
 | value | **planar**: a pleccative integer ⟨a,b,c⟩ ∈ ℤ[ω] | axial/add360. This **loses information**: ⟨5,3,0⟩ and ⟨2,0,0⟩ are both +2 in add360, yet Blue loses the first and Green loses the second |
 
 ## Findings (all checked in `verify_h3.py`)

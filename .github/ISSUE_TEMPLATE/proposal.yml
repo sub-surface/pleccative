@@ -6,7 +6,7 @@ body:
     id: system
     attributes:
       label: System
-      options: [Arms, Plane, A new system]
+      options: [axial, Plane, A new system]
     validations: { required: true }
   - type: textarea
     id: rule

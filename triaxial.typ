@@ -2,10 +2,9 @@
 //  Triaxial arithmetic: numbers on three axes.  A community document (|Pleccation Hub).
 //
 //  Built from Otoor's draft "An analysis of triaxial arithmetic", Ellie's "A dive into pleccatives",
-//  BravoReturns's eta and mu, Leon's tables, and the Discord. The earlier annotated review of Otoor's draft is
-//  archived at paper/archive/otoors-annotated.typ. The plane has its own document: planar.typ.
+//  BravoReturns's eta and mu, Leon's tables, and the Discord. The plane has its own document: planar.typ.
 //
-//  Every "✓ Lean" tag is proved in lean/OtoorsTypst.lean; tools/otoors_cert.py checks the citations both ways
+//  Every "✓ Lean" tag is proved in lean/Triaxial.lean; tools/triaxial_cert.py checks the citations both ways
 //  and writes the certificate printed at the end. Every table, number and picture is computed from the
 //  definitions, so none can be mistyped.
 //
@@ -47,7 +46,7 @@
 
 #heading(level: 2, numbering: none, outlined: false)[Who did what]
 
-The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Leon* on their powers and Otoor on the fractional signs. The tables are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/OtoorsTypst.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
+The definitions of the operations and the first proofs are *Otoor's* ("An analysis of triaxial arithmetic"). The geometric picture, combination as twice a midpoint, distance along the tripod, and the theorems that *combination and fusion are forced* are *Ellie's* ("A dive into pleccatives", 2–6/12/26). $eta$ and $mu$ are *BravoReturns's*, with *luna* and *Leon* on their powers and Otoor on the fractional signs. The tables are *Leon's*. Everything marked #lean("cm_comm") is proved in `lean/Triaxial.lean` (see the certificate at the end); #text(fill: rgb("#8C6D46"))[*✎ Ellie's proof*] marks a proof written by Ellie and checked numerically, not yet in Lean; #text(fill: rgb("#1F5FFF"))[*◇ Proposal*] marks ideas not yet agreed; #text(fill: rgb("#8E44AD"))[*? Open question*] marks what nobody knows. The plane (where $pi$ and Euler live) has its own document, `planar.typ`.
 
 #heading(level: 2, numbering: none, outlined: false)[The whole document in one picture]
 
@@ -835,23 +834,23 @@ The other numbers of copies are near-copies, slightly sheared, because $81$ isn'
 
 = The Lean certificate <cert>
 
-#let cert = json("lean/OtoorsTypst.cert.json")
+#let cert = json("lean/Triaxial.cert.json")
 
-Every theorem cited with a ✓ Lean tag, here or in `planar.typ`, is proved in `lean/OtoorsTypst.lean`, and every theorem in that file is cited in one of the two documents or used by one that is. The check was made by `python tools/otoors_cert.py`:
+Every theorem cited with a ✓ Lean tag, here or in `planar.typ`, is proved in `lean/Triaxial.lean`, and every theorem in that file is cited in one of the two documents or used by one that is. The check was made by `python tools/triaxial_cert.py`:
 
 #block(stroke: 1pt + rgb("#12A150"), inset: 12pt, radius: 4pt, width: 100%, text(size: 13pt)[
-  *Certificate.* File `lean/OtoorsTypst.lean` (SHA-256 #raw(cert.sha256.slice(0, 16))…), checked #cert.date with #cert.lean, Mathlib #raw(cert.mathlib.slice(0, 12)). \
+  *Certificate.* File `lean/Triaxial.lean` (SHA-256 #raw(cert.sha256.slice(0, 16))…), checked #cert.date with #cert.lean, Mathlib #raw(cert.mathlib.slice(0, 12)). \
   *#cert.theorems theorems and #cert.definitions definitions; #cert.errors errors, #cert.warnings warnings, #cert.sorry `sorry`.* \
   Axioms used: #cert.axioms_used.join(", ") #if cert.nonstandard_axioms.len() == 0 [(Lean's three standard axioms, nothing else)]. \
   #cert.results declarations are cited in the two documents; the other #cert.helpers are helpers used by their proofs.
 ])
 
 #figure(
-  image("lean/OtoorsTypst-map.png", width: 100%),
-  caption: [The map of the Lean file. Every declaration sits on the circle, grouped by section of this document. A curve joins each one to the earlier results its proof uses (coloured) or the definitions it uses (grey). Big dots are the workhorses: combination `cm`, fusion `fu`, and the separation cases. Drawn by `tools/otoors_map.py`.],
+  image("lean/Triaxial-map.png", width: 100%),
+  caption: [The map of the Lean file. Every declaration sits on the circle, grouped by section of this document. A curve joins each one to the earlier results its proof uses (coloured) or the definitions it uses (grey). Big dots are the workhorses: combination `cm`, fusion `fu`, and the separation cases. Drawn by `tools/triaxial_map.py`.],
 )
 
-Below, every declaration by section: *black* ones are cited in the documents, #text(fill: luma(130))[grey] ones are helpers used by their proofs. Each one's statement in words is in the map, `lean/OtoorsTypst.md`.
+Below, every declaration by section: *black* ones are cited in the documents, #text(fill: luma(130))[grey] ones are helpers used by their proofs. Each one's statement in words is in the map, `lean/Triaxial.md`.
 
 #{
   set text(size: 10.5pt)

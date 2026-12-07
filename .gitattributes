@@ -3,7 +3,6 @@
 * text=auto
 
 # generated files: mark them so GitHub collapses them in diffs (edit data/*.toml instead)
-paper/gen/** linguist-generated
 site/src/data/** linguist-generated
 code/palette.py linguist-generated
 site/test/vectors.json linguist-generated

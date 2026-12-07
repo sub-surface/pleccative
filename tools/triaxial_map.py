@@ -1,12 +1,12 @@
-"""otoors_map.py -- draw the map of lean/OtoorsTypst.lean as a picture.
+"""triaxial_map.py -- draw the map of lean/Triaxial.lean as a picture.
 
-    python tools/otoors_map.py        reads lean/OtoorsTypst.cert.json, writes lean/OtoorsTypst-map.png
+    python tools/triaxial_map.py        reads lean/Triaxial.cert.json, writes lean/Triaxial-map.png
 
 Every declaration sits on a circle, grouped by section in file order (clockwise from the top). A curve joins
 each declaration to the earlier ones its statement or proof uses: coloured when it uses a theorem, faint
 grey when it uses a definition (the two basic types, ANum and Sign, are used everywhere and left out).
 Dot size = how many later declarations use it. Filled dot = cited in triaxial.typ or planar.typ; hollow = helper;
-square = definition. Run tools/otoors_cert.py first: it records what each declaration uses.
+square = definition. Run tools/triaxial_cert.py first: it records what each declaration uses.
 """
 import json, math, os
 import matplotlib
@@ -16,8 +16,8 @@ from matplotlib.path import Path
 from matplotlib.patches import PathPatch, Wedge
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CERT = os.path.join(ROOT, "lean", "OtoorsTypst.cert.json")
-OUT = os.path.join(ROOT, "lean", "OtoorsTypst-map.png")
+CERT = os.path.join(ROOT, "lean", "Triaxial.cert.json")
+OUT = os.path.join(ROOT, "lean", "Triaxial-map.png")
 SKIP = {"ANum", "Sign"}
 PALETTE = ["#E5262D", "#1F5FFF", "#12A150", "#F28E2B", "#8E44AD", "#17A2B8", "#C2185B", "#8C6D46", "#D4A017"]
 GAP = 2.5          # empty slots between sections
@@ -98,7 +98,7 @@ def main():
                 ha="right" if left else "left", va="center")
 
     # centre and title
-    ax.text(0, 0.07, "OtoorsTypst.lean", ha="center", va="center", fontsize=19, weight="bold", color="#222222")
+    ax.text(0, 0.07, "Triaxial.lean", ha="center", va="center", fontsize=19, weight="bold", color="#222222")
     ax.text(0, -0.04, f"{cert['theorems']} theorems · {cert['definitions']} definitions", ha="center", fontsize=11.5, color="#444444")
     ax.text(0, -0.12, f"0 errors · 0 sorry · axioms: {', '.join(cert['axioms_used'])}", ha="center", fontsize=9.5, color="#2E6B3A")
     ax.text(0, 1.56, "What the Lean proves about triaxial arithmetic, and what each proof uses",

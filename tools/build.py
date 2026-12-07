@@ -1,21 +1,21 @@
 """build.py -- build things in the right order.
 
     python tools/build.py gen               regenerate files from data/*.toml (and the site's test vectors)
-    python tools/build.py paper [names]     gen, then latexmk every document in paper/ (or just the named ones)
+    python tools/build.py docs              compile triaxial.typ and planar.typ to PDF (needs typst)
     python tools/build.py site              gen, then the site (npm run build; copies the PDFs in)
     python tools/build.py lean              compile lean/*.lean in WSL (needs the Mathlib project, see lean/README.md)
-    python tools/build.py all               gen, paper, site
+    python tools/build.py all               gen, docs, site
 
-Figures are not rebuilt here: each figure script in code/ is run by hand when its picture changes.
+Figures are not rebuilt here: run tools/sign_tables.py (and tools/triaxial_cert.py for the Lean map) by hand.
+The LaTeX book and its companions are frozen in archive/v4 and are no longer built.
 Deploying stays manual: `npx wrangler deploy` from the repo root.
 """
 import os, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PY = sys.executable
-DOCS = ["pleccative", "primer", "cheatsheet-arms", "cheatsheet-plane", "exponents", "mandelbrot",
-        "primes-poster"]
-LEAN = ["Plane.lean", "Arms.lean", "Exponent.lean", "OtoorsTypst.lean"]
+DOCS = ["triaxial.typ", "planar.typ"]
+LEAN = ["Plane.lean", "Axial.lean", "Exponent.lean", "Triaxial.lean"]
 LEAN_PROJECT = os.environ.get("PLEC_LEAN_PROJECT", "~/rh/stage/landau")   # a Lake project with Mathlib (WSL)
 
 
@@ -31,10 +31,9 @@ def gen():
     sh([PY, "tools/vectors.py"])
 
 
-def paper(names):
-    gen()
-    for d in names or DOCS:
-        sh(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", d + ".tex"], cwd=os.path.join(ROOT, "paper"))
+def docs():
+    for d in DOCS:
+        sh(["typst", "compile", d])
 
 
 def site():
@@ -54,13 +53,13 @@ if __name__ == "__main__":
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else "help"), sys.argv[2:]
     if what == "gen":
         gen()
-    elif what == "paper":
-        paper(rest)
+    elif what == "docs":
+        docs()
     elif what == "site":
         site()
     elif what == "lean":
         lean()
     elif what == "all":
-        paper([]); site()
+        gen(); docs(); site()
     else:
         print(__doc__)

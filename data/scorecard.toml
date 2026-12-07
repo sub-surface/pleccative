@@ -1,11 +1,9 @@
-# Planar vs Axial: the Arms and the Plane side by side. ONE table: tools/gen.py writes it into
-#   paper/gen/scorecard.tex              (the book's Table 5.1, ch05; rows with book = false are left out)
+# Planar vs Axial: the axial system and the Plane side by side. ONE table: tools/gen.py writes it into
 #   site/src/data/scorecard.json         (the /debate page, with [bridge] and [tradeoff])
-#   canon/CANON.md                       (between <!-- gen:scorecard --> markers)
 #   community/posts/planar-vs-axial.md   (the Reddit post: only rows with post = true)
-# Fields: property, arms, plane, lean (Lean names; Arms.lean unless prefixed Plec. or PlecExp.).
+# Fields: property, arms, plane, lean (Lean names; Axial.lean unless prefixed Plec. or PlecExp.).
 # Optional: arms_tex / plane_tex (LaTeX versions when the plain text has math), book / site / post = false|true.
-# On the Arms the blue ray is −, never |² (|² is the Plane's notation).
+# On the axes the blue ray is −, never |² (|² is the Plane's notation).
 
 [[row]]
 property = "numbers"
@@ -175,8 +173,8 @@ post = true
 
 # Prose for the /debate page and the Reddit post.
 [bridge]
-text = "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the Arms are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
+text = "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the axial system are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
 
 [tradeoff]
-text = "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The Arms keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays."
+text = "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The axial system keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays."
 lean = ["no_assoc_combination", "no_additive_cover"]

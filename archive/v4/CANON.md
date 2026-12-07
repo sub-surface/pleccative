@@ -10,12 +10,12 @@ Checked by the ledgers in `code/` (run them all with `python tools/check.py`); `
 Names in `code font` with a namespace or `snake_case` are Lean theorems in `lean/`.
 
 > **Notation in v4.** There are two systems, and each has its own notation.
-> - **The Arms** (the community's system, also called *axial*) write the three rays **+**, **|**, **−**. The blue
+> - **The axial system** (the community's system, also called *axial*) write the three rays **+**, **|**, **−**. The blue
 >   ray is **−** there, never |².
 > - **The Plane** (ℤ[ω]) has an *honest* minus as well as three arm directions. Its blue direction is written
 >   **|²**, so it can't be confused with minus.
 >
-> The Arms' −r is *drawn* where the Plane's |²r sits, but they are different numbers (§3).
+> The axial system' −r is *drawn* where the Plane's |²r sits, but they are different numbers (§3).
 
 ---
 
@@ -24,7 +24,7 @@ Names in `code font` with a namespace or `snake_case` are Lean theorems in `lean
 - The number line gets a third ray: red **+**, green **|** (the *pleccative*), blue **−**. The shape is the
   **tripod**.
 - **Multiplying is turning.** + is no turn, | is a third of a turn, − is two thirds. Sizes multiply, turns add. So
-  **−1 × −1 = |1**. This table is forced (`Arms.sign_table_forced`).
+  **−1 × −1 = |1**. This table is forced (`Axial.sign_table_forced`).
 - **Adding is a tug of war.** Same ray: sizes add. Different rays: the bigger one wins by the difference.
   `+5 ◎ |7 = |2`.
 - **The price.** Every number has *two* opposites (+1 cancels both |1 and −1), so brackets matter:
@@ -40,9 +40,9 @@ Names in `code font` with a namespace or `snake_case` are Lean theorems in `lean
 
 | write | system | means |
 |---|---|---|
-| `+5`, `\|5`, `−5` | Arms | size 5 on the red, green or blue ray. One sign per number. |
-| `x ◎ y` | Arms | the tug of war (two numbers). Written `+` on the server when it can't be misread. |
-| `[x, y, z]` | Arms | the **flat sum**: total each ray, subtract the middle total, keep what sticks out. An unbracketed `x + y + z` means this (convention of Olivia Maxwell and kurbusmax). Brackets mean nesting. |
+| `+5`, `\|5`, `−5` | Axial | size 5 on the red, green or blue ray. One sign per number. |
+| `x ◎ y` | Axial | the tug of war (two numbers). Written `+` on the server when it can't be misread. |
+| `[x, y, z]` | Axial | the **flat sum**: total each ray, subtract the middle total, keep what sticks out. An unbracketed `x + y + z` means this (convention of Olivia Maxwell and kurbusmax). Brackets mean nesting. |
 | `9\|5` | both | bar as an operator: `9 + \|5`. Multiplication always gets `×`. |
 | `⟨a,b,c⟩` | Plane | a **recipe**: a steps along +, b along \|, c along the blue direction. ⟨a,b,c⟩ = ⟨a+1,b+1,c+1⟩. |
 | `\|²5` | Plane | 5 steps in the blue direction: ⟨0,0,5⟩ |
@@ -55,7 +55,7 @@ Recipe order: the book uses (+, |, blue). Some community docs use (+, −, |). S
 
 ---
 
-## 2. The Arms (the community's system)
+## 2. The axial system (the community's system)
 
 **Numbers.** 0, or a size r > 0 on one ray: `+r`, `|r`, `−r`.
 
@@ -75,7 +75,7 @@ flat sum        [+10, −2, |5]: totals + 10, | 5, − 2 → 10 − 5 = +5
 ```
 Dividing: divide sizes, subtract turns. `−6 ÷ |2 = |3`. Every nonzero number has exactly one reciprocal.
 
-**Scorecard** (all proved in `lean/Arms.lean`)
+**Scorecard** (all proved in `lean/Axial.lean`)
 ```
 ◎ commutative                       ✓   oplus_comm
 0 is neutral                        ✓   oplus_zero
@@ -128,24 +128,24 @@ it fails to undo ◎ in 147 of 484 pairs (`leppy_fails`).
 **Dimension.** The tripod is one-dimensional: a ray label plus a size, a graph with one three-way fork at 0
 (the cone on three points; ℝ is the cone on two). Measuring distance along the tripod (`d(+3, |2) = 5`), every
 pair of rays forms a straight line meeting at 180°, and ◎ is ordinary addition on it (`line_add`). The 120° in the
-drawing comes from placing the Arms in the Plane. Drawing a tripod needs two dimensions, and a grid of two tripods
-needs four (Olivia Maxwell, via K₃,₃). Under ×, the nonzero Arms are (sizes) × (three turns), just as ℝ's
+drawing comes from placing the axial system in the Plane. Drawing a tripod needs two dimensions, and a grid of two tripods
+needs four (Olivia Maxwell, via K₃,₃). Under ×, the nonzero axial are (sizes) × (three turns), just as ℝ's
 nonzero numbers are (sizes) × (±).
 
 ---
 
-## 3. The bridge: Arms ↔ Plane
+## 3. The bridge: axial ↔ Plane
 
-- **Placement.** Put each Arms number where it is drawn: ι(+r) = r, ι(|r) = r·|1, ι(−r) = r·|²1. Placement
-  is compatible with ×, and snap commutes with multiplying by an Arms number (`retract_mul`).
+- **Placement.** Put each axial number where it is drawn: ι(+r) = r, ι(|r) = r·|1, ι(−r) = r·|²1. Placement
+  is compatible with ×, and snap commutes with multiplying by an axial number (`retract_mul`).
 - **Snap.** Given a recipe ⟨a,b,c⟩, subtract the *middle* amount and keep what sticks out. `snap⟨5,7,3⟩ = |2`.
   The points that snap to the same answer form V shapes (chevrons) whose sides run parallel to the honest-negative
   directions. Half-turn points such as the honest −1 snap to 0.
-- **The identity.** `x ◎ y = snap(ι x + ι y)`, and `[x₁, …, xₙ] = snap(ι x₁ + … + ι xₙ)`. The Arms are the Plane
+- **The identity.** `x ◎ y = snap(ι x + ι y)`, and `[x₁, …, xₙ] = snap(ι x₁ + … + ι xₙ)`. The axial system are the Plane
   snapped after every step; the flat sum snaps once at the end. Snapping after every step is what breaks
-  associativity: nothing associative maps onto the Arms (`no_additive_cover`). ("Vector addition then project
+  associativity: nothing associative maps onto the axial system (`no_additive_cover`). ("Vector addition then project
   back": CooCoo333.)
-- **Not an equality.** The Arms' −r is placed at |²r, but it behaves differently. Under ◎ it is an *opposite* of
+- **Not an equality.** The axial system' −r is placed at |²r, but it behaves differently. Under ◎ it is an *opposite* of
   +r (like minus); under × it is two thirds of a turn (like |²). No Plane number does both: |²1 doesn't cancel 1,
   and the honest −1 squares to +1. So write ι(−r) = |²r, never "− = |²".
 - **What snapping forgets.** ⟨5,3,0⟩ and ⟨2,0,0⟩ both snap to +2. Example with +5, |7, −3: the three bracketings
@@ -196,7 +196,7 @@ W6  Opposites in pairs    every number cancels against one of the same size on a
 W7  Distributive          x(y+z) = xy + xz
 
                        W1  W2  W3  W4  W5  W6  W7   gives up
-the Arms (◎)           ✓   ✓   ✗   ✓   ✓   ✓²  ✓    brackets (opposites come in twos)
+the axial system (◎)           ✓   ✓   ✗   ✓   ✓   ✓²  ✓    brackets (opposites come in twos)
 the Plane ℤ[ω]         ✓   ✓   ✓   ✗   ✓   ✗³  ✓    the tripod (numbers fill a plane)
 hyperfield             ✗   ✗   ✓   ✓   ✓   ✗¹  ✓    single values; x ⊞ x ∋ 0
 six rays               ✓   ✓   ✓   ✗   ✓   ✗⁴  ✓    three rays (it has six)
@@ -210,7 +210,7 @@ Common Multiplication  .   .   .   ✓   ✗   .   ✗    associativity of ×
 
 **The ten field laws** (exhaustive check, `code/axioms_check.py`):
 ```
-                        Arms (◎)   integers ℤ[ω]   fractions ℚ(ω)
+                        axial (◎)   integers ℤ[ω]   fractions ℚ(ω)
 + brackets              ✗          ✓               ✓
 + order, 0, opposites   ✓ (two)    ✓               ✓
 × brackets, order, 1    ✓          ✓               ✓
@@ -219,12 +219,12 @@ distributive            ✓          ✓               ✓
 score                   9/10       9/10            10/10 (a field)
 ```
 
-**The Arms and the Plane, property by property** (the book's Table 5.1 and the site's `/arms` page come from the
+**The axial system and the Plane, property by property** (the book's Table 5.1 and the site's `/arms` page come from the
 same file, `data/scorecard.toml`):
 
 <!-- gen:scorecard -->
 <!-- generated from data/ by tools/gen.py; edit the data file -->
-| property | the Arms | the Plane | Lean |
+| property | the axial system | the Plane | Lean |
 |---|---|---|---|
 | numbers | 0, or a size on one of three rays | every point of the triangular grid |  |
 | dimension | one (a ray and a size); two to draw | two | `line_add` |
@@ -260,7 +260,7 @@ like turns (W5), in a system with the usual laws. Then the sign of the honest �
 rays come in opposite pairs and there is an even number of them. **Three signs are impossible**. *Proof:*
 (−1)(−1) = 1, so the sign of −1 undoes itself. On a tripod only "no turn" does that, and then 1 + (−1) = 0 would
 be positive. (`no_three_signs`, `card_even`.)
-*So the Arms' − is not the honest minus*: it is two thirds of a turn, and the price is paid in ◎ instead.
+*So the axial system's − is not the honest minus*: it is two thirds of a turn, and the price is paid in ◎ instead.
 
 **T2 (The sign table is forced).** If + means "times one" and every sign can be undone, the three signs form a
 group of order 3, so they multiply like turns: | × | = −, − × − = |, | × − = + (`sign_table_forced`). A sign that
@@ -297,7 +297,7 @@ The thread's equation is **(4 − x) |5 = |6**.
 reading                                          solution
 Plane, honest minus                              x = 14/5: no Plane integer        [M1.1]
 Plane, community − placed at |²                  x = ⟨4,0,5⟩ (two colours)
-Arms, −x = (−1) × x, then flat sum               x = −5 (unique)                  [M0.11]
+axial, −x = (−1) × x, then flat sum               x = −5 (unique)                  [M0.11]
 hyperfield                                       x = −6                           [H5]
 ```
 Each answer is correct for its own rules.
@@ -306,7 +306,7 @@ Each answer is correct for its own rules.
 
 ## 9. Comparing numbers
 
-- **On the Arms:** compare sizes (−2 is smaller than |5), or compare within one ray. No ordering that adding respects can
+- **On the axes:** compare sizes (−2 is smaller than |5), or compare within one ray. No ordering that adding respects can
   compare |1 and −1 (`no_ordered_tug`).
 - **In the Plane:** the score in a direction is your amount of that colour minus half of each other colour. The
   three scores add to 0. No order treats all three arms alike (`no_turn_invariant_order`). −1 = (|1)² + (|²1)² is
@@ -317,7 +317,7 @@ Each answer is correct for its own rules.
 
 ## 10. Primes and the colour race
 
-- **Arms primes** are the ordinary primes, on any ray.
+- **axial primes** are the ordinary primes, on any ray.
 - **Plane primes:** sort them up to 10⁸ by their nearest arm. Red has 1,921,658, green 1,919,688, blue 1,919,688,
   and red leads at every checkpoint. The causes are the primes on the arms plus central zeros of Hecke L-functions
   at m ≡ 5, 9, 11 (mod 12) `[P5, P6]`. Whether red stays ahead forever depends on a pleccative Riemann hypothesis.
@@ -329,19 +329,19 @@ Each answer is correct for its own rules.
 **"Why isn't −1 × −1 = +1?"** Because − is two thirds of a turn, and two of those make four thirds, which is one
 third. If you want (−1)² = +1, you need the honest minus, which is a half turn and lives in the Plane (T1).
 
-**"Is the Arms' − the same as |²?"** No. It is *drawn* there (ι(−r) = |²r), but it cancels + under ◎, which |²
+**"Is the axial system's − the same as |²?"** No. It is *drawn* there (ι(−r) = |²r), but it cancels + under ◎, which |²
 doesn't do in the Plane. |² is Plane notation only.
 
 **"Is ◎ associative?"** With two rays, yes. With three, only when the middle term outweighs the other two
 (about 1 time in 6). Use the flat sum `[x, y, z]` when order shouldn't matter.
 
-**"What dimension are the Arms?"** One (§2). They need a sheet of paper to draw, but there's nothing between the
+**"What dimension are the axial system?"** One (§2). They need a sheet of paper to draw, but there's nothing between the
 rays.
 
-**"Isn't it just ℤ[ω]?"** The Plane is ℤ[ω]. The Arms are ℤ[ω] snapped to the tripod: snapping is not linear and
-forgets information, so the Arms are a shadow of the Plane, not a copy (§3).
+**"Isn't it just ℤ[ω]?"** The Plane is ℤ[ω]. The axial system are ℤ[ω] snapped to the tripod: snapping is not linear and
+forgets information, so the axial system are a shadow of the Plane, not a copy (§3).
 
-**"Which system is right?"** Neither is privileged. Use the Arms for what the drawing shows, and the Plane for
+**"Which system is right?"** Neither is privileged. Use the axial system for what the drawing shows, and the Plane for
 algebra and number theory. Say which one you're working in.
 
 ---
@@ -374,13 +374,13 @@ Or open a *Proposal* issue on GitHub, which asks the same questions.
 <!-- generated from data/ by tools/gen.py; edit the data file -->
 | community term | book term |
 |---|---|
-| axial system, the tug of war, add360 | the Arms, ◎ |
+| axial system, the tug of war, add360 | the axial system, ◎ |
 | ray totals, `[x, y, z]`, "all at once" | flat sum (earlier: "fair total") |
 | pleccative, \| | the third sign; a third of a turn |
-| negative, − (the drawing's blue ray) | the Arms' −; placed at \|² in the Plane |
+| negative, − (the drawing's blue ray) | the axial system's −; placed at \|² in the Plane |
 | colour vector, triples, ⟨a,b,c⟩ pulls | a recipe; the Plane number a + bω + cω² |
 | "vector addition then project back" | snap |
-| Ring Multiplication, Rotational multiplication, Triplication | turns; × on the Arms |
+| Ring Multiplication, Rotational multiplication, Triplication | turns; × on the axes |
 | Common Multiplication | the unital non-associative table |
 | "x = 5, 3" multivalued answers | hyperfields; anticombination's two answers |
 | anticombination, ⊖ | b ⊖ a = {x : a ◎ x = b} (one or two answers) |

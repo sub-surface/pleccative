@@ -1,4 +1,11 @@
-# paper/
+# archive/v4: the LaTeX era (frozen 2026-12-07)
+
+This was `paper/`, and `code/` here held its figure scripts, ledgers and the colour-race data. It is kept as it
+was when the community moved to `triaxial.typ`; paths inside it still say `paper/` and are not maintained.
+The canon (`CANON.md`) is here too. Below is the folder's README as it stood.
+
+---
+
 
 All LaTeX sources (MiKTeX, built with `latexmk -pdf <name>.tex` in this folder, or `python tools/build.py paper`). `gen/` holds files generated from `data/` (colours, the scorecard, the acknowledgements): do not edit them. The PDFs are committed, and the
 site's build copies them into `site/public/`.

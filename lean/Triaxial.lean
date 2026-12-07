@@ -7,8 +7,8 @@ community's review notes), result by result. The two are kept in step:
 * every theorem here is cited in the document by name (or is a helper used by a cited proof here), and
 * every name the document cites is here.
 
-`python tools/otoors_cert.py` checks both, asks Lean which axioms each result rests on, and writes the map
-`lean/OtoorsTypst.md` and the certificate `lean/OtoorsTypst.cert.json` that the document prints at the end.
+`python tools/triaxial_cert.py` checks both, asks Lean which axioms each result rests on, and writes the map
+`lean/Triaxial.md` and the certificate `lean/Triaxial.cert.json` that the document prints at the end.
 
 Self-contained: imports only Mathlib. Names follow the document's Typst macros:
 
@@ -25,7 +25,7 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 
-namespace OtoorsTypst
+namespace Triaxial
 
 /-! ## §1 Triaxial numbers -/
 
@@ -1237,4 +1237,4 @@ theorem nona_cubic : ∀ k ∈ ({1, 2, 4} : Finset ℕ), nona k ^ 3 - 3 * nona k
   · rw [c2]; exact step _ h1
   · rw [c4, c2]; exact step _ (step _ h1)
 
-end OtoorsTypst
+end Triaxial

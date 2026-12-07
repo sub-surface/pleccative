@@ -4,11 +4,11 @@
     python tools/gen.py --check   write nothing; exit 1 if any generated file is stale
 
 Sources (edit these, never the outputs):
-    data/credits.toml    -> paper/gen/credits.tex, community/README.md, site/src/data/credits.json
-    data/scorecard.toml  -> paper/gen/scorecard.tex, canon/CANON.md, site/src/data/scorecard.json,
+    data/credits.toml    -> community/README.md, site/src/data/credits.json
+    data/scorecard.toml  -> site/src/data/scorecard.json,
                             community/posts/planar-vs-axial.md (the rows with post = true)
-    data/palette.toml    -> paper/gen/colours.tex, code/palette.py, site/src/data/palette.js
-    data/terms.toml      -> canon/CANON.md (glossary), site/src/data/terms.json (the site's tooltips)
+    data/palette.toml    -> code/palette.py, site/src/data/palette.js
+    data/terms.toml      -> community/README.md (glossary), site/src/data/terms.json (the site's tooltips)
     data/links.toml      -> site/src/data/links.json
 
 Markdown outputs are blocks between <!-- gen:NAME --> and <!-- /gen:NAME --> markers; the rest of the file is
@@ -62,27 +62,6 @@ def put_block(rel, name, body):
 
 
 # ----------------------------------------------------------------------------------- helpers
-TEX_ACCENTS = {"á": r"\'a", "é": r"\'e", "í": r"\'i", "ó": r"\'o", "ú": r"\'u", "ñ": r"\~n", "ü": r"\"u"}
-
-
-def tex(s):
-    """Plain text -> LaTeX. Refuses symbols that need a hand-written *_tex field."""
-    s = s.replace("\\", r"\textbackslash{}")
-    for c in "&%#_$":
-        s = s.replace(c, "\\" + c)
-    for k, v in TEX_ACCENTS.items():
-        s = s.replace(k, v)
-    s = s.replace("—", "---").replace("–", "--")
-    bad = [c for c in s if ord(c) > 127]
-    if bad:
-        raise ValueError(f"needs a _tex version (contains {''.join(bad)!r}): {s}")
-    return s
-
-
-def tex_field(d, k):
-    return d.get(k + "_tex") or tex(d[k])
-
-
 def md(s):
     return s.replace("|", r"\|")
 
@@ -94,9 +73,6 @@ def join_names(ns):
 # ----------------------------------------------------------------------------------- credits
 def gen_credits():
     cs = load("credits.toml")["credit"]
-    parts = [f"{tex(join_names(c['names']))} for {c.get('for_tex') or tex(c['for'])}" for c in cs]
-    body = "We thank " + "; ".join(parts) + "; and everyone on the server for the recipes, the puzzles and the arguments. Mistakes are ours.\n"
-    put_file("paper/gen/credits.tex", head("credits.toml", "%") + body)
     put_block("community/README.md", "credits",
               "\n".join(f"- **{join_names(c['names'])}**: {c['for']}" for c in cs))
     put_file("site/src/data/credits.json",
@@ -104,24 +80,8 @@ def gen_credits():
 
 
 # ----------------------------------------------------------------------------------- scorecard
-def lean_tex(names):
-    return ", ".join(r"\lean{" + n.replace("_", r"\_") + "}" for n in names)
-
-
 def gen_scorecard():
     rows = load("scorecard.toml")["row"]
-    out = [head("scorecard.toml", "%"),
-           r"\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{3.6cm}@{}}" "\n" r"\toprule" "\n"
-           r"property & the Arms & the Plane & checked in Lean\\" "\n" r"\midrule" "\n"]
-    for r in rows:
-        if r.get("book", True):
-            out.append(f"{tex(r['property'])} & {tex_field(r, 'arms')} & {tex_field(r, 'plane')} & {lean_tex(r['lean'])}\\\\\n")
-    out.append(r"\bottomrule" "\n" r"\end{tabular}" "\n")
-    put_file("paper/gen/scorecard.tex", "".join(out))
-    put_block("canon/CANON.md", "scorecard",
-              "| property | the Arms | the Plane | Lean |\n|---|---|---|---|\n" +
-              "\n".join(f"| {md(r['property'])} | {md(r['arms'])} | {md(r['plane'])} | "
-                        f"{', '.join('`' + n + '`' for n in r['lean'])} |" for r in rows))
     d = load("scorecard.toml")
     put_file("site/src/data/scorecard.json",
              json.dumps({"row": [{k: r[k] for k in ("property", "arms", "plane", "lean")} | {"post": r.get("post", False)}
@@ -129,7 +89,7 @@ def gen_scorecard():
                          "bridge": d["bridge"], "tradeoff": d["tradeoff"]}, ensure_ascii=False, indent=1) + "\n")
     # the Reddit post's table: only the rows marked post = true (escape | so GitHub and Reddit keep the table)
     put_block("community/posts/planar-vs-axial.md", "debate",
-              "| | Axial (the Arms) | Planar (the Plane) |\n|---|---|---|\n" +
+              "| | Axial | Planar (the Plane) |\n|---|---|---|\n" +
               "\n".join(f"| **{r['property'][0].upper() + r['property'][1:]}** | {md(r['arms'])} | {md(r['plane'])} |"
                         for r in rows if r.get("post")))
 
@@ -137,14 +97,6 @@ def gen_scorecard():
 # ----------------------------------------------------------------------------------- palette
 def gen_palette():
     p = load("palette.toml")
-    pr, sc, dk = p["print"], p["screen"], p["dark"]
-    # LaTeX: the book's names (cpos, plc, cneg) and the sheets' names (cred, cgrn, cblu) both point at print.
-    names = {"cpos": pr["red"], "plc": pr["green"], "cneg": pr["blue"],
-             "cred": pr["red"], "cgrn": pr["green"], "cblu": pr["blue"],
-             "gold": pr["gold"], "ink": pr["ink"], "paper": pr["paper"],
-             "scrred": sc["red"], "scrgreen": sc["green"], "scrblue": sc["blue"], "scrgold": sc["gold"]}
-    put_file("paper/gen/colours.tex", head("palette.toml", "%") +
-             "".join(f"\\definecolor{{{k}}}{{HTML}}{{{v}}}\n" for k, v in names.items()))
     py = [head("palette.toml", "#").rstrip(), '"""The shared colours, as #RRGGBB strings."""']
     for setname in ("print", "screen", "dark"):
         for k, v in p[setname].items():
@@ -163,9 +115,9 @@ def gen_palette():
 # ----------------------------------------------------------------------------------- glossary
 def gen_glossary():
     ts = load("terms.toml")["term"]
-    put_block("canon/CANON.md", "glossary",
-              "| community term | book term |\n|---|---|\n" +
-              "\n".join(f"| {md(t['community'])} | {md(t['book'])} |" for t in ts))
+    put_block("community/README.md", "glossary",
+              "| said on the server | in our documents |\n|---|---|\n" +
+              "\n".join(f"| {md(t['community'])} | {md(t['ours'])} |" for t in ts))
 
 
 # ----------------------------------------------------------------------------------- tooltips, links

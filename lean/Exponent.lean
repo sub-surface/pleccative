@@ -11,7 +11,7 @@
   §4  The three-term "trig functions" built from the arms satisfy the cubic Pythagoras
       F0³ + F1³ + F2³ - 3·F0·F1·F2 = 1  (the circulant / recipe-norm identity).
 
-  The Arms half (no exponential at all) is `Arms.no_exponential` in Arms.lean.
+  The axial system half (no exponential at all) is `Axial.no_exponential` in Axial.lean.
   Self-contained: §1 repeats the few Plane definitions it needs.  No `sorry`, no new axioms.
 -/
 import Mathlib

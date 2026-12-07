@@ -1,5 +1,5 @@
 /-
-  Arms.lean -- the arms system: every number on one of three arms, combined with ◎ (Lean name `oplus`;
+  Axial.lean -- the arms system: every number on one of three arms, combined with ◎ (Lean name `oplus`;
   earlier `add360`).  The blue arm is written `−`, as the community does; `|²` is Plane notation only.
   ==========================================================================================
 
@@ -18,8 +18,8 @@
   §6  The sign table is forced.
   §7  Multiplying on the arms: sizes multiply, turns add.  × is commutative and associative, +1
       is "times one", no zero divisors, every nonzero number has exactly one inverse (the nonzero
-      Arms numbers are a commutative group under ×), × distributes over ◎ on both sides and
-      commutes with snapping.  Every Arms number has exactly ONE square root; there is no
+      axial numbers are a commutative group under ×), × distributes over ◎ on both sides and
+      commutes with snapping.  Every axial number has exactly ONE square root; there is no
       honest minus (only +1 squares to +1); every cube lies on the + arm, so | and − numbers have
       no cube roots while each +r has three.  The mirror (swap | and −) respects ◎ and ×.
   §8  Undoing: at most two answers to a ◎ z = b; no rule can undo the tug of war; Leppy's rule
@@ -30,7 +30,7 @@
 -/
 import Mathlib
 
-namespace Arms
+namespace Axial
 
 /-! ## §1  Sign systems -/
 
@@ -413,7 +413,7 @@ def mul (x y : Fin 3 → ℝ) : Fin 3 → ℝ :=
     x 0 * y 1 + x 1 * y 0 + x 2 * y 2,
     x 0 * y 2 + x 1 * y 1 + x 2 * y 0]
 
-/-- An **Arms number**: a size `r ≥ 0` on one arm. -/
+/-- An **axial number**: a size `r ≥ 0` on one arm. -/
 def IsArms (v : Fin 3 → ℝ) : Prop := ∃ (i : Fin 3) (r : ℝ), 0 ≤ r ∧ v = pt i r
 
 theorem isArms_pt (i : Fin 3) {r : ℝ} (hr : 0 ≤ r) : IsArms (pt i r) := ⟨i, r, hr, rfl⟩
@@ -435,7 +435,7 @@ theorem pt_eq_iff {a b : Fin 3} {u v : ℝ} :
 theorem mul_pt (i j : Fin 3) (r s : ℝ) : mul (pt i r) (pt j s) = pt (i + j) (r * s) := by
   funext k; fin_cases i <;> fin_cases j <;> fin_cases k <;> simp [mul, pt]
 
-/-- `×` is commutative (on all colour vectors, hence on the Arms). -/
+/-- `×` is commutative (on all colour vectors, hence on the axes). -/
 theorem mul_comm' (x y : Fin 3 → ℝ) : mul x y = mul y x := by
   funext k; fin_cases k <;> simp [mul] <;> ring
 
@@ -452,7 +452,7 @@ theorem mul_one' (x : Fin 3 → ℝ) : mul x (pt 0 1) = x := by rw [mul_comm', o
 theorem mul_zero' (x : Fin 3 → ℝ) : mul x 0 = 0 := by
   funext k; fin_cases k <;> simp [mul]
 
-/-- The Arms are closed under `×`. -/
+/-- The axial system are closed under `×`. -/
 theorem isArms_mul {x y : Fin 3 → ℝ} (hx : IsArms x) (hy : IsArms y) : IsArms (mul x y) := by
   obtain ⟨i, r, hr, rfl⟩ := hx
   obtain ⟨j, s, hs, rfl⟩ := hy
@@ -463,12 +463,12 @@ theorem mul_eq_zero_arms {i j : Fin 3} {r s : ℝ} (h : mul (pt i r) (pt j s) = 
   rw [mul_pt, ← pt_zero (i + j), pt_eq_iff] at h
   rcases h with ⟨h, -⟩ | ⟨-, h⟩ <;> exact mul_eq_zero.mp h
 
-/-- **Every nonzero Arms number can be undone by `×`**: `pt i r` times `pt (−i) (1/r)` is `+1`. -/
+/-- **Every nonzero axial number can be undone by `×`**: `pt i r` times `pt (−i) (1/r)` is `+1`. -/
 theorem mul_inv_arms (i : Fin 3) {r : ℝ} (hr : r ≠ 0) : mul (pt i r) (pt (-i) r⁻¹) = pt 0 1 := by
   rw [mul_pt, add_neg_cancel, mul_inv_cancel₀ hr]
 
 /-- ... and the undoing number is unique.  Together with `isArms_mul`, `mul_assoc'`, `mul_comm'`
-and `one_mul'`: **the nonzero Arms numbers form a commutative group under `×`** (sizes form the
+and `one_mul'`: **the nonzero axial numbers form a commutative group under `×`** (sizes form the
 positive reals, turns form the three-element group). -/
 theorem inv_unique {x y y' : Fin 3 → ℝ} (h : mul x y = pt 0 1) (h' : mul x y' = pt 0 1) : y = y' := by
   calc y = mul y (pt 0 1) := (mul_one' y).symm
@@ -496,7 +496,7 @@ theorem retract_turn_iter (k : ℕ) (v : Fin 3 → ℝ) : retract (turn^[k] v) =
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', retract_turn, ih]
 
-/-- **Snapping commutes with multiplying by an Arms number.**  Multiplication by `z` stretches and
+/-- **Snapping commutes with multiplying by an axial number.**  Multiplication by `z` stretches and
 turns the whole sheet, and the tripod is carried onto itself. -/
 theorem retract_mul {z : Fin 3 → ℝ} (hz : IsArms z) (v : Fin 3 → ℝ) :
     mul z (retract v) = retract (mul z v) := by
@@ -514,7 +514,7 @@ theorem oplus_mul {z : Fin 3 → ℝ} (hz : IsArms z) (x y : Fin 3 → ℝ) :
     mul (oplus x y) z = oplus (mul x z) (mul y z) := by
   rw [mul_comm', mul_oplus hz, mul_comm' z, mul_comm' z]
 
-/-- Multiplying by an Arms number sends opposites to opposites. -/
+/-- Multiplying by an axial number sends opposites to opposites. -/
 theorem mul_opposite {z x y : Fin 3 → ℝ} (hz : IsArms z) (h : oplus x y = 0) :
     oplus (mul z x) (mul z y) = 0 := by
   rw [← mul_oplus hz, h, mul_zero']
@@ -523,13 +523,13 @@ theorem mul_opposite {z x y : Fin 3 → ℝ} (hz : IsArms z) (h : oplus x y = 0)
 
 theorem two_mul_fin (i : Fin 3) : 2 * i + 2 * i = i := by fin_cases i <;> decide
 
-/-- **Every Arms number has a square root on the Arms**: `pt (2i) (√r)`. -/
+/-- **Every axial number has a square root on the axes**: `pt (2i) (√r)`. -/
 theorem sqrt_arms (i : Fin 3) {r : ℝ} (hr : 0 ≤ r) :
     mul (pt (2 * i) (Real.sqrt r)) (pt (2 * i) (Real.sqrt r)) = pt i r := by
   rw [mul_pt, two_mul_fin, Real.mul_self_sqrt hr]
 
-/-- **... and only one.** Squaring is one-to-one on the Arms, because doubling a turn can be
-undone (2 is invertible mod 3).  So `√` is an honest function on the Arms. -/
+/-- **... and only one.** Squaring is one-to-one on the axes, because doubling a turn can be
+undone (2 is invertible mod 3).  So `√` is an honest function on the axes. -/
 theorem sqrt_unique {j k i : Fin 3} {s t r : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (h1 : mul (pt j s) (pt j s) = pt i r) (h2 : mul (pt k t) (pt k t) = pt i r) :
     pt j s = pt k t := by
@@ -541,13 +541,13 @@ theorem sqrt_unique {j k i : Fin 3} {s t r : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
   · have : j = k := by revert hjk; fin_cases j <;> fin_cases k <;> decide
     rw [this, (mul_self_inj hs ht).mp hst]
 
-/-- **The Arms have no honest minus.**  The only Arms number whose square is `+1` is `+1` itself:
+/-- **The axial system have no honest minus.**  The only axial number whose square is `+1` is `+1` itself:
 the community's `−1` squares to `|1`, not to `+1`. -/
 theorem sq_eq_one_arms {j : Fin 3} {s : ℝ} (hs : 0 ≤ s) (h : mul (pt j s) (pt j s) = pt 0 1) :
     pt j s = pt 0 1 :=
   sqrt_unique hs zero_le_one h (one_mul' _)
 
-/-- `(−1)² = |1` on the Arms, so the square root of `−1` is `|1` (and nothing else). -/
+/-- `(−1)² = |1` on the axes, so the square root of `−1` is `|1` (and nothing else). -/
 theorem neg_one_sq_arms : mul (pt 2 1) (pt 2 1) = pt 1 1 := by
   rw [mul_pt]; norm_num; rfl
 
@@ -558,7 +558,7 @@ theorem sqrt_neg_one_arms : mul (pt 1 1) (pt 1 1) = pt 2 1 := by
 theorem cube_arms (j : Fin 3) (s : ℝ) : mul (mul (pt j s) (pt j s)) (pt j s) = pt 0 (s * s * s) := by
   rw [mul_pt, mul_pt]; congr 1; fin_cases j <;> decide
 
-/-- So a nonzero number on the `|` or `−` arm has **no cube root** on the Arms ... -/
+/-- So a nonzero number on the `|` or `−` arm has **no cube root** on the axes ... -/
 theorem no_cube_root {i j : Fin 3} {r s : ℝ} (hi : i ≠ 0) (hr : r ≠ 0) :
     mul (mul (pt j s) (pt j s)) (pt j s) ≠ pt i r := by
   rw [cube_arms, Ne, pt_eq_iff]
@@ -625,7 +625,7 @@ theorem oplus_pt_cross {i k : Fin 3} (hik : i ≠ k) {r t t' : ℝ} (hr : 0 < r)
   · linarith
   · exact absurd h3 hik
 
-/-- **Undoing has at most two answers.**  Among any three Arms solutions `z` of `a ◎ z = b`
+/-- **Undoing has at most two answers.**  Among any three axial solutions `z` of `a ◎ z = b`
 (with `a ≠ 0`), two coincide.  With `solvable`: every equation has one or two solutions. -/
 theorem at_most_two {i : Fin 3} {r : ℝ} (hr : 0 < r) {b : Fin 3 → ℝ}
     {k₁ k₂ k₃ : Fin 3} {t₁ t₂ t₃ : ℝ} (h₁ : 0 ≤ t₁) (h₂ : 0 ≤ t₂) (h₃ : 0 ≤ t₃)
@@ -753,16 +753,16 @@ theorem no_involutive_negation (n : (Fin 3 → ℝ) → (Fin 3 → ℝ))
   have key : ∀ g : Fin 3 → Fin 3, (∀ i, g i ≠ i) → (∀ i, g (g i) = i) → False := by decide
   exact key f hf inv
 
-end Arms
+end Axial
 
-#print axioms Arms.sign_table_forced
-#print axioms Arms.no_idempotent_sign
+#print axioms Axial.sign_table_forced
+#print axioms Axial.no_idempotent_sign
 
-#print axioms Arms.mul_assoc'
-#print axioms Arms.mul_oplus
-#print axioms Arms.sqrt_unique
-#print axioms Arms.cube_roots
-#print axioms Arms.at_most_two
-#print axioms Arms.no_undo
-#print axioms Arms.no_ordered_tug
-#print axioms Arms.no_involutive_negation
+#print axioms Axial.mul_assoc'
+#print axioms Axial.mul_oplus
+#print axioms Axial.sqrt_unique
+#print axioms Axial.cube_roots
+#print axioms Axial.at_most_two
+#print axioms Axial.no_undo
+#print axioms Axial.no_ordered_tug
+#print axioms Axial.no_involutive_negation

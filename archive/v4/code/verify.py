@@ -1,6 +1,6 @@
 """verify.py -- the claims ledger for "On Pleccative Numbers".
 
-Every computational claim in the paper and in CANON.md has an entry here.
+Every computational claim in the archived book and canon (archive/v4/) has an entry here.
 Run:  python verify.py            (writes data/results.json; timings are printed only)
       python verify.py --quick    (skips the hyperfield enumeration for n = 5; writes nothing)
 """

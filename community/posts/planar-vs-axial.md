@@ -16,7 +16,7 @@ Both start from the same drawing (three arms out of 0) and the same multiplicati
 *turn*, a third of a turn for each |. So −1 × −1 = |1, and three |'s bring you back to +. Where they split is
 **adding two numbers with different signs**.
 
-**Axial (the Arms).** Numbers stay on the rays. Different signs pull against each other like a tug of war, and
+**Axial (the axial system).** Numbers stay on the rays. Different signs pull against each other like a tug of war, and
 the bigger one wins by the difference: +5 ◎ |7 = |2. It is exactly the number line, run on three rays instead of
 two.
 
@@ -28,7 +28,7 @@ have studied since the 1840s.
 
 <!-- gen:debate -->
 <!-- generated from data/ by tools/gen.py; edit the data file -->
-| | Axial (the Arms) | Planar (the Plane) |
+| | Axial | Planar (the Plane) |
 |---|---|---|
 | **Numbers** | 0, or a size on one of three rays | every point of the triangular grid |
 | **Dimension** | one (a ray and a size); two to draw | two |
@@ -48,11 +48,11 @@ have studied since the 1840s.
 
 Neither, and that's the interesting part. **You can't have everything.** If every pair of rays behaves like the
 ordinary number line, then +1 has to cancel *both* |1 and −1, and a number with two opposites forces brackets to
-matter: (+1 ◎ |1) ◎ −1 = −1, but +1 ◎ (|1 ◎ −1) = +1. (This is proved in Lean, not just argued.) The Arms keep the
+matter: (+1 ◎ |1) ◎ −1 = −1, but +1 ◎ (|1 ◎ −1) = +1. (This is proved in Lean, not just argued.) The axial system keep the
 rays and give up brackets; the Plane keeps the brackets and gives up the rays.
 
 And they're closer than they look. Take a point of the Plane and *snap* it onto a ray (take away the
-middle total). Then **x ◎ y = snap(x + y)**: the Arms are the Plane, snapped after every single step. Snap only
+middle total). Then **x ◎ y = snap(x + y)**: the axial system are the Plane, snapped after every single step. Snap only
 once at the end and you get the server's "flat sum" `[x, y, z]`, which never depends on brackets.
 
 So the real question is what you want a number to be:

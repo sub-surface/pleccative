@@ -11,8 +11,8 @@
           primes, order, Fermat for cubes, powers (built from scratch)
   §12     the colour of a remainder mod p (the cubic residue symbol)
 
-  The arms system (◎ = add360) and the no-go theorems are in Arms.lean.
-  Companion to paper/foundations.tex and the plane cheat sheet.  No `sorry`, no new axioms.
+  The arms system (◎ = add360) and the no-go theorems are in Axial.lean.
+  Companion to planar.typ (and the archived foundations note and plane cheat sheet in archive/).  No `sorry`, no new axioms.
 -/
 import Mathlib
 
@@ -121,7 +121,7 @@ theorem neg_one_sq : (ω + ω * ω) * (ω + ω * ω) = 1 := by decide
 theorem triplication (a b c : ℤ) : ω * recipe a b c = recipe c a b := by
   ext <;> simp [recipe]
 /-- **Recipes multiply by "sizes multiply, turns add".**  Colour `i` times colour `j` lands on colour
-`i + j` (mod 3).  This is the bridge to `Arms.mul`: the Arms' `×` is the Plane's `×`, restricted to
+`i + j` (mod 3).  This is the bridge to `Axial.mul`: the axial system's `×` is the Plane's `×`, restricted to
 the three rays.  Recipes also add colour by colour (`recipe_add`). -/
 theorem recipe_mul (a b c d e f : ℤ) :
     recipe a b c * recipe d e f
@@ -573,7 +573,7 @@ example : (ω - ω ^ 2) ^ 2 = -3 := by decide
 
 For a prime `p ≡ 1 (mod 3)` the map `x ↦ x^((p−1)/3)` sends every nonzero residue to a cube root
 of unity: the three cube classes are three signs that multiply like `μ₃` (W2, W4, W5).
-The no-go theorem (Arms.lean) says they cannot be closed under addition, and here is the witness:
+The no-go theorem (Axial.lean) says they cannot be closed under addition, and here is the witness:
 `−1` is a cube, so `1` and `−1` share a sign but add to `0`. -/
 
 /-- The pleccative sign of a residue: `x ↦ x^((p−1)/3)`. -/

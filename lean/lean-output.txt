@@ -7,11 +7,11 @@ mathlib rev 0df444a360eaa60ab8c11dca51a86af692955474
 
 The proofs are split by system:
   Plane.lean  the plane system ℤ[ω] (namespace Plec)
-  Arms.lean   the arms system, ◎ = add360, and the no-go theorems (namespace Arms)
+  Axial.lean   the arms system, ◎ = add360, and the no-go theorems (namespace axial)
 
 Compile command (run from the Mathlib project ~/rh/stage/landau in WSL):
   lake env lean "<path>/lean/Plane.lean"
-  lake env lean "<path>/lean/Arms.lean"
+  lake env lean "<path>/lean/Axial.lean"
 
 Each file was compiled with `#print axioms` lines appended for the theorems below. Apart from
 the axiom lines, the compiler printed nothing: no errors and no warnings. Both runs exited with
@@ -38,21 +38,21 @@ code 0. The text is as Lean printed it.
 'Plec.plec_rays_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 
-2. Arms.lean
+2. Axial.lean
 ------------
-'Arms.no_three_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.bar_absorbing' does not depend on any axioms
-'Arms.oplus_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.oplus_not_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.two_inverses' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.oplus_distrib' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.tug' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.line_add' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.assoc_two_arms' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.solvable' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_assoc_combination' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_additive_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_three_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.bar_absorbing' does not depend on any axioms
+'Axial.oplus_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.oplus_not_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.two_inverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.oplus_distrib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.tug' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.line_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.assoc_two_arms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.solvable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_assoc_combination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_additive_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 
 No theorem depends on sorryAx. The three axioms that do appear (propext, Quot.sound,
@@ -71,16 +71,16 @@ Exponent.lean (2026-12-04):
 
 
 Additions for the v4 book (2026-12-04), same toolchain, no errors or warnings:
-'Arms.sign_table_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_idempotent_sign' depends on axioms: [propext]
+'Axial.sign_table_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_idempotent_sign' depends on axioms: [propext]
 'Plec.neg_one_not_square' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Arms multiplication and undoing (Arms.lean §7–§8) and Plane.recipe_mul/recipe_add, 2026-12-04, same toolchain, no errors or warnings:
-'Arms.mul_assoc'' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.mul_oplus' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.sqrt_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.cube_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.at_most_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_undo' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_ordered_tug' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Arms.no_involutive_negation' depends on axioms: [propext, Classical.choice, Quot.sound]
+axial multiplication and undoing (Axial.lean §7–§8) and Plane.recipe_mul/recipe_add, 2026-12-04, same toolchain, no errors or warnings:
+'Axial.mul_assoc'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.mul_oplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.sqrt_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.cube_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.at_most_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_undo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_ordered_tug' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.no_involutive_negation' depends on axioms: [propext, Classical.choice, Quot.sound]

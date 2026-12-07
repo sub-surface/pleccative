@@ -1,6 +1,6 @@
 {
- "file": "lean/OtoorsTypst.lean",
- "sha256": "5b9207181b55fa46d978d9806ae4dbb1f1dd74a9f6e984b1e7801912fb6d3417",
+ "file": "lean/Triaxial.lean",
+ "sha256": "da9752aff1e862e31dddc651a0af5addd5e9edcaeef83b5c5934a29becc912c5",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
  "date": "2026-12-07",

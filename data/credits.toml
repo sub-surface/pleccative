@@ -1,5 +1,4 @@
 # Who contributed what. ONE list: tools/gen.py writes it into
-#   paper/gen/credits.tex      (the book's acknowledgements, ch13)
 #   community/README.md        (between <!-- gen:credits --> markers)
 #   site/src/data/credits.json (for the site)
 # Fields: names (list, display form), for (plain text), for_tex (optional LaTeX version of `for`).

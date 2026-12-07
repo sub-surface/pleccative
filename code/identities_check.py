@@ -1,9 +1,9 @@
 """identities_check.py -- checks for community/identities.typ: identities, inverses, anticombination, negation,
-injectivity, and the functions that respect the operations, on the Arms and in the Plane.
+injectivity, and the functions that respect the operations, on the axes and in the Plane.
 
 Run:  python code/identities_check.py        (no dependencies)
 
-An Arms number is (ray, size) with ray 0 = +, 1 = |, 2 = - (the community's blue ray) and size >= 0; (0, 0) is 0.
+An axial number is (ray, size) with ray 0 = +, 1 = |, 2 = - (the community's blue ray) and size >= 0; (0, 0) is 0.
 Checks are exhaustive over small integer sizes; the claims they test are proved in the doc (and partly in Lean).
 """
 import itertools
@@ -182,7 +182,7 @@ def _():
 
 
 def homs():
-    """All maps f on integer-size Arms numbers with f(x (+) y) = f(x) (+) f(y).  Same-ray additivity forces
+    """All maps f on integer-size axial numbers with f(x (+) y) = f(x) (+) f(y).  Same-ray additivity forces
     f(k, n) = n * f(k, 1), so f is fixed by f(+1), f(|1), f(-1); try every choice up to size N."""
     found = []
     for u in itertools.product(ARMS, repeat=3):

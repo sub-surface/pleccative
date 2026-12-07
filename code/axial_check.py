@@ -1,4 +1,4 @@
-"""arms_check.py -- brute-force checks of the claims on the Arms reference sheet (cheatsheet-arms.tex).
+"""axial_check.py -- brute-force checks of the claims on the axes reference sheet (archive/v4/cheatsheet-arms.tex) and community/pinned.md.
 
 A number on the arms is (arm, size) with arm in {0: +, 1: |, 2: -} (the community's blue ray; drawn where the Plane's |^2 sits) and size >= 0 (size 0 is the number 0).
 The community's Stipulations 2-3 (tug of war) define x (o) y.  snap(totals) is the Plane's answer.

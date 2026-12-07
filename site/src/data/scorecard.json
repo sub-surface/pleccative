@@ -215,10 +215,10 @@
   }
  ],
  "bridge": {
-  "text": "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the Arms are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
+  "text": "The two are not rivals so much as two views of one thing. Snap a Plane point onto the rays (take away the middle total) and x ◎ y = snap(x + y): the axial system are the Plane snapped after every step. Snap once at the end instead and you get the flat sum [x, y, z], which never depends on brackets."
  },
  "tradeoff": {
-  "text": "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The Arms keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays.",
+  "text": "You cannot have everything. If every pair of rays behaves like the number line, then +1 must cancel both |1 and −1, and a number with two opposites forces brackets to matter. The axial system keep the rays and give up brackets; the Plane keeps the brackets and gives up the rays.",
   "lean": [
    "no_assoc_combination",
    "no_additive_cover"

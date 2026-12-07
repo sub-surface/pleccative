@@ -66,7 +66,7 @@
 #let fix(body) = callout("✗ Needs fixing.", rgb("#D9822B"), body)
 #let proposal(body) = callout("◇ Proposal.", rgb("#1F5FFF"), body)
 #let openq(body) = callout("? Open question.", rgb("#8E44AD"), body)
-// A Lean citation. tools/otoors_cert.py checks every name here exists in lean/OtoorsTypst.lean.
+// A Lean citation. tools/triaxial_cert.py checks every name here exists in lean/Triaxial.lean.
 #let lean(..names) = box(inset: (x: 4pt, y: 2pt), radius: 2pt, fill: rgb("#E9F5EC"),
   text(size: 10pt, fill: rgb("#2E6B3A"))[✓ Lean: #names.pos().map(n => raw(n)).join(", ")])
 

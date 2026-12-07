@@ -2,7 +2,7 @@
 
 Render:  python -m manim -qh --fps 30 hackenbush3.py ThreePlayerHackenbush
 Every game fact shown here is checked by verify_h3.py.
-Palette and arm angles follow code/figures.py (+ at 30 deg, | at -90 deg, |^2 at 150 deg).
+Palette and arm angles follow archive/v4/code/figures.py (+ at 30 deg, | at -90 deg, |^2 at 150 deg).
 """
 import re
 import numpy as np

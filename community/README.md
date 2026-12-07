@@ -8,31 +8,30 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 ## Working documents
 
 - [`identities.typ`](identities.typ): identities, inverses, anticombination, negation, injectivity and the maps
-  that respect the operations, on the Arms and in the Plane. From the voice chats; checks in
+  that respect the operations, on the axes and in the Plane. From the voice chats; checks in
   `code/identities_check.py` (I1–I16).
 - [`../triaxial.typ`](../triaxial.typ): *Triaxial arithmetic*, the community's write-up of the axial system in
   Otoor's notation (⊕ combination = ◎, ⊗ fusion = ×), grown from Otoor's draft with Ellie's tripod geometry,
   BravoReturns's η and μ, k's assimilation and Leon's tables. Every Lean tag is checked against
-  `lean/OtoorsTypst.lean` (`python tools/otoors_cert.py`). Its planar companion is
-  [`../planar.typ`](../planar.typ); the first annotated review is archived at
-  `paper/archive/otoors-annotated.typ`.
+  `lean/Triaxial.lean` (`python tools/triaxial_cert.py`). Its planar companion is
+  [`../planar.typ`](../planar.typ).
 
 ## Index
 
 | Doc | Author(s) | System | Highlights |
 |---|---|---|---|
-| *Pleccative Mathematics* (22 pp) | Olivia Maxwell | Arms | Flat sum `[x₁,…,xₙ]`; trilemma; bracket gap; ray-pool equation solving; flat polynomials; 3-ray Fourier matrix; damped wave E(\|r); Mandelbrot; dimension; 14 problems, 17 Q&As |
-| *An attempt to formalize fundamental operations* (4 pp) | kurbusmax (proofreading and TikZ: clanker) | Arms | Clean reference for +, −, ×, ÷, powers and roots; `x\|y` as `x + \|y` |
+| *Pleccative Mathematics* (22 pp) | Olivia Maxwell | Axial | Flat sum `[x₁,…,xₙ]`; trilemma; bracket gap; ray-pool equation solving; flat polynomials; 3-ray Fourier matrix; damped wave E(\|r); Mandelbrot; dimension; 14 problems, 17 Q&As |
+| *An attempt to formalize fundamental operations* (4 pp) | kurbusmax (proofreading and TikZ: clanker) | Axial | Clean reference for +, −, ×, ÷, powers and roots; `x\|y` as `x + \|y` |
 | *Pleccatives as triples* (2 pp) | whiteboard, author not named | Plane | Triples ℕ³ with ⟨1,1,1⟩ ~ 0 form a group, and it is the Plane; "the arm called − is a direction, not the negative of +" |
-| *An analysis of triaxial arithmetic* | Otoor | Arms | Combination, separation (one or two answers), fusion and diffusion with distributivity, exponentiation table; the basis of `triaxial.typ` |
-| *A dive into pleccatives* | Ellie | Arms | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
-| *On Assimilation* | k (name: Vandell) | Arms | Brackets case by case; when `a` outweighs `b` and `c`, `a ⊕ (b ⊕ c) = (a ⊕ b) ⊖ c` (Lean: `k_case_one`); no single operation works in general (`no_assimilation`) |
-| *Pleccative Math* (8 pp) | Lei_Sutton | Arms | Gentle intro; first, second and third order operations; ‖ ("???ion", idea by matthew); open questions about x^\|1 |
+| *An analysis of triaxial arithmetic* | Otoor | Axial | Combination, separation (one or two answers), fusion and diffusion with distributivity, exponentiation table; the basis of `triaxial.typ` |
+| *A dive into pleccatives* | Ellie | Axial | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
+| *On Assimilation* | k (name: Vandell) | Axial | Brackets case by case; when `a` outweighs `b` and `c`, `a ⊕ (b ⊕ c) = (a ⊕ b) ⊖ c` (Lean: `k_case_one`); no single operation works in general (`no_assimilation`) |
+| *Pleccative Math* (8 pp) | Lei_Sutton | Axial | Gentle intro; first, second and third order operations; ‖ ("???ion", idea by matthew); open questions about x^\|1 |
 
 ## How they fit with this repo
 
 **Agreement.** All four agree with the book on everything they share. The multiplication table is the forced one
-(`Arms.sign_table_forced`). Subtraction has one or two answers (`at_most_two`). Square roots are unique and cube
+(`Axial.sign_table_forced`). Subtraction has one or two answers (`at_most_two`). Square roots are unique and cube
 roots come in threes or not at all (`sqrt_unique`, `cube_roots`). There is no exponential homomorphism
 (`no_exponential`).
 
@@ -43,7 +42,7 @@ roots come in threes or not at all (`sqrt_unique`, `cube_roots`). There is no ex
   sum, in the tripod's path distance. In fact the distance is *exactly* the smallest size; the book (ch. 4) proves it.
 - *Damped wave* (Olivia, Thm 9.1). The flat exponential series E(|r) is exactly snap of the Plane exponential
   e^{r·|1}. It is 0 when e^{r·|1} points along an honest negative (60°, 180°, …), which gives her zeros
-  rₘ = 2π(2m+1)/(3√3). Proved in the book (ch. 6) and checked numerically. This is a bridge theorem: an exponential native to the Arms
+  rₘ = 2π(2m+1)/(3√3). Proved in the book (ch. 6) and checked numerically. This is a bridge theorem: an exponential native to the axial system
   that is consistent with `no_exponential`.
 - *Mirabelle's theorem* (via Olivia, Thm 3.1): no continuous associative addition on the tripod. It is a
   topological route to the wall that `no_assoc_combination` reaches algebraically.
@@ -54,7 +53,7 @@ roots come in threes or not at all (`sqrt_unique`, `cube_roots`). There is no ex
 label plus a size, a graph with one three-way fork. It needs two dimensions to draw. In the path distance every
 pair of arms meets at 180°, forming a straight line on which ◎ is ordinary addition (`line_add`). So "each
 axis is 180° from the other two, and 120° is only for drawing" is exactly right. The 120° comes from placing
-the Arms in the Plane.
+the axial system in the Plane.
 
 **Points to keep straight:**
 - The triples doc orders coordinates (+, −, |). The book's recipes ⟨a,b,c⟩ use (+, |, blue). Same idea,
@@ -87,3 +86,24 @@ generated from it.
 - **Asurix, BenBoi, megvmi, matthew1342123, stathx, JanStastny and mrsus_**: questions that shaped chapters
 - **@boundless_boi**: pleccative chemistry
 <!-- /gen:credits -->
+
+## Glossary
+
+What people say on the server, and the words our documents use.
+
+<!-- gen:glossary -->
+<!-- generated from data/ by tools/gen.py; edit the data file -->
+| said on the server | in our documents |
+|---|---|
+| the Arms, axial system, the tug of war, add360, ◎ | the triaxial numbers; combination ⊕ |
+| size, length | magnitude (Otoor's word): a number is 0 or a sign and a magnitude |
+| ray totals, `[x, y, z]`, "all at once", fair total | flat sum |
+| pleccative, \| | the sign \| (= 2 in ℤ₃) |
+| negative, − (the drawing's blue ray) | the sign − (= 1 in ℤ₃); never \|² on the axes |
+| Ring Multiplication, Rotational multiplication, Triplication, × | fusion ⊗ (signs add, magnitudes multiply) |
+| anticombination, ⊖, "x = 5, 3" multivalued answers | separation ⊖: a ⊖ b = {x : b ⊕ x = a}, one or two answers |
+| dividing ÷ | diffusion ⊘ |
+| colour vector, triples, ⟨a,b,c⟩ pulls, the Plane | planar numbers a + bω + cω² (planar.typ) |
+| "vector addition then project back" | snap (planar.typ) |
+| η, μ, fractional signs | the nine signs (sign ⅓ is η, ⅔ is μ); the tower 3, 9, 27, … is the Prüfer 3-group |
+<!-- /gen:glossary -->

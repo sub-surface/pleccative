@@ -1,54 +1,64 @@
 # Terminology: the preferred words, and the old ones to retire. ONE list:
 #   tools/check.py lints every document against [[retired]] (so a rename is one edit plus a report of stragglers)
-#   tools/gen.py writes [[term]] into canon/CANON.md (glossary, between <!-- gen:glossary --> markers)
+#   tools/gen.py writes [[term]] into community/README.md (glossary, between <!-- gen:glossary --> markers)
 #
 # [[retired]]: pattern is a Python regex. A line is exempt if it matches any `allow` regex, or the file matches an
-# `except` glob. Globs are relative to the repo root. notes/ and paper/archive/ are always exempt (history).
+# `except` glob. Globs are relative to the repo root. notes/ and archive/ are always exempt (history).
 
 [[term]]
-community = "axial system, the tug of war, add360"
-book = "the Arms, ◎"
+community = "the Arms, axial system, the tug of war, add360, ◎"
+ours = "the triaxial numbers; combination ⊕"
 
 [[term]]
-community = "ray totals, `[x, y, z]`, \"all at once\""
-book = "flat sum (earlier: \"fair total\")"
+community = "size, length"
+ours = "magnitude (Otoor's word): a number is 0 or a sign and a magnitude"
+
+[[term]]
+community = "ray totals, `[x, y, z]`, \"all at once\", fair total"
+ours = "flat sum"
 
 [[term]]
 community = "pleccative, |"
-book = "the third sign; a third of a turn"
+ours = "the sign | (= 2 in ℤ₃)"
 
 [[term]]
 community = "negative, − (the drawing's blue ray)"
-book = "the Arms' −; placed at |² in the Plane"
+ours = "the sign − (= 1 in ℤ₃); never |² on the axes"
 
 [[term]]
-community = "colour vector, triples, ⟨a,b,c⟩ pulls"
-book = "a recipe; the Plane number a + bω + cω²"
+community = "Ring Multiplication, Rotational multiplication, Triplication, ×"
+ours = "fusion ⊗ (signs add, magnitudes multiply)"
+
+[[term]]
+community = "anticombination, ⊖, \"x = 5, 3\" multivalued answers"
+ours = "separation ⊖: a ⊖ b = {x : b ⊕ x = a}, one or two answers"
+
+[[term]]
+community = "dividing ÷"
+ours = "diffusion ⊘"
+
+[[term]]
+community = "colour vector, triples, ⟨a,b,c⟩ pulls, the Plane"
+ours = "planar numbers a + bω + cω² (planar.typ)"
 
 [[term]]
 community = "\"vector addition then project back\""
-book = "snap"
+ours = "snap (planar.typ)"
 
 [[term]]
-community = "Ring Multiplication, Rotational multiplication, Triplication"
-book = "turns; × on the Arms"
+community = "η, μ, fractional signs"
+ours = "the nine signs (sign ⅓ is η, ⅔ is μ); the tower 3, 9, 27, … is the Prüfer 3-group"
 
-[[term]]
-community = "Common Multiplication"
-book = "the unital non-associative table"
-
-[[term]]
-community = "\"x = 5, 3\" multivalued answers"
-book = "hyperfields; anticombination's two answers"
-
-[[term]]
-community = "anticombination, ⊖"
-book = "b ⊖ a = {x : a ◎ x = b} (one or two answers)"
+[[retired]]
+pattern = '\bthe Arms\b|\bArms\b(?! race)'
+use = "the triaxial numbers / axial (the Lean file is lean/Axial.lean)"
+allow = ['(?i)community = ', '(?i)formerly', '(?i)older', '^\| the Arms, axial system']
+except = ["data/terms.toml", "site/*", "lean/lean-output.txt"]   # the site is being rebuilt; renamed there
 
 [[retired]]
 pattern = '(?i)\bfair total'
 use = "flat sum"
-allow = ['earlier', 'formerly']
+allow = ['earlier', 'formerly', '^\| ray totals']
 except = ["data/terms.toml"]
 
 [[retired]]
@@ -58,9 +68,9 @@ except = ["site/src/scripts/*.js", "site/worker/*.js", "site/test/*", "lean/*", 
 
 [[retired]]
 pattern = 'add360'
-use = "◎ / the tug of war (Lean name: oplus)"
+use = "⊕ / the tug of war (Lean name: oplus)"
 allow = ['(?i)earlier', '(?i)lean name', 'add360 \(', '(?i)also called', '(?i)community term', 'axial system']
-except = ["lean/*", "code/*.py", "data/terms.toml", "paper/cheatsheet-*.tex", "hackenbush/film/*"]
+except = ["lean/*", "code/*.py", "data/terms.toml", "hackenbush/film/*"]
 
 [[retired]]
 pattern = '(◎|⊕|\\tug|\\oc)\s*\|²|\|²\S*\s*(◎|⊕)'

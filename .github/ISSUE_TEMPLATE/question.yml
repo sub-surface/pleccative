@@ -6,5 +6,5 @@ body:
     id: what
     attributes:
       label: Question or idea
-      description: Which system (Arms or Plane), and an example if you have one.
+      description: Which system (axial or planar), and an example if you have one.
     validations: { required: true }

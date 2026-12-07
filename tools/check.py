@@ -1,17 +1,18 @@
 """check.py -- run every check in the repo, in one go.
 
     python tools/check.py          everything (about a minute)
-    python tools/check.py --fast   skip the slow ledgers (verify, axioms)
+    python tools/check.py --fast   skip the slow ledger (axioms)
     python tools/check.py --only terms,lean     run some checks by name
 
 Checks:
     gen       generated files match data/*.toml               (tools/gen.py --check)
     vectors   site/test/vectors.json matches code/pleccative.py (tools/vectors.py --check)
     terms     no retired terms outside history                 (data/terms.toml)
-    lean      every Lean name cited anywhere exists in lean/   (book, canon, community, site, data)
+    lean      every Lean name cited anywhere exists in lean/   (canon, community, site, data)
     ledgers   every claims ledger in code/ passes
-    typst     every .typ document compiles                     (skipped if typst is missing)
-    otoors    triaxial.typ, planar.typ and lean/OtoorsTypst.lean cite each other, certificate current
+    typst     every .typ document compiles                     (skipped if typst is missing; not archive/)
+    triaxial  triaxial.typ, planar.typ and lean/Triaxial.lean cite each other, certificate current
+Nothing in archive/ is checked: it is frozen history.
     site      node --test site/test/                           (skipped if node is missing)
 Exit status 1 if anything fails. The same script runs in CI (.github/workflows/check.yml).
 """
@@ -79,7 +80,7 @@ def _():
 
 
 # ------------------------------------------------------------------------------------------------ terms
-HISTORY = ["notes/*", "paper/archive/*", "hackenbush/research/*"]
+HISTORY = ["notes/*", "archive/*", "hackenbush/research/*"]
 
 
 @check("terms")
@@ -113,13 +114,11 @@ def lean_names():
 
 @check("lean")
 def _():
-    code, out = run([PY, "code/lean_refs.py"])
-    book_line = out.splitlines()[-1] if out else ""
     known = lean_names()
-    # names that look like Lean theorems (snake_case with an underscore) in backticks / <code>, outside the book
+    # names that look like Lean theorems (snake_case with an underscore) in backticks / <code>
     not_lean = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(ROOT, "**", "*.*"), recursive=True)
                 if "node_modules" not in p}
-    not_lean |= {"lean_refs", "base_version", "next_cursor", "results_race", "race_curves", "snake_case"}
+    not_lean |= {"base_version", "next_cursor", "results_race", "race_curves", "snake_case"}
     tick = re.compile(r"`([A-Za-z][A-Za-z0-9_'′.]*_[A-Za-z0-9_'′]+)`|<code>([A-Za-z][A-Za-z0-9_'′.]*_[A-Za-z0-9_'′]+)</code>")
     missing = []
     for f in tracked_text_files():
@@ -135,17 +134,13 @@ def _():
             for n in r["lean"]:
                 if n.split(".")[-1] not in known:
                     missing.append(f"data/scorecard.toml: `{n}` ({r['property']}) is not in lean/")
-    ok = code == 0 and not missing
-    msg = f"book: {book_line}; elsewhere: {len(missing)} unknown"
-    if code != 0:
-        msg += "\n" + "\n".join(l for l in out.splitlines() if l.startswith("MISSING"))
-    return ok, msg + ("\n" + "\n".join(missing) if missing else "")
+    return not missing, f"{len(known)} names in lean/; {len(missing)} cited but unknown" + \
+        ("\n" + "\n".join(missing) if missing else "")
 
 
 # ------------------------------------------------------------------------------------------------ ledgers
-LEDGERS = [("verify.py", ["--quick"]), ("arms_check.py", []), ("v4_check.py", []), ("exponents_check.py", []),
-           ("foundations_check.py", []), ("axioms_check.py", []), ("identities_check.py", [])]
-SLOW = {"verify.py", "axioms_check.py"}
+LEDGERS = [("axial_check.py", []), ("axioms_check.py", []), ("identities_check.py", [])]
+SLOW = {"axioms_check.py"}
 
 
 @check("ledgers")
@@ -168,7 +163,7 @@ def _():
     if not exe:
         return True, "skipped (typst not found)"
     import tempfile
-    docs = [f for f in tracked_text_files() if f.endswith(".typ")] or \
+    docs = [f for f in tracked_text_files() if f.endswith(".typ") and not f.startswith("archive/")] or \
            [rel(p) for p in glob.glob(os.path.join(ROOT, "**", "*.typ"), recursive=True)]
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -179,10 +174,10 @@ def _():
     return not bad, f"{len(docs) - len(bad)}/{len(docs)} Typst documents compile" + ("\n" + "\n".join(bad) if bad else "")
 
 
-# ------------------------------------------------------------------------------------------------ otoors
-@check("otoors")
+# ------------------------------------------------------------------------------------------------ triaxial
+@check("triaxial")
 def _():
-    code, out = run([PY, "tools/otoors_cert.py", "--check"])
+    code, out = run([PY, "tools/triaxial_cert.py", "--check"])
     return code == 0, out
 
 

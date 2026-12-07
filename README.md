@@ -1,58 +1,52 @@
 # Pleccative numbers
 
 What happens if numbers have a **third sign**? On 1 December 2026 someone drew a number line with three arms:
-red **+**, blue **−** and a new green **|** (the *pleccative*). A [Discord community](https://discord.gg/6WYWe4fxw) grew up around it within a day; longer posts go on [r/pleccative](https://www.reddit.com/r/pleccative).
-This repo is Leon's (and Claude's) working home for the mathematics, with credit to everyone on the server
-whose ideas it uses.
+red **+**, blue **−** and a new green **|** (the *pleccative*). A [Discord community](https://discord.gg/6WYWe4fxw)
+grew up around it within a day; longer posts go on [r/pleccative](https://www.reddit.com/r/pleccative).
+This repo is where the mathematics is written up and checked, with credit to everyone whose ideas it uses.
 
-**Site:** [pleccative.subsurfaces.net](https://pleccative.subsurfaces.net): playground, Arms & Plane, primes,
-the colour race, Mandelbrot, the library of PDFs, and three-player Hackenbush.
+**Site:** [pleccative.subsurfaces.net](https://pleccative.subsurfaces.net)
 
-## Two systems, in one paragraph
+## The triaxial numbers, in one paragraph
 
-- **The Arms** (the community's system, also called *axial*). Every number is one size on one of three rays: `+r`,
-  `|r` or `−r`. Same ray: sizes add. Different rays: the bigger one wins by the difference (`+5 ◎ |7 = |2`).
-  Multiplying multiplies sizes and adds turns (+ = 0, | = ⅓, − = ⅔ of a turn), so `−1 × −1 = |1`.
-  Addition is commutative but **not associative**, and every number has **two opposites**.
-- **The Plane** (ℤ[ω], the Eisenstein integers). Numbers are recipes ⟨a,b,c⟩ = a + b·|1 + c·|²1 with
-  +1 + |1 + |²1 = 0. Every law of ordinary arithmetic holds, at the price of numbers that sit between the arms.
-- **The bridge:** `x ◎ y = snap(x + y)`. Add in the Plane, then subtract the middle total. The Arms are the Plane
-  snapped after every step.
+A triaxial number is **0**, or a **sign** and a **magnitude**: `+3`, `−2`, `|4`. The signs are `+ = 0`, `− = 1`,
+`| = 2`, added mod 3.
 
-**Notation rule.** On the Arms the blue ray is written **−**, never |². The symbol **|²** belongs to the Plane, where
-an honest minus also exists and is a different number. See [`canon/CANON.md`](canon/CANON.md).
+- **Combination ⊕** is a tug of war. With the same sign, magnitudes add. With different signs, the bigger wins by
+  the difference: `+5 ⊕ |7 = |2`. On the three-armed tripod it is *twice the midpoint*.
+- **Fusion ⊗** adds signs and multiplies magnitudes: `−1 ⊗ −1 = |1`.
+- **Separation ⊖** undoes combination, with one or two answers.
+
+Both operations are *forced*: no other addition or multiplication behaves this well on three arms. The price is
+that every number has two opposites, so brackets sometimes matter. Exactly when they do is a theorem.
+
+**Read:** [`triaxial.typ`](triaxial.typ). It is the main document, every claim tagged ✓ Lean is machine-checked,
+and its certificate is printed at the end. [`community/pinned.md`](community/pinned.md) is the one-screen version.
 
 ## Map
 
-| Folder | What lives there | Start with |
-|---|---|---|
-| [`canon/`](canon/) | Community reference: notation, rules, worked examples | `PINNED.md` (one screen), then `CANON.md` |
-| [`triaxial.typ`](triaxial.typ), [`planar.typ`](planar.typ) | *Triaxial arithmetic*: the community write-up in Otoor's notation (⊕ = ◎, ⊗ = ×), checked against `lean/OtoorsTypst.lean`; and its planar sketch. Shared helpers in `triaxial-lib.typ`, pictures in [`figures/`](figures/) | `typst compile triaxial.typ` |
-| [`community/`](community/) | Work by people on the server, open problems, how to propose things | `community/README.md` |
-| [`paper/`](paper/) | Every LaTeX document: the book, the primer, cheat sheets, notes, posters | `paper/README.md` |
-| [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib) | `lean/README.md` |
-| [`code/`](code/) | Python: reference implementation, claim ledgers, figure scripts | `code/README.md` |
-| [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film and the surreal experiments | `hackenbush/README.md` |
-| [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms) | `site/README.md` |
-| [`data/`](data/), [`tools/`](tools/) | Shared facts (credits, scorecard, colours, terms) and the scripts that check and generate | `tools/README.md` |
-| [`notes/`](notes/) | Working notes between sessions (messy by design) | `notes/next-session.md` |
+| Where | What |
+|---|---|
+| [`triaxial.typ`](triaxial.typ) | **The main document**: the triaxial numbers in Otoor's notation, from the definitions to η, the Prüfer group and Leon's tables. `typst compile triaxial.typ` |
+| [`planar.typ`](planar.typ) | A sketch of the planar companion (three arms in a plane: π, Euler, 2^\|1). Under construction. |
+| [`triaxial-lib.typ`](triaxial-lib.typ), [`figures/`](figures/) | The documents' shared Typst helpers, and their pictures (drawn by `tools/sign_tables.py`). |
+| [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib). `Triaxial.lean` backs `triaxial.typ` result by result. |
+| [`community/`](community/) | The pinned summary, work by people on the server, open problems, credits, glossary. |
+| [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film, and experiments on "pleccative surreals". |
+| [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms). |
+| [`code/`](code/), [`tools/`](tools/), [`data/`](data/) | The Python reference implementation and claim ledgers; the scripts that check, generate and build; shared facts. |
+| [`archive/`](archive/) | Frozen history: the LaTeX book *On Pleccative Numbers* and its companions (v1 to v4). |
+| [`notes/`](notes/) | Working notes between sessions (messy by design). |
 
 ## Checking things yourself
 
-Every number we quote is recomputed by a script, and every theorem the book cites in Lean is checked to exist.
-
 ```sh
-python tools/check.py             # everything: ledgers, Lean citations, terminology, generated files, site tests
-python tools/check.py --fast      # the same without the two slow ledgers
+python tools/check.py           # everything: Lean citations and certificate, ledgers, terminology, Typst, site tests
+python tools/check.py --fast    # without the slow ledger
 ```
 
-The same command runs on every push (`.github/workflows/check.yml`). Facts that appear in several places
-(credits, the scorecard, colours, terminology) live once in [`data/`](data/) and are generated into the book, the
-canon and the site: see [`tools/README.md`](tools/README.md).
-
-Building: `python tools/build.py paper|site|lean|all` (MiKTeX for LaTeX, `npm ci` once in `site/`, Lean in WSL
-with Mathlib, see `lean/README.md`).
-Deploy: `npx wrangler deploy` from the repo root.
+The same command runs on every push (`.github/workflows/check.yml`). Building: `python tools/build.py docs|site|lean|all`
+(Typst for the documents, `npm ci` once in `site/`, and Lean with Mathlib, see `lean/README.md`).
 
 ## Contributing
 

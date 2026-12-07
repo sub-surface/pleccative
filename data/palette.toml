@@ -1,5 +1,4 @@
 # Colours. ONE list: tools/gen.py writes
-#   paper/gen/colours.tex   (\definecolor for every LaTeX document, via paper/notation.tex)
 #   code/palette.py         (the Python figure scripts)
 #   site/src/data/palette.json
 # The site's CSS variables (site/src/layouts/Base.astro) use the `screen` and `dark` sets; keep them in step

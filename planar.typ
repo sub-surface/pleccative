@@ -1,7 +1,7 @@
 // =====================================================================================================
 //  Triaxial numbers in the plane: a sketch.  A community document (|Pleccation Hub).
 //  The companion of triaxial.typ, which stays on the three axes. Here the three arms sit in a plane, sums of
-//  different directions are new points, and pi, Euler and 2^|1 are native. Lean: lean/OtoorsTypst.lean
+//  different directions are new points, and pi, Euler and 2^|1 are native. Lean: lean/Triaxial.lean
 //  (cited with #lean), lean/Plane.lean and lean/Exponent.lean.
 //  Compile:  typst compile planar.typ
 // =====================================================================================================
@@ -26,7 +26,7 @@
 #v(0.6em)
 #outline(depth: 1, title: [Contents])
 
-#aside[*Status.* This is a sketch, not a finished account. `triaxial.typ` stays on the three axes and finds two walls there; this document goes past them on purpose. The facts about turning, $phi$, $cos$ and the nonagon are proved in `lean/OtoorsTypst.lean`; the size of $2^(|1)$ in `lean/Exponent.lean`; the matrix exponentials are computed, not proved. The planar number system itself (`lean/Plane.lean`) is the Discord's older construction and will be linked in as this document grows.]
+#aside[*Status.* This is a sketch, not a finished account. `triaxial.typ` stays on the three axes and finds two walls there; this document goes past them on purpose. The facts about turning, $phi$, $cos$ and the nonagon are proved in `lean/Triaxial.lean`; the size of $2^(|1)$ in `lean/Exponent.lean`; the matrix exponentials are computed, not proved. The planar number system itself (`lean/Plane.lean`) is the Discord's older construction and will be linked in as this document grows.]
 
 = Three arms in the plane
 

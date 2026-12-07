@@ -10,7 +10,7 @@ written down, checked and credited.
 |---|---|
 | **A question or idea** | Raise it on the server, or open an issue using the *Question / idea* template. |
 | **A claim** ("the flat sum of … is always …") | Open an issue using the *Claim* template. If it survives a check, it gets a ledger entry (a short script that recomputes it) and your name next to it. |
-| **A notation or rule proposal** | Use the *Proposal* template. It asks which system it is for (Arms or Plane), what it keeps, and what it gives up. Every system has to give something up (see `canon/CANON.md`, the no-go theorem). |
+| **A notation or rule proposal** | Use the *Proposal* template. It asks which system it is for (axial or planar), what it keeps, and what it gives up. Every system has to give something up (see `canon/CANON.md`, the no-go theorem). |
 | **A write-up** (PDF, notes, a doc) | Add a row and a one-paragraph summary to [`community/README.md`](community/README.md), with a link to where it lives. |
 | **A proof** | Pick an item marked *Lean* in [`community/OPEN-PROBLEMS.md`](community/OPEN-PROBLEMS.md). A paper proof is just as welcome: we can formalise it together. |
 | **A site bug or idea** | Use the *Site* template. The playground's URL keeps its state, so paste the link. |
@@ -18,7 +18,7 @@ written down, checked and credited.
 
 ## House rules
 
-- **Notation.** Arms numbers are written `+r`, `|r`, `−r`, one sign each; combining is `◎` (or `+` when it can't be
+- **Notation.** axial numbers are written `+r`, `|r`, `−r`, one sign each; combining is `◎` (or `+` when it can't be
   misread), and the order-free sum is written `[x, y, z]`. Plane numbers use recipes `⟨a,b,c⟩` in the order
   (+, |, |²), and `|²` only ever means the Plane's blue direction. When in doubt, say which system you mean.
 - **Say what you check.** "Checked for sizes up to 20 by brute force" is perfectly good; "proved" means a proof

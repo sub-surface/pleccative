@@ -3,7 +3,7 @@
 //  Arms  (the community's system): a number is 0 or a size on one ray  + (red)  | (green)  − (blue).
 //        x + y  or  x ◎ y   the tug of war          x ⊖ y  or  x − y   separation: every z with y ◎ z = x (one or two)
 //        opp(x)             the opposites of x (0 ⊖ x: two of them);   inv(x)  the one inverse for ×
-//        x × y, x ÷ y       sizes multiply, turns add (the nonzero Arms numbers form a group: Arms.lean §7)
+//        x × y, x ÷ y       sizes multiply, turns add (the nonzero Arms numbers form a group: Axial.lean §7)
 //        x ^ n              whole-number powers;  a pleccative exponent is impossible (Arms.no_exponential)
 //        √x                 exactly one square root (Arms.sqrt_unique);   ∛x  three roots on +, none elsewhere
 //        [a, b, c, …]       the flat sum (order-free total); also flat(…) or fair(…)

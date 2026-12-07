@@ -26,7 +26,7 @@ const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
     <span class="g">|</span> a third of a turn, the blue ray two thirds. To <Term k="multiply">multiply</Term>, multiply the sizes and add the turns.</p>
     <p>Both systems agree on this, so <span class="b">−1</span> × <span class="b">−1</span> = <span class="g">|1</span> on the Arms, just as{' '}
     <span class="b">|²1</span> × <span class="b">|²1</span> = <span class="g">|1</span> in the Plane: on the rays the two multiplications are the same.
-    The table is forced: it is the only one that works.<span class="note"><code>sign_table_forced</code> in <code>Arms.lean</code>; <code>Plane.recipe_mul</code>.</span>{' '}
+    The table is forced: it is the only one that works.<span class="note"><code>sign_table_forced</code> in <code>Axial.lean</code>; <code>Plane.recipe_mul</code>.</span>{' '}
     The Plane also has an honest −1, half a turn, pointing between the green and blue rays at ⟨0, 1, 1⟩. It squares to <span class="r">+1</span>.
     The Arms have no such number.</p>
   </div>
@@ -43,7 +43,7 @@ const play = (m, e) => `/play#m=${m}&e=${encodeURIComponent(e)}`;
 
   <h2 id="brackets">The trade-off</h2>
   <div class="col">
-    <p>{score.tradeoff.text}<span class="note"><code>{score.tradeoff.lean.join(', ')}</code> in <code>Arms.lean</code>.</span></p>
+    <p>{score.tradeoff.text}<span class="note"><code>{score.tradeoff.lean.join(', ')}</code> in <code>Axial.lean</code>.</span></p>
     <p>On the Arms, <Term k="brackets" />: <a href={play('arms', '(+1 ◎ |1) ◎ −1')}>(+1 ◎ |1) ◎ −1</a> = <span class="b">−1</span> but{' '}
     <a href={play('arms', '+1 ◎ (|1 ◎ −1)')}>+1 ◎ (|1 ◎ −1)</a> = <span class="r">+1</span>. The <Term k="flat" /> gets round it by totalling every ray first.
     So the question is what you want a number to be: <b>a sign and a size</b>, like the drawing, living with two <Term k="opposite">opposites</Term> and brackets

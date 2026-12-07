@@ -6,7 +6,7 @@ body:
     id: system
     attributes:
       label: System
-      options: [Arms (+, |, −; combining ◎), Plane (ℤ[ω], recipes ⟨a,b,c⟩), Both / the bridge, Hackenbush, Other]
+      options: [axial (+, |, −; combining ◎), Plane (ℤ[ω], recipes ⟨a,b,c⟩), Both / the bridge, Hackenbush, Other]
     validations: { required: true }
   - type: textarea
     id: claim
