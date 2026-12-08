@@ -17,6 +17,11 @@ const name = (n, s) => `${s}${({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[+n] ?? +n}
       Jacks, Queens and Kings count 11, 12 and 13.</p>
   </div>
 
+  <figure class="dk-reel">
+    <video src="/cards/showreel.mp4" width="384" height="480" autoplay muted loop playsinline preload="metadata"
+      aria-label="The ace of | turning full circle, then the court cards and jokers on a green table"></video>
+  </figure>
+
   <h2>Deal three</h2>
   <div class="card dk-deal">
     <div class="dk-hand" id="dk-hand"></div>
@@ -80,4 +85,6 @@ const name = (n, s) => `${s}${({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[+n] ?? +n}
   .dk-hand img:nth-child(1) { transform: rotate(-4deg); } .dk-hand img:nth-child(3) { transform: rotate(4deg); }
   .dk-sums { font-size: 1.1rem; margin-top: 0.6rem; }
   @media (max-width: 760px) { .dk-grid, .dk-extra { grid-template-columns: repeat(7, 1fr); } }
+  .dk-reel { margin: 1rem 0 1.5rem; }
+  .dk-reel video { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); }
 </style>

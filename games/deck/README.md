@@ -5,7 +5,7 @@ and a back. A card *is* a triaxial number: its suit is the sign, its rank the ma
 
 - `python make_deck.py` writes `cards/*.svg`; `python make_deck.py 7 g` writes one card (rank, suit r|g|b).
 - `typst compile sheet.typ` shows the whole deck on one page; `typst compile one.typ --input c=13b` one card.
-- `python showreel.py` renders `showreel.gif` and `showreel.mp4`: |A turns full circle, then the courts
+- `python showreel.py` renders `showreel.gif` (for Discord) and `showreel.mp4` (copy it to `site/public/cards/` for the /deck page): |A turns full circle, then the courts
   and jokers sway under a sheen on a baize table (needs typst, numpy, Pillow and ffmpeg).
 - `typst compile print.typ` gives a printable A4 PDF at real size (2.5 × 3.5 in), with a page of backs.
 - `python raster.py` rasters every card for games: `png/` at 500 × 700 (gitignored), and WebP copies plus one sprite
