@@ -287,7 +287,7 @@ As a set of points in the plane, $ZZ[omega]$ is the triangular lattice, also cal
 $
 r(n) = 6 sum_(d | n) chi(d), quad quad chi(d) = cases(0 & "if" 3 | d, 1 & "if" d equiv 1 space (mod 3), -1 & "if" d equiv 2 space (mod 3)).
 $
-The six units account for the factor $6$. The table counts the points directly and by the formula; the document refuses to compile if they disagree.
+The six units account for the factor $6$, and $r(n)$ is OEIS A004016, the theta series of $A_2$ @oeis. The table counts the points directly and by the formula; the document refuses to compile if they disagree.
 
 #{
   let ns = range(1, 22)
@@ -376,6 +376,8 @@ $
 j^(1 slash 3) = E_4 / (q^(1 slash 3) product_(n >= 1) (1 - q^n)^8) = q^(-1 slash 3) (#range(5).map(n => if n == 0 { str(jcube.at(0)) } else if n == 1 { str(jcube.at(1)) + " q" } else { str(jcube.at(n)) + " q^" + str(n) }).map(t => eval(t, mode: "math")).join($+$) + dots.c),
 $
 computed when the document compiles. The coefficient $#jcube.at(1)$ is the dimension of the Lie algebra $E_8$, and $#jcube.at(2) = 1 + 248 + 3875$ is a sum of dimensions of irreducible representations of it.
+
+This series is itself a moonshine function. With $q$ replaced by $q^3$ it is the McKay–Thompson series of the class 3C of the Monster, $T_(3 C)(tau) = j(3 tau)^(1 slash 3)$ (OEIS A007245 @oeis). An element of class 3C commutes with a subgroup $3 times "Th"$, where $"Th"$ is the sporadic Thompson group, and $"Th"$ is a subgroup of the Chevalley group $E_8 (FF_3)$: it acts on the $248$-dimensional Lie algebra $E_8$ over the field with three elements @atlas. So the number $248$ meets the three signs twice: as the dimension of $E_8$, whose lattice @thm-e8 builds from the tetracode over $FF_3$, and as the dimension of the Lie algebra over $FF_3$ on which the Thompson group acts. We have not checked whether the two are related beyond the dimension; see @q-thompson.
 
 == The role of combination
 
@@ -481,6 +483,8 @@ and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are
 #question(name: [Lean])[Formalise @thm-e8: the tetracode lattice is even and unimodular, and has $240$ roots of the stated form. The root count is a finite computation.]
 
 #question(name: [Leech from signs])[Write down the complex Leech lattice explicitly as the lift of the ternary Golay code, with its condition on the sum of the coordinates, and describe its $196 thin 560$ minimal vectors in terms of triaxial signs, as @thm-e8 does for $E_8$.] <q-leech>
+
+#question(name: [Thompson])[The Thompson group acts on the Lie algebra $E_8$ over $FF_3$, and the lattice $E_8$ of @thm-e8 is built from the tetracode over $FF_3$. Is there a direct construction relating the two, for instance through the reduction of the lattice modulo $theta$?] <q-thompson>
 
 #question(name: [Combination on codes])[Does combination, applied place by place or through the flat sum of a hand, interact with the ternary Golay code in any structured way? A first test found that $22$ of the $729$ hands have flat sum $0$, which looks like noise.]
 

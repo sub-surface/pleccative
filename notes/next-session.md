@@ -147,5 +147,16 @@ git history; it is superseded by the triaxial-first plan.
        - Script: `notes/primes/galois_sn.py`.
        - Open: prove S_n for x^N + x − 1 for all N (Osada covers x^N − x − 1).
 11. **Investigate Anthropic's short paper on the invariant subspace problem** (Leon, 2026-12-08). Not read yet, and its claim is not verified here. Read it and see whether anything carries over. First guess: little does directly, because the problem needs infinite-dimensional linear operators. Combination has no linear structure, and the planar side is finite-dimensional. The closer analogue is invariant subspaces of the tower's symmetries: Beurling's theorem in analysis, and modules over the Iwasawa algebra ℤ₃[[T]] in arithmetic.
-12. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+12. **OEIS sweep (2026-12-08)**, with all results in the papers. Script: `notes/oeis/bracketings.py`, which reproduces the Appendix B table and extends it to n = 11.
+   - **Not in OEIS**, so candidates for submission after publishing:
+     - the three bracketing sequences, also checked after dividing by 3;
+     - the other-ray roots of k^N = 1 − k for N = 6–10;
+     - e^(−2π/(3√3)) = 0.29843605919;
+     - smallest prime ≡ 1 mod 3ⁿ: 7, 19, 109, 163, 487, 1459, 17497, 39367, 39367, 472393 (this may exist under another indexing).
+   - **Found:**
+     - Flat sum of n unit numbers = 0 is A224711, a run-off ballot count: a sign is a voter who votes for the other two. It agrees for n ≤ 14. We could add a comment to A224711.
+     - The + roots for N = 6–10 are A230159–A230163.
+     - j^{1/3} is A007245 = T_3C. The centraliser of a 3C element is 3 × Th, and Th < E8(F₃). This is in planar.typ, with an open question asking for a direct link to the tetracode E8.
+     - A002467 (permutations with a fixed point) and A004016 (the A2 theta series) are now cited.
+13. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).

@@ -1172,7 +1172,7 @@ The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x
   )))
 }
 
-The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006, A060007, A160155, A230162), as is $kappa$ (A263719). The roots on the other rays for $N = 4$ and $5$, namely $0.724492$ and $0.754878$, are A356032 and A075778. The second is $1 slash rho$, the reciprocal of the plastic number, for a reason explained below. The root $0.824301$ for $N = 9$ did not appear there in December 2026.
+The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5$ (A060006, A060007, A160155) and for $N = 6, dots, 10$ (A230159 to A230163), as is $kappa$ (A263719). The roots on the other rays for $N = 4$ and $5$, namely $0.724492$ and $0.754878$, are A356032 and A075778. The second is $1 slash rho$, the reciprocal of the plastic number, for a reason explained below. The roots on the other rays for $N = 6, dots, 10$, including $0.824301$ for $N = 9$, did not appear there in December 2026 (Appendix B).
 
 *Degrees.* The root on the ray of $+$ is a root of $x^N - x - 1$, which is irreducible over $QQ$ for every $N$ by a theorem of Selmer @selmer, so it is an algebraic number of degree exactly $N$. The root $k$ on the other rays is a root of $x^N + x - 1$. This polynomial is divisible by $x^2 - x + 1$, whose roots are the primitive sixth roots of unity, exactly when $N equiv 5$ modulo $6$: for such a root $zeta$ we have $zeta^N + zeta - 1 = 0$ if and only if $zeta^N = 1 - zeta = zeta^5$. Selmer's theorem shows that the remaining factor is irreducible, so $k$ has degree $N$, or $N - 2$ when $N equiv 5$ modulo $6$. For $N = 5$, the factorisation $x^5 + x - 1 = (x^2 - x + 1)(x^3 + x^2 - 1)$ shows that $k$ is a root of $x^3 + x^2 - 1$, and $(1 slash k)^3 = 1 slash k + 1$: the five-ray root is $1 slash rho$.
 
@@ -1196,7 +1196,7 @@ The primes for the other $N$ were found the same way (`notes/primes/galois_sn.py
 
 So the nine-ray root $0.824301$ is an algebraic number of degree $9$ that cannot be built from whole numbers by arithmetic and radicals, and the same is true on every ray from five rays to twelve, apart from $1 slash rho$. With four rays the group is $S_4$, which is solvable, and both roots can be written with radicals.
 
-*Roots modulo primes.* Chebotarev's density theorem says more: each cycle type occurs for a share of the primes equal to its share of $S_n$ @chebotarev. In particular, the equation $x^N = x + 1$ has a solution modulo $p$ for a share of the primes equal to the share of permutations of $N$ things with a fixed point,
+*Roots modulo primes.* Chebotarev's density theorem says more: each cycle type occurs for a share of the primes equal to its share of $S_n$ @chebotarev. In particular, the equation $x^N = x + 1$ has a solution modulo $p$ for a share of the primes equal to the share of permutations of $N$ things with a fixed point (counted by OEIS A002467),
 $
 1 - 1 / 2! + 1 / 3! - dots.c plus.minus 1 / N! quad arrow.r quad 1 - 1 / e approx 0.632.
 $
@@ -1514,15 +1514,18 @@ Every declaration, by section: cited declarations in black, helper lemmas in gre
 
 = Computed data <data>
 
-The following counts are for combinations of $n$ unit numbers $(sg_1, 1), dots, (sg_n, 1)$ in a fixed order, taken over all $3^n$ sequences of signs and all bracketings; they were computed by enumeration. The first three sequences did not appear in the OEIS @oeis in December 2026. The last is $ceil(n slash 2)$ for $n <= 8$.
+The following counts are for combinations of $n$ unit numbers $(sg_1, 1), dots, (sg_n, 1)$ in a fixed order, taken over all $3^n$ sequences of signs and all bracketings; they were computed by enumeration (`notes/oeis/bracketings.py`). The first three sequences did not appear in the OEIS @oeis in December 2026, also after dividing by $3$, which every term allows because fusing every term with $-1$ preserves all four properties. The fourth is $ceil(n slash 2)$ for $n <= 11$.
 
-#align(center, text(size: 0.9em, table(columns: 9, inset: 4pt, align: center,
-  table.header([$n$], [$1$], [$2$], [$3$], [$4$], [$5$], [$6$], [$7$], [$8$]),
-  [sequences for which all bracketings agree], [3], [9], [21], [63], [129], [375], [723], [2007],
-  [sequences whose flat sum equals some bracketing], [3], [9], [21], [45], [93], [279], [975], [3543],
-  [total number of distinct bracketing values], [3], [9], [33], [99], [375], [1101], [4161], [12027],
-  [most distinct values for one sequence], [1], [1], [2], [2], [3], [3], [4], [4],
+#align(center, text(size: 0.8em, table(columns: 12, inset: 3.5pt, align: center,
+  table.header([$n$], [$1$], [$2$], [$3$], [$4$], [$5$], [$6$], [$7$], [$8$], [$9$], [$10$], [$11$]),
+  [all bracketings agree], [3], [9], [21], [63], [129], [375], [723], [2007], [3825], [10077], [19485],
+  [flat sum equals some bracketing], [3], [9], [21], [45], [93], [279], [975], [3543], [10719], [29445], [75873],
+  [distinct bracketing values, in total], [3], [9], [33], [99], [375], [1101], [4161], [12027], [44901], [128613], [473115],
+  [most distinct values for one sequence], [1], [1], [2], [2], [3], [3], [4], [4], [5], [5], [6],
+  [flat sum is $0$], [0], [6], [6], [18], [90], [150], [420], [1890], [3570], [10206], [42966],
 )))
+
+The flat sum of $n$ unit numbers is $0$ exactly when the two largest ray totals are equal. The last row is therefore the sum of the multinomial coefficients $n! slash (a! b! c!)$ over the $a + b + c = n$ whose two largest parts are equal, and it is OEIS A224711, which counts the ballots of $n$ voters, each voting for two of three candidates for two seats, that force a run-off because the second and third places tie. Reading each sign as a voter who votes for the two other signs turns one condition into the other; the two sequences agree for $n <= 14$.
 
 Constants used in the text, with their OEIS entries where they exist:
 
@@ -1533,7 +1536,12 @@ Constants used in the text, with their OEIS entries where they exist:
   [first zero of $E(|r)$, $2 pi slash (3 sqrt(3))$], [$1.2091995762$], [A248897],
   [largest magnitude of $E$ off the ray of $+$, $e^(-2 pi slash (3 sqrt(3)))$], [$0.2984360592$], [not found],
   [roots of $k^N = 1 - k$ for $N = 4, 5$], [$0.7244919590, 0.7548776662$], [A356032, A075778],
-  [root of $k^9 = 1 - k$], [$0.8243005632$], [not found],
+  [root of $k^(6) = 1 - k$], [$0.7780895987$], [not found],
+  [root of $k^(7) = 1 - k$], [$0.7965443541$], [not found],
+  [root of $k^(8) = 1 - k$], [$0.8116523200$], [not found],
+  [root of $k^(9) = 1 - k$], [$0.8243005632$], [not found],
+  [root of $k^(10) = 1 - k$], [$0.8350790427$], [not found],
+  [roots of $r^N = r + 1$ for $N = 6, dots, 10$], [$1.1347241384, dots, 1.0757660661$], [A230159 to A230163],
 )))
 
 #heading(numbering: none)[Contributions] <contrib>
