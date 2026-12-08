@@ -216,6 +216,37 @@ This is `norm_eq_one_iff` and `isUnit_iff_norm_one`. The units are the sixth roo
 
 So the three triaxial signs have a purely arithmetic description inside the plane: they are the units that look like $+1$ to the field with three elements. This observation is the key to @e8.
 
+#figure(
+  {
+    let u = 23.0
+    let S = 270.0
+    let c = S / 2
+    let P(a, b) = (c + u * (a * calc.cos(30deg) + b * calc.cos(150deg)), c - u * (a * calc.sin(30deg) + b * calc.sin(150deg)))
+    box(width: S * 1pt, height: S * 1pt, {
+      for k in range(3) {
+        place(top + left, line(start: (c * 1pt, c * 1pt), end: ((c + 5.6 * u * calc.cos(ANG.at(k))) * 1pt, (c - 5.6 * u * calc.sin(ANG.at(k))) * 1pt), stroke: 0.7pt + COL.at(k).lighten(45%)))
+      }
+      for a in range(-8, 9) { for b in range(-8, 9) {
+        let (x, y) = P(a, b)
+        if calc.pow(x - c, 2) + calc.pow(y - c, 2) > calc.pow(S / 2 - 6, 2) { continue }
+        let r = calc.rem-euclid(a + b, 3)
+        let rad = if r == 0 { 1.7 } else { 2.9 }
+        let dot = if r == 0 { circle(radius: rad * 1pt, fill: luma(150)) } else if r == 1 { circle(radius: rad * 1pt, fill: black) } else { circle(radius: rad * 1pt, fill: white, stroke: 0.8pt + black) }
+        place(top + left, dx: (x - rad) * 1pt, dy: (y - rad) * 1pt, dot)
+      } }
+      for (a, b, k, unitsign, lab, dx, dy) in ((1, 0, 0, 1, $+1$, 6, 4), (0, 1, 1, 1, $-1$, -26, 4), (-1, -1, 2, 1, $|1$, 7, -6),
+                                              (-1, 0, 0, -1, [], 0, 0), (0, -1, 1, -1, [], 0, 0), (1, 1, 2, -1, [], 0, 0)) {
+        let (x, y) = P(a, b)
+        place(top + left, dx: (x - 4.6) * 1pt, dy: (y - 4.6) * 1pt, circle(radius: 4.6pt, fill: if unitsign == 1 { COL.at(k) } else { white }, stroke: 1.5pt + COL.at(k)))
+        if lab != [] { place(top + left, dx: (x + dx) * 1pt, dy: (y + dy) * 1pt, box(fill: white, inset: 1pt, text(size: 10pt, fill: COL.at(k), lab))) }
+      }
+      let (tx, ty) = P(1, 2)
+      place(top + left, dx: (tx + 4) * 1pt, dy: (ty - 14) * 1pt, box(fill: white, inset: 1.5pt, text(size: 9pt)[$theta$]))
+    })
+  },
+  caption: [The planar integers by their residue modulo $theta = sqrt(-3)$: small grey dots are the multiples of $theta$ (residue $0$), filled dots have residue $1$, hollow dots residue $2$. The three signs (coloured discs) are the units of residue $1$, and their negatives (coloured rings) the units of residue $2$. The residues colour the triangular lattice so that neighbours always differ. The faint lines are the rays of the tripod.],
+) <fig-residues>
+
 == Division and unique factorisation
 
 Division with remainder works as for ordinary integers: for $y eq.not 0$ there are $q$, $r$ with $x = q y + r$ and $N(r) < N(y)$, where $q$ is found by rounding the exact quotient to a nearest lattice point (`div_rem`). So $ZZ[omega]$ is a Euclidean domain, Bézout's identity holds (`bezout`), and factorisation into primes is unique up to units and order.
@@ -331,6 +362,16 @@ The lattice $E_8$ is the densest lattice packing of spheres in eight dimensions 
 
 The _tetracode_ is the set of $9$ words $(a, b, a + b, a - b)$ with $a, b in FF_3$. Its eight nonzero words have exactly three nonzero letters, out of four places, and any two words differ in at least three places. Read through @prop-signs, a letter $1$ of a word can be lifted to any of the three signs $1, omega, omega^2$, a letter $2 = -1$ to any of their negatives, and a letter $0$ to any multiple of $theta$.
 
+#figure(
+  {
+    let hand(w) = box(inset: (x: 2pt), w.map(l => text(fill: COL.at(l), weight: "bold", size: 12pt, signs.at(l))).join(h(4pt)))
+    table(columns: 4, inset: 7pt, align: center + horizon, stroke: 0.5pt + luma(170),
+      [], [$b = 0$], [$b = 1$], [$b = 2$],
+      ..range(3).map(a => ([$a = #a$],) + range(3).map(b => hand((a, b, calc.rem(a + b, 3), calc.rem(a - b + 3, 3))))).flatten())
+  },
+  caption: [The tetracode $(a, b, a + b, a - b)$, with the letters $0, 1, 2$ written as the signs $+, -, |$. Every hand other than $(+, +, +, +)$ has exactly one $+$, and two hands differ in at least three places. Fusing two hands place by place gives a third.],
+) <fig-tetracode>
+
 #theorem(name: [$E_8$ from the tetracode])[
   Let $L$ be the set of $x in ZZ[omega]^4$ whose reduction modulo $theta$ is a word of the tetracode, with the quadratic form $Q(x) = 2/3 sum_i N(x_i)$. Then $L$ is an even unimodular lattice of rank $8$, so it is the lattice $E_8$. Its $240$ roots, the vectors with $Q = 2$, are:
   - the $24$ vectors with one coordinate $theta u$, $u$ a unit, and the others $0$;
@@ -361,6 +402,45 @@ The first is the sum of the letters of the tetracode word of $x$. The second ext
 #proof[The dimension of $g_i$ is the number of roots of grade $i$, plus $8$ for $g_0$. A computer count over the $240$ roots of @thm-e8 (`notes/sporadic/e8_gradings.py`) gives $78, 81, 81$ roots for the first map and $72, 84, 84$ for the second. The roots of grade $0$ form a root subsystem of the simply laced system $E_8$, hence a simply laced one. For the first map they split into two mutually orthogonal components with $6$ and $72$ roots and total rank $8$; the only simply laced systems with these sizes are $A_2$ and $E_6$. For the second they form a single component of rank $8$ with $72$ roots, and the only simply laced irreducible system of rank $8$ with $72$ roots is $A_8$.]
 
 These are two of the four kinds of elements of order $3$ in the Lie group $E_8$ @kac. The first grading has degree-$0$ part $E_6 plus.o A_2$: the root systems of the three signs (@hex) and of the nine signs (@prop-e6) reappear inside $E_8$. In the second, the sign of a root, made additive by $sigma$, is the grading itself.
+
+The grading by the fused sign has a further description in terms of the tetracode. The Lie algebra $frak(s l)_9$ acts on a space $V$ of dimension $9$, and its roots are the differences $u_i - u_j$ of the nine weights of $V$.
+
+#proposition(name: [The weights of $frak(s l)_9$ are the tetracode])[
+  For a tetracode word $w$, let $u_w = theta^(-1) (omega^(w_1), omega^(w_2), omega^(w_3), omega^(w_4))$: the hand of four signs of @fig-tetracode, divided by $theta$. The $72$ roots of fused sign $0$ are the differences $u_w - u_v$ of distinct words, the $84$ roots of fused sign $1$ are the sums $u_w + u_v + u_x$ of three distinct words, and the roots of fused sign $2$ are their negatives. So the nine words are the weights of $V$, and $g_1 = Lambda^3 V$, $g_2 = Lambda^3 V^*$.
+] <prop-weights>
+
+#proof[All three statements are equalities between finite sets of vectors in $QQ(omega)^4$ and were checked exactly (`notes/sporadic/sl9_weights.py`). As a consistency check, $Q(u_w) = 2/3 dot 4 dot 1/3 = 8/9$, the norm of a weight of the standard representation of $frak(s l)_9$, and $sum_w u_w = 0$, since each sign occurs three times in each place of the code.]
+
+So the triaxial structure of $E_8$ is visible on two levels. The grading of the Lie algebra is the fused sign, and the nine weights of its largest graded piece are the nine hands of the tetracode, a code in which the signs themselves are the letters.
+
+#figure(
+  {
+    let tri(parts, title) = {
+      let W = 200.0
+      let c = (100.0, 70.0)
+      let L = 46.0
+      box(width: W * 1pt, height: 175pt, {
+        for k in range(3) {
+          let e = (c.at(0) + L * calc.cos(ANG.at(k)), c.at(1) - L * calc.sin(ANG.at(k)))
+          place(top + left, line(start: (c.at(0) * 1pt, c.at(1) * 1pt), end: (e.at(0) * 1pt, e.at(1) * 1pt), stroke: 2pt + COL.at(k)))
+          let lx = c.at(0) + (L + 30) * calc.cos(ANG.at(k))
+          let ly = c.at(1) - (L + 22) * calc.sin(ANG.at(k))
+          place(top + left, dx: (lx - 45) * 1pt, dy: (ly - 12) * 1pt, box(width: 90pt, align(center, {
+            text(fill: COL.at(k).darken(10%), size: 10pt, parts.at(k).at(0))
+            linebreak()
+            text(size: 8.5pt, fill: luma(80))[dimension #parts.at(k).at(1)]
+          })))
+        }
+        place(top + left, dx: (c.at(0) - 3) * 1pt, dy: (c.at(1) - 3) * 1pt, circle(radius: 3pt, fill: black))
+        place(top + left, dx: 0pt, dy: 160pt, box(width: W * 1pt, align(center, text(size: 9pt, title))))
+      })
+    }
+    grid(columns: 2, column-gutter: 1.2em,
+      tri((($frak(s l)_9$, [80]), ($Lambda^3 V$, [84]), ($Lambda^3 V^*$, [84])), [graded by the fused sign]),
+      tri((($E_6 plus.o frak(s l)_3$, [86]), ($g_1$, [81]), ($g_2$, [81])), [graded by the tetracode word]))
+  },
+  caption: [The two gradings of the Lie algebra $E_8$ (@prop-gradings), drawn on the tripod. The ray of each sign carries the part of that grade. The bracket of parts of grades $s$ and $t$ lies in the part of grade $s + t$, as in the sign table of fusion.],
+) <fig-gradings>
 
 // =====================================================================================================
 = The ternary Golay code and the Monster <golay>

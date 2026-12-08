@@ -161,8 +161,9 @@ git history; it is superseded by the triaxial-first plan.
 13. **E8 gradings and k-nacci (2026-12-08):**
    - **planar.typ §7.3.** σ(a + bω) = b mod 3 extends the signs additively. The fused sign grades E8 as sl9 + 84 + 84. The tetracode word-sum grades it as (E6 + A2) + 81 + 81. Script: `notes/sporadic/e8_gradings.py`.
    - **triaxial.typ §9.5.** The k-nacci equation x^k = [x^(k−1), …, +1] has an other-ray root on ray s exactly when ord(s) | k, given by m^k(2 + m + … + m^(M−1)) = 1. Corollary: the N-nacci and x^N = x ⊕ +1 share their other-ray roots (tribonacci and plastic share κ). Script: `notes/nacci/nacci_roots.py`.
+   - **Done (same day):** the 9 weights of sl9 are the tetracode words, u_w = θ⁻¹(ω^w1, …, ω^w4), planar Prop. 7.4 (`notes/sporadic/sl9_weights.py`). Figures added: residues mod θ, the tetracode as hands, the gradings on the tripod, and k-nacci magnitudes.
    - **Ideas:**
-     - Can the 9 of sl9 be indexed by the 9 tetracode words, or by the nine signs?
+     - Does the word grading have a similar description (27 of E6 ⊗ 3 of sl3 via the signs)?
      - The 84 = Λ³(9).
      - Lean versions of Prop. 9.6.
      - The k = 6, 9, 12 constants are not in the OEIS.

@@ -1238,6 +1238,43 @@ With two rays this recovers a classical fact: the real polynomial $x^k - x^(k - 
   )))
 }
 
+#figure(
+  {
+    let kn(k) = { let (a, b) = (1.0, 2.0); for _ in range(50) { let c = (a + b) / 2; if calc.pow(c, k) - range(k).map(j => calc.pow(c, j)).sum() < 0 { a = c } else { b = c } }; a }
+    let ko(k, M) = { let (a, b) = (0.0, 1.0); for _ in range(50) { let c = (a + b) / 2; if calc.pow(c, k) * (1 + range(M).map(j => calc.pow(c, j)).sum()) < 1 { a = c } else { b = c } }; a }
+    let W = 330.0
+    let H = 190.0
+    let (x0, y0) = (34.0, 12.0)
+    let X(k) = x0 + (k - 1) * (W - x0 - 8) / 17
+    let Y(v) = y0 + (2.1 - v) * (H - y0 - 24) / 1.6
+    box(width: W * 1pt, height: H * 1pt, {
+      place(top + left, line(start: (x0 * 1pt, Y(0.5) * 1pt), end: ((W - 4) * 1pt, Y(0.5) * 1pt), stroke: 0.6pt))
+      place(top + left, line(start: (x0 * 1pt, Y(0.5) * 1pt), end: (x0 * 1pt, Y(2.1) * 1pt), stroke: 0.6pt))
+      for v in (0.5, 1.0, 1.5, 2.0) {
+        place(top + left, line(start: (x0 * 1pt, Y(v) * 1pt), end: ((W - 4) * 1pt, Y(v) * 1pt), stroke: (paint: luma(215), thickness: 0.5pt, dash: if v == 1.0 or v == 2.0 { "dashed" } else { "solid" })))
+        place(top + left, dx: (x0 - 26) * 1pt, dy: (Y(v) - 6) * 1pt, text(size: 8.5pt)[#v])
+      }
+      for k in range(2, 18) {
+        place(top + left, dx: (X(k) - 6) * 1pt, dy: (Y(0.5) + 4) * 1pt, box(width: 12pt, align(center, text(size: 8pt)[#k])))
+      }
+      place(top + left, dx: ((W + x0) / 2 - 4) * 1pt, dy: (H - 10) * 1pt, text(size: 9pt)[$k$])
+      for k in range(2, 18) {
+        let (x, y) = (X(k), Y(kn(k)))
+        place(top + left, dx: (x - 3) * 1pt, dy: (y - 3) * 1pt, circle(radius: 3pt, fill: COL.at(0)))
+        if calc.rem(k, 3) == 0 {
+          let y2 = Y(ko(k, 3))
+          place(top + left, dx: (x - 4) * 1pt, dy: (y2 - 4) * 1pt, circle(radius: 4pt, fill: COL.at(1), stroke: 1.6pt + COL.at(2)))
+        }
+        if calc.rem(k, 2) == 0 {
+          let y3 = Y(ko(k, 2))
+          place(top + left, dx: (x - 2.6) * 1pt, dy: (y3 - 2.6) * 1pt, circle(radius: 2.2pt, fill: white, stroke: 0.9pt + black))
+        }
+      }
+    })
+  },
+  caption: [Magnitudes of the $k$-nacci roots. Filled red: the ray of $+$, rising to $2$. Blue with a green rim: the rays of $-$ and $|$ on the tripod, present for $k = 3, 6, 9, dots$ and rising to $1$. Small hollow: the other ray with two rays, present for even $k$; its point is the absolute value of the negative root of the real $k$-nacci polynomial. At $k = 6$ and $12$ the two kinds of point nearly coincide. On the tripod at $k = 3$ the blue point is $kappa$, the same magnitude as for the plastic equation.],
+) <fig-nacci>
+
 The values on the ray of $+$ are the Fibonacci, tribonacci, tetranacci and hexanacci constants (OEIS A001622, A058265, A086088, A118427). The values on the other rays for $k = 6, 9, 12$ did not appear in the OEIS in December 2026.
 
 #corollary(name: [Shared roots])[On $N$ rays, the $N$-nacci equation and the equation $x^N = x cm +1$ of @prop-n-arms have the same solution on every ray other than that of $+$.] <cor-nacci>
