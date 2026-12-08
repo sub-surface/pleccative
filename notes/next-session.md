@@ -56,6 +56,10 @@ git history; it is superseded by the triaxial-first plan.
    - put it in paper §8 and on /tables;
    - state the 3-adic picture properly (endomorphisms = ℤ₃-adic integers, Pontryagin dual = the 3-adic integers);
    - ask what combination on 3ⁿ rays does as n → ∞;
-   - an interactive version on the site that zooms into a level.
+   - an interactive version on the site that zooms into a level;
+   - Prüfer rank 1. Each level ℤ/3ⁿ = ⟨g_n⟩ has its cubes (the previous level) as Frattini subgroup, so
+     level/cubes ≅ ℤ₃: every level collapses back to the three original sign classes. The dual ℤ₃ (3-adic
+     integers, a pro-3 group) also has Prüfer rank 1. A clean way to say why the construction keeps producing
+     "three signs" at every scale. Discussed with Leon 2026-12-08.
 6. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
    and then Printify (in memory).
