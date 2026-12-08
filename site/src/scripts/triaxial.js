@@ -412,7 +412,7 @@ export function evaluate(src) {
           const E = flatExp(a);
           zs = [E.z]; why = `the flat series: ray totals +${fmtMag(E.totals[0])}, |${fmtMag(E.totals[1])}, −${fmtMag(E.totals[2])}`;
           step(n, 'exp', `E(${html(a)}) = ${html(E.z)}`, why, { kind: 'flat', xs: E.totals.map((m, s) => num(s, m)), totals: E.totals, z: E.z });
-          notes.add('E is the flat exponential of Section 10; it does not turn ⊕ into ⊗ (Theorem 7.2).');
+          notes.add('E is the flat exponential of Section 10; it does not turn ⊕ into ⊗ (Theorem 7.1).');
           return zs;
         }
         step(n, f, `${f === 'sqrt' ? '√' : f === 'cbrt' ? '∛' : f}(${html(a)}) = ${zs.length ? zs.map(html).join(', ') : '<i>none</i>'}`, why, { kind: f, x: a, zs });
