@@ -7,11 +7,11 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 
 ## Certificate
 
-- File: `lean/Triaxial.lean`, SHA-256 `da9752aff1e862e3…`
-- Checked: 2026-12-07 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
-- 134 theorems and 28 definitions; 0 errors, 0 warnings, 0 `sorry`
+- File: `lean/Triaxial.lean`, SHA-256 `2f5ed4fbe00dd517…`
+- Checked: 2026-12-08 with Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release), Mathlib `0df444a360ea`
+- 135 theorems and 28 definitions; 0 errors, 0 warnings, 0 `sorry`
 - Axioms used: Classical.choice, Quot.sound, propext (Lean's three standard axioms only)
-- Every declaration is cited by the document (152) or used by a proof here (10).
+- Every declaration is cited by the document (153) or used by a proof here (10).
 
 ![Dependency map: every declaration round a circle by section; curves join each one to what its proof uses](Triaxial-map.png)
 
@@ -31,7 +31,7 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 |---|---|---|---|
 | `IsIdentity` | def | `e` is a two-sided identity for `op`: `a op e = e op a = a` for every `a`. | Combination |
 | `identity_unique` | theorem | **An operation has at most one two-sided identity**: `e₁ = e₁ ∘ e₂ = e₂`. | Combination |
-| `inverse_unique` | theorem | **If brackets don't matter, inverses are unique.** In an associative operation with identity `e`, `x ∘ a = e` and `a ∘ y = e` force `x = y`. | Combination; The two walls |
+| `inverse_unique` | theorem | **If brackets don't matter, inverses are unique.** In an associative operation with identity `e`, `x ∘ a = e` and `a ∘ y = e` force `x = y`. | Combination |
 
 ## §3 Combination ⊕ and separation ⊖
 
@@ -40,11 +40,11 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `cm` | def | **Combination** (the tug of war): same sign, sizes add; different signs, the bigger size wins by the difference; equal sizes on different rays cancel to `0`. `0` is handled first because it has no sign. | Combination |
 | `zero_cm` | theorem | `0 ⊕ a = a`. | Combination |
 | `cm_zero` | theorem | `a ⊕ 0 = a`. | Combination |
-| `zero_isIdentity` | theorem | `0` is the identity of combination. | Combination |
+| `zero_isIdentity` | theorem | `0` is the identity of combination. | Combination; Fusion |
 | `cm_eq_self` | theorem | **One example is enough**: if `a ⊕ e = a` for a single `a ≠ 0`, then `e = 0`. | Combination |
-| `cm_comm` | theorem | Combination is commutative: `a ⊕ b = b ⊕ a`. | Introduction; Combination |
+| `cm_comm` | theorem | Combination is commutative: `a ⊕ b = b ⊕ a`. | Combination; Fusion |
 | `cm_assoc_same_sign` | theorem | Three numbers on one ray: brackets don't matter. | Combination |
-| `cm_not_assoc` | theorem | **Brackets matter** in general: `(+1 ⊕ \|1) ⊕ −1 = −1` but `+1 ⊕ (\|1 ⊕ −1) = +1`. | Combination |
+| `cm_not_assoc` | theorem | **Brackets matter** in general: `(+1 ⊕ \|1) ⊕ −1 = −1` but `+1 ⊕ (\|1 ⊕ −1) = +1`. | Combination; Fusion |
 | `cm_mk_mk_eq_zero` | theorem | When two nonzero numbers combine to `0`: different signs, equal sizes. | _helper_ |
 | `cm_mk_mk_eq_mk` | theorem | When two nonzero numbers combine to a given nonzero number: the three lines of the definition. | _helper_ |
 | `se` | def | **Separation**: `a ⊖ b` is the set of every `x` with `b ⊕ x = a`. | Separation |
@@ -55,13 +55,13 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `sign_add_one_ne_add_two` | theorem | `t + 1 ≠ t + 2`: the two other signs are different. | _helper_ |
 | `se_zero_right` | theorem | Separation, `b = 0`: `a ⊖ 0 = {a}`. | Separation |
 | `se_zero_left` | theorem | Separation, **`a = 0`, `b ≠ 0`** (the case missing from the Typst): the two *opposites* of `b`, the numbers of the same size on the two other rays. | Separation |
-| `two_opposites` | theorem | **Every nonzero number has exactly two opposites.** | Separation |
+| `two_opposites` | theorem | **Every nonzero number has exactly two opposites.** | Combination; Separation |
 | `se_diff` | theorem | Separation, different signs: one answer, on `a`'s ray, of size `m_a + m_b`. | Separation |
 | `se_same_gt` | theorem | Separation, same sign, `m_a > m_b`: one answer, `(σ, m_a − m_b)`. | Separation |
 | `se_self` | theorem | Separation, `a = b`: `a ⊖ a = {0}`. | Separation |
 | `se_same_lt` | theorem | Separation, **same sign, `m_a < m_b`: two answers**, on the two other rays, of size `m_b − m_a`. | Separation |
-| `se_nonempty` | theorem | **Separation always has an answer.** | Separation |
-| `se_ncard_le_two` | theorem | **…and never more than two.** | Separation |
+| `se_nonempty` | theorem | **Separation always has an answer.** | Separation; Fusion |
+| `se_ncard_le_two` | theorem | **…and never more than two.** | Separation; Fusion |
 | `size` | def | The size `\|x\|` of a number (`0` for `0`). | Numbers on the tripod |
 | `tdist` | def | **Distance along the tripod**: same ray, the gap; different rays, the path through `0`. | Numbers on the tripod |
 | `half` | def | Halve a number's size: the point halfway between it and `0`. | Combination |
@@ -74,31 +74,32 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `size_of_mem_se` | theorem | **Separation measures distance**: every answer of `x ⊖ y` has size `d(x, y)`. | Separation |
 | `assoc_three_rays` | theorem | — | Combination |
 | `cm_assoc_two_rays` | theorem | **On two rays brackets don't matter**: two rays are the real line. | Combination |
-| `no_assimilation` | theorem | No operation repairs the brackets: `a ⊕ (b ⊕ c)` is not a function of `a ⊕ b` and `c`. | Combination |
-| `k_case_one` | theorem | k's first case ("On Assimilation"): if `a` outweighs `b`, and `b` outweighs `c`, on three rays, then `a ⊕ (b ⊕ c)` is an answer of `(a ⊕ b) ⊖ c`. | Combination |
+| `no_assimilation` | theorem | No operation repairs the brackets: `a ⊕ (b ⊕ c)` is not a function of `a ⊕ b` and `c`. | Separation |
+| `k_case_one` | theorem | k's first case ("On Assimilation"): if `a` outweighs `b`, and `b` outweighs `c`, on three rays, then `a ⊕ (b ⊕ c)` is an answer of `(a ⊕ b) ⊖ c`. | Separation |
 
 ## §4 Fusion ⊗ and diffusion ⊘
 
 | name | kind | what it says | in the document |
 |---|---|---|---|
-| `fu` | def | **Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`. | Fusion and diffusion |
-| `fu_zero` | theorem | `a ⊗ 0 = 0`. | Fusion and diffusion |
-| `zero_fu` | theorem | `0 ⊗ a = 0`. | Fusion and diffusion |
-| `fu_comm` | theorem | Fusion is commutative. | Fusion and diffusion |
-| `fu_assoc` | theorem | Fusion is associative. | Fusion and diffusion |
-| `pOne_isIdentity` | theorem | `+1` is the identity of fusion. | Fusion and diffusion |
-| `inv` | def | The inverse of a nonzero number: turn back, undo the size. | Fusion and diffusion |
-| `fu_inv` | theorem | `a ⊗ a⁻¹ = +1` for `a ≠ 0`. | Fusion and diffusion |
-| `inv_unique` | theorem | …and the inverse is unique. | Fusion and diffusion |
-| `fi` | def | **Diffusion**: signs subtract, magnitudes divide. (Meaningful for `b ≠ 0`; dividing by `0` gives `0`.) | Fusion and diffusion |
-| `fi_fu` | theorem | Diffusion undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`. | Fusion and diffusion |
-| `fi_eq_fu_inv` | theorem | Diffusion is fusing by the inverse: `a ⊘ b = a ⊗ b⁻¹`. | Fusion and diffusion |
-| `fu_cm` | theorem | **Fusion distributes over combination**: `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c`. | Fusion and diffusion |
-| `cm_fu` | theorem | …on the other side too: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`. | Fusion and diffusion |
-| `inv_fu_fu` | theorem | Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`. | Fusion and diffusion |
-| `fu_se` | theorem | **Fusion distributes over separation**, as sets: fusing every answer of `b ⊖ c` by `a ≠ 0` gives exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`. | Fusion and diffusion |
-| `fi_cm` | theorem | **Diffusion distributes on the right**: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`. | Fusion and diffusion |
-| `fi_not_left_distrib` | theorem | **…but not on the left**: `+1 ⊘ (+1 ⊕ +1) = +½`, while `(+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2`. | Fusion and diffusion |
+| `fu` | def | **Fusion**: signs add (in `ℤ/3`), magnitudes multiply; anything fused with `0` is `0`. | Fusion |
+| `fu_zero` | theorem | `a ⊗ 0 = 0`. | Fusion |
+| `zero_fu` | theorem | `0 ⊗ a = 0`. | Fusion |
+| `fu_comm` | theorem | Fusion is commutative. | Fusion |
+| `fu_assoc` | theorem | Fusion is associative. | Fusion |
+| `pOne_isIdentity` | theorem | `+1` is the identity of fusion. | Fusion |
+| `fu_identity_unique` | theorem | **`+1` is the only identity of fusion, even one-sided**: if `a ⊗ e = a` for every `a`, then `e = +1`. Take `a = +1`: `e ≠ 0` since `+1 ⊗ 0 = 0`, and `+1 ⊗ e = (0 + sg e, 1 · m e) = +1` forces sign `0`, size `1`. No commutativity is needed (the left-sided version is the same with `e ⊗ +1`). | Fusion |
+| `inv` | def | The inverse of a nonzero number: turn back, undo the size. | Fusion |
+| `fu_inv` | theorem | `a ⊗ a⁻¹ = +1` for `a ≠ 0`. | Fusion |
+| `inv_unique` | theorem | …and the inverse is unique. | Fusion |
+| `fi` | def | **Diffusion**: signs subtract, magnitudes divide. (Meaningful for `b ≠ 0`; dividing by `0` gives `0`.) | Fusion |
+| `fi_fu` | theorem | Diffusion undoes fusion: `(a ⊗ b) ⊘ b = a` for `b ≠ 0`. | Fusion |
+| `fi_eq_fu_inv` | theorem | Diffusion is fusing by the inverse: `a ⊘ b = a ⊗ b⁻¹`. | Fusion |
+| `fu_cm` | theorem | **Fusion distributes over combination**: `a ⊗ (b ⊕ c) = (a ⊗ b) ⊕ (a ⊗ c)`, for every `a`, `b`, `c`. | Fusion |
+| `cm_fu` | theorem | …on the other side too: `(b ⊕ c) ⊗ a = (b ⊗ a) ⊕ (c ⊗ a)`. | Fusion |
+| `inv_fu_fu` | theorem | Fusing by `a ≠ 0` can be undone: `a⁻¹ ⊗ (a ⊗ z) = z`. | Fusion |
+| `fu_se` | theorem | **Fusion distributes over separation**, as sets: fusing every answer of `b ⊖ c` by `a ≠ 0` gives exactly the answers of `(a ⊗ b) ⊖ (a ⊗ c)`. | Fusion |
+| `fi_cm` | theorem | **Diffusion distributes on the right**: `(a ⊕ b) ⊘ c = (a ⊘ c) ⊕ (b ⊘ c)`. | Fusion |
+| `fi_not_left_distrib` | theorem | **…but not on the left**: `+1 ⊘ (+1 ⊕ +1) = +½`, while `(+1 ⊘ +1) ⊕ (+1 ⊘ +1) = +2`. | Fusion |
 
 ## §5 Powers
 
@@ -114,18 +115,18 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `fu_zpow` | theorem | **Powers spread over fusion**: `(a ⊗ b) ^ n = a ^ n ⊗ b ^ n`. | Powers, roots and logarithms |
 | `zpow_sign_add_three` | theorem | **The sign repeats every three powers**: `a ^ (n + 3)` has the sign of `a ^ n`. | Powers, roots and logarithms |
 | `zpow_two_sign` | theorem | **A square has the sign of the inverse**: squaring swaps `−` and `\|` (since `2 = −1` in `ℤ/3`). | Powers, roots and logarithms |
-| `mOne_sq` | theorem | `(−1) ⊗ (−1) = \|1` (not `+1`: that is the uniaxial answer). | Fusion and diffusion; eta and mu: the triaxial imaginaries |
-| `cube_sign` | theorem | **Every cube lands on `+`**: `x ⊗ x ⊗ x` has sign `3 σ = 0`. | Powers, roots and logarithms; eta and mu: the triaxial imaginaries |
-| `no_cube_root` | theorem | …so a number off the `+` ray is no cube: `−1` and `\|1` have no cube root on the axes. | Powers, roots and logarithms; eta and mu: the triaxial imaginaries |
+| `mOne_sq` | theorem | `(−1) ⊗ (−1) = \|1` (not `+1`: that is the uniaxial answer). | Fusion |
+| `cube_sign` | theorem | **Every cube lands on `+`**: `x ⊗ x ⊗ x` has sign `3 σ = 0`. | Powers, roots and logarithms; Nine signs and the Prüfer group |
+| `no_cube_root` | theorem | …so a number off the `+` ray is no cube: `−1` and `\|1` have no cube root on the axes. | Powers, roots and logarithms; Nine signs and the Prüfer group |
 | `sqrt` | def | The square root: the sign times `2` (which is `½` in `ℤ/3`), the ordinary root of the size. | Powers, roots and logarithms |
 | `sqrt_sq` | theorem | `√a ⊗ √a = a`. | Powers, roots and logarithms |
-| `sqrt_unique` | theorem | **Every number has exactly one square root** (no `±`): if `x ⊗ x = a` then `x = √a`. | Powers, roots and logarithms; eta and mu: the triaxial imaginaries |
+| `sqrt_unique` | theorem | **Every number has exactly one square root** (no `±`): if `x ⊗ x = a` then `x = √a`. | Powers, roots and logarithms; Nine signs and the Prüfer group |
 | `no_real_exponential` | theorem | **No real exponent for a base off `+`.** If `x ↦ E x` turns `+` into `⊗`, then `E 1` is on `+`: `E 1 = E(⅓) ⊗ E(⅓) ⊗ E(⅓)` is a cube. | Powers, roots and logarithms |
 | `lg` | def | **The logarithm**: a nonzero number's sign, and the natural log of its size, in `ℤ/3 × ℝ`. (`0 ↦ (0, 0)` by convention; `0` has no logarithm.) | Powers, roots and logarithms |
-| `lg_fu` | theorem | **The logarithm turns fusion into adding**: `log (a ⊗ b) = log a + log b`. | Powers, roots and logarithms; The two walls |
+| `lg_fu` | theorem | **The logarithm turns fusion into adding**: `log (a ⊗ b) = log a + log b`. | Fusion; Powers, roots and logarithms |
 | `lg_zpow` | theorem | **…and powers into multiplying**: `log (a ^ n) = n · log a`. | Powers, roots and logarithms |
-| `lg_inj` | theorem | **Nothing is lost**: two nonzero numbers with the same logarithm are equal. | Powers, roots and logarithms; The two walls |
-| `lg_surj` | theorem | **Every pair is a logarithm**: `(σ, x) = log (σ, eˣ)`. With `lg_fu` and `lg_inj`: the nonzero numbers under fusion are the same group as `ℤ/3 × ℝ` under adding. | Powers, roots and logarithms; The two walls |
+| `lg_inj` | theorem | **Nothing is lost**: two nonzero numbers with the same logarithm are equal. | Fusion; Powers, roots and logarithms |
+| `lg_surj` | theorem | **Every pair is a logarithm**: `(σ, x) = log (σ, eˣ)`. With `lg_fu` and `lg_inj`: the nonzero numbers under fusion are the same group as `ℤ/3 × ℝ` under adding. | Fusion; Powers, roots and logarithms |
 | `log_forgets_sign` | theorem | **A triaxial `ln` cannot keep the sign.** If `L` turns fusion into combination, then `L` gives the same answer for `+m`, `−m` and `\|m`. (So Otoor's `a ^ b = exp(b ⊗ ln a)` cannot tell `−2` from `+2`.) | Powers, roots and logarithms |
 | `epow` | def | **Exponent pairs**: `a ^ (k, x) = (k · σ_a, m_a ^ x)`. The first part (in `ℤ/3`) multiplies the sign, the second (a real number) powers the size. Every value stays on an axis. | Powers, roots and logarithms |
 | `zpow_eq_epow` | theorem | A whole number `n` is the pair `(n mod 3, n)`. | Powers, roots and logarithms |
@@ -133,91 +134,91 @@ What the Lean file proves about triaxial arithmetic (`triaxial.typ`, and `planar
 | `epow_mul` | theorem | **Pair exponents multiply**: `(a ^ e) ^ f = a ^ (e f)`. | Powers, roots and logarithms |
 | `fu_epow` | theorem | **Pair exponents spread over fusion**: `(a ⊗ b) ^ e = a ^ e ⊗ b ^ e`. | Powers, roots and logarithms |
 | `epow_size` | theorem | `(0, 1)` keeps the size and forgets the sign. | Powers, roots and logarithms |
-| `mirror` | def | **The mirror**: swap `−` and `\|`, keep the size. | Fusion and diffusion; Powers, roots and logarithms |
+| `mirror` | def | **The mirror**: swap `−` and `\|`, keep the size. | Numbers on the tripod |
 | `mirror_eq_epow` | theorem | `(2, 1)` is the mirror. | Powers, roots and logarithms |
 | `inv_eq_epow` | theorem | `(2, −1)` is the inverse. | Powers, roots and logarithms |
 | `sqrt_eq_epow` | theorem | `(2, ½)` is the square root. | Powers, roots and logarithms |
-| `exponent_unit_iff` | theorem | **Which whole numbers have an inverse among exponent pairs**: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.) | Powers, roots and logarithms; The two walls |
+| `exponent_unit_iff` | theorem | **Which whole numbers have an inverse among exponent pairs**: exactly those not divisible by 3. (That is why square roots always exist and cube roots don't.) | Powers, roots and logarithms |
 
 ## §6 η and μ: nine signs
 
 | name | kind | what it says | in the document |
 |---|---|---|---|
-| `Sign9` | abbrev | Nine signs: ninths of a turn. | eta and mu: the triaxial imaginaries |
-| `toNine` | def | The old signs inside the nine: a third of a turn is three ninths (`+ ↦ 0`, `− ↦ 3`, `\| ↦ 6`). | eta and mu: the triaxial imaginaries |
-| `toNine_add` | theorem | The old signs still fuse the same way inside the nine. | eta and mu: the triaxial imaginaries |
-| `eta` | def | `η`: one ninth of a turn. | eta and mu: the triaxial imaginaries |
-| `mu` | def | `μ`: two ninths of a turn. | eta and mu: the triaxial imaginaries |
-| `eta_cube` | theorem | `η³ = −1`. | eta and mu: the triaxial imaginaries |
-| `mu_cube` | theorem | `μ³ = \|1`. | eta and mu: the triaxial imaginaries |
-| `mu_eq_eta_sq` | theorem | `μ = η²`. | eta and mu: the triaxial imaginaries |
-| `eta_four` | theorem | `η⁴ = −η` (luna). | eta and mu: the triaxial imaginaries |
-| `eta_five` | theorem | `η⁵ = −μ` (luna). | eta and mu: the triaxial imaginaries |
-| `eta_six` | theorem | `η⁶ = \|1 = μ³` (BravoReturns). | eta and mu: the triaxial imaginaries |
-| `mu_sq` | theorem | `μ² = η⁴ = −η` (not `η`). | eta and mu: the triaxial imaginaries |
-| `eta_order` | theorem | `η⁹ = +1`, and no smaller power of `η` is `+1`. | eta and mu: the triaxial imaginaries |
-| `cube_roots_of_mOne` | theorem | `−1` has three cube roots among the nine signs: `η`, `−η`, `\|η` (`1, 4, 7`). | eta and mu: the triaxial imaginaries |
-| `cube_on_axes` | theorem | Every cube of a nine-sign is back on one of the three axes. | eta and mu: the triaxial imaginaries; Leon's tables |
-| `eta_no_cube_root` | theorem | **`η` itself has no cube root among the nine signs** (so adding cube roots never ends). | eta and mu: the triaxial imaginaries |
-| `nine_sq_inj` | theorem | Squares still never collide: every nine-sign has exactly one square root. | eta and mu: the triaxial imaginaries |
-| `fourth_roots_of_one` | theorem | **No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`. | eta and mu: the triaxial imaginaries |
+| `Sign9` | abbrev | Nine signs: ninths of a turn. | Nine signs and the Prüfer group |
+| `toNine` | def | The old signs inside the nine: a third of a turn is three ninths (`+ ↦ 0`, `− ↦ 3`, `\| ↦ 6`). | Nine signs and the Prüfer group |
+| `toNine_add` | theorem | The old signs still fuse the same way inside the nine. | Nine signs and the Prüfer group |
+| `eta` | def | `η`: one ninth of a turn. | Nine signs and the Prüfer group |
+| `mu` | def | `μ`: two ninths of a turn. | Nine signs and the Prüfer group |
+| `eta_cube` | theorem | `η³ = −1`. | Nine signs and the Prüfer group |
+| `mu_cube` | theorem | `μ³ = \|1`. | Nine signs and the Prüfer group |
+| `mu_eq_eta_sq` | theorem | `μ = η²`. | Nine signs and the Prüfer group |
+| `eta_four` | theorem | `η⁴ = −η` (luna). | Nine signs and the Prüfer group |
+| `eta_five` | theorem | `η⁵ = −μ` (luna). | Nine signs and the Prüfer group |
+| `eta_six` | theorem | `η⁶ = \|1 = μ³` (BravoReturns). | Nine signs and the Prüfer group |
+| `mu_sq` | theorem | `μ² = η⁴ = −η` (not `η`). | Nine signs and the Prüfer group |
+| `eta_order` | theorem | `η⁹ = +1`, and no smaller power of `η` is `+1`. | Nine signs and the Prüfer group |
+| `cube_roots_of_mOne` | theorem | `−1` has three cube roots among the nine signs: `η`, `−η`, `\|η` (`1, 4, 7`). | Nine signs and the Prüfer group |
+| `cube_on_axes` | theorem | Every cube of a nine-sign is back on one of the three axes. | Nine signs and the Prüfer group; Sign tables |
+| `eta_no_cube_root` | theorem | **`η` itself has no cube root among the nine signs** (so adding cube roots never ends). | Nine signs and the Prüfer group |
+| `nine_sq_inj` | theorem | Squares still never collide: every nine-sign has exactly one square root. | Nine signs and the Prüfer group |
+| `fourth_roots_of_one` | theorem | **No new fourth roots of `+1`**: `x⁴ = +1` only for `x = +1`, even with `η`. | Nine signs and the Prüfer group |
 
 ## §7 The category-theory view
 
 | name | kind | what it says | in the document |
 |---|---|---|---|
-| `mirror_cm` | theorem | **The mirror respects combination**: swapping `−` and `\|` before or after combining gives the same. | Fusion and diffusion |
-| `mirror_fu` | theorem | **…and fusion.** | Fusion and diffusion |
-| `cm_hom_trivial` | theorem | **Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity. | The two walls |
-| `no_exponential` | theorem | **No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.) | Powers, roots and logarithms; The two walls |
-| `pleconator` | theorem | **Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`. | The two walls |
-| `no_size_to_sign` | theorem | **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. | The two walls; eta and mu: the triaxial imaginaries; Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
-| `power_keeps_positive` | theorem | **So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`. | The two walls; Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
-| `circle_turns` | theorem | **The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed. | Planar: Sizes into turns: where pi comes in, and what 2^(|1) is |
+| `mirror_cm` | theorem | **The mirror respects combination**: swapping `−` and `\|` before or after combining gives the same. | Fusion |
+| `mirror_fu` | theorem | **…and fusion.** | Fusion |
+| `cm_hom_trivial` | theorem | **Combination has no shadow in any group.** If `f` turns combination into a group's operation, then `f` sends every number to the identity. | There is no exponential function |
+| `no_exponential` | theorem | **No exponential turns combination into fusion**: if `E` never gives `0` and `E (a ⊕ b) = E a ⊗ E b`, then `E` is the constant `+1`. (Take logarithms and use `cm_hom_trivial`.) | Powers, roots and logarithms; There is no exponential function |
+| `pleconator` | theorem | **Pleconators exist only for `+1`.** If `p ⊗ a = +1` and `p ⊗ a⁻¹ = +1`, then `a = +1`. | Fusion |
+| `no_size_to_sign` | theorem | **A size can't become a sign**: every additive map from the real line to the signs `ℤ/N` (three signs, nine, twenty-seven, …) is zero, because `x = N · (x/N)` and `N` times any sign is `+`. | Powers, roots and logarithms; Planar: Euler, pi and the nonagon |
+| `power_keeps_positive` | theorem | **So powers keep positive numbers positive**: a power map that respects fusion is, through the logarithm, an additive map of `ℤ/N × ℝ`; any such map sends the `+` line to itself. With three signs or with any finite tower of `η`s, `2 ^ e` is positive for every exponent `e`. | Powers, roots and logarithms; Planar: Euler, pi and the nonagon |
+| `circle_turns` | theorem | **The circle can**: on the circle of turns, a size does become a turn (`π` turns into a half turn, not `0`). This is the map behind `e^{iθ}`, and the first place `π` is needed. | Planar: Euler, pi and the nonagon |
 
 ## §8 Patterns in the tables
 
 | name | kind | what it says | in the document |
 |---|---|---|---|
-| `table_add` | theorem | **Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`. | Leon's tables |
-| `table_sub` | theorem | **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. | Leon's tables |
-| `table_pow_add` | theorem | **Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`. | Leon's tables |
-| `table_fu_pow` | theorem | **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. | Leon's tables |
-| `table_transpose` | theorem | **Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `\|`). The fusion table is its own transpose. | Leon's tables |
-| `table_same_poly` | theorem | **Every sign table is a polynomial**: e.g. the "same sign?" table is `1 − (a − b)²`. | Leon's tables |
-| `tstep` | def | One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell. | Leon's tables |
-| `fib_tables_mirror` | theorem | **Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs). | Leon's tables |
-| `fib_tables_mirror_nine` | theorem | **With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back. | Leon's tables |
-| `fpas` | def | **Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above. | Leon's tables |
-| `fpas_eq_zpow` | theorem | **Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle. | Leon's tables |
-| `unit_same` | theorem | Two unit numbers on one ray make a `2`. | Leon's tables |
-| `unit_diff` | theorem | Two unit numbers on different rays cancel. | Leon's tables |
-| `two_one` | theorem | A `2` beats a `1` on another ray by `1`, from either side. | Leon's tables |
-| `unit_assoc_iff` | theorem | **Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different. | Leon's tables |
+| `table_add` | theorem | **Fusion table + diffusion table = twice the column**: `(a + b) + (a − b) = 2a`, the sign of `a²`. | Sign tables |
+| `table_sub` | theorem | **Fusion table − diffusion table = twice the row**: `(a + b) − (a − b) = 2b`, the sign of `b²`. | Sign tables |
+| `table_pow_add` | theorem | **Adding the power table to itself**: `k` copies of the sign of `aⁿ` is the sign of `a^(kn)`. Twice swaps the columns `1, 2`; three times is all `+`. | Sign tables |
+| `table_fu_pow` | theorem | **Fusion plus power is a shifted power**: `(a + b) + ab + 1 = (a + 1)(b + 1)`. | Sign tables |
+| `table_transpose` | theorem | **Turning a table over mirrors it**: the transpose of the diffusion table is its mirror, `a − b = 2(b − a)` (`2` swaps `−` and `\|`). The fusion table is its own transpose. | Sign tables |
+| `table_same_poly` | theorem | **Every sign table is a polynomial**: e.g. the "same sign?" table is `1 − (a − b)²`. | Sign tables |
+| `tstep` | def | One step of **Fibonacci on tables**: `(Tₙ, Tₙ₊₁) ↦ (Tₙ₊₁, Tₙ₊₁ + Tₙ)`, cell by cell. | Sign tables |
+| `fib_tables_mirror` | theorem | **Four Fibonacci steps mirror any pair of tables, eight bring it back** (three signs). | Sign tables |
+| `fib_tables_mirror_nine` | theorem | **With nine signs it takes twelve steps to mirror** (`8 = −1`), so twenty-four to come back. | Sign tables |
+| `fpas` | def | **Pascal's triangle by fusion**: apex `a`, `+1` outside, each cell the fusion of the two above. | Sign tables |
+| `fpas_eq_zpow` | theorem | **Every cell is a power of the apex**: cell `(n, k)` is `a ^ C(n, k)`, so the signs are Pascal's triangle mod 3, a three-coloured Sierpiński triangle. | Sign tables |
+| `unit_same` | theorem | Two unit numbers on one ray make a `2`. | Sign tables |
+| `unit_diff` | theorem | Two unit numbers on different rays cancel. | Sign tables |
+| `two_one` | theorem | A `2` beats a `1` on another ray by `1`, from either side. | Sign tables |
+| `unit_assoc_iff` | theorem | **Where brackets matter, exactly**: for unit numbers, `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)` fails exactly when the three signs are all different. | Sign tables |
 
 ## §9 The famous constants: φ, Fibonacci and the plastic number
 
 | name | kind | what it says | in the document |
 |---|---|---|---|
-| `gold` | def | **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `gold_sq` | theorem | `φ² = φ ⊕ +1`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `gold_unique` | theorem | **The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
+| `gold` | def | **The golden number on the axes**: `φ = (1 + √5)/2` on the `+` ray. | The golden and plastic numbers |
+| `gold_sq` | theorem | `φ² = φ ⊕ +1`. | The golden and plastic numbers |
+| `gold_unique` | theorem | **The golden equation has one root on the axes**: if `x² = x ⊕ +1` then `x = φ`. | The golden and plastic numbers |
 | `gold_sub_one` | theorem | `φ − 1 = 1/φ`. | _helper_ |
-| `psi_two` | theorem | **`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `\|1/φ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `gold_cm_psi` | theorem | **Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`). | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `gold_fu_psi` | theorem | **… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `\|1`). | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `psi_not_golden` | theorem | **Neither `ψ` solves the golden equation**: the conjugate leaves it. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `cube_golden_iff` | theorem | **The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `\|`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `plastic_exists_unique` | theorem | **The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `kappa_exists_unique` | theorem | **Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `\|`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `geom_of_root` | theorem | **Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `cfib` | def | **Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `cfib_one_one` | theorem | **Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `cfib_balanced` | theorem | **The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `\|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `binet_axes` | theorem | **Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`. | The famous constants on the axes: phi, Fibonacci and the plastic number |
-| `gold_eq_two_cos` | theorem | **φ is the pentagon's number**: `φ = 2 cos (π/5)`. | Planar: Euler from the Fibonacci side |
-| `gold_double` | theorem | **The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`). | Planar: Euler from the Fibonacci side |
-| `nona` | def | The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn. | Planar: Euler from the Fibonacci side |
-| `nona_double` | theorem | **The doubling map**: `θ₂ₖ = θₖ² − 2`. | Planar: Euler from the Fibonacci side |
-| `nona_cycle` | theorem | **… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps). | Planar: Euler from the Fibonacci side |
-| `nona_cubic` | theorem | **The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`). | Planar: Euler from the Fibonacci side |
+| `psi_two` | theorem | **`ψ` splits in two**: `+1 ⊖ φ` is the two opposites of `1/φ`, `−1/φ` and `\|1/φ`. | The golden and plastic numbers |
+| `gold_cm_psi` | theorem | **Both `ψ`s add to `φ` to make `+1`** (`φ ⊕ ψ = +1`). | The golden and plastic numbers |
+| `gold_fu_psi` | theorem | **… and fuse with `φ` to an opposite of `+1`** (`φ ⊗ ψ = −1` or `\|1`). | The golden and plastic numbers |
+| `psi_not_golden` | theorem | **Neither `ψ` solves the golden equation**: the conjugate leaves it. | The golden and plastic numbers |
+| `cube_golden_iff` | theorem | **The cube golden equation has a root on every ray**: `x³ = x ⊕ +1` exactly when `m³ = m + 1` on `+` (the plastic number) or `m³ = 1 − m` on `−` and `\|`. | The golden and plastic numbers |
+| `plastic_exists_unique` | theorem | **The plastic number** `ρ ≈ 1.3247`: exactly one size with `ρ³ = ρ + 1`. | The golden and plastic numbers |
+| `kappa_exists_unique` | theorem | **Its partner** `κ ≈ 0.6823`: exactly one size with `κ³ = 1 − κ`, sitting on `−` and on `\|`. | The golden and plastic numbers |
+| `geom_of_root` | theorem | **Roots make sequences** (by distributivity): if `x ^ k = x ⊕ +1`, the powers of `x` obey `x ^ (n + k) = x ^ (n + 1) ⊕ x ^ n`. With `k = 2`, `φ` gives Fibonacci; with `k = 3`, each of the three roots gives Padovan. | The golden and plastic numbers |
+| `cfib` | def | **Fibonacci by combination**: `x₀ = a`, `x₁ = b`, `xₙ₊₂ = xₙ₊₁ ⊕ xₙ`. | The golden and plastic numbers |
+| `cfib_one_one` | theorem | **Fibonacci lives on every ray**: from `+1, +1` (or `σ1, σ1`) combination gives the Fibonacci numbers. | The golden and plastic numbers |
+| `cfib_balanced` | theorem | **The balanced tug of war**: from `+1` and `ψ` (`−1/φ` or `\|1/φ`), combination-Fibonacci never ends: it shrinks by `1/φ` each step, alternating between `+` and `ψ`'s ray. | The golden and plastic numbers |
+| `binet_axes` | theorem | **Binet's formula on the axes**: `φⁿ ⊖ ψₙ = √5 · Fₙ`, where `ψₙ` is the balanced sequence above (either `ψ`). On the real line this is `Fₙ = (φⁿ − ψⁿ)/√5`. | The golden and plastic numbers |
+| `gold_eq_two_cos` | theorem | **φ is the pentagon's number**: `φ = 2 cos (π/5)`. | Planar: Euler, pi and the nonagon |
+| `gold_double` | theorem | **The doubling map swaps the golden pair**: `T(x) = x² − 2` sends `φ − 1 ↦ −φ ↦ φ − 1` (`2 cos θ ↦ 2 cos 2θ`). | Planar: Euler, pi and the nonagon |
+| `nona` | def | The nonagon numbers `θₖ = 2 cos (2πk/9)`, one for each ninth of a turn. | Planar: Euler, pi and the nonagon |
+| `nona_double` | theorem | **The doubling map**: `θ₂ₖ = θₖ² − 2`. | Planar: Euler, pi and the nonagon |
+| `nona_cycle` | theorem | **… cycles the nonagon triple**: `θ₁ ↦ θ₂ ↦ θ₄ ↦ θ₈ = θ₁`, a three-armed symmetry (the golden pair only swaps). | Planar: Euler, pi and the nonagon |
+| `nona_cubic` | theorem | **The nonagon's cubic**: `θ₁, θ₂, θ₄` are the three roots of `x³ − 3x + 1 = 0` (the triaxial cousin of `x² + x − 1 = 0`, whose roots are the golden pair `φ − 1, −φ`). | Planar: Euler, pi and the nonagon |

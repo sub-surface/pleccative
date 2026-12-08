@@ -521,7 +521,7 @@ The definition is well posed: if $a$ and $b$ are nonzero, then $sg_a + sg_b in Z
 #lemma(name: [Equality])[For $x, y in T$, $x = y$ if and only if either $x = y = 0$, or both are nonzero with $sg_x = sg_y$ and $m_x = m_y$.] <lem-eq>
 
 #proposition(name: [The identity of fusion])[The number $+1 = (0, 1)$ satisfies $a fu +1 = +1 fu a = a$ for every $a in T$, and it is the only element of $T$ with this property.] <prop-fu-id>
-#leanfor("pOne_isIdentity")
+#leanfor("pOne_isIdentity", "fu_identity_unique")
 
 #proof[
   We follow the Onze-Hong method, which proves existence and uniqueness separately.

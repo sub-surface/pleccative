@@ -424,6 +424,15 @@ theorem fu_assoc (a b c : ANum) : fu (fu a b) c = fu a (fu b c) := by
 theorem pOne_isIdentity : IsIdentity fu pOne := by
   intro a; cases a <;> simp [fu, pOne]
 
+/-- **`+1` is the only identity of fusion, even one-sided**: if `a ⊗ e = a` for every `a`, then `e = +1`.
+Take `a = +1`: `e ≠ 0` since `+1 ⊗ 0 = 0`, and `+1 ⊗ e = (0 + sg e, 1 · m e) = +1` forces sign `0`, size `1`.
+No commutativity is needed (the left-sided version is the same with `e ⊗ +1`). -/
+theorem fu_identity_unique {e : ANum} (h : ∀ a, fu a e = a) : e = pOne := by
+  have h1 := h pOne
+  cases e with
+  | zero => simp [fu, pOne] at h1
+  | mk s m hm => simp [fu, pOne] at h1 ⊢; exact h1
+
 /-- The inverse of a nonzero number: turn back, undo the size. -/
 noncomputable def inv : ANum → ANum
   | zero => zero
