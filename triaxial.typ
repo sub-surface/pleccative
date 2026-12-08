@@ -170,7 +170,7 @@ The system studied here keeps every number on one of the three rays and gives up
 
 The same structure with an arbitrary number $s$ of signs, and with magnitudes from an abstract ordered monoid, appears independently as the _multisign algebra_ of Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta @multisign. Their addition agrees with combination; they prove that each nonzero element has exactly $s - 1$ additive inverses and that the nonzero elements under multiplication form $ZZ_s times P^times$. They also discuss the PolySign numbers of von Eitzen and Golden, in which addition is associative and inverses are unique; those correspond to the planar system.
 
-A set of rays glued at one point is called a _hedgehog_ in topology @engelking and a _metric spider_ in probability @basrak; the distance we use is the hedgehog metric, sometimes called the British Rail metric. Surreal numbers and Hackenbush are due to Conway @onag @winningways @knuth, and Cincotti extended partizan games to three players @cincotti2005 @cincotti2010. The Prüfer group is classical @prufer @fuchs.
+A set of rays glued at one point is called a _hedgehog_ in topology @engelking and a _metric spider_ in probability @basrak; the distance we use is the hedgehog metric, sometimes called the British Rail metric. Surreal numbers and Hackenbush are due to Conway @onag @winningways @knuth, and Cincotti extended partizan games to three players @cincotti2005 @cincotti2010. The Prüfer group is classical @prufer @fuchs, and so is the Galois theory of cyclotomic fields that describes its symmetries @washington.
 
 == Conventions and notation <conventions>
 
@@ -237,7 +237,7 @@ Why is $-$ the sign $1$ and $|$ the sign $2$, and not the other way round? The c
 #definition(name: [Mirror])[The _mirror_ of $x in T$ is the number $overline(x)$ obtained by exchanging the signs $-$ and $|$: $overline(0) = 0$ and $overline((sg, m)) = (-sg, m)$.] <def-mirror>
 #leanfor("mirror")
 
-Geometrically, the mirror reflects the tripod across the ray of $+$. We shall see that it respects every operation of this paper, so that any statement remains true when $-$ and $|$ are exchanged throughout, and a result proved for one of these signs holds for the other. Only $+$ has a distinguished role, as the identity sign for fusion. The situation is that of $i$ and $-i$ in the complex numbers, which cannot be distinguished algebraically; complex conjugation, which exchanges them, plays the role of the mirror. The mirror reappears as the effect of squaring on signs (@powers) and in the arithmetic of sign tables (@tables).
+Geometrically, the mirror reflects the tripod across the ray of $+$. We shall see that it respects every operation of this paper, so that any statement remains true when $-$ and $|$ are exchanged throughout, and a result proved for one of these signs holds for the other. Only $+$ has a distinguished role, as the identity sign for fusion. The situation is that of $i$ and $-i$ in the complex numbers, which cannot be distinguished algebraically; complex conjugation, which exchanges them, plays the role of the mirror, and in @sec-galois we shall see that the mirror _is_ complex conjugation, under the identification of the signs with the cube roots of unity. The mirror reappears as the effect of squaring on signs (@powers) and in the arithmetic of sign tables (@tables).
 
 // =====================================================================================================
 = Combination <combination>
@@ -894,6 +894,72 @@ The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the
 
 #remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
 
+== Symmetries of the tower <sec-galois>
+
+When we named $eta$, we said that the choice among the three cube roots of $-1$ is a convention, as is the choice of $i$ rather than $-i$. For $i$ there is a reason behind the convention: complex conjugation exchanges $i$ and $-i$ and respects all of arithmetic, so no statement about the complex numbers can tell them apart. Is there a symmetry of the nine signs that fixes $-1$ and moves $eta$? The mirror cannot be it, since it exchanges $-1$ and $|1$. This section shows that such symmetries exist, and determines all symmetries at every level of the tower. They turn out to be the Galois groups of the cyclotomic fields, and the mirror turns out to be complex conjugation itself, not merely its analogue.
+
+Throughout, $T_N$ denotes the hedgehog with $N >= 2$ rays: $0$, or a sign in $ZZ_N$ with a positive magnitude. Combination is given by @def-cm unchanged, as in the remark above, and fusion adds signs modulo $N$ and multiplies magnitudes. For $N = 3$ this is $T$, and for $N = 3^n$ it is level $n$ of the tower, with $eta$ of sign $1$ and $-1$, $|1$ of signs $3$, $6$ when $N = 9$. Automorphisms are defined as in @prop-aut, and the exponent pairs of @def-epow make sense with $k in ZZ_N$: $(sg, m)^((k, x)) = (k sg, m^x)$.
+
+#theorem(name: [Symmetries of the hedgehog])[
+  The automorphisms of $(T_N, cm, fu)$ are exactly the maps $a |-> a^((u, 1))$ for the units $u$ of $ZZ_N$, and different units give different automorphisms. So the automorphism group is isomorphic to the group of units $ZZ_N^times$. More precisely, a power map $a |-> a^((k, x))$ respects combination if and only if $k$ is a unit and $x = 1$.
+] <thm-hedgehog-aut>
+
+#proof[
+  _Units give automorphisms._ Multiplying signs by $u$ respects fusion, since $u (sg + tau) = u sg + u tau$. Combination depends only on the magnitudes and on whether the two signs are equal (@def-cm), and multiplication by a unit is injective, so $u sg = u tau$ exactly when $sg = tau$. The map is a bijection, with inverse given by $u^(-1)$.
+
+  _There are no others._ Let $f$ be an automorphism. We follow the proof of @prop-aut.
+  #case[Step 1][As before, $f(+1) = +1$ and $f(0) = 0$.]
+  #case[Step 2][The $N$-th powers are exactly the numbers on the ray of $+$, together with $0$, since $(sg, m)^N = (N sg, m^N) = (0, m^N)$. So $f$ maps the ray of $+$ onto itself.]
+  #case[Step 3][As before, $f$ fixes the ray of $+$ pointwise. Only the ray of $+$ was used.]
+  #case[Step 4][Since $f((sg, 1))^N = f(+1) = +1$, the number $f((sg, 1))$ has magnitude $1$; write it $(sigma(sg), 1)$. Because $f$ respects fusion, $sigma$ is additive, so $sigma(sg) = u sg$ with $u = sigma(1)$; because $f$ is injective, so is $sigma$. An injective map of the finite set $ZZ_N$ is onto, so $u v = 1$ for some $v$, and $u$ is a unit. Finally $f((sg, m)) = f((sg, 1) fu (+m)) = (u sg, 1) fu (+m) = (u sg, m)$.]
+
+  _Power maps._ If $a |-> a^((k, x))$ respects combination, then $+1 cm +1 = +2$ gives $2^x = 2$, so $x = 1$. If $k$ is not a unit, multiplication by $k$ is not injective on the finite set $ZZ_N$, so $k sg = k tau$ for some signs $sg eq.not tau$. Then $(sg, 1) cm (tau, 1) = 0$, but the images of $(sg, 1)$ and $(tau, 1)$ are equal, and their combination is $(k sg, 2) eq.not 0$.
+]
+
+The theorem, including the power-map criterion, and the corollary below are proved for every $N$ in the companion file `lean/Hedgehog.lean` (`isAut_iff`, `autEquivUnits`, `epow_cm_iff`, `eta_conjugate`, `orbits_nine`); see @cert. The number of units of $ZZ_(3^n)$ is $2 dot 3^(n - 1)$, which gives the following counts (`card_three`, `card_tower`):
+
+#align(center, text(size: 0.9em, table(columns: 5, inset: 5pt, align: center,
+  [*level*], [$1$], [$2$], [$3$], [$n$],
+  [*rays*], [$3$], [$9$], [$27$], [$3^n$],
+  [*symmetries*], [$2$], [$6$], [$18$], [$2 dot 3^(n - 1)$],
+)))
+
+For three rays the units of $ZZ_3$ are $1$ and $2 = -1$, the identity and the mirror, and @prop-aut is recovered. With nine rays there are four new symmetries, and one of them answers the opening question.
+
+#corollary(name: [$eta$ is a convention])[
+  On nine rays, $a |-> a^((4, 1))$ is an automorphism that fixes every number on the three original rays and sends $eta |-> -eta |-> |eta |-> eta$. Under the six automorphisms the nine signs fall into three classes: $+$ alone; $-$ and $|$; and the six new signs.
+] <cor-eta>
+
+#proof[The unit $4$ of $ZZ_9$ fixes the multiples of $3$, and $4 dot 1 = 4$, $4 dot 4 = 16 = 7$, $4 dot 7 = 28 = 1$ modulo $9$, which are the signs of $eta$, $-eta$, $|eta$. For the classes, the products $u sg$ with $u$ a unit are $0$ for $sg = 0$, the signs $3$ and $6$ for $sg = 3$, and all six signs prime to $3$ for $sg = 1$.]
+
+So any statement about combination and fusion that is true of $eta$, and otherwise mentions only numbers on the original rays, is also true of $-eta$ and $|eta$. The same holds at every level: in a cyclic group, the units act transitively on the elements of each order @fuchs, so two signs of the tower are exchanged by some symmetry exactly when they first appear at the same level. The level at which a sign appears is the only thing the arithmetic can see about it.
+
+*Galois groups.* The group $ZZ_N^times$ has a classical interpretation. Let $zeta$ be a primitive $N$-th root of unity in $CC$, and $QQ(zeta)$ the field it generates over the rationals. The automorphisms of this field are the maps $zeta |-> zeta^u$ for the units $u$ of $ZZ_N$, and they form a group isomorphic to $ZZ_N^times$, the _Galois group_ of $QQ(zeta)$ over $QQ$ @washington. If the sign $k$ is identified with $zeta^k$, the symmetry $a |-> a^((u, 1))$ acts on signs exactly as the Galois automorphism $zeta |-> zeta^u$ acts on roots of unity. The automorphism group of $T_N$ is therefore isomorphic to this Galois group (`autEquivGal`, using the cyclotomic fields of Mathlib @mathlib). For $N = 3$ the field is $QQ(omega)$ with $omega = e^(2 pi i slash 3)$, the field of the planar companion, and its nontrivial automorphism sends $omega$ to $omega^2 = overline(omega)$: the mirror _is_ complex conjugation.
+
+*The whole tower.* A symmetry of the whole tower restricts to a symmetry of each level, compatibly, so it is given by a sequence of units $u_n in ZZ_(3^n)$ with $u_(n+1) equiv u_n$ modulo $3^n$, that is, by a unit $u$ of the $3$-adic integers $ZZ_3$. The group of $3$-adic units splits as
+$
+ZZ_3^times = {plus.minus 1} times (1 + 3 ZZ_3).
+$
+The factor ${plus.minus 1}$ is the mirror, extended to every level as $sg |-> -sg$. The factor $1 + 3 ZZ_3$ consists of the symmetries with $u equiv 1$ modulo $3$, which are invisible on the original rays; the symmetry of @cor-eta is one of them. Concretely, $u = 1 + 3 k$ acts by fusing each number with a power of its own unit: $a |-> a fu (sg_a, 1)^(3 k)$. As a group, $1 + 3 ZZ_3$ is isomorphic to $ZZ_3$ itself, and it is the Galois group of the union of the fields $QQ(zeta_(3^n))$ over $QQ(omega)$, the _cyclotomic $ZZ_3$-extension_ with which Iwasawa theory begins @washington. It is the same $ZZ_3$ that appears in the facts above, where the endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. Every such endomorphism respects fusion, and @thm-hedgehog-aut says that the ones that also respect combination are exactly the invertible ones. Cubing, for instance, is an endomorphism of fusion but not a symmetry.
+
+*Not just an isomorphism.* Many groups are isomorphic to $ZZ_N^times$, so the isomorphism alone would say little. What matters is that the identification is _natural_: the Galois group of all algebraic numbers acts on the tower directly. An automorphism $g$ of the field $overline(QQ)$ of algebraic numbers sends every $3$-power root of unity $zeta$ to a power $zeta^(chi(g))$, the same power for all of them, where $chi(g)$ is a $3$-adic unit, the _cyclotomic character_ of $g$ @washington. Identify the sign $k$ at level $n$ with $zeta_(3^n)^k$. Then $g$ acts on the tower by $a |-> a^((chi(g), 1))$, which is a symmetry by @thm-hedgehog-aut, and every symmetry arises in this way, because the cyclotomic polynomials are irreducible. So the tower of signs with its symmetries is the Galois module $mu_(3^infinity)$ of $3$-power roots of unity, one of the basic objects of arithmetic, and facts about prime numbers become facts about the tower.
+
+*Primes as symmetries.* Each prime $p eq.not 3$ has a _Frobenius element_ in the Galois group, and it acts on the tower by multiplying every sign by $p$: it is the symmetry $a |-> a^((p, 1))$, the $p$-th power on the sign with the magnitude kept. So every prime names a symmetry of the tower. On the tripod, $p$ names the identity if $p equiv 1$ and the mirror if $p equiv 2$ modulo $3$, and this is exactly whether $p$ splits or stays prime in the planar integers $ZZ[omega]$ of the companion paper. On the nine signs:
+
+#align(center, text(size: 0.9em, table(columns: 7, inset: 5pt, align: center,
+  [*symmetry* $u$], [$1$], [$2$], [$4$], [$5$], [$7$], [$8$],
+  [*named by*], [$19, 37, 73$], [$2, 11, 29$], [$13, 31, 67$], [$5, 23, 41$], [$7, 43, 61$], [$17, 53, 71$],
+  [*$p$ splits into*], [$6$], [$1$], [$2$], [$1$], [$2$], [$3$],
+)))
+
+The last row is the number of prime factors of $p$ in $ZZ[zeta_9]$, the ring of the nine signs drawn in the plane, and it is $6$ divided by the order of the symmetry; this was checked for every prime below $400$ (`notes/sporadic/frobenius.py`). By Dirichlet's theorem on primes in arithmetic progressions, every symmetry at every level is named by infinitely many primes, all symmetries of a level equally often, and every symmetry of the whole tower is a $3$-adic limit of primes. Three earlier observations are instances of this.
+
+- _Doubling is Frobenius at $2$._ The symmetry named by $2$ multiplies signs by $2$; on the real numbers $theta_k = 2 cos(2 pi k slash 9)$ of the nonagon (companion paper) it is the doubling map $x |-> x^2 - 2$, which cycles $theta_1 -> theta_2 -> theta_4$. Since $x^2 - 2 equiv x^2$ modulo $2$, doubling is a lift of the Frobenius at $2$. In general the Chebyshev polynomial $D_p$ with $D_p (2 cos t) = 2 cos p t$ satisfies $D_p (x) equiv x^p$ modulo $p$.
+- _Which primes fix $eta$._ A prime $p equiv 1$ modulo $3$ fixes the original rays, and it moves $eta$ by fusing it with $eta^(p - 1) = (-1)^((p - 1) slash 3)$. So $p$ fixes $eta$ exactly when $p equiv 1$ modulo $9$, and the step $(p - 1) slash 3$ modulo $3$ is the cubic residue colour of the sign $-$ modulo $p$ defined in the companion paper: _$p$ fixes $eta$ exactly when $-$ has colour $+$ modulo $p$_.
+- _The power tables._ The rows of the power table with $3^n$ signs whose index is prime to $3$ (@tables) are the $2 dot 3^(n - 1)$ symmetries, each drawn as its action on the signs; row $p$ is the Frobenius at $p$.
+
+*Why the tripod keeps these symmetries.* In the plane the symmetry of @cor-eta is impossible: it would fix $+1$, $-1$ and $|1$ but move $eta$, at $40 degree$, to $-eta$, at $160 degree$, and the only continuous automorphisms of $CC$ are the identity and complex conjugation. The hedgehog allows it because combination cannot see angles. It asks only whether two signs are equal, which is why $eta$ cancels $+1$ in the remark above, and it is also what lets the whole Galois group act. With three signs the two pictures have the same symmetries; from nine signs on, the hedgehog has more.
+
 // =====================================================================================================
 = The golden and plastic numbers <constants>
 
@@ -999,7 +1065,11 @@ The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x
   )))
 }
 
-The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006, A060007, A160155, A230162), as is $kappa$ (A263719). The roots on the other rays for $N = 4, 5, 9$, namely $0.724492$, $0.754878$ and $0.824301$, did not appear there in December 2026. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs cannot match; the equation $x^9 = x cm +1$ reaches all nine.
+The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006, A060007, A160155, A230162), as is $kappa$ (A263719). The roots on the other rays for $N = 4$ and $5$, namely $0.724492$ and $0.754878$, are A356032 and A075778. The second is $1 slash rho$, the reciprocal of the plastic number, for a reason explained below. The root $0.824301$ for $N = 9$ did not appear there in December 2026.
+
+*Degrees.* The root on the ray of $+$ is a root of $x^N - x - 1$, which is irreducible over $QQ$ for every $N$ by a theorem of Selmer @selmer, so it is an algebraic number of degree exactly $N$. The root $k$ on the other rays is a root of $x^N + x - 1$. This polynomial is divisible by $x^2 - x + 1$, whose roots are the primitive sixth roots of unity, exactly when $N equiv 5$ modulo $6$: for such a root $zeta$ we have $zeta^N + zeta - 1 = 0$ if and only if $zeta^N = 1 - zeta = zeta^5$. Selmer's theorem shows that the remaining factor is irreducible, so $k$ has degree $N$, or $N - 2$ when $N equiv 5$ modulo $6$. For $N = 5$, the factorisation $x^5 + x - 1 = (x^2 - x + 1)(x^3 + x^2 - 1)$ shows that $k$ is a root of $x^3 + x^2 - 1$, and $(1 slash k)^3 = 1 slash k + 1$: the five-ray root is $1 slash rho$.
+
+*Pisot numbers.* An algebraic integer greater than $1$ whose other conjugates all have absolute value less than $1$ is a _Pisot number_. The golden ratio and the plastic number are both Pisot, and the plastic number is the smallest Pisot number @siegel. For $N >= 4$ the root on the ray of $+$ is smaller than $rho$, since $r^N = r + 1$ forces $r$ to decrease as $N$ grows, so it is not a Pisot number. The two- and three-ray cases are therefore special in a second way. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs cannot match; the equation $x^9 = x cm +1$ reaches all nine.
 
 #question(name: [Padovan])[Over $RR$, the Padovan numbers can be written as $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha$ and $overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be expressed through $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combination will matter.]
 
@@ -1254,6 +1324,8 @@ Every statement marked with a dagger #super(sym.dagger), here or in `planar.typ`
   Axioms used: #cert.axioms_used.join(", ") #if cert.nonstandard_axioms.len() == 0 [(the three standard axioms of Lean, and no others)]. \
   #cert.results declarations are cited in the two documents; the other #cert.helpers are lemmas used in their proofs.
 ])
+
+*Companion file.* The results of @sec-galois hold for any number of rays and use Mathlib's cyclotomic fields, so they are proved in a separate file, `lean/Hedgehog.lean`, which is not covered by the certificate above. It compiles with `python tools/build.py lean` without `sorry`, and its main results (`isAut_iff`, `autEquivUnits`, `autEquivGal`, `epow_cm_iff`, `eta_conjugate`, `orbits_nine`, `card_three`, `card_tower`) use only the three standard axioms.
 
 == Index of formalised statements <lean-index>
 

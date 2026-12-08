@@ -15,7 +15,7 @@ import os, subprocess, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PY = sys.executable
 DOCS = ["triaxial.typ", "planar.typ"]
-LEAN = ["Plane.lean", "Axial.lean", "Exponent.lean", "Triaxial.lean"]
+LEAN = ["Plane.lean", "Axial.lean", "Exponent.lean", "Triaxial.lean", "Hedgehog.lean"]
 LEAN_PROJECT = os.environ.get("PLEC_LEAN_PROJECT", "~/rh/stage/landau")   # a Lake project with Mathlib (WSL)
 
 

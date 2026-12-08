@@ -1,72 +1,410 @@
 // =====================================================================================================
-//  Triaxial numbers in the plane: a sketch.  A community document (|Pleccation Hub).
-//  The companion of triaxial.typ, which stays on the three axes. Here the three arms sit in a plane, sums of
-//  different directions are new points, and pi, Euler and 2^|1 are native. Lean: lean/Triaxial.lean
-//  (cited with #lean), lean/Plane.lean and lean/Exponent.lean.
+//  Triaxial numbers in the plane.  A community paper of the |Pleccation Hub; the companion of triaxial.typ.
+//
+//  triaxial.typ keeps the three signs on three rays and adds by tug of war. This paper lets the rays span a
+//  plane and adds as vectors: the result is the Eisenstein integers Z[w], and from there the exceptional
+//  lattices and sporadic groups are a short walk. Lean: lean/Plane.lean (the ring Z[w], cited by name),
+//  lean/Triaxial.lean (cited with #lean, checked by tools/triaxial_cert.py) and lean/Exponent.lean.
+//  Computer checks of the lattice and code facts: notes/sporadic/. Tables are computed when the document
+//  compiles. References: triaxial.bib.
+//
 //  Compile:  typst compile planar.typ
 // =====================================================================================================
 
 #import "triaxial-lib.typ": *
 
-#set text(size: 17pt)
-#set page(height: auto, margin: 1.6cm)
-#set par(first-line-indent: 1.5em, linebreaks: "optimized", justify: false)
-#set enum(indent: 1.5em)
-#set list(indent: 1.5em)
-#set heading(numbering: "1.")
-#show heading.where(level: 1): it => { if it.numbering != none { pagebreak(weak: true) }; v(0.4em); it; v(0.2em) }
+// ---------------------------------------------------------------------------------------------- page
+#set document(title: "Triaxial numbers in the plane", author: "The |Pleccation Hub community")
+#set page(paper: "a4", margin: (x: 2.5cm, top: 2.6cm, bottom: 2.7cm), numbering: "1", number-align: center)
+#set text(size: 11pt, lang: "en")
+#set par(justify: true, leading: 0.64em, first-line-indent: 1.2em, spacing: 0.8em)
+#set enum(indent: 1em, spacing: 0.9em)
+#set list(indent: 1em, spacing: 0.8em)
+#set heading(numbering: "1.1")
+#set table(stroke: 0.5pt + luma(150))
+#set math.equation(numbering: none)
+#show figure.caption: set text(size: 0.9em)
+#show figure: set block(breakable: false, above: 1.3em, below: 1.3em)
+#show table: it => block(breakable: false, it)
+#show heading: set block(above: 1.6em, below: 0.85em, sticky: true)
+#show heading.where(level: 1): set text(size: 1.25em)
+#show heading.where(level: 2): set text(size: 1.05em)
+#show heading.where(level: 1): it => {
+  counter(figure.where(kind: "thm")).update(0)
+  counter(figure.where(kind: "question")).update(0)
+  it
+}
+#show link: set text(fill: rgb("#1F4FBF"))
+#show ref: set text(fill: rgb("#1F4FBF"))
 
-#align(center)[
-  #text(size: 30pt)[*Triaxial numbers in the plane*] \
-  #v(2pt)
-  #text(size: 14pt)[A sketch: the companion of `triaxial.typ`] \
-  #text(size: 12pt, fill: luma(90))[Bravodius · Leon · Otoor · Elisia · luna · and the Discord]
+// ---------------------------------------------------------------------- theorem-like environments
+#let thm-numbering(n) = context numbering("1.1", counter(heading).get().first(), n)
+#show figure.where(kind: "thm"): it => block(width: 100%, above: 1.15em, below: 1.15em, breakable: false, align(left, {
+  strong[#it.supplement #it.counter.display(thm-numbering)]
+  if it.caption != none [ (#it.caption.body)]
+  strong[.]
+  h(0.4em)
+  it.body
+}))
+#show ref: it => {
+  let el = it.element
+  if el != none and el.func() == figure and (el.kind == "thm" or el.kind == "question") {
+    let loc = el.location()
+    let sec = counter(heading).at(loc).first()
+    let n = counter(figure.where(kind: el.kind)).at(loc).first()
+    link(loc, [#el.supplement #numbering("1.1", sec, n)])
+  } else { it }
+}
+#let env(kind, body, name: none, upright: false) = figure(kind: "thm", supplement: kind, numbering: thm-numbering,
+  caption: if name == none { none } else { name }, outlined: false,
+  if upright { body } else { emph(body) })
+#let theorem(name: none, body) = env([Theorem], body, name: name)
+#let lemma(name: none, body) = env([Lemma], body, name: name)
+#let proposition(name: none, body) = env([Proposition], body, name: name)
+#let corollary(name: none, body) = env([Corollary], body, name: name)
+#let definition(name: none, body) = env([Definition], body, name: name, upright: true)
+#let remark(body, name: none) = block(width: 100%, above: 1em, below: 1em)[_Remark#if name != none [ (#name)]._ #body]
+#let proof(body) = block(width: 100%, above: 0.8em, below: 1.1em, [_Proof._ #body #h(1fr) $square$])
+#let case(title, body) = block(width: 100%, above: 0.75em, below: 0.75em, inset: (left: 1em), {
+  set par(justify: false)
+  [_#title._#h(0.45em)#body]
+})
+#let question(body, name: none) = figure(kind: "question", supplement: [Question], outlined: false,
+  numbering: n => context numbering("1.1", counter(heading).get().first(), n),
+  caption: name, body)
+#show figure.where(kind: "question"): it => block(width: 100%, above: 1.1em, below: 1.1em, breakable: false, inset: (left: 1em), stroke: (left: 0.6pt + luma(150)), align(left, {
+  strong[#it.supplement #it.counter.display(n => context numbering("1.1", counter(heading).get().first(), n))]
+  if it.caption != none [ (#it.caption.body)]
+  strong[.]
+  h(0.4em)
+  it.body
+}))
+
+// ------------------------------------------------------------------------- computed at compile time
+#let mod3(n) = calc.rem(calc.rem(n, 3) + 3, 3)
+#let chi3(d) = if mod3(d) == 0 { 0 } else if mod3(d) == 1 { 1 } else { -1 }
+#let normE(a, b) = a * a - a * b + b * b
+// number of Eisenstein integers of norm n, by brute force and by the divisor formula
+#let rbrute(n) = {
+  let c = 0
+  for a in range(-n - 1, n + 2) { for b in range(-n - 1, n + 2) { if normE(a, b) == n { c += 1 } } }
+  c
+}
+#let rformula(n) = 6 * range(1, n + 1).filter(d => calc.rem(n, d) == 0).map(chi3).sum()
+#let isprime(n) = n > 1 and range(2, n).all(d => d * d > n or calc.rem(n, d) != 0)
+#let powmod(x, e, p) = { let r = 1; for _ in range(e) { r = calc.rem(r * x, p) }; r }
+// the ternary Golay code: generator matrix [I | A]
+#let GA = ((0,1,1,1,1,1),(1,0,1,2,2,1),(1,1,0,1,2,2),(1,2,1,0,1,2),(1,2,2,1,0,1),(1,1,2,2,1,0))
+#let GROWS = range(6).map(i => range(6).map(j => if i == j { 1 } else { 0 }) + GA.at(i))
+#let golay = {
+  let words = ()
+  for k in range(729) {
+    let cs = range(6).map(i => calc.rem(calc.quo(k, calc.pow(3, i)), 3))
+    words.push(range(12).map(j => calc.rem(range(6).map(i => cs.at(i) * GROWS.at(i).at(j)).sum(), 3)))
+  }
+  words
+}
+#let golay-weights = {
+  let w = (:)
+  for v in golay { let k = str(v.filter(x => x != 0).len()); w.insert(k, w.at(k, default: 0) + 1) }
+  w
+}
+#let golay-selfdual = GROWS.all(u => GROWS.all(v => calc.rem(range(12).map(j => u.at(j) * v.at(j)).sum(), 3) == 0))
+// j^(1/3) = q^(-1/3) E4(q) / prod (1 - q^n)^8, as a power series in q
+#let NJ = 7
+#let sigma3(n) = range(1, n + 1).filter(d => calc.rem(n, d) == 0).map(d => d * d * d).sum()
+#let E4 = range(NJ).map(n => if n == 0 { 1 } else { 240 * sigma3(n) })
+#let series-mul(a, b) = range(NJ).map(n => range(n + 1).map(k => a.at(k) * b.at(n - k)).sum())
+#let euler8 = {   // prod (1 - q^n)^8, truncated
+  let s = range(NJ).map(n => if n == 0 { 1 } else { 0 })
+  for n in range(1, NJ) {
+    let f = range(NJ).map(k => if k == 0 { 1 } else if k == n { -1 } else { 0 })
+    for _ in range(8) { s = series-mul(s, f) }
+  }
+  s
+}
+#let series-inv(a) = {
+  let b = (1,)
+  for n in range(1, NJ) { b.push(-range(1, n + 1).map(k => a.at(k) * b.at(n - k)).sum()) }
+  b
+}
+#let jcube = series-mul(E4, series-inv(euler8))
+
+// ---------------------------------------------------------------------------------------------- title
+#align(center, {
+  text(size: 22pt, weight: "bold")[Triaxial numbers in the plane]
+  v(0.2em)
+  text(size: 13pt)[The Eisenstein integers, seen from the tripod]
+  v(0.8em)
+  text(size: 11pt)[The |Pleccation Hub community]
+  v(0.1em)
+  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Bravodius, Otoor, Elisia, luna and others \ December 2026]
+})
+#v(1em)
+#block(inset: (x: 2.2em))[
+  #set par(first-line-indent: 0em)
+  #text(size: 10pt)[
+    *Abstract.* The companion paper `triaxial.typ` keeps three signs on three rays and adds by a tug of war. Here the rays span a plane and numbers add as vectors. Fusion survives unchanged, as multiplication of complex numbers, and the integer points form the _Eisenstein integers_ $ZZ[omega]$. We describe this ring in triaxial language: the three signs are exactly the units congruent to $1$ modulo $sqrt(-3)$, the real $-1$ is the flat sum of $-1$ and $|1$, and every ordinary prime is ramified, split or inert according to its remainder modulo $3$. Residues modulo a prime $p equiv 1 space (mod 3)$ acquire a triaxial sign, their cubic residue character. We then follow the three signs into the exceptional structures of mathematics: an ideal of the ring of the nine signs is the lattice $E_6$, decorating the nine words of the tetracode with triaxial signs gives the $240$ roots of the lattice $E_8$, and the same recipe applied to the ternary Golay code leads to the Mathieu group $M_(12)$, the complex Leech lattice, the Suzuki group and the Monster. The final sections, from the original sketch of this paper, treat $pi$, Euler's formula and the nonagon. None of this uses combination: codes and lattices need an associative addition, which the tripod cannot have.
+  ]
 ]
-
-#v(0.6em)
+#v(0.5em)
 #outline(depth: 1, title: [Contents])
 
-#aside[*Status.* This is a sketch, not a finished account. `triaxial.typ` stays on the three axes and finds two walls there; this document goes past them on purpose. The facts about turning, $phi$, $cos$ and the nonagon are proved in `lean/Triaxial.lean`; the size of $2^(|1)$ in `lean/Exponent.lean`; the matrix exponentials are computed, not proved. The planar number system itself (`lean/Plane.lean`) is the Discord's older construction and will be linked in as this document grows.]
+// =====================================================================================================
+= Introduction <intro>
 
-= Three arms in the plane
+A triaxial number is $0$ or a sign in $ZZ_3$ with a positive magnitude, drawn as a point on one of three rays. In `triaxial.typ` such numbers are added by a tug of war, _combination_, which is forced by the requirement that sums stay on the rays, and which pays for it: every number has two opposites, brackets matter, and there is no exponential function. That paper also proves that no continuous associative addition on three rays exists (Mirabelle's theorem). So if we want an associative addition, the sums must leave the rays.
 
-Draw the three arms in a plane, a third of a turn apart, and write $omega$ for the unit step along the $-$ arm, so $omega^3 = 1$. A point of the plane is a *flat sum*
+This paper takes that step. Draw the rays in a plane, a third of a turn apart, and add as vectors. Fusion, which adds signs and multiplies magnitudes, is then exactly multiplication of complex numbers, so nothing on that side is lost. Combination is replaced by vector addition, which is associative and gives every number one opposite. The price is that the sum of numbers on different rays lies between the rays.
+
+The integer points of this plane form a classical ring, the Eisenstein integers $ZZ[omega]$, studied by Gauss, Eisenstein and Kummer in connection with cubic reciprocity and Fermat's Last Theorem for cubes @irelandrosen. Our first aim is to describe this ring in triaxial language, with the results that the community's Lean file `lean/Plane.lean` proves. Our second aim is to show where the three signs lead: to the lattice $E_8$, the Mathieu group $M_(12)$, the Suzuki group and the Monster. These connections run through the _signs_, the group $ZZ_3$, which is also the field $FF_3$, and through the planar ring. They do not run through combination, and the last section of Part 2 explains why they cannot.
+
+*Conventions.* We write $omega = e^(2 pi i slash 3)$ for the point at distance $1$ along the ray of $-$, so that $-1$, $|1$ and $+1$ of `triaxial.typ` become $omega$, $omega^2$ and $1$, and the triaxial number $(sg, m)$ becomes $m omega^sg$. The comments in `lean/Plane.lean` use the other labelling ($omega$ on the ray of $|$); the two conventions differ by the mirror, which exchanges $omega$ and $omega^2$, so every statement translates. We write $theta = omega - omega^2 = sqrt(-3)$, and $N(z) = z overline(z)$ for the norm, so that $N(a + b omega) = a^2 - a b + b^2$. Lean declarations of `Plane.lean` are cited by name in typewriter type, and those of `Triaxial.lean` with a green box.
+
+*Related work.* The arithmetic of $ZZ[omega]$ is classical @irelandrosen. Lattices, codes and their groups are treated in Conway and Sloane @conwaysloane and the ATLAS @atlas; the cyclotomic fields that describe the symmetries of the tower of signs are in Washington @washington. The tripod itself is studied in `triaxial.typ`.
+
+// =====================================================================================================
+= From the tripod to the plane <plane>
+
+== Flat sums
+
+A point of the plane can be reached by walking $a$ steps along the ray of $+$, $b$ along the ray of $-$ and $c$ along the ray of $|$:
 $
-a + b omega + c omega^2, quad quad a, b, c "real",
+a + b omega + c omega^2, quad quad a, b, c "real".
 $
-where $1 + omega + omega^2 = 0$: one step along each arm goes nowhere (the three cube roots of $+1$ cancel). So $(a, b, c)$ and $(a + t, b + t, c + t)$ are the same point, and every point has one representative with its smallest coordinate $0$: *a point is reached by walking along at most two arms*.
+One step along each ray goes nowhere, since $1 + omega + omega^2 = 0$: the three cube roots of $1$ cancel. So $(a, b, c)$ and $(a + t, b + t, c + t)$ name the same point, and every point has exactly one name whose smallest coordinate is $0$: _every point is reached by walking along at most two rays_. This is the planar version of the flat sum of `triaxial.typ`, which pools the magnitudes on each ray and cancels what the three rays have in common. The Lean file calls the triple $(a, b, c)$ a _recipe_; recipes add coordinate by coordinate and are unchanged by adding $1$ to all three coordinates (`recipe_add`, `recipe_shift`).
 
 #figure(
   doodle(size: 240, unit: 24, pts: (
     (armxy(0, 3), $+3$, COL.at(0)), (armxy(1, 2), $-2$, COL.at(1)), (armxy(2, 4), $|4$, COL.at(2)), ((0, 0), $0$, black),
   )),
-  caption: [The arms of `triaxial.typ`, now drawn in a plane. A triaxial number $(sg, m)$ is the point $m omega^sg$ on its arm.],
+  caption: [The rays of `triaxial.typ`, drawn in a plane. The triaxial number $(sg, m)$ is the point $m omega^sg$.],
 )
 
-*What carries over, and what changes.*
-- *Fusion is native.* $m omega^s dot n omega^t = m n omega^(s + t)$: plane multiplication of two arm points *is* fusion, add the turns and multiply the sizes. Every arm point is a rotate-and-scale, and so is every point of the plane.
-- *Combination is replaced by vector addition.* Vector addition is associative, every point has *one* opposite, and the sum of points on different arms lands *between* the arms: $+1$ and $|1$ add to $-omega$, the point opposite the $-$ arm, where the tug of war says $0$. On the axes, the Onze-Hong method's theorem makes the tug of war the only option; in the plane there is room to move off the arms, and the brackets stop mattering.
-- *The walls come down.* Vector addition is a group, so exponentials exist (Wall 1 is gone), and the turns form a whole circle, so sizes can become turns (Wall 2 is gone). The rest of this document is what lives there.
+== What carries over
 
-= Euler's identity is already on the axes
+*Fusion is multiplication.* For points on the rays, $m omega^s dot n omega^t = m n omega^(s + t)$: plane multiplication adds the turns and multiplies the sizes, which is fusion. In recipe coordinates, multiplying by $omega$ moves every coordinate one ray round (`triplication`), and products of recipes are given by a cyclic convolution (`recipe_mul`).
 
-$e^(i pi) = -1$ says that half a turn is a number; it needs $pi$ only because a half turn is measured round a circle. On the axes *a third of a turn is already a number*, $-1$, with $-1 fu -1 fu -1 = +1$: the axes come with their own $e^(2 pi i slash 3)$ built in. And $e^(i pi) + 1 = 0$, "the two square roots of $1$ cancel", has the triaxial version *the three cube roots of $+1$ cancel*: $+1$, $-1$ and $|1$, counted together as a flat sum, make $0$. (With brackets it depends on the order, $(+1 cm -1) cm |1 = |1$. The flat sum is the $(0, 0, 0)$ on the Discord's 3D graphs.)
+*Combination is replaced by vector addition.* Vector addition is associative and commutative, and every point has exactly one opposite. Sums of points on different rays land between the rays: $+1$ and $|1$ add to $1 + omega^2 = -omega$, the point opposite the ray of $-$, where the tug of war says $0$. The real number $-1$ is not on any ray. It is the flat sum of $-1$ and $|1$, the point opposite the ray of $+$ (`neg_one_eq`): $-1 = omega + omega^2$.
 
-= Sizes into turns: where $pi$ comes in, and what $2^(|1)$ is
+*The walls come down.* Because vector addition is a group operation, exponentials exist, and because the turns now form a whole circle, magnitudes can be turned into turns. These are the two walls of `triaxial.typ`, and @euler shows what lives beyond them.
 
-Can a power of $2$ point anywhere but $+$? On the axes, no; on the circle, yes; and $eta$ and $mu$ come close.
+// =====================================================================================================
+= The planar integers <ring>
 
-*On the axes: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a *size* ($ln 2$) into a *turn*. `triaxial.typ` (Section 6) proves that's impossible with three signs, and with nine, or $27$, or any finite level of the $eta$ tower: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So *every power of a positive number is positive*, however many $eta$s we add.
+== The ring
 
-*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed (half a turn is $pi$, not $0$). #lean("circle_turns") So *$pi$ appears exactly when sizes are allowed to become turns*. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
+The points $a + b omega$ with integers $a$, $b$ form a ring, the _Eisenstein integers_ $ZZ[omega]$. The Lean file builds it from scratch, as pairs of integers with
 $
-2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "axis".
+(a + b omega)(c + d omega) = (a c - b d) + (a d + b c - b d) omega,
+$
+using $omega^2 = -1 - omega$, and proves the ten laws of a commutative ring (`add_assoc'`, `mul_assoc'`, `left_distrib'` and so on).
+
+The _mirror_ $overline(z)$ exchanges $omega$ and $omega^2$; it is complex conjugation, and $z overline(z) = N(z)$ is an ordinary non-negative integer (`mul_mirror`). The norm is multiplicative, $N(z w) = N(z) N(w)$ (`norm_mul`), and $4 N(a + b omega) = (2 a - b)^2 + 3 b^2$ (`four_norm`), so $N(z) = 0$ only for $z = 0$. No norm leaves remainder $2$ on division by $3$ (`norm_mod_three`).
+
+== Units and signs
+
+#proposition(name: [Six units])[The units of $ZZ[omega]$ are the six numbers of norm $1$: $plus.minus 1$, $plus.minus omega$, $plus.minus omega^2$. In triaxial terms they are the three unit numbers $+1$, $-1$, $|1$ and the three points opposite them.] <prop-units>
+
+This is `norm_eq_one_iff` and `isUnit_iff_norm_one`. The units are the sixth roots of unity, and they come in two families of three. To say which family is the triaxial one, we use the prime $theta = sqrt(-3)$ (`sqrt_neg_three`: $(1 + 2 omega)^2 = -3$, and $1 + 2 omega = omega - omega^2 = theta$).
+
+#proposition(name: [Signs are the units that are $1$ modulo $sqrt(-3)$])[
+  Reduction modulo $theta$ is a ring homomorphism $ZZ[omega] -> FF_3$, given by $a + b omega |-> a + b mod 3$. Its kernel is $theta ZZ[omega]$. The units congruent to $1$ are exactly $1$, $omega$, $omega^2$, the three signs; the units congruent to $-1$ are their negatives.
+] <prop-signs>
+
+#proof[The quotient $ZZ[omega] slash theta$ has $N(theta) = 3$ elements, so it is $FF_3$. The element $1 - omega$ also has norm $3$, and since $3 = -theta^2$ is the square of a prime up to a unit, every element of norm $3$ is an associate of $theta$; so $theta$ divides $1 - omega$, and $omega equiv 1$. Hence $a + b omega equiv a + b$. The units $1, omega, omega^2$ reduce to $1$, and $-1, -omega, -omega^2$ to $-1 = 2$.]
+
+So the three triaxial signs have a purely arithmetic description inside the plane: they are the units that look like $+1$ to the field with three elements. This observation is the key to @e8.
+
+== Division and unique factorisation
+
+Division with remainder works as for ordinary integers: for $y eq.not 0$ there are $q$, $r$ with $x = q y + r$ and $N(r) < N(y)$, where $q$ is found by rounding the exact quotient to a nearest lattice point (`div_rem`). So $ZZ[omega]$ is a Euclidean domain, Bézout's identity holds (`bezout`), and factorisation into primes is unique up to units and order.
+
+== How ordinary primes behave
+
+Since a norm is never $2$ modulo $3$, an ordinary prime $p$ behaves in one of three ways.
+
+- $p = 3$ is _ramified_: $3 = -theta^2$, the square of a prime up to a unit.
+- $p equiv 2 space (mod 3)$ is _inert_: it is not a norm (`inert`), and it stays prime in $ZZ[omega]$.
+- $p equiv 1 space (mod 3)$ _splits_: $p = pi overline(pi)$ for a prime $pi$ of norm $p$ (`split`). For example $7 = (3 + omega)(3 + omega^2)$.
+
+#figure(
+  {
+    let ps = range(2, 80).filter(isprime).filter(p => calc.rem(p, 3) == 1)
+    let rep(p) = {
+      let found = none
+      for a in range(1, p) { for b in range(1, a) { if found == none and normE(a, b) == p { found = (a, b) } } }
+      found
+    }
+    text(size: 0.9em, table(columns: ps.len() + 1, inset: 4pt, align: center,
+      [$p$], ..ps.map(p => [$#p$]),
+      [$pi$], ..ps.map(p => { let (a, b) = rep(p); if b == 1 [$#a + omega$] else [$#a + #b omega$] }),
+    ))
+  },
+  caption: [The split primes below $80$ and a prime factor $pi$ of each, with $N(pi) = p$; the other factor is $overline(pi)$. Computed when the document compiles.],
+)
+
+== No order, no positive half
+
+The plane has no ordering compatible with its arithmetic. Any "positive" set closed under addition and multiplication that contains $x$ or $-x$ for every $x eq.not 0$ would contain both $1$ and $-1$, since $-1 = omega^2 + (omega^2)^2$ is a sum of squares (`no_ring_order`). More strongly, there is no way to choose one number from each set of six associates $u x$ so that the chosen numbers are closed under both operations (`no_positive_half`): in $ZZ$ the positive integers do this, but here it would make $3$ a square. In triaxial terms, the signs cannot be extended to a sign rule on the whole plane.
+
+== Fermat for cubes
+
+Euler and Gauss proved that $x^3 + y^3 = z^3$ has no solutions in positive integers by working in $ZZ[omega]$ @irelandrosen. The Lean file imports the result from Mathlib (`flt_three`).
+
+// =====================================================================================================
+= The colour of a remainder <colour>
+
+The tripod has a second home in modular arithmetic. Let $p$ be a prime with $p equiv 1 space (mod 3)$. Then $3$ divides $p - 1$, and the map
+$
+x |-> x^((p - 1) slash 3)
+$
+sends every nonzero residue modulo $p$ to a cube root of unity modulo $p$ (`plecSign_cube`), multiplicatively (`plecSign_mul`). Choosing one primitive cube root of unity $r$ modulo $p$ to play the part of $omega$, every nonzero residue receives a triaxial sign, its _colour_: $+$, $-$ or $|$ as $x^((p - 1) slash 3)$ is $1$, $r$ or $r^2$. The residues of colour $+$ are exactly the nonzero cubes. This is the _cubic residue character_ of number theory.
+
+#figure(
+  {
+    let colrow(p, r) = range(1, p).map(x => {
+      let v = powmod(x, calc.quo(p - 1, 3), p)
+      let k = if v == 1 { 0 } else if v == r { 1 } else { 2 }
+      signcell(k)
+    })
+    text(size: 0.85em, grid(columns: 1, row-gutter: 0.8em,
+      table(columns: 7, inset: 4pt, align: center, [$x$], ..range(1, 7).map(x => [$#x$]), [mod $7$], ..colrow(7, 2)),
+      table(columns: 13, inset: 4pt, align: center, [$x$], ..range(1, 13).map(x => [$#x$]), [mod $13$], ..colrow(13, 3)),
+    ))
+  },
+  caption: [Colours of the nonzero residues modulo $7$ (with $r = 2$) and modulo $13$ (with $r = 3$). Colours multiply like signs, $x$ and $p - x$ have the same colour, and the cubes are the residues of colour $+$.],
+)
+
+Since $p$ is odd, $(p - 1) slash 3$ is even and $-1$ has colour $+$ (`plecSign_neg_one`). So $1$ and $-1$ have the same colour and add to $0$: the colours are not closed under addition (`plec_rays_not_closed`). This is the modular shadow of the impossibility results of `triaxial.typ`: three signs can multiply like $ZZ_3$, but they cannot also add.
+
+The colours obey a reciprocity law, discovered by Eisenstein. Call a prime $pi$ of $ZZ[omega]$ _primary_ if $pi equiv 2 space (mod 3)$. For distinct primary primes $pi$, $rho$ whose norms are not divisible by $3$, the colour of $rho$ modulo $pi$ equals the colour of $pi$ modulo $rho$, where colours are now computed in the fields $ZZ[omega] slash pi$ and $ZZ[omega] slash rho$ @irelandrosen. This _cubic reciprocity_ is to the tripod what quadratic reciprocity is to the two signs of the real line. The colour of the sign $-$ itself, the residue playing the part of $omega$, is $(p - 1) slash 3$ modulo $3$, and in `triaxial.typ` it is the step by which the symmetry of the nine signs named by $p$, its Frobenius element, moves $eta$.
+
+// =====================================================================================================
+= The hexagonal lattice <hex>
+
+As a set of points in the plane, $ZZ[omega]$ is the triangular lattice, also called the hexagonal lattice $A_2$. Every point has six nearest neighbours, at the six units, and the disks of radius $1 slash 2$ centred on the lattice points form the densest packing of equal disks in the plane @conwaysloane. Counting points by norm gives a classical formula: the number of $z in ZZ[omega]$ with $N(z) = n$ is
+$
+r(n) = 6 sum_(d | n) chi(d), quad quad chi(d) = cases(0 & "if" 3 | d, 1 & "if" d equiv 1 space (mod 3), -1 & "if" d equiv 2 space (mod 3)).
+$
+The six units account for the factor $6$. The table counts the points directly and by the formula; the document refuses to compile if they disagree.
+
+#{
+  let ns = range(1, 22)
+  for n in ns { assert(rbrute(n) == rformula(n), message: "r(" + str(n) + ") disagrees") }
+  figure(
+    text(size: 0.85em, table(columns: ns.len() + 1, inset: 3.5pt, align: center,
+      [$n$], ..ns.map(n => [$#n$]),
+      [$r(n)$], ..ns.map(n => [$#rbrute(n)$]),
+    )),
+    caption: [Points of the hexagonal lattice of norm $n$. The zeros are the $n$ with a prime factor $p equiv 2 space (mod 3)$ to an odd power.],
+  )
+}
+
+// =====================================================================================================
+= Symmetries <symmetries>
+
+The ring $ZZ[omega]$, and the field $QQ(omega)$ of fractions of its elements, have exactly two automorphisms: the identity and the mirror. As a lattice in the plane, $ZZ[omega]$ has twelve symmetries fixing $0$: the six rotations by units and the six reflections obtained by composing them with the mirror. Only the mirror and the identity respect multiplication.
+
+This matches `triaxial.typ`, where the mirror is the only symmetry of the tripod, and in its section on the symmetries of the tower that paper shows why: the automorphism group of the hedgehog with $N$ rays is $(ZZ slash N)^times$, the Galois group of the cyclotomic field $QQ(zeta_N)$. For $N = 3$ this is the group of $QQ(omega)$, with complex conjugation as the mirror.
+
+The two pictures part ways from nine signs on. The field $QQ(zeta_9)$ has six automorphisms, $zeta_9 |-> zeta_9^u$ for $u$ prime to $3$, and the hedgehog with nine rays keeps all six, because combination cannot see angles. The plane can: the automorphism $zeta_9 |-> zeta_9^4$ fixes $omega = zeta_9^3$ but moves a point at $40 degree$ to one at $160 degree$, and the only continuous automorphisms of $CC$ are the identity and complex conjugation. So the tripod keeps the arithmetic symmetries and forgets the geometry, while the plane keeps the geometry and loses all but one of the symmetries.
+
+// =====================================================================================================
+= Exceptional lattices from the signs <e8>
+
+Each level of the tower of signs, drawn in the plane, is a ring of integers: $ZZ[omega]$ for the three signs, $ZZ[zeta_9]$ for the nine, where $zeta_9 = e^(2 pi i slash 9)$ is the planar point of $eta$. A ring of integers becomes a lattice under the _trace form_ $"Tr"(x overline(x)) = sum_sigma abs(sigma(x))^2$, the sum running over its embeddings into $CC$. The three signs give the hexagonal lattice $A_2$ of @hex. The nine signs give something better.
+
+== Nine signs give $E_6$
+
+#proposition(name: [$E_6$ from the nine signs])[
+  Let $zeta = zeta_9$. With the form $"Tr"(x overline(x)) slash 3$, the ring $ZZ[zeta]$ is $A_2 plus.o A_2 plus.o A_2$. With the form $"Tr"(x overline(x)) slash 9$, the ideal $(1 - zeta) ZZ[zeta]$ is the lattice $E_6^*$, and the ideal $(1 - zeta)^2 ZZ[zeta]$ is the root lattice $E_6$.
+] <prop-e6>
+
+#proof[For $ZZ[zeta]$: the trace of $zeta^m$ is $6$, $-3$ or $0$ as $9$ divides $m$, $3$ but not $9$ divides $m$, or neither, so in the basis $1, zeta, dots, zeta^5$ the only nonzero inner products off the diagonal are between $zeta^j$ and $zeta^(j + 3)$, and the Gram matrix divided by $3$ is three copies of the Cartan matrix of $A_2$. For the ideals we compute the Gram matrix in the basis $(1 - zeta)^k zeta^j$, $0 <= j <= 5$ (`notes/sporadic/zeta9.py`). For $k = 2$ it is integral and even after division by $9$, with determinant $3$ and exactly $72$ vectors of norm $2$. A root system of rank at most $6$ with $72$ roots is $E_6$, whose root lattice has determinant $3$, so the roots span the whole lattice and it is $E_6$. For $k = 1$ the scaled lattice has determinant $1 slash 3$ and $54$ shortest vectors, of norm $4 slash 3$: these are the invariants of the dual lattice $E_6^*$, and indeed $(1 - zeta) ZZ[zeta]$ is dual to $(1 - zeta)^2 ZZ[zeta]$ under this form.]
+
+In triaxial words: _the numbers of the nine-sign plane that are multiples of $(+1 - eta)^2$ form $E_6$_. The three signs and the nine signs then meet again inside $E_8$, which contains the root system $A_2 times E_6$ as a subsystem of full rank, a standard fact about root systems.
+
+== The tetracode gives $E_8$
+
+The lattice $E_8$ is the densest lattice packing of spheres in eight dimensions @conwaysloane, and by Viazovska's theorem of 2016 the densest packing of all; its $240$ shortest vectors are the root system of the largest exceptional Lie algebra. It can be built from the three signs.
+
+The _tetracode_ is the set of $9$ words $(a, b, a + b, a - b)$ with $a, b in FF_3$. Its eight nonzero words have exactly three nonzero letters, out of four places, and any two words differ in at least three places. Read through @prop-signs, a letter $1$ of a word can be lifted to any of the three signs $1, omega, omega^2$, a letter $2 = -1$ to any of their negatives, and a letter $0$ to any multiple of $theta$.
+
+#theorem(name: [$E_8$ from the tetracode])[
+  Let $L$ be the set of $x in ZZ[omega]^4$ whose reduction modulo $theta$ is a word of the tetracode, with the quadratic form $Q(x) = 2/3 sum_i N(x_i)$. Then $L$ is an even unimodular lattice of rank $8$, so it is the lattice $E_8$. Its $240$ roots, the vectors with $Q = 2$, are:
+  - the $24$ vectors with one coordinate $theta u$, $u$ a unit, and the others $0$;
+  - the $216 = 8 dot 27$ vectors obtained from the eight nonzero tetracode words by putting a sign ($1$, $omega$ or $omega^2$) at each letter $1$, the negative of a sign at each letter $2$, and $0$ elsewhere.
+] <thm-e8>
+
+#proof[
+  #case[Even][For $z = a + b omega$ we have $N(z) - (a + b)^2 = -3 a b$, so $N(z)$ is congruent modulo $3$ to the square of the reduction of $z$. Hence $sum N(x_i)$ is congruent to the number of nonzero letters of the reduced word, which is $0$ or $3$. So $sum N(x_i)$ is a multiple of $3$ and $Q(x)$ is an even integer.]
+  #case[Unimodular][As a lattice in $RR^2$ with the form $N$, $ZZ[omega]$ has Gram determinant $3 slash 4$, so $ZZ[omega]^4$ has $(3 slash 4)^4$. The lattice $theta ZZ[omega]^4$ has all norms multiplied by $3$, so its determinant is $3^8 (3 slash 4)^4$. It has index $9$ in $L$, since $L slash theta ZZ[omega]^4$ is the tetracode, so $L$ has determinant $3^8 (3 slash 4)^4 slash 81 = 3^8 slash 4^4$ for the form $N$, and $(2 slash 3)^8 dot 3^8 slash 4^4 = 1$ for $Q$.]
+  #case[$E_8$][An even unimodular lattice of rank $8$ is isomorphic to $E_8$ @conwaysloane.]
+  #case[Roots][$Q(x) = 2$ means $sum N(x_i) = 3$. If the reduced word is $0$, every $x_i$ is a multiple of $theta$, with norm $0$ or at least $3$; so exactly one coordinate is $theta u$ with $u$ a unit: $4 dot 6 = 24$ vectors. Otherwise the word has three nonzero letters, the corresponding coordinates have norm at least $1$, and the total $3$ forces them to be units and the fourth coordinate to be $0$. By @prop-signs each unit is a sign or the negative of a sign, as the letter requires, which gives $3^3 = 27$ vectors for each of the $8$ words.]
+]
+
+A direct computer count (`notes/sporadic/e8_tetracode.py`) confirms the $240$ roots and finds the inner products of one root with all $240$ to be $-2, -1, 0, 1, 2$ with multiplicities $1, 56, 126, 56, 1$, as they must be for $E_8$.
+
+Fusion has a meaning here too. Multiplying every coordinate by $omega$, that is, fusing every coordinate with $-1$, maps $L$ to itself, because $omega equiv 1$ modulo $theta$. It is a symmetry of $E_8$ of order $3$ that fixes only the zero vector. In this way $E_8$ is a $4$-dimensional lattice over the planar integers, and the triaxial rotation is built into it.
+
+// =====================================================================================================
+= Twelve signs and the road to the Monster <golay>
+
+== The ternary Golay code
+
+Replace the tetracode by a longer code. The _extended ternary Golay code_ is the set of words of length $12$ over $FF_3$ spanned by the rows of $(I_6 | A)$, where
+$
+A = mat(0,1,1,1,1,1; 1,0,1,2,2,1; 1,1,0,1,2,2; 1,2,1,0,1,2; 1,2,2,1,0,1; 1,1,2,2,1,0).
+$
+Read the letters as triaxial signs, $0$ as $+$, $1$ as $-$ and $2$ as $|$. Then the code is a set of #golay.len() _hands_ of twelve signs, closed under fusing two hands place by place and under the mirror. Computed when the document compiles: its words have #golay-weights.keys().map(k => [#golay-weights.at(k) of weight #k]).join(", "), where the weight is the number of signs other than $+$, so any two hands differ in at least $6$ places; and the generator rows are orthogonal to each other and to themselves, so the code is self-dual.#{ assert(golay-selfdual, message: "Golay generator rows not orthogonal") }
+
+The symmetries of the code that permute the twelve places and mirror some of them form the group $2 dot M_(12)$, a double cover of the Mathieu group $M_(12)$ of order $95 thin 040$, one of the $26$ sporadic simple groups @conwaysloane @atlas. In triaxial terms, a sporadic group is the group of ways to rearrange twelve places and mirror some of them that send every hand of the code to a hand of the code.
+
+== The complex Leech lattice, Suzuki and the Monster
+
+The construction of @thm-e8, applied to the ternary Golay code instead of the tetracode and refined by a condition on the sum of the coordinates, gives the _complex Leech lattice_, a $12$-dimensional lattice over $ZZ[omega]$ whose underlying real lattice is the Leech lattice in $24$ dimensions @conwaysloane. Its symmetries over $ZZ[omega]$ form the group $6 dot "Suz"$, a cover of the sporadic Suzuki group, and they include multiplication by $omega$, fusion with $-1$ in every coordinate. The Monster, the largest sporadic group, contains $3^(1 + 12) dot 2 "Suz" dot 2$ as a maximal subgroup @atlas: the normaliser of an element of order $3$. So there is a chain
+$
+"three signs" -> "ternary Golay code" -> "complex Leech lattice" -> "Suz" -> "Monster".
+$
+We have checked the code facts above by computation but take the lattice and group facts from the literature; the explicit form of the sum condition, and a description of the Leech lattice's $196 thin 560$ minimal vectors in terms of signs, are left as @q-leech.
+
+== A cube root of $j$
+
+Monstrous moonshine begins with the modular function $j(tau) = q^(-1) + 744 + 196 thin 884 q + dots.c$, where $q = e^(2 pi i tau)$, whose coefficients are dimensions of representations of the Monster. Its cube root has integer coefficients too, and is built from $E_8$: the theta series of $E_8$ is the Eisenstein series $E_4 = 1 + 240 q + 2160 q^2 + dots.c$, and $j = E_4^3 slash Delta$ with $Delta = q product (1 - q^n)^24$, so
+$
+j^(1 slash 3) = E_4 / (q^(1 slash 3) product_(n >= 1) (1 - q^n)^8) = q^(-1 slash 3) (#range(5).map(n => if n == 0 { str(jcube.at(0)) } else if n == 1 { str(jcube.at(1)) + " q" } else { str(jcube.at(n)) + " q^" + str(n) }).map(t => eval(t, mode: "math")).join($+$) + dots.c),
+$
+computed when the document compiles. The coefficient $#jcube.at(1)$ is the dimension of the Lie algebra $E_8$, and $#jcube.at(2) = 1 + 248 + 3875$ is a sum of dimensions of irreducible representations of it.
+
+== Why combination stays behind
+
+Everything in this section uses two structures: the signs as the field $FF_3$, for the codes, and the planar ring $ZZ[omega]$, for the lattices. Combination plays no part. A code is a subgroup of a group of words and a lattice is a subgroup of a vector space, so both need an associative addition, and `triaxial.typ` proves that the tripod has none. The exceptional objects are reached from the signs and from the plane, not from the tug of war.
+
+// =====================================================================================================
+= Euler, $pi$ and the nonagon <euler>
+
+The rest of this paper is the original sketch, which first motivated the move to the plane: what happens to Euler's identity, to $2^(|1)$ and to Fibonacci numbers when the turns form a whole circle.
+
+== Euler's identity is already on the rays
+
+$e^(i pi) = -1$ says that half a turn is a number; it needs $pi$ only because a half turn is measured round a circle. On the rays _a third of a turn is already a number_, $-1$, with $-1 fu -1 fu -1 = +1$: the rays come with their own $e^(2 pi i slash 3)$ built in. And $e^(i pi) + 1 = 0$, "the two square roots of $1$ cancel", has the triaxial version _the three cube roots of $+1$ cancel_: $+1$, $-1$ and $|1$, counted together as a flat sum, make $0$. With brackets it depends on the order: $(+1 cm -1) cm |1 = |1$.
+
+== Sizes into turns: where $pi$ comes in, and what $2^(|1)$ is
+
+Can a power of $2$ point anywhere but $+$? On the rays, no; on the circle, yes; and $eta$ and $mu$ come close.
+
+*On the rays: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a size ($ln 2$) into a turn. `triaxial.typ` proves that this is impossible with three signs, and with nine, or $27$, or any finite level of the tower of signs: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So every power of a positive number is positive, however many levels are added.
+
+*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed. #lean("circle_turns") So _$pi$ appears exactly when sizes are allowed to become turns_. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
+$
+2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "ray".
 $
 
-*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ (sign $8 slash 3$, i.e. $-1 slash 3$), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so *no level of the tower ever hits it*; each level gets closer:
+*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ (sign $8 slash 3$, that is $-1 slash 3$), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so no level of the tower ever hits it; each level gets closer:
 
 #grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
-  text(size: 13pt, table(columns: 3, inset: 5pt, align: center,
+  text(size: 0.9em, table(columns: 3, inset: 5pt, align: center,
     table.header([*signs*], [*nearest sign*], [*off by*]),
     [$3$], [$0$ ($+$)], [$34.4 degree$],
     [$9$], [$-1 slash 3$ ($|mu$)], [$5.6 degree$],
@@ -75,62 +413,79 @@ $
     [$243$], [$-23 slash 81$], [$0.32 degree$],
     [$729$], [$-70 slash 243$], [$0.17 degree$],
   )),
-  box(width: 200pt, height: 200pt, {
-    place(top + left, rays(9, size: 200, len: 70, col: k => if k == 8 { ninecol(k) } else if calc.rem(k, 3) == 0 { COL.at(calc.quo(k, 3)) } else { luma(200) }, lab: k => if calc.rem(k, 3) == 0 or k == 8 { ninename.at(k) } else { [] }, thick: k => if calc.rem(k, 3) == 0 { 1.8pt } else { 0.8pt }))
+  box(width: 170pt, height: 170pt, {
+    place(top + left, rays(9, size: 170, len: 60, col: k => if k == 8 { ninecol(k) } else if calc.rem(k, 3) == 0 { COL.at(calc.quo(k, 3)) } else { luma(200) }, lab: k => if calc.rem(k, 3) == 0 or k == 8 { ninename.at(k) } else { [] }, thick: k => if calc.rem(k, 3) == 0 { 1.8pt } else { 0.8pt }))
     let a = 30deg - 34.394deg
-    let r = 70 / calc.sqrt(2)
-    place(top + left, line(start: (100pt, 100pt), end: ((100 + r * calc.cos(a)) * 1pt, (100 - r * calc.sin(a)) * 1pt), stroke: (paint: black, dash: "dashed", thickness: 1pt)))
-    place(top + left, dx: (100 + r * calc.cos(a)) * 1pt - 4pt, dy: (100 - r * calc.sin(a)) * 1pt - 4pt, circle(radius: 4pt, fill: black))
-    place(top + left, dx: (100 + r * calc.cos(a)) * 1pt - 4pt, dy: (100 - r * calc.sin(a)) * 1pt + 6pt, text(size: 12pt)[$2^(|1)$])
+    let r = 60 / calc.sqrt(2)
+    place(top + left, line(start: (85pt, 85pt), end: ((85 + r * calc.cos(a)) * 1pt, (85 - r * calc.sin(a)) * 1pt), stroke: (paint: black, dash: "dashed", thickness: 1pt)))
+    place(top + left, dx: (85 + r * calc.cos(a)) * 1pt - 3pt, dy: (85 - r * calc.sin(a)) * 1pt - 3pt, circle(radius: 3pt, fill: black))
+    place(top + left, dx: (85 + r * calc.cos(a)) * 1pt - 4pt, dy: (85 - r * calc.sin(a)) * 1pt + 5pt, text(size: 9pt)[$2^(|1)$])
   }),
 )
 
-So the answer to the community's question: *$eta$ and $mu$ point $2^(|1)$ in roughly the right direction, but only the full circle holds it, and the full circle is where $pi$ lives.* (Its size is exactly $1 slash sqrt(2)$: proved in `Exponent.lean`.)
+So $eta$ and $mu$ point $2^(|1)$ in roughly the right direction, but only the full circle holds it, and the full circle is where $pi$ lives. Its size is exactly $1 slash sqrt(2)$, which is proved in `lean/Exponent.lean`.
 
-= Euler's formula needs the plane
+== Euler's formula needs the plane
 
-Euler's *formula* $e^(i theta) = cos theta + i sin theta$ comes from a series, and a series needs an addition where brackets don't matter: the plane, not the axes. Bravodius did exactly this with $3 times 3$ matrices: $P$ moves each axis to the next, $P^3 = I$, and
+Euler's formula $e^(i theta) = cos theta + i sin theta$ comes from a series, and a series needs an addition in which brackets do not matter: the plane, not the rays. Bravodius did exactly this with $3 times 3$ matrices: $P$ moves each ray to the next, $P^3 = I$, and
 $
 e^(x P) = F_0(x) I + F_1(x) P + F_2(x) P^2, quad F_k (x) = sum_(n equiv k space (mod 3)) x^n / n!.
 $
-At $x = ln 2$ this is $2^(|1) approx #num(Fk(0, L2), d: 5) I + #num(Fk(1, L2), d: 5) P + #num(Fk(2, L2), d: 5) P^2$. The three coefficients add up to exactly $2$, and they obey a *cubic* Pythagoras, $F_0^3 + F_1^3 + F_2^3 - 3 F_0 F_1 F_2 = 1$ (here #num(calc.pow(Fk(0, L2), 3) + calc.pow(Fk(1, L2), 3) + calc.pow(Fk(2, L2), 3) - 3 * Fk(0, L2) * Fk(1, L2) * Fk(2, L2), d: 10)), the three-armed cousin of $cos^2 + sin^2 = 1$.
+At $x = ln 2$ this is $2^(|1) approx #num(Fk(0, L2), d: 5) I + #num(Fk(1, L2), d: 5) P + #num(Fk(2, L2), d: 5) P^2$. The three coefficients add up to exactly $2$, and they obey a cubic Pythagoras, $F_0^3 + F_1^3 + F_2^3 - 3 F_0 F_1 F_2 = 1$ (here #num(calc.pow(Fk(0, L2), 3) + calc.pow(Fk(1, L2), 3) + calc.pow(Fk(2, L2), 3) - 3 * Fk(0, L2) * Fk(1, L2) * Fk(2, L2), d: 10)), the three-rayed cousin of $cos^2 + sin^2 = 1$. The left side is the norm form of the recipe $(F_0, F_1, F_2)$, the determinant of the circulant matrix it defines.
 
 #figure(
   stack(spacing: 6pt,
-    plot(((x => Fk(0, x), COL.at(0)), (x => Fk(1, x), COL.at(1)), (x => Fk(2, x), COL.at(2))), -3, 2.1, -3.2, 3.4),
-    text(size: 12pt)[#text(fill: COL.at(0))[$F_0$] #h(1em) #text(fill: COL.at(1))[$F_1$] #h(1em) #text(fill: COL.at(2))[$F_2$]]),
-  caption: [The three parts of $e^(x P)$: they play the roles of $cos$ and $sin$, and their derivatives cycle like them ($F'_0 = F_2$, $F'_1 = F_0$, $F'_2 = F_1$).],
+    plot(((x => Fk(0, x), COL.at(0)), (x => Fk(1, x), COL.at(1)), (x => Fk(2, x), COL.at(2))), -3, 2.1, -3.2, 3.4, w: 380, h: 200),
+    text(size: 0.9em)[#text(fill: COL.at(0))[$F_0$] #h(1em) #text(fill: COL.at(1))[$F_1$] #h(1em) #text(fill: COL.at(2))[$F_2$]]),
+  caption: [The three parts of $e^(x P)$. They play the roles of $cos$ and $sin$, and their derivatives cycle like them: $F'_0 = F_2$, $F'_1 = F_0$, $F'_2 = F_1$.],
 )
 
-*The triaxial Euler formula, with $pi$.* Let $K = (P - P^2) slash sqrt(3)$. Then
+*The triaxial Euler formula.* Let $K = (P - P^2) slash sqrt(3)$. Then
 $
 e^((2 pi slash 3) K) = P, quad quad e^(2 pi K) = I.
 $
-In words: *a third of a turn is the exponential of $2pi/3$ times $K$*, just as $e^(i theta)$ turns by $theta$; and a whole turn is the exponential of $2 pi$. (Checked numerically to 12 decimal places.) $K$ is the triaxial $i$ of the plane: in the complex picture, $K$ becomes exactly $i$.
+A third of a turn is the exponential of $2 pi slash 3$ times $K$, just as $e^(i theta)$ turns by $theta$, and a whole turn is the exponential of $2 pi$ (checked numerically to $12$ decimal places). $K$ is the triaxial $i$ of the plane: in the complex picture it becomes exactly $i$, and $K sqrt(3) = P - P^2$ is the matrix of $theta = omega - omega^2$.
 
-= Euler from the Fibonacci side
+== Euler from the Fibonacci side
 
-Binet's formula and Euler's formula are *the same machine*. Put them side by side:
+Binet's formula and Euler's formula are the same machine. Put them side by side:
 $
 F_n = (phi^n - psi^n) / (phi - psi), quad quad quad (sin n theta) / (sin theta) = (z^n - overline(z)^n) / (z - overline(z)), quad z = e^(i theta).
 $
-Both say: a two-step rule has two *geometric* solutions; subtract them and divide by the gap. The rules are
-#align(center, text(size: 14pt, table(
-  columns: 4, align: center + horizon, inset: 6pt,
+Both say that a two-step rule has two geometric solutions; subtract them and divide by the gap.
+
+#align(center, text(size: 0.9em, table(
+  columns: 4, align: center + horizon, inset: 5pt,
   table.header([], [*rule*], [*its two roots*], [*roots multiply to*]),
   [Fibonacci], [$x_(n+2) = x_(n+1) + x_n$], [$phi, psi$: on the line], [$-1$],
   [turning by $theta$], [$x_(n+2) = 2 cos theta dot x_(n+1) - x_n$], [$e^(plus.minus i theta)$: on the circle], [$+1$],
 )))
-The only difference is that one sign, $-1$ against $+1$, and $i$ converts one into the other: $F_n = i^(n-1) U_(n-1)(-i slash 2)$, where $U_(n-1)(cos theta) = sin n theta slash sin theta$. *Fibonacci is Euler's sine at an imaginary angle.* (Check: $n = 3$ gives $i^2 dot (-2) = 2 = F_3$.)
 
-*Where $phi$ meets $pi$.* The golden ratio is the pentagon's number:
+The only difference is that one sign, $-1$ against $+1$, and $i$ converts one into the other: $F_n = i^(n-1) U_(n-1)(-i slash 2)$, where $U_(n-1)(cos theta) = sin n theta slash sin theta$. Fibonacci is Euler's sine at an imaginary angle (check: $n = 3$ gives $i^2 dot (-2) = 2 = F_3$).
+
+*Where $phi$ meets $pi$.* The golden ratio is the pentagon's number,
 $
 phi = 2 cos (pi / 5) = e^(i pi slash 5) + e^(-i pi slash 5).
 $
-#lean("gold_eq_two_cos") Every number $2 cos theta$ has a partner, $2 cos 2 theta = (2 cos theta)^2 - 2$: *the doubling map* $T(x) = x^2 - 2$. On the golden pair it is a swap, $phi - 1 arrow.r.long.bar -phi arrow.r.long.bar phi - 1$: two arms, like the two signs of the real line. #lean("gold_double")
+#lean("gold_eq_two_cos") Every number $2 cos theta$ has a partner, $2 cos 2 theta = (2 cos theta)^2 - 2$: the doubling map $T(x) = x^2 - 2$. On the golden pair it is a swap, $phi - 1 arrow.r.long.bar -phi arrow.r.long.bar phi - 1$: two rays, like the two signs of the real line. #lean("gold_double")
 
-*The three-armed version is the nonagon.* Take ninths of a turn (signs in thirds, the directions of $eta$, `triaxial.typ` Section 7), and the numbers $theta_k = 2 cos(2 pi k slash 9)$. Then doubling *cycles three of them*:
+*The three-rayed version is the nonagon.* Take ninths of a turn, the directions of $eta$, and the numbers $theta_k = 2 cos(2 pi k slash 9)$. Doubling cycles three of them,
 $
 theta_1 arrow.r.long.bar theta_2 arrow.r.long.bar theta_4 arrow.r.long.bar theta_8 = theta_1, quad quad theta_1 approx 1.532, quad theta_2 approx 0.347, quad theta_4 approx -1.879,
 $
-and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") So where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a *triple turned* by doubling. That is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane, and doubling walks the six ninths that aren't old axes in one cycle, $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$.
+and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") Where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a triple turned by doubling. This is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane, and doubling walks the six ninths that are not old rays in one cycle, $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$. In the language of `triaxial.typ`, doubling is the symmetry $u = 2$ of the nine-rayed hedgehog, which generates all six of its symmetries; its square $u = 4$ is the symmetry that fixes the three old rays and sends $eta$ to $-eta$.
+
+// =====================================================================================================
+= Open questions <questions>
+
+#question(name: [Lean])[Formalise @thm-e8: the tetracode lattice is even and unimodular, and has $240$ roots of the stated form. The root count is a finite computation.]
+
+#question(name: [Leech from signs])[Write down the complex Leech lattice explicitly as the lift of the ternary Golay code, with its condition on the sum of the coordinates, and describe its $196 thin 560$ minimal vectors in terms of triaxial signs, as @thm-e8 does for $E_8$.] <q-leech>
+
+#question(name: [Combination on codes])[Does combination, applied place by place or through the flat sum of a hand, interact with the ternary Golay code in any structured way? A first test found that $22$ of the $729$ hands have flat sum $0$, which looks like noise.]
+
+#question(name: [Higher levels])[@prop-e6 finds $E_6$ among the ideals of the nine-sign ring. Which lattices do the ideals $(1 - zeta)^k ZZ[zeta]$ of the $27$-sign ring give, in rank $18$, and is there a pattern up the tower? A proof of @prop-e6 without a computer, and in Lean, would also be welcome.]
+
+#question(name: [Colours and reciprocity])[State cubic reciprocity entirely in the language of colours and signs, and check it in Lean for small primes.]
+
+#bibliography("triaxial.bib", title: [References], style: "ieee")
