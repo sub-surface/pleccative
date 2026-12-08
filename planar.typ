@@ -1,7 +1,7 @@
 // =====================================================================================================
 //  Triaxial numbers in the plane.  A community paper of the |Pleccation Hub; the companion of triaxial.typ.
 //
-//  triaxial.typ keeps the three signs on three rays and adds by tug of war. This paper lets the rays span a
+//  triaxial.typ keeps the three signs on three rays and adds by combination. This paper lets the rays span a
 //  plane and adds as vectors: the result is the Eisenstein integers Z[w], and from there the exceptional
 //  lattices and sporadic groups are a short walk. Lean: lean/Plane.lean (the ring Z[w], cited by name),
 //  lean/Triaxial.lean (cited with #lean, checked by tools/triaxial_cert.py) and lean/Exponent.lean.
@@ -144,7 +144,7 @@
 #block(inset: (x: 2.2em))[
   #set par(first-line-indent: 0em)
   #text(size: 10pt)[
-    *Abstract.* The companion paper `triaxial.typ` keeps three signs on three rays and adds by a tug of war. Here the rays span a plane and numbers add as vectors. Fusion survives unchanged, as multiplication of complex numbers, and the integer points form the _Eisenstein integers_ $ZZ[omega]$. We describe this ring in triaxial language: the three signs are exactly the units congruent to $1$ modulo $sqrt(-3)$, the real $-1$ is the flat sum of $-1$ and $|1$, and every ordinary prime is ramified, split or inert according to its remainder modulo $3$. Residues modulo a prime $p equiv 1 space (mod 3)$ acquire a triaxial sign, their cubic residue character. We then follow the three signs into the exceptional structures of mathematics: an ideal of the ring of the nine signs is the lattice $E_6$, decorating the nine words of the tetracode with triaxial signs gives the $240$ roots of the lattice $E_8$, and the same recipe applied to the ternary Golay code leads to the Mathieu group $M_(12)$, the complex Leech lattice, the Suzuki group and the Monster. The final sections, from the original sketch of this paper, treat $pi$, Euler's formula and the nonagon. None of this uses combination: codes and lattices need an associative addition, which the tripod cannot have.
+    *Abstract.* The companion paper `triaxial.typ` keeps three signs on three rays and adds by combination, in which numbers on different rays cancel. Here the rays span a plane and numbers add as vectors. Fusion survives unchanged, as multiplication of complex numbers, and the integer points form the _Eisenstein integers_ $ZZ[omega]$. We describe this ring in triaxial language: the three signs are exactly the units congruent to $1$ modulo $sqrt(-3)$, the real $-1$ is the flat sum of $-1$ and $|1$, and every ordinary prime is ramified, split or inert according to its remainder modulo $3$. Residues modulo a prime $p equiv 1 space (mod 3)$ acquire a triaxial sign, their cubic residue character. We then follow the three signs into the exceptional structures of mathematics: an ideal of the ring of the nine signs is the lattice $E_6$, decorating the nine words of the tetracode with triaxial signs gives the $240$ roots of the lattice $E_8$, and the same recipe applied to the ternary Golay code leads to the Mathieu group $M_(12)$, the complex Leech lattice, the Suzuki group and the Monster. The final sections, from the original sketch of this paper, treat $pi$, Euler's formula and the nonagon. None of this uses combination: codes and lattices need an associative addition, which the tripod cannot have.
   ]
 ]
 #v(0.5em)
@@ -153,7 +153,7 @@
 // =====================================================================================================
 = Introduction <intro>
 
-A triaxial number is $0$ or a sign in $ZZ_3$ with a positive magnitude, drawn as a point on one of three rays. In `triaxial.typ` such numbers are added by a tug of war, _combination_, which is forced by the requirement that sums stay on the rays, and which pays for it: every number has two opposites, brackets matter, and there is no exponential function. That paper also proves that no continuous associative addition on three rays exists (Mirabelle's theorem). So if we want an associative addition, the sums must leave the rays.
+A triaxial number is $0$ or a sign in $ZZ_3$ with a positive magnitude, drawn as a point on one of three rays. In `triaxial.typ` such numbers are added by _combination_, in which numbers on different rays cancel. Combination keeps sums on the rays, at a cost: every number has two opposites, brackets matter, and there is no exponential function. That paper also proves that no continuous associative addition on three rays exists (Mirabelle's theorem). So if we want an associative addition, the sums must leave the rays.
 
 This paper takes that step. Draw the rays in a plane, a third of a turn apart, and add as vectors. Fusion, which adds signs and multiplies magnitudes, is then exactly multiplication of complex numbers, so nothing on that side is lost. Combination is replaced by vector addition, which is associative and gives every number one opposite. The price is that the sum of numbers on different rays lies between the rays.
 
@@ -185,9 +185,9 @@ One step along each ray goes nowhere, since $1 + omega + omega^2 = 0$: the three
 
 *Fusion is multiplication.* For points on the rays, $m omega^s dot n omega^t = m n omega^(s + t)$: plane multiplication adds the turns and multiplies the sizes, which is fusion. In recipe coordinates, multiplying by $omega$ moves every coordinate one ray round (`triplication`), and products of recipes are given by a cyclic convolution (`recipe_mul`).
 
-*Combination is replaced by vector addition.* Vector addition is associative and commutative, and every point has exactly one opposite. Sums of points on different rays land between the rays: $+1$ and $|1$ add to $1 + omega^2 = -omega$, the point opposite the ray of $-$, where the tug of war says $0$. The real number $-1$ is not on any ray. It is the flat sum of $-1$ and $|1$, the point opposite the ray of $+$ (`neg_one_eq`): $-1 = omega + omega^2$.
+*Combination is replaced by vector addition.* Vector addition is associative and commutative, and every point has exactly one opposite. Sums of points on different rays land between the rays: $+1$ and $|1$ add to $1 + omega^2 = -omega$, the point opposite the ray of $-$, where combination gives $0$. The real number $-1$ is not on any ray. It is the flat sum of $-1$ and $|1$, the point opposite the ray of $+$ (`neg_one_eq`): $-1 = omega + omega^2$.
 
-*The walls come down.* Because vector addition is a group operation, exponentials exist, and because the turns now form a whole circle, magnitudes can be turned into turns. These are the two walls of `triaxial.typ`, and @euler shows what lives beyond them.
+*Exponentials and turns.* Because vector addition is a group operation, exponentials exist, and because the turns now form a whole circle, magnitudes can be turned into turns. Both are impossible on the tripod (`triaxial.typ`); @euler treats them in the plane.
 
 // =====================================================================================================
 = The planar integers <ring>
@@ -313,7 +313,7 @@ The two pictures part ways from nine signs on. The field $QQ(zeta_9)$ has six au
 // =====================================================================================================
 = Exceptional lattices from the signs <e8>
 
-Each level of the tower of signs, drawn in the plane, is a ring of integers: $ZZ[omega]$ for the three signs, $ZZ[zeta_9]$ for the nine, where $zeta_9 = e^(2 pi i slash 9)$ is the planar point of $eta$. A ring of integers becomes a lattice under the _trace form_ $"Tr"(x overline(x)) = sum_sigma abs(sigma(x))^2$, the sum running over its embeddings into $CC$. The three signs give the hexagonal lattice $A_2$ of @hex. The nine signs give something better.
+Each level of the tower of signs, drawn in the plane, is a ring of integers: $ZZ[omega]$ for the three signs, $ZZ[zeta_9]$ for the nine, where $zeta_9 = e^(2 pi i slash 9)$ is the planar point of $eta$. A ring of integers becomes a lattice under the _trace form_ $"Tr"(x overline(x)) = sum_sigma abs(sigma(x))^2$, the sum running over its embeddings into $CC$. The three signs give the hexagonal lattice $A_2$ of @hex, and the nine signs give $E_6$.
 
 == Nine signs give $E_6$
 
@@ -323,7 +323,7 @@ Each level of the tower of signs, drawn in the plane, is a ring of integers: $ZZ
 
 #proof[For $ZZ[zeta]$: the trace of $zeta^m$ is $6$, $-3$ or $0$ as $9$ divides $m$, $3$ but not $9$ divides $m$, or neither, so in the basis $1, zeta, dots, zeta^5$ the only nonzero inner products off the diagonal are between $zeta^j$ and $zeta^(j + 3)$, and the Gram matrix divided by $3$ is three copies of the Cartan matrix of $A_2$. For the ideals we compute the Gram matrix in the basis $(1 - zeta)^k zeta^j$, $0 <= j <= 5$ (`notes/sporadic/zeta9.py`). For $k = 2$ it is integral and even after division by $9$, with determinant $3$ and exactly $72$ vectors of norm $2$. A root system of rank at most $6$ with $72$ roots is $E_6$, whose root lattice has determinant $3$, so the roots span the whole lattice and it is $E_6$. For $k = 1$ the scaled lattice has determinant $1 slash 3$ and $54$ shortest vectors, of norm $4 slash 3$: these are the invariants of the dual lattice $E_6^*$, and indeed $(1 - zeta) ZZ[zeta]$ is dual to $(1 - zeta)^2 ZZ[zeta]$ under this form.]
 
-In triaxial words: _the numbers of the nine-sign plane that are multiples of $(+1 - eta)^2$ form $E_6$_. The three signs and the nine signs then meet again inside $E_8$, which contains the root system $A_2 times E_6$ as a subsystem of full rank, a standard fact about root systems.
+In triaxial terms, the numbers of the nine-sign plane that are multiples of $(+1 - eta)^2$ form $E_6$. The three signs and the nine signs then meet again inside $E_8$, which contains the root system $A_2 times E_6$ as a subsystem of full rank, a standard fact about root systems.
 
 == The tetracode gives $E_8$
 
@@ -349,7 +349,7 @@ A direct computer count (`notes/sporadic/e8_tetracode.py`) confirms the $240$ ro
 Fusion has a meaning here too. Multiplying every coordinate by $omega$, that is, fusing every coordinate with $-1$, maps $L$ to itself, because $omega equiv 1$ modulo $theta$. It is a symmetry of $E_8$ of order $3$ that fixes only the zero vector. In this way $E_8$ is a $4$-dimensional lattice over the planar integers, and the triaxial rotation is built into it.
 
 // =====================================================================================================
-= Twelve signs and the road to the Monster <golay>
+= The ternary Golay code and the Monster <golay>
 
 == The ternary Golay code
 
@@ -377,9 +377,9 @@ j^(1 slash 3) = E_4 / (q^(1 slash 3) product_(n >= 1) (1 - q^n)^8) = q^(-1 slash
 $
 computed when the document compiles. The coefficient $#jcube.at(1)$ is the dimension of the Lie algebra $E_8$, and $#jcube.at(2) = 1 + 248 + 3875$ is a sum of dimensions of irreducible representations of it.
 
-== Why combination stays behind
+== The role of combination
 
-Everything in this section uses two structures: the signs as the field $FF_3$, for the codes, and the planar ring $ZZ[omega]$, for the lattices. Combination plays no part. A code is a subgroup of a group of words and a lattice is a subgroup of a vector space, so both need an associative addition, and `triaxial.typ` proves that the tripod has none. The exceptional objects are reached from the signs and from the plane, not from the tug of war.
+Everything in this section uses two structures: the signs as the field $FF_3$, for the codes, and the planar ring $ZZ[omega]$, for the lattices. Combination plays no part. A code is a subgroup of a group of words and a lattice is a subgroup of a vector space, so both need an associative addition, and `triaxial.typ` proves that the tripod has none. The exceptional objects are reached from the signs and from the plane, not from combination.
 
 // =====================================================================================================
 = Euler, $pi$ and the nonagon <euler>
@@ -396,7 +396,7 @@ Can a power of $2$ point anywhere but $+$? On the rays, no; on the circle, yes; 
 
 *On the rays: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a size ($ln 2$) into a turn. `triaxial.typ` proves that this is impossible with three signs, and with nine, or $27$, or any finite level of the tower of signs: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So every power of a positive number is positive, however many levels are added.
 
-*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed. #lean("circle_turns") So _$pi$ appears exactly when sizes are allowed to become turns_. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
+*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed. #lean("circle_turns") So $pi$ appears exactly when sizes are allowed to become turns. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
 $
 2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "ray".
 $
