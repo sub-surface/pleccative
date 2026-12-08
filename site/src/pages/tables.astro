@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 const presets = [
-  ['F', 'fusion'], ['D', 'diffusion'], ['E', 'powers'], ['F + F', '2F'], ['F + D', 'sign of a²'], ['F − D', 'sign of b²'],
-  ['3F', 'three copies'], ['D + Dt', 'D plus its transpose'], ['F + E + 1', 'E shifted'], ['1 − (a − b)^2', 'are the signs equal?'], ['a^2 b', 'anything'],
+  ['F', 'fusion'], ['D', 'diffusion'], ['P', 'powers'], ['F + F', '2F'], ['F + D', 'sign of a²'], ['F − D', 'sign of b²'],
+  ['3F', 'three copies'], ['D + Dt', 'D plus its transpose'], ['F + P + 1', 'P shifted'], ['1 − (a − b)^2', 'are the signs equal?'], ['a^2 b', 'anything'],
 ];
+// The nine signs in the paper's order (η a ninth of a turn towards −); fusion adds their indices mod 9. The site draws −
+// at two thirds of a turn, so index k sits at (9 − k)/9 of the colour wheel (red → green → blue).
+const nine = ['+1', 'η', 'μ', '−1', '−η', '−μ', '|1', '|η', '|μ'];
+const ninebg = (k) => `hsl(${(((9 - k) % 9) / 9) * 360}, 70%, 88%)`;
 ---
 <Base title="Tabular madness" description="Sign tables for the triaxial numbers: build them, add them, watch them with 3 to 243 signs, run them through Fibonacci and Pascal."
   eyebrow="Interactive" heading="Tabular madness" wide={true}
@@ -22,7 +26,7 @@ const presets = [
     <div class="card tkin">
       <label class="kicker" for="tex">a table, as a formula in a and b</label>
       <input id="tex" type="text" spellcheck="false" value="F + D" />
-      <p class="hint">F = a + b (fusion), D = a − b (diffusion), Dt = b − a, E = a·b (the sign of a<sup>n</sup> with n = b), and any
+      <p class="hint">F = a + b (fusion), D = a − b (diffusion), Dt = b − a, P = a·b (the sign of a<sup>n</sup> with n = b), and any
         polynomial in a, b with whole numbers, + − · ^ and brackets. 3F means F + F + F.</p>
       <div class="chips">{presets.map(([e, t]) => <button type="button" data-tex={e} title={e}>{t}</button>)}</div>
     </div>
@@ -57,11 +61,11 @@ const presets = [
 
   <!-- ===================================================================== Fibonacci -->
   <h2>Fibonacci tables</h2>
-  <div class="col"><p>Tables can be added, so they can follow the Fibonacci rule T<sub>n+2</sub> = T<sub>n+1</sub> + T<sub>n</sub>. From T<sub>0</sub> = D and T<sub>1</sub> = F
+  <div class="col"><p>Tables can be added, so they can follow the Fibonacci rule X<sub>n+2</sub> = X<sub>n+1</sub> + X<sub>n</sub>. From X<sub>0</sub> = D and X<sub>1</sub> = F
     the sequence repeats after 8 steps, and four steps turn every table into its mirror. With 9 signs the mirror takes 12 steps and the period is 24:
     the periods of the Fibonacci numbers modulo 3 and 9.</p></div>
   <div class="row"><span class="lbl">signs</span><span class="seg" id="fN"><button data-n="3" class="on">3</button><button data-n="9">9</button><button data-n="27">27</button></span>
-    <span class="lbl">start</span><span class="seg" id="fS"><button data-s="DF" class="on">D, F</button><button data-s="FE">F, E</button><button data-s="EF">E, F</button></span></div>
+    <span class="lbl">start</span><span class="seg" id="fS"><button data-s="DF" class="on">D, F</button><button data-s="FE">F, P</button><button data-s="EF">P, F</button></span></div>
   <div id="fib" class="fib"></div>
   <p id="fibnote" class="hint"></p>
 
@@ -85,9 +89,26 @@ const presets = [
   <div id="brk" class="brkgrid"></div>
   <p id="brknote" class="hint"></p>
 
+  <h2>Nine signs</h2>
+  <div class="col"><p>Every cube lies on the + ray, so −1 has no cube root among the three signs. Adjoining one, η with η³ = −1
+    (Bravodius and luna on the server), turns the three signs into nine, each a ninth of a turn. Their fusion table is below: signs add,
+    so η ⊗ η = μ, η ⊗ μ = −1, and −1 ⊗ −1 = |1 as before. The original three signs (bold) form a copy of the 3 × 3 table inside it.
+    Section 8 of <a href="/paper">the paper</a> has the details.</p></div>
+  <div class="nine-wrap">
+    <table class="nine" aria-label="fusion table of the nine signs">
+      <thead><tr><th>⊗</th>{nine.map((n, k) => <th class={k % 3 === 0 ? 'orig' : ''} style={`background:${ninebg(k)}`}>{n}</th>)}</tr></thead>
+      <tbody>{nine.map((rn, r) => (
+        <tr><th class={r % 3 === 0 ? 'orig' : ''} style={`background:${ninebg(r)}`}>{rn}</th>
+          {nine.map((_, c) => <td class={r % 3 === 0 && c % 3 === 0 ? 'orig' : ''} style={`background:${ninebg((r + c) % 9)}`}>{nine[(r + c) % 9]}</td>)}</tr>
+      ))}</tbody>
+    </table>
+  </div>
+
   <h2>Questions</h2>
   <ul class="col qs">
-    <li>There are 3<sup>9</sup> = 19,683 sign tables, every one a polynomial in a and b over 𝔽<sub>3</sub>. Which have names, and which arise from operations on triaxial numbers?</li>
+    <li>There are 3<sup>9</sup> = 19,683 sign tables, every one a polynomial in a and b over 𝔽<sub>3</sub>. Which have names, and which arise from operations on triaxial numbers?
+      (The 3<sup>9</sup> counts tables, not signs: nine cells with three choices each. It is unrelated to the tower of 3, 9, 27, … signs; with nine signs there are 9<sup>81</sup> tables.
+      The 27 tables c₁a + c₂b + c₀ come from fusing powers, x<sup>c₁</sup> ⊗ y<sup>c₂</sup> ⊗ (a number of sign c₀); every other table needs an operation that looks at signs separately, such as the power table P.)</li>
     <li>With 3<sup>n</sup> signs the Fibonacci tables have period 8·3<sup>n−1</sup> (try 27: period 72), because that is the period of the Fibonacci numbers modulo 3<sup>n</sup> (D. D. Wall, 1960). The mirror always comes exactly halfway: there the Fibonacci numbers modulo 3<sup>n</sup> restart as 0, −1, −1, −2, …, every term negated.</li>
     <li>Which pictures in the tower are self-similar, and at what scales?</li>
   </ul>
@@ -154,8 +175,8 @@ const presets = [
       if (c === 'b') return (_, b) => b;
       if (c === 'F') return (a, b) => a + b;
       if (c === 'D') return (a, b) => a - b;
-      if (c === 'E') return (a, b) => a * b;
-      throw new Error(`Unknown “${c}”. Use a, b, F, D, Dt, E and whole numbers.`);
+      if (c === 'P' || c === 'E') return (a, b) => a * b;
+      throw new Error(`Unknown “${c}”. Use a, b, F, D, Dt, P and whole numbers.`);
     };
     const f = expr();
     if (i < s.length) throw new Error(`Unexpected “${s[i]}”.`);
@@ -164,11 +185,11 @@ const presets = [
   const grid3 = (f: Fn) => [0, 1, 2].map((b) => [0, 1, 2].map((a) => mod(f(a, b), 3)));
   const key3 = (f: Fn) => grid3(f).flat().join('');
   const NAMED: [string, string][] = [
-    ['a + b', 'F, the fusion table'], ['a - b', 'D, the diffusion table'], ['b - a', 'Dt, the transpose of D (and its mirror)'], ['a*b', 'E, the power table: the sign of aⁿ with n = b'],
+    ['a + b', 'F, the fusion table'], ['a - b', 'D, the diffusion table'], ['b - a', 'Dt, the transpose of D (and its mirror)'], ['a*b', 'P, the power table: the sign of aⁿ with n = b'],
     ['2a + 2b', '2F, the sign of (a ⊗ b)²: the mirror image of F'], ['2a', 'the sign of a²: it depends only on the column'], ['2b', 'the sign of b²: it depends only on the row'],
     ['0', 'the constant table +: every entry cancels'], ['1', 'the constant table |'], ['2', 'the constant table −'], ['a', 'the column’s sign'], ['b', 'the row’s sign'],
-    ['(a+1)(b+1)', 'E shifted: (a + 1)(b + 1) = (a + b) + ab + 1'], ['1 - (a-b)^2', '“are the signs equal?”: | where they are, + elsewhere'],
-    ['2*a*b', '2E: the middle two columns exchanged'], ['a - b + 1', 'D shifted by a third of a turn'], ['a + b + 1', 'F shifted by a third of a turn'],
+    ['(a+1)(b+1)', 'P shifted: (a + 1)(b + 1) = (a + b) + ab + 1'], ['1 - (a-b)^2', '“are the signs equal?”: | where they are, + elsewhere'],
+    ['2*a*b', '2P: the middle two columns exchanged'], ['a - b + 1', 'D shifted by a third of a turn'], ['a + b + 1', 'F shifted by a third of a turn'],
   ];
   const named = new Map(NAMED.map(([e, t]) => [key3(compile(e)), t]));
   function cellHTML(v: number) { return `<span class="cell c${v}">${SIGN[v]}</span>`; }
@@ -269,10 +290,10 @@ const presets = [
       const x = c.getContext('2d')!;
       for (let b = 0; b < sz; b++) for (let a = 0; a < sz; a++) { x.fillStyle = css(wheel(t[b][a] / fN)); x.fillRect(a, b, 1, 1); }
       const cap = document.createElement('figcaption');
-      cap.innerHTML = `T<sub>${n}</sub>${n === mirror ? ' · mirror' : ''}${n === period ? ' = T<sub>0</sub>' : ''}`;
+      cap.innerHTML = `X<sub>${n}</sub>${n === mirror ? ' · mirror' : ''}${n === period ? ' = X<sub>0</sub>' : ''}`;
       fig.append(c, cap); box.appendChild(fig);
     }
-    $('fibnote').textContent = period ? `Period ${period}${period + 1 > show ? ' (the first 25 shown)' : ''}; the mirror image of T₀ first appears at step ${mirror}.` : '';
+    $('fibnote').textContent = period ? `Period ${period}${period + 1 > show ? ' (the first 25 shown)' : ''}; the mirror image of X₀ first appears at step ${mirror}.` : '';
   }
   segPick('fN', 'data-n', (n) => { fN = +n; drawFib(); });
   segPick('fS', 'data-s', (s) => { fS = s; drawFib(); });
@@ -359,4 +380,9 @@ const presets = [
   .brkgrid :global(td.ok) { color: var(--g); }
   .brkgrid :global(td.bad) { color: #d9822b; background: color-mix(in srgb, #d9822b 14%, transparent); font-weight: 700; }
   .qs li { margin: 0.35rem 0; }
+  .nine-wrap { overflow-x: auto; margin: 0.6rem 0 1.4rem; }
+  .nine { border-collapse: collapse; font-size: 0.95rem; }
+  .nine th, .nine td { border: 1px solid var(--line); width: 2.6rem; height: 2rem; text-align: center; color: #111; }
+  .nine th:first-child { background: var(--paper); color: var(--ink); }
+  .nine .orig { font-weight: 700; }
 </style>

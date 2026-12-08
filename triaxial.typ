@@ -132,7 +132,7 @@
   v(0.8em)
   text(size: 11pt)[The |Pleccation Hub community]
   v(0.1em)
-  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Ellie, BravoReturns, Olivia Maxwell, k, Mirabelle, luna, Leppy, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026]
+  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Elisia, Bravodius, Olivia Maxwell, k, Mirabelle, luna, maya, Lepanem, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026]
 })
 #v(1em)
 #block(inset: (x: 2.2em))[
@@ -260,7 +260,7 @@ Geometrically, the mirror reflects the tripod across the ray of $+$. We shall se
 
 On a single ray, combination adds magnitudes. For numbers on two different rays it is the real rule for numbers of opposite sign: the larger magnitude prevails, reduced by the smaller, and equal magnitudes cancel. Informally, the two numbers pull against each other. For example, $+5 cm |7 = |2$ and $|5 cm -2 = |3$.
 
-Ellie observed that combination has a purely geometric description @ellie. For $x, y in T$ let $"mid"(x, y)$ be the midpoint of the path from $x$ to $y$, and for a point $p$ of the tripod let $2 p$ be the point on the same ray with twice the magnitude.
+Combination has a purely geometric description, which is the basis of the Onze-Hong method @ellie. For $x, y in T$ let $"mid"(x, y)$ be the midpoint of the path from $x$ to $y$, and for a point $p$ of the tripod let $2 p$ be the point on the same ray with twice the magnitude.
 
 #proposition(name: [Twice the midpoint])[For all $x, y in T$, $x cm y = 2 "mid"(x, y)$.] <prop-mid>
 #leanfor("half", "half_cm_midpoint")
@@ -304,7 +304,7 @@ $] <prop-inv-unique>
 
 == Why combination <why-cm>
 
-Any addition on the tripod ought to add magnitudes along each ray, as on the real line. Combination does so, but it is not associative. The two results of this subsection show that this is not a defect of the particular definition. The first, due to Mirabelle @mirabelle, shows that no reasonable addition on three rays is associative; the proof given here is Olivia Maxwell's @olivia. The second, due to Ellie @ellie, singles out combination among the non-associative ones.
+Any addition on the tripod ought to add magnitudes along each ray, as on the real line. Combination does so, but it is not associative. The two results of this subsection show that this is not a defect of the particular definition. The first, due to Mirabelle @mirabelle, shows that no reasonable addition on three rays is associative; the proof given here is Olivia Maxwell's @olivia. The second, from the Onze-Hong method @ellie, singles out combination among the non-associative ones.
 
 #theorem(name: [Mirabelle's theorem])[
   There is no operation $ast.op$ on $T$ that is continuous for the hedgehog metric, commutative and associative, and adds magnitudes on each ray: $(sg, r) ast.op (sg, s) = (sg, r + s)$ for all $sg$ and all $r, s > 0$.
@@ -355,7 +355,7 @@ Brackets never matter on a single ray, where combination is addition of magnitud
 
 #proof[Let the rays be those of $sg$ and $tau$, and define $phi : {0} union {(sg, m)} union {(tau, m)} -> RR$ by $phi(sg, m) = m$, $phi(tau, m) = -m$ and $phi(0) = 0$. Then $phi$ is a bijection onto $RR$, and comparing @def-cm with the rule for adding real numbers shows that $phi(x cm y) = phi(x) + phi(y)$ whenever $x$ and $y$ lie on these two rays. Since real addition is associative, so is combination on these numbers.]
 
-We shall call $phi$ the _reading_ of the two rays as a real line; it is used repeatedly below. With three rays the answer depends on the magnitudes, and the following criterion is due to Ellie @ellie.
+We shall call $phi$ the _reading_ of the two rays as a real line; it is used repeatedly below. With three rays the answer depends on the magnitudes, and the following criterion was found with the Onze-Hong method @ellie.
 
 #theorem(name: [Middle-weight criterion])[
   Let $a$, $b$, $c$ be nonzero numbers on three different rays, with magnitudes $A$, $B$, $C$. Then $(a cm b) cm c = a cm (b cm c)$ if and only if $B >= A + C$.
@@ -386,7 +386,7 @@ In words: the brackets do not matter exactly when the middle term outweighs the 
   If $B$ is at least both $A$ and $C$, Case 1 or Case 2 applies; if it is less than both, Case 3; otherwise Case 4 or Case 5. Only Case 1 gives $L = R$.
 ]
 
-The two bracketings are never far apart. Ellie found numerically that $d(L, R) = 2 max(0, min(A, B, C, A + C - B))$, and @thm-gap below gives the corresponding exact statement for the flat sum.
+The two bracketings are never far apart. It was found numerically with the Onze-Hong method @ellie that $d(L, R) = 2 max(0, min(A, B, C, A + C - B))$, and @thm-gap below gives the corresponding exact statement for the flat sum.
 
 == The flat sum <flat>
 
@@ -425,7 +425,7 @@ one answer on each ray. Olivia Maxwell found that the bracketings never stray fa
   #case[Case 3: $a$ and $c$ first][Here $a cm c$ is $(sg_a, A - C)$ or $0$, and combining with $(sg_b, B)$ gives either $(sg_a, A - C - B)$, at distance $C$ from $f$ along the ray of $a$, or a number on the ray of $b$ of magnitude $B - A + C$; in the second case the path from $f$ runs through $0$ and has length $(A - B) + (B - A + C) = C$.]
 ]
 
-It follows that two bracketings are at most $2C$ apart, in agreement with Ellie's formula above. The flat sum is not, however, a consensus of the bracketings: for the four terms $+1$, $-1$, $+1$, $|1$, all five bracketings give $0$, whereas $flatsum(+1, -1, +1, |1) = +1$ (by enumeration).
+It follows that two bracketings are at most $2C$ apart, in agreement with the formula above. The flat sum is not, however, a consensus of the bracketings: for the four terms $+1$, $-1$, $+1$, $|1$, all five bracketings give $0$, whereas $flatsum(+1, -1, +1, |1) = +1$ (by enumeration).
 
 Why prefer the flat sum to a fixed bracketing? Claud drew the combination of three numbers on three rays as a picture in three dimensions, colouring each point by the ray of the answer, and observed that the picture is lopsided @claud. The reason is that combining two numbers first leaves only their difference, which tends to be small, so that the number combined last tends to prevail.
 
@@ -492,7 +492,7 @@ For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separatio
 )
 
 #remark(name: [two common errors])[
-  + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. Ellie showed that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative: a choice of one opposite for each number of magnitude $1$ would pair the three rays, and three rays cannot be paired.
+  + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. The Onze-Hong method shows that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative: a choice of one opposite for each number of magnitude $1$ would pair the three rays, and three rays cannot be paired.
   + Simplifying a flat sum term by term loses solutions. In the equation $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.
 ]
 
@@ -505,17 +505,72 @@ For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separatio
 
 On the real line, the sign of a product is the product of the signs, and the magnitude is the product of the magnitudes. With the signs identified with $ZZ_3$, the analogue is to add signs and multiply magnitudes.
 
-#definition(name: [Fusion and diffusion @otoor])[
-  For nonzero $a = (sg_a, m_a)$ and $b = (sg_b, m_b)$, the _fusion_ of $a$ and $b$ is $a fu b = (sg_a + sg_b, m_a m_b)$, and $0 fu x = x fu 0 = 0$ for all $x$. For $b eq.not 0$, the _diffusion_ of $a$ by $b$ is $a fi b = (sg_a - sg_b, m_a slash m_b)$, with $0 fi b = 0$.
+#definition(name: [Fusion @otoor])[
+  For $a, b in T$,
+  $
+  a fu b = cases(
+    0 & "if" a = 0 "or" b = 0,
+    (sg_a + sg_b, m_a m_b) & "if" a eq.not 0 "and" b eq.not 0.
+  )
+  $
 ] <def-fu>
-#leanfor("fu", "fu_zero", "zero_fu", "fi")
+#leanfor("fu", "fu_zero", "zero_fu")
 
-#proposition[
-  Fusion is commutative and associative, with identity $+1$. Every nonzero $a = (sg, m)$ has the unique inverse $a^(-1) = (-sg, 1 slash m)$, and $a fi b = a fu b^(-1)$. There are no zero divisors.
-] <prop-fu-group>
-#leanfor("fu_comm", "fu_assoc", "pOne_isIdentity", "inv", "fu_inv", "inv_unique", "fi_fu", "fi_eq_fu_inv")
+The definition is well posed: if $a$ and $b$ are nonzero, then $sg_a + sg_b in ZZ_3$ and $m_a m_b > 0$, so $a fu b$ is a nonzero element of $T$. All the properties below are checked against the following criterion for equality, which holds because a nonzero number determines its sign and magnitude.
 
-#proof[On nonzero numbers, fusion adds signs in the group $ZZ_3$ and multiplies magnitudes in the group of positive reals. Both operations are commutative and associative, with identities $0$ and $1$ and inverses $-sg$ and $1 slash m$. A fusion of nonzero numbers has positive magnitude, and so is nonzero.]
+#lemma(name: [Equality])[For $x, y in T$, $x = y$ if and only if either $x = y = 0$, or both are nonzero with $sg_x = sg_y$ and $m_x = m_y$.] <lem-eq>
+
+#proposition(name: [The identity of fusion])[The number $+1 = (0, 1)$ satisfies $a fu +1 = +1 fu a = a$ for every $a in T$, and it is the only element of $T$ with this property.] <prop-fu-id>
+#leanfor("pOne_isIdentity")
+
+#proof[
+  We follow the Onze-Hong method, which proves existence and uniqueness separately.
+
+  #case[$+1$ is an identity][If $a = 0$, then $a fu +1 = +1 fu a = 0 = a$ by the first case of @def-fu. If $a eq.not 0$, then $a fu +1 = (sg_a + 0, m_a dot 1) = (sg_a, m_a) = a$, and likewise $+1 fu a = (0 + sg_a, 1 dot m_a) = a$.]
+  #case[No other element is an identity][Suppose $e in T$ satisfies $a fu e = a$ for every $a$. Then $e eq.not 0$, since $+1 fu 0 = 0 eq.not +1$. Take $a = +1$: the equation $+1 fu e = +1$ reads $(0 + sg_e, 1 dot m_e) = (0, 1)$, so by @lem-eq, $sg_e = 0$ and $m_e = 1$. Hence $e = (0, 1) = +1$.]
+]
+
+#proposition(name: [Fusion is a commutative monoid])[For all $a, b, c in T$, $a fu b = b fu a$ and $(a fu b) fu c = a fu (b fu c)$. Moreover $0 fu a = 0$ for every $a$, and $a fu b = 0$ only if $a = 0$ or $b = 0$.] <prop-fu-monoid>
+#leanfor("fu_comm", "fu_assoc")
+
+#proof[
+  #case[Commutativity][If $a$ or $b$ is $0$, both sides are $0$. Otherwise both sides are nonzero, and their signs $sg_a + sg_b$ and $sg_b + sg_a$ agree because addition in $ZZ_3$ is commutative, as do their magnitudes $m_a m_b$ and $m_b m_a$.]
+  #case[Associativity][If any of $a, b, c$ is $0$, both sides are $0$, since $0$ is absorbing. Otherwise both sides are nonzero, with sign $(sg_a + sg_b) + sg_c = sg_a + (sg_b + sg_c)$ and magnitude $(m_a m_b) m_c = m_a (m_b m_c)$, by associativity in $ZZ_3$ and in $RR$.]
+  #case[No zero divisors][If $a$ and $b$ are nonzero, then $m_a m_b > 0$, so $a fu b eq.not 0$.]
+]
+
+#proposition(name: [Inverses])[Every nonzero $a = (sg, m)$ has exactly one inverse for fusion, namely $a^(-1) = (-sg, 1 slash m)$: that is, $a fu a^(-1) = a^(-1) fu a = +1$, and no other $x$ satisfies $a fu x = +1$. The number $0$ has no inverse.] <prop-fu-group>
+#leanfor("inv", "fu_inv", "inv_unique")
+
+#proof[
+  #case[Existence][$a fu a^(-1) = (sg - sg, m dot 1 slash m) = (0, 1) = +1$, and the other order follows by commutativity.]
+  #case[Uniqueness][If $a fu x = +1$, then $x eq.not 0$, and by @lem-eq, $sg + sg_x = 0$ and $m m_x = 1$, so $x = (-sg, 1 slash m)$.]
+  #case[Zero][$0 fu x = 0 eq.not +1$ for every $x$.]
+]
+
+Together, these say that the nonzero numbers form an abelian group under fusion, and that $0$ is an absorbing element (@structure). Division is now defined as separation was: by solving an equation.
+
+#definition(name: [Diffusion @otoor])[For $a, b in T$ with $b eq.not 0$, the _diffusion_ $a fi b$ is the unique $x in T$ with $b fu x = a$.] <def-fi>
+
+#theorem(name: [Diffusion table])[
+  For $b eq.not 0$ the equation $b fu x = a$ has exactly one solution, so diffusion is well defined, and
+  $
+  a fi b = cases(
+    0 & "if" a = 0,
+    (sg_a - sg_b, m_a slash m_b) & "if" a eq.not 0,
+  )
+  $
+  that is, $a fi b = a fu b^(-1)$. If $b = 0$, the equation has no solution when $a eq.not 0$ and every $x$ as a solution when $a = 0$, so diffusion by $0$ is undefined.
+] <thm-fi>
+#leanfor("fi", "fi_fu", "fi_eq_fu_inv")
+
+#proof[
+  Let $b eq.not 0$.
+
+  #case[Existence][$x = a fu b^(-1)$ works: $b fu (a fu b^(-1)) = a fu (b fu b^(-1)) = a fu +1 = a$, by @prop-fu-monoid, @prop-fu-group and @prop-fu-id. Writing it out with @def-fu gives the two cases of the table.]
+  #case[Uniqueness][If $b fu x = b fu y$, fuse both sides with $b^(-1)$ and use associativity: $x = y$.]
+  #case[Division by zero][Since $0 fu x = 0$ for every $x$, the equation $0 fu x = a$ has no solution if $a eq.not 0$ and every $x$ as a solution if $a = 0$.]
+]
 
 Thus $-1 fu -1 = (1 + 1, 1) = |1$, not $+1$. #lean("mOne_sq") The rule that signs add in $ZZ_3$ forces this, and we shall see that no reasonable alternative exists. The sign tables of fusion and diffusion are shown below; in this table and in every later sign table, the column gives the sign of $a$ and the row the sign of $b$.
 
@@ -569,7 +624,7 @@ Diffusion does not distribute on the left: $+1 fi (+1 cm +1) = +1 slash 2$, wher
 
 == Uniqueness and symmetry
 
-Was fusion the only possible choice? Ellie has argued @ellie that every map $T -> T$ preserving combination is either the zero map or of the form $(sg, m) |-> (pi(sg), c m)$ for a constant $c > 0$ and a permutation $pi$ of the signs. Granting this, fusion by a fixed nonzero number permutes the signs, by distributivity; if the multiplication is associative, these permutations form a group acting simply transitively on three signs, which must be the cyclic group of order $3$, that is, addition in $ZZ_3$. So every associative multiplication that distributes over combination and is not identically zero would be fusion, up to the choice of the identity sign and a rescaling. We have not checked a complete proof of the first claim, which is not formalised, and we do not use it below.
+Was fusion the only possible choice? It has been argued with the Onze-Hong method @ellie that every map $T -> T$ preserving combination is either the zero map or of the form $(sg, m) |-> (pi(sg), c m)$ for a constant $c > 0$ and a permutation $pi$ of the signs. Granting this, fusion by a fixed nonzero number permutes the signs, by distributivity; if the multiplication is associative, these permutations form a group acting simply transitively on three signs, which must be the cyclic group of order $3$, that is, addition in $ZZ_3$. So every associative multiplication that distributes over combination and is not identically zero would be fusion, up to the choice of the identity sign and a rescaling. We have not checked a complete proof of the first claim, which is not formalised, and we do not use it below.
 
 The symmetries of the structure, by contrast, can be determined completely. An _automorphism_ of $(T, cm, fu)$ is a bijection $f : T -> T$ with $f(x cm y) = f(x) cm f(y)$ and $f(x fu y) = f(x) fu f(y)$ for all $x, y in T$.
 
@@ -713,7 +768,7 @@ The exponent pairs form the ring $ZZ_3 times RR$ under componentwise operations.
   [$(2, 2)$], [squaring (the integer $2$)], [$|4$],
 )))
 
-*Fractional exponents.* The exponent $1 slash 2$ is the pair $(2, 1 slash 2)$, since $(2, 1 slash 2) dot (2, 2) = (1, 1)$. It gives the square root, which is unique: squaring permutes the signs, so no two numbers have the same square (BravoReturns @bravo). #lean("sqrt", "sqrt_sq", "sqrt_unique") The exponent $1 slash 3$, on the other hand, has no pair: the integer $3$ corresponds to $(0, 3)$, and $(0, 3) dot (k, x)$ has first component $0$, never $1$. In general an integer $n$ is invertible as an exponent if and only if $3 divides.not n$. #lean("exponent_unit_iff") This is the exponent-side form of the fact that $-1$ and $|1$ have no cube roots on the tripod. #lean("no_cube_root") A single real number cannot serve as an exponent off the ray of $+$. #lean("no_real_exponential")
+*Fractional exponents.* The exponent $1 slash 2$ is the pair $(2, 1 slash 2)$, since $(2, 1 slash 2) dot (2, 2) = (1, 1)$. It gives the square root, which is unique: squaring permutes the signs, so no two numbers have the same square (Bravodius @bravo). #lean("sqrt", "sqrt_sq", "sqrt_unique") The exponent $1 slash 3$, on the other hand, has no pair: the integer $3$ corresponds to $(0, 3)$, and $(0, 3) dot (k, x)$ has first component $0$, never $1$. In general an integer $n$ is invertible as an exponent if and only if $3 divides.not n$. #lean("exponent_unit_iff") This is the exponent-side form of the fact that $-1$ and $|1$ have no cube roots on the tripod. #lean("no_cube_root") A single real number cannot serve as an exponent off the ray of $+$. #lean("no_real_exponential")
 
 #remark[Olivia Maxwell @olivia defines _scalar powers_ $a^(p slash q)$ for rationals $p slash q$ in lowest terms with $3 divides.not q$, multiplying the sign by $p q^(-1)$ modulo $3$. These are the exponent pairs $(p q^(-1) mod 3, p slash q)$, and the map $p slash q |-> (p q^(-1) mod 3, p slash q)$ is a ring homomorphism from this ring of rationals into $ZZ_3 times RR$. Her observation that $(|3)^(0.4999999999)$, $(|3)^(0.5)$ and $(|3)^(0.5000000001)$ lie on three different rays reflects the discontinuity of this homomorphism, which @thm-no-size-sign below shows to be unavoidable.]
 
@@ -769,7 +824,7 @@ In particular, the only map turning combination into fusion is the constant map 
 
 == Cube roots of $-1$
 
-On the real line every nonzero square is positive, so a square root of $-1$ requires a new number, $i$. On the tripod every cube lies on the ray of $+$ (@powers), so by the same reasoning a cube root of $-1$ requires a new number. #lean("sqrt_unique", "cube_sign", "no_cube_root") BravoReturns made this observation on 5 December 2026 @bravo:
+On the real line every nonzero square is positive, so a square root of $-1$ requires a new number, $i$. On the tripod every cube lies on the ray of $+$ (@powers), so by the same reasoning a cube root of $-1$ requires a new number. #lean("sqrt_unique", "cube_sign", "no_cube_root") Bravodius made this observation on 5 December 2026 @bravo:
 
 #block(inset: (left: 1.2em), stroke: (left: 1pt + luma(170)), text(size: 0.92em)[
 _Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. [...] However, cube roots are not invertible because $+++ = +$, $--- = +$, $||| = +$. [...] The only sign that maintains its original self when cubed is $+$, so $root(3, +1) = +1$. However, the other two aren't so lucky, becoming imaginary: $root(3, -1) = eta$, $root(3, |1) = mu$._])
@@ -808,7 +863,7 @@ The powers $x^1, dots, x^9$ of the nine units, that is, the nine numbers of magn
   )))
 }
 
-The row of $eta$ shows $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$ and $eta^6 = |1 = mu^3$, and $eta^9 = +1$ with no smaller positive power equal to $+1$. These confirm the computations of BravoReturns and luna. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six", "eta_order") Since the $n$-th power multiplies the sign by $n$ in $ZZ_9$, the table can be read as follows.
+The row of $eta$ shows $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$ and $eta^6 = |1 = mu^3$, and $eta^9 = +1$ with no smaller positive power equal to $+1$. These confirm the computations of Bravodius and luna. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six", "eta_order") Since the $n$-th power multiplies the sign by $n$ in $ZZ_9$, the table can be read as follows.
 
 - The columns $x^2, x^4, x^5, x^7, x^8$ permute the nine units, so every number with nine signs has a unique square root, a unique fifth root, and so on.
 - The columns $x^3$ and $x^6$ map three signs to one, onto the original rays, so cube roots come in threes; in particular $-1$ has the three cube roots $eta$, $-eta$ and $|eta$, and the choice of $eta$ among them is a convention, as is the choice of $i$ rather than $-i$. #lean("cube_roots_of_mOne") The cube of every number with nine signs lies on an original ray. #lean("cube_on_axes")
@@ -837,7 +892,7 @@ The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the
 + The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. At the top of the tower, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
 + @thm-no-size-sign used a finite group of signs. In $ZZ(3^infinity)$ there is no such bound, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but all of them require the axiom of choice, and every measurable one, in particular every continuous one, is zero. Powers of positive numbers therefore remain positive.
 
-#remark(name: [combination with nine rays])[Ellie's description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
+#remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
 
 // =====================================================================================================
 = The golden and plastic numbers <constants>
@@ -997,21 +1052,21 @@ Functions from $ZZ_3 times ZZ_3$ to $ZZ_3$ form a ring under entrywise addition 
 
 == Table equations
 
-#block(breakable: false)[
+#align(center, block(width: 100%, breakable: false)[
 #teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$=$], (ntab((a, b) => 2 * (a + b)), [$2F$: sign of $(a fu b)^2$]))
 #v(0.3em)
 #teq((ntab((a, b) => 2 * (a + b)), [$2F$]), [$=$], (ntab((a, b) => 2 * a), [$F + D = 2a$]), [$+$], (ntab((a, b) => 2 * b), [$F - D = 2b$]))
-]
+])
 
 The table $2F$ is the sign of $(a fu b)^2 = a^2 fu b^2$. It splits as $F + D$, the sign of $(a fu b) fu (a fi b) = a^2$, which depends only on the column, plus $F - D$, the sign of $b^2$, which depends only on the row. Since squaring exchanges $-$ and $|$, the table $2F$ is the mirror image of $F$: the sign of $(a fu b)^2$ is the sign of $overline(a fu b)$. #lean("table_add", "table_sub")
 
-#block(breakable: false)[
+#align(center, block(width: 100%, breakable: false)[
 #teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$=$], (ntab((a, b) => 0), [$3F = 0$]))
 #v(0.3em)
 #teq((ntab((a, b) => a - b), [$D$]), [$+$], (ntab((a, b) => b - a), [$D^T$]), [$=$], (ntab((a, b) => 0), [$0$]))
 #v(0.3em)
 #teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a * b), [$P$]), [$+$], (ntab((a, b) => 1), [$1$]), [$=$], (ntab((a, b) => (a + 1) * (b + 1)), [$P$ shifted]))
-]
+])
 
 The table $3F$ is the sign of a cube, which is always $+$. The transpose $D^T$ exchanges the roles of $a$ and $b$, and $D + D^T = 0$ says that $a fi b$ and $b fi a$ are inverse. The last identity is $(a + b) + a b + 1 = (a + 1)(b + 1)$: the power table shifted by one sign in each argument. #lean("table_fu_pow", "table_transpose")
 
@@ -1281,10 +1336,10 @@ This paper is a community effort, and most of its results were found in conversa
   set par(first-line-indent: 0em, hanging-indent: 1.2em)
   set text(size: 0.95em)
   let c(who, what) = [*#who*: #what \ ]
-  c[Leppy, wilkal and Kali][the sign table of fusion and its alternatives.]
+  c[Lepanem, wilkal and Kali][the sign table of fusion and its alternatives.]
   c[kurbusmax][the reference write-up of the operations.]
   c[Otoor][the notation and definitions of combination, separation, fusion and diffusion; the step-by-step proof of distributivity (@thm-distrib); the draft @otoor from which this paper grew.]
-  c[Ellie][the hedgehog metric; the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness (@prop-nonexp); the argument for the uniqueness of fusion @ellie.]
+  c[Elisia][the Onze-Hong method: the hedgehog metric; the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness (@prop-nonexp); the argument for the uniqueness of fusion @ellie.]
   c[Mirabelle][the theorem that no continuous associative addition exists on three rays (@thm-mirabelle) @mirabelle.]
   c[mcbagz and 360Genius][subtracting the smallest total, which became the flat sum.]
   c[Olivia Maxwell][the flat-sum notation, the bracket gap (@thm-gap), the proof of Mirabelle's theorem given here, the ray-pool method, scalar powers, and the flat exponential @olivia.]
@@ -1292,7 +1347,7 @@ This paper is a community effort, and most of its results were found in conversa
   c[k and Vandell][assimilation @kassim.]
   c[Nicole][multiplication as turns.]
   c[Zappiks][triplication and branching inverses.]
-  c[BravoReturns and luna][the uniqueness of square roots, the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
+  c[Bravodius and luna][the uniqueness of square roots, the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
   c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; editing this paper.]
 }
 

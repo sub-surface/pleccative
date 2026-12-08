@@ -13,7 +13,7 @@ names = ["Granderutai"]
 for = "running the server"
 
 [[credit]]
-names = ["Leppy", "wilkal", "Kali"]
+names = ["Lepanem", "wilkal", "Kali"]
 for = "the sign table and its alternatives"
 
 [[credit]]
@@ -73,3 +73,11 @@ for = "questions that shaped chapters"
 [[credit]]
 names = ["@boundless_boi"]
 for = "pleccative chemistry"
+
+[[credit]]
+names = ["Elisia"]
+for = "the Onze-Hong method: tripod distance, combination as twice the midpoint, the middle-weight criterion, and the identity of fusion worked out step by step"
+
+[[credit]]
+names = ["maya"]
+for = "presentations of the pleccative numbers as an algebra over the reals"

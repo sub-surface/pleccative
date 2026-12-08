@@ -20,7 +20,7 @@
   #text(size: 30pt)[*Triaxial numbers in the plane*] \
   #v(2pt)
   #text(size: 14pt)[A sketch: the companion of `triaxial.typ`] \
-  #text(size: 12pt, fill: luma(90))[BravoReturns · Leon · Otoor · Ellie · luna · and the Discord]
+  #text(size: 12pt, fill: luma(90))[Bravodius · Leon · Otoor · Elisia · luna · and the Discord]
 ]
 
 #v(0.6em)
@@ -45,7 +45,7 @@ where $1 + omega + omega^2 = 0$: one step along each arm goes nowhere (the three
 
 *What carries over, and what changes.*
 - *Fusion is native.* $m omega^s dot n omega^t = m n omega^(s + t)$: plane multiplication of two arm points *is* fusion, add the turns and multiply the sizes. Every arm point is a rotate-and-scale, and so is every point of the plane.
-- *Combination is replaced by vector addition.* Vector addition is associative, every point has *one* opposite, and the sum of points on different arms lands *between* the arms: $+1$ and $|1$ add to $-omega$, the point opposite the $-$ arm, where the tug of war says $0$. On the axes, Ellie's theorem makes the tug of war the only option; in the plane there is room to move off the arms, and the brackets stop mattering.
+- *Combination is replaced by vector addition.* Vector addition is associative, every point has *one* opposite, and the sum of points on different arms lands *between* the arms: $+1$ and $|1$ add to $-omega$, the point opposite the $-$ arm, where the tug of war says $0$. On the axes, the Onze-Hong method's theorem makes the tug of war the only option; in the plane there is room to move off the arms, and the brackets stop mattering.
 - *The walls come down.* Vector addition is a group, so exponentials exist (Wall 1 is gone), and the turns form a whole circle, so sizes can become turns (Wall 2 is gone). The rest of this document is what lives there.
 
 = Euler's identity is already on the axes
@@ -58,7 +58,7 @@ Can a power of $2$ point anywhere but $+$? On the axes, no; on the circle, yes; 
 
 *On the axes: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a *size* ($ln 2$) into a *turn*. `triaxial.typ` (Section 6) proves that's impossible with three signs, and with nine, or $27$, or any finite level of the $eta$ tower: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So *every power of a positive number is positive*, however many $eta$s we add.
 
-*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed (half a turn is $pi$, not $0$). #lean("circle_turns") So *$pi$ appears exactly when sizes are allowed to become turns*. In the plane, BravoReturns's $2^(|1) = e^((ln 2) P)$ is
+*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed (half a turn is $pi$, not $0$). #lean("circle_turns") So *$pi$ appears exactly when sizes are allowed to become turns*. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
 $
 2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "axis".
 $
@@ -89,7 +89,7 @@ So the answer to the community's question: *$eta$ and $mu$ point $2^(|1)$ in rou
 
 = Euler's formula needs the plane
 
-Euler's *formula* $e^(i theta) = cos theta + i sin theta$ comes from a series, and a series needs an addition where brackets don't matter: the plane, not the axes. BravoReturns did exactly this with $3 times 3$ matrices: $P$ moves each axis to the next, $P^3 = I$, and
+Euler's *formula* $e^(i theta) = cos theta + i sin theta$ comes from a series, and a series needs an addition where brackets don't matter: the plane, not the axes. Bravodius did exactly this with $3 times 3$ matrices: $P$ moves each axis to the next, $P^3 = I$, and
 $
 e^(x P) = F_0(x) I + F_1(x) P + F_2(x) P^2, quad F_k (x) = sum_(n equiv k space (mod 3)) x^n / n!.
 $

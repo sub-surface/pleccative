@@ -110,7 +110,7 @@ We can still _choose_ one inverse for each number. $n(x) = (-1) rm x$ works: it 
 #thm(title: "negation never undoes itself")[There is no map $n$ with $x ra n(x) = 0$ and $n(n(x)) = x$ for every $x$ #check("I5") (`no_involutive_negation`).]
 #pf[$n$ sends each of $+r, |r, -r$ to one of the other two (an inverse has the same size, on another ray, because $x ra x = 2x != 0$). If $n(n(x)) = x$, then $n$ pairs these three numbers off two by two, and three things cannot be paired off.]
 
-With $n(x) = (-1) rm x$ we get $n(n(x)) = (|1) rm x$: the _other_ inverse. Negation has order three, not two. This is the shortest reason the axial system's $-$ is not minus, and why Leppy's subtraction $x ra n(y)$ fails to undo $ra$ in 147 of 484 cases (`leppy_fails`).
+With $n(x) = (-1) rm x$ we get $n(n(x)) = (|1) rm x$: the _other_ inverse. Negation has order three, not two. This is the shortest reason the axial system's $-$ is not minus, and why Lepanem's subtraction $x ra n(y)$ fails to undo $ra$ in 147 of 484 cases (`leppy_fails`).
 
 = Which laws hold?
 
@@ -183,4 +183,4 @@ So *the axial system and the Plane have the same symmetries*: leave everything a
 + *Anticombination as an operation on sets.* Extending $ra$ to sets, $A ra B = {a ra b}$, makes $anti$ an honest operation. What laws does it satisfy? This is where the axial system meet hyperfields.
 
 #v(6pt)
-#text(size: 9pt)[Checks: `python code/identities_check.py` (I1–I16). Credits: Leon and the voice chat for the questions; Olivia Maxwell (Table 4.2, flat sums), kurbusmax (operations write-up), Leppy (the negation rule). Released under CC BY 4.0.]
+#text(size: 9pt)[Checks: `python code/identities_check.py` (I1–I16). Credits: Leon and the voice chat for the questions; Olivia Maxwell (Table 4.2, flat sums), kurbusmax (operations write-up), Lepanem (the negation rule). Released under CC BY 4.0.]

@@ -11,8 +11,8 @@ To add yours, open a pull request or an issue with a row below, a short summary 
   that respect the operations, on the axes and in the Plane. From the voice chats; checks in
   `code/identities_check.py` (I1–I16).
 - [`../triaxial.typ`](../triaxial.typ): *Triaxial arithmetic*, the community's write-up of the axial system in
-  Otoor's notation (⊕ combination = ◎, ⊗ fusion = ×), grown from Otoor's draft with Ellie's tripod geometry,
-  BravoReturns's η and μ, k's assimilation and Leon's tables. Every Lean tag is checked against
+  Otoor's notation (⊕ combination = ◎, ⊗ fusion = ×), grown from Otoor's draft with Elisia's tripod geometry (the Onze-Hong method),
+  Bravodius's η and μ, k's assimilation and Leon's tables. Every Lean tag is checked against
   `lean/Triaxial.lean` (`python tools/triaxial_cert.py`). Its planar companion is
   [`../planar.typ`](../planar.typ).
 
@@ -24,7 +24,7 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 | *An attempt to formalize fundamental operations* (4 pp) | kurbusmax (proofreading and TikZ: clanker) | Axial | Clean reference for +, −, ×, ÷, powers and roots; `x\|y` as `x + \|y` |
 | *Pleccatives as triples* (2 pp) | whiteboard, author not named | Plane | Triples ℕ³ with ⟨1,1,1⟩ ~ 0 form a group, and it is the Plane; "the arm called − is a direction, not the negative of +" |
 | *An analysis of triaxial arithmetic* | Otoor | Axial | Combination, separation (one or two answers), fusion and diffusion with distributivity, exponentiation table; the basis of `triaxial.typ` |
-| *A dive into pleccatives* | Ellie | Axial | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
+| *A dive into pleccatives* | Elisia | Axial | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
 | *On Assimilation* | k (name: Vandell) | Axial | Brackets case by case; when `a` outweighs `b` and `c`, `a ⊕ (b ⊕ c) = (a ⊕ b) ⊖ c` (Lean: `k_case_one`); no single operation works in general (`no_assimilation`) |
 | *Pleccative Math* (8 pp) | Lei_Sutton | Axial | Gentle intro; first, second and third order operations; ‖ ("???ion", idea by matthew); open questions about x^\|1 |
 
@@ -70,7 +70,7 @@ generated from it.
 <!-- generated from data/ by tools/gen.py; edit the data file -->
 - **Snowval (@kittenfacerb)**: the drawing
 - **Granderutai**: running the server
-- **Leppy, wilkal and Kali**: the sign table and its alternatives
+- **Lepanem, wilkal and Kali**: the sign table and its alternatives
 - **CooCoo333**: the snap picture ("vector addition then project back")
 - **Jimmy, James Pagán, Olivia Maxwell, forsnel and angerberry**: proposing the Plane
 - **wibbuffey**: the objection to it
@@ -85,6 +85,8 @@ generated from it.
 - **Claud**: the three-dimensional tug-of-war graph
 - **Asurix, BenBoi, megvmi, matthew1342123, stathx, JanStastny and mrsus_**: questions that shaped chapters
 - **@boundless_boi**: pleccative chemistry
+- **Elisia**: the Onze-Hong method: tripod distance, combination as twice the midpoint, the middle-weight criterion, and the identity of fusion worked out step by step
+- **maya**: presentations of the pleccative numbers as an algebra over the reals
 <!-- /gen:credits -->
 
 ## Glossary
