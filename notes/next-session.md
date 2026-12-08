@@ -46,7 +46,5 @@ git history; it is superseded by the triaxial-first plan.
      gentler introduction. Review notes sent to Leon in chat: zero cases missing from every definition; the
      identity proof lacks existence; distributivity case labels should compare m_b with m_c; exp(a ⊗ ln b) is
      reversed and the series is ill-defined (Theorem 7.1).
-5. **Unpushed:** the wider plain-look column (60rem) in `site/src/layouts/Base.astro`. Commit, push and deploy
-   when Leon says.
-6. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
+5. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
    and then Printify (in memory).
