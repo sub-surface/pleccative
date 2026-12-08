@@ -1178,6 +1178,32 @@ The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006,
 
 *Pisot numbers.* An algebraic integer greater than $1$ whose other conjugates all have absolute value less than $1$ is a _Pisot number_. The golden ratio and the plastic number are both Pisot, and the plastic number is the smallest Pisot number @siegel. For $N >= 4$ the root on the ray of $+$ is smaller than $rho$, since $r^N = r + 1$ forces $r$ to decrease as $N$ grows, so it is not a Pisot number. The two- and three-ray cases are therefore special in a second way. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs cannot match; the equation $x^9 = x cm +1$ reaches all nine.
 
+*Radicals, by way of primes.* The symmetries of the signs are abelian (@sec-galois). The magnitudes produced by the tug of war are the opposite: their symmetries are as large as they can be.
+
+#proposition(name: [The roots on $N$ rays have every symmetry])[
+  For $4 <= N <= 12$, let $f$ be the minimal polynomial of the root of $x^N = x cm +1$ on the ray of $+$, or on another ray, and let $n$ be its degree. The Galois group of $f$ is the full symmetric group $S_n$. So for $5 <= N <= 12$ neither root can be written with radicals, except the root $1 slash rho$ on the other rays for $N = 5$, which has degree $3$. For the ray of $+$ the same holds for every $N$, by a theorem of Osada @osada.
+] <prop-sn>
+
+#proof[We use Dedekind's theorem: if a prime $p$ does not divide the discriminant of $f$, and $f$ factors modulo $p$ into irreducible factors of degrees $d_1, dots, d_k$, then the Galois group contains a permutation of the roots with cycles of lengths $d_1, dots, d_k$ @chebotarev. For each $f$ we find three primes. One where $f$ stays irreducible gives an $n$-cycle, so the group is transitive. One where $f$ factors as degrees $1$ and $n - 1$ gives an $(n - 1)$-cycle fixing a root, so the group is doubly transitive and hence primitive. One where the degrees are a single $2$ and distinct odd numbers gives a permutation whose suitable odd power is a transposition. A primitive permutation group that contains a transposition is the whole symmetric group. For nine rays:
+
+#align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: center,
+  table.header([*root*], [*irreducible mod*], [*degrees $1, 8$ mod*], [*transposition from*]),
+  [ray of $+$: $x^9 - x - 1$], [$2$], [$23$], [$1, 1, 2, 5$ mod $41$],
+  [other rays: $x^9 + x - 1$], [$2$], [$17$], [$2, 7$ mod $13$],
+)))
+
+The primes for the other $N$ were found the same way (`notes/primes/galois_sn.py`).]
+
+So the nine-ray root $0.824301$ is an algebraic number of degree $9$ that cannot be built from whole numbers by arithmetic and radicals, and the same is true on every ray from five rays to twelve, apart from $1 slash rho$. With four rays the group is $S_4$, which is solvable, and both roots can be written with radicals.
+
+*Roots modulo primes.* Chebotarev's density theorem says more: each cycle type occurs for a share of the primes equal to its share of $S_n$ @chebotarev. In particular, the equation $x^N = x + 1$ has a solution modulo $p$ for a share of the primes equal to the share of permutations of $N$ things with a fixed point,
+$
+1 - 1 / 2! + 1 / 3! - dots.c plus.minus 1 / N! quad arrow.r quad 1 - 1 / e approx 0.632.
+$
+For $N = 2, 3, 5, 9$ this predicts $0.5$, $0.667$, $0.633$ and $0.632$; the primes below $20 thin 000$ give $0.496$, $0.663$, $0.632$ and $0.631$.
+
+*Even numbers of rays.* Replacing $x$ by $-x$ turns $x^N + x - 1$ into $x^N - x - 1$ when $N$ is even. So for even $N$ the root on the other rays is minus the negative real root of $x^N - x - 1$: the two magnitudes are conjugate up to sign. For $N = 2$ this is $k = -psi = 1 slash phi$; for $N = 4, 6, 8$ it gives $0.724492$, $0.778090$, $0.811652$.
+
 #question(name: [Padovan])[Over $RR$, the Padovan numbers can be written as $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha$ and $overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be expressed through $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combination will matter.]
 
 // =====================================================================================================

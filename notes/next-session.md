@@ -140,6 +140,12 @@ git history; it is superseded by the triaxial-first plan.
    - **Ideas:**
      - Lean `orderOf 2 = 2·3^(n−1)` in (ZMod 3ⁿ)ˣ.
      - Up to 10⁸, class 1 mod 27 (split completely) is the lowest count of all 18. Is this a second-order bias (prime squares)?
-     - Is there a hedgehog statement *proved* via Chebotarev?
-11. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+     - Is there a hedgehog statement *proved* via Chebotarev? **First answer (§9, Prop. "The roots on N rays have every symmetry"):**
+       - Factoring mod primes (Dedekind) proves that the magnitudes of x^N = x ⊕ +1 have Galois group S_n for 4 ≤ N ≤ 12. So for 5 ≤ N ≤ 12 no root has a radical formula, except 1/ρ. Signs are abelian; magnitudes are fully symmetric.
+       - Chebotarev: x^N = x + 1 has a root mod p for a share → 1 − 1/e of primes (checked).
+       - For even N, the other-ray root is minus a conjugate of the + root.
+       - Script: `notes/primes/galois_sn.py`.
+       - Open: prove S_n for x^N + x − 1 for all N (Osada covers x^N − x − 1).
+11. **Investigate Anthropic's short paper on the invariant subspace problem** (Leon, 2026-12-08). Not read yet, and its claim is not verified here. Read it and see whether anything carries over. First guess: little does directly, because the problem needs infinite-dimensional linear operators. Combination has no linear structure, and the planar side is finite-dimensional. The closer analogue is invariant subspaces of the tower's symmetries: Beurling's theorem in analysis, and modules over the Iwasawa algebra ℤ₃[[T]] in arithmetic.
+12. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).
