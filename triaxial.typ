@@ -1204,6 +1204,48 @@ For $N = 2, 3, 5, 9$ this predicts $0.5$, $0.667$, $0.633$ and $0.632$; the prim
 
 *Even numbers of rays.* Replacing $x$ by $-x$ turns $x^N + x - 1$ into $x^N - x - 1$ when $N$ is even. So for even $N$ the root on the other rays is minus the negative real root of $x^N - x - 1$: the two magnitudes are conjugate up to sign. For $N = 2$ this is $k = -psi = 1 slash phi$; for $N = 4, 6, 8$ it gives $0.724492$, $0.778090$, $0.811652$.
 
+== $k$-nacci numbers <sec-nacci>
+
+The Fibonacci recursion adds two terms; the $k$-nacci recursion adds $k$. Since combination is not associative, a sum of $k$ terms needs the flat sum, and we use the recursion $x_(n + k) = flatsum(x_(n + k - 1), dots, x_n)$. Fusion by a nonzero number turns and stretches all terms alike, so it commutes with the flat sum, and the powers of $x$ satisfy the recursion exactly when
+$
+x^k = flatsum(x^(k - 1), dots, x, +1).
+$
+For $k = 2$ this is the golden equation of @prop-gold. The flat sum makes sense on a hedgehog with $N$ rays, as the top ray total minus the second.
+
+#proposition(name: [$k$-nacci roots])[
+  On the hedgehog with $N >= 2$ rays and $k >= 2$, the equation $x^k = flatsum(x^(k - 1), dots, x, +1)$ has exactly one solution on the ray of $+$, the $k$-nacci constant: the root $r in (1, 2)$ of $r^k = r^(k - 1) + dots.c + r + 1$. On the ray of a sign $sg eq.not 0$ of order $M$ in $ZZ_N$, it has a solution exactly when $M$ divides $k$, and then exactly one, with magnitude the root $m in (0, 1)$ of
+  $
+  m^k (2 + m + m^2 + dots.c + m^(M - 1)) = 1.
+  $
+] <prop-nacci>
+
+#proof[On the ray of $+$ all terms lie on one ray and the flat sum is the ordinary sum. Now let $x = (sg, m)$ with $sg$ of order $M >= 2$. The power $x^j$ lies on the ray of $j sg$, so the ray totals are $T_i = sum_(j equiv i space (mod M)) m^j$ for $i = 0, dots, M - 1$, the total $T_i$ belonging to the ray of $i sg$, and $x^k$ lies on the ray of $k sg$.
+
+  #case[$m > 1$][Compare $T_(k - 1)$ with $T_k$, indices modulo $M$: the terms $m^(k - 1), m^(k - 1 - M), dots$ of the first are larger than the terms $m^(k - M), m^(k - 2M), dots$ of the second, and there are at least as many of them. So the ray of $k sg$ is not the top ray, and there is no solution.]
+  #case[$m = 1$][The totals count the residues of $0, dots, k - 1$ modulo $M$. If $M$ divides $k$ they are equal and the flat sum is $0 eq.not x^k$. Otherwise the class of $k$ has fewer elements than the class of $0$, so it is not the top ray.]
+  #case[$m < 1$][Termwise, $T_0 = 1 + m^M + dots$ exceeds every other total, so the flat sum lies on the ray of $+$, and a solution requires $k sg = 0$, that is, $M | k$. Then the second total is $T_1$, and the flat sum is $T_0 - T_1 = (1 - m)(1 - m^k) slash (1 - m^M)$. Setting this equal to $m^k$ and dividing by $1 - m$ gives the displayed equation, whose left side increases from $0$ to $M + 1$ on $(0, 1)$.]
+]
+
+With two rays this recovers a classical fact: the real polynomial $x^k - x^(k - 1) - dots.c - 1$ has a negative root, in $(-1, 0)$, exactly when $k$ is even. On the tripod the other rays carry a $k$-nacci root exactly when $3$ divides $k$:
+
+#{
+  let kn(k) = { let (a, b) = (1.0, 2.0); for _ in range(60) { let c = (a + b) / 2; if calc.pow(c, k) - range(k).map(j => calc.pow(c, j)).sum() < 0 { a = c } else { b = c } }; a }
+  let ko(k) = { let (a, b) = (0.0, 1.0); for _ in range(60) { let c = (a + b) / 2; if calc.pow(c, k) * (2 + c + c * c) < 1 { a = c } else { b = c } }; a }
+  align(center, text(size: 0.9em, table(columns: 7, inset: 5pt, align: center,
+    [$k$], [$2$], [$3$], [$4$], [$6$], [$9$], [$12$],
+    [ray of $+$], ..(2, 3, 4, 6, 9, 12).map(k => [$#num(kn(k), d: 6)$]),
+    [rays of $-$ and $|$], ..(2, 3, 4, 6, 9, 12).map(k => if calc.rem(k, 3) == 0 { [$#num(ko(k), d: 6)$] } else { [none] }),
+  )))
+}
+
+The values on the ray of $+$ are the Fibonacci, tribonacci, tetranacci and hexanacci constants (OEIS A001622, A058265, A086088, A118427). The values on the other rays for $k = 6, 9, 12$ did not appear in the OEIS in December 2026.
+
+#corollary(name: [Shared roots])[On $N$ rays, the $N$-nacci equation and the equation $x^N = x cm +1$ of @prop-n-arms have the same solution on every ray other than that of $+$.] <cor-nacci>
+
+#proof[By @prop-n-arms the latter solution has magnitude $m$ with $m^N = 1 - m$. Then $m^N (1 + m + dots.c + m^(N - 1)) = m^N (1 - m^N) slash (1 - m) = 1 - m^N$, so $m^N (2 + m + dots.c + m^(N - 1)) = 1$, which is the equation of @prop-nacci with $k = M = N$.]
+
+So on the tripod the tribonacci equation $x^3 = flatsum(x^2, x, +1)$ and the plastic equation $x^3 = x cm +1$ share the roots $-kappa$ and $|kappa$, although their roots on the ray of $+$, $1.839287$ and $rho approx 1.324718$, differ. The reason is visible in the flat sum: for $m < 1$ the term $x^2$ is the smallest of three on three rays and is cancelled entirely. The other-ray constants of Appendix B are thus also the $N$-nacci roots. These statements were checked numerically for $N = 2, 4, 5, 6, 9$ and all signs (`notes/nacci/nacci_roots.py`).
+
 #question(name: [Padovan])[Over $RR$, the Padovan numbers can be written as $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha$ and $overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be expressed through $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combination will matter.]
 
 // =====================================================================================================

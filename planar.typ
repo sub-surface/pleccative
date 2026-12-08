@@ -348,6 +348,20 @@ A direct computer count (`notes/sporadic/e8_tetracode.py`) confirms the $240$ ro
 
 Fusion has a meaning here too. Multiplying every coordinate by $omega$, that is, fusing every coordinate with $-1$, maps $L$ to itself, because $omega equiv 1$ modulo $theta$. It is a symmetry of $E_8$ of order $3$ that fixes only the zero vector. In this way $E_8$ is a $4$-dimensional lattice over the planar integers, and the triaxial rotation is built into it.
 
+== Two gradings of the Lie algebra $E_8$
+
+The lattice $E_8$ is the root lattice of the Lie algebra $E_8$, of dimension $248$: an $8$-dimensional Cartan subalgebra and one root space for each of the $240$ roots. An additive map $f$ from the lattice to $ZZ_3$ splits the Lie algebra into three pieces $g_0$, $g_1$, $g_2$, with the Cartan subalgebra and the root spaces of the roots $r$ with $f(r) = i$ in $g_i$. Since the bracket of two root spaces lies in the root space of the sum, $[g_i, g_j] subset.eq g_(i + j)$: the pieces combine as signs do under fusion. The construction of @thm-e8 offers two such maps.
+
+The first is the sum of the letters of the tetracode word of $x$. The second extends the signs themselves. The map $sigma(a + b omega) = b mod 3$ is additive on $ZZ[omega]$, and on the three signs it returns their signs as elements of $ZZ_3$: $sigma(1) = 0$, $sigma(omega) = 1$, $sigma(omega^2) = sigma(-1 - omega) = 2$. Applied coordinatewise and summed, it is the _fused sign_ $sigma(x_1) + dots.c + sigma(x_4)$ of a vector $x$.
+
+#proposition(name: [Triaxial gradings of $E_8$])[
+  Grading by the sum of the letters gives $E_8 = (E_6 plus.o A_2) plus.o g_1 plus.o g_2$ with dimensions $86 + 81 + 81$. Grading by the fused sign gives $E_8 = A_8 plus.o g_1 plus.o g_2$ with dimensions $80 + 84 + 84$, where $A_8 = frak(s l)_9$.
+] <prop-gradings>
+
+#proof[The dimension of $g_i$ is the number of roots of grade $i$, plus $8$ for $g_0$. A computer count over the $240$ roots of @thm-e8 (`notes/sporadic/e8_gradings.py`) gives $78, 81, 81$ roots for the first map and $72, 84, 84$ for the second. The roots of grade $0$ form a root subsystem of the simply laced system $E_8$, hence a simply laced one. For the first map they split into two mutually orthogonal components with $6$ and $72$ roots and total rank $8$; the only simply laced systems with these sizes are $A_2$ and $E_6$. For the second they form a single component of rank $8$ with $72$ roots, and the only simply laced irreducible system of rank $8$ with $72$ roots is $A_8$.]
+
+These are two of the four kinds of elements of order $3$ in the Lie group $E_8$ @kac. The first grading has degree-$0$ part $E_6 plus.o A_2$: the root systems of the three signs (@hex) and of the nine signs (@prop-e6) reappear inside $E_8$. In the second, the sign of a root, made additive by $sigma$, is the grading itself.
+
 // =====================================================================================================
 = The ternary Golay code and the Monster <golay>
 

@@ -158,5 +158,13 @@ git history; it is superseded by the triaxial-first plan.
      - The + roots for N = 6–10 are A230159–A230163.
      - j^{1/3} is A007245 = T_3C. The centraliser of a 3C element is 3 × Th, and Th < E8(F₃). This is in planar.typ, with an open question asking for a direct link to the tetracode E8.
      - A002467 (permutations with a fixed point) and A004016 (the A2 theta series) are now cited.
-13. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+13. **E8 gradings and k-nacci (2026-12-08):**
+   - **planar.typ §7.3.** σ(a + bω) = b mod 3 extends the signs additively. The fused sign grades E8 as sl9 + 84 + 84. The tetracode word-sum grades it as (E6 + A2) + 81 + 81. Script: `notes/sporadic/e8_gradings.py`.
+   - **triaxial.typ §9.5.** The k-nacci equation x^k = [x^(k−1), …, +1] has an other-ray root on ray s exactly when ord(s) | k, given by m^k(2 + m + … + m^(M−1)) = 1. Corollary: the N-nacci and x^N = x ⊕ +1 share their other-ray roots (tribonacci and plastic share κ). Script: `notes/nacci/nacci_roots.py`.
+   - **Ideas:**
+     - Can the 9 of sl9 be indexed by the 9 tetracode words, or by the nine signs?
+     - The 84 = Λ³(9).
+     - Lean versions of Prop. 9.6.
+     - The k = 6, 9, 12 constants are not in the OEIS.
+14. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).
