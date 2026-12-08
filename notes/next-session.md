@@ -165,7 +165,12 @@ git history; it is superseded by the triaxial-first plan.
    - **Ideas:**
      - Done: the word grading is the residue of coordinate 2; the A2 = differences of signs in place 2; g1 = (3 signs) ⊗ 27 (planar Prop. 7.5).
      - Leppy's 'largest minus the rest' rule reviewed: triaxial remark in §3 (flat sum is the midpoint of Leppy's rule and the small-pair-first bracketing; undefined for half of random triples). Script notes/leppy/top_against_rest.py.
-     - Open: Thompson group Th < E8(F3) — does a Z3-grading of E8 over F3 see the tetracode?
+     - **Thompson (planar §8.4, Prop. 8.1).**
+       - Over F3 the gradings collapse, because ω ≡ 1 mod θ.
+       - The triaxial rotation (ω in every coordinate) does survive. Lifted to the Z-form of the Lie algebra and taken mod 3, its Jordan type is 3^80 2^4.
+       - Th's 248-dimensional F3 module (ATLAS) has an order-3 element of the same type.
+       - Scripts: `notes/thompson/rotation_lift.py`, `notes/thompson/jordan3.py`. The ATLAS matrices are not in the repo; download ThG1-f3r248B0.m1/.m2.
+       - **Open:** is it conjugate in E8(3)? Lawther's tables of unipotent Jordan types might settle this. Which Th class is it?
      - The 84 = Λ³(9).
      - Lean versions of Prop. 9.6.
      - The k = 6, 9, 12 constants are not in the OEIS.
