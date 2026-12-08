@@ -132,5 +132,14 @@ git history; it is superseded by the triaxial-first plan.
    - The old Euler, 2^|1 and nonagon sketch, kept at the end, with all its `#lean` citations.
    - Five open questions: Lean for E8, Leech from signs, combination on codes, higher levels (ℤ[ζ₂₇]), and colours with reciprocity.
    - The site still calls /planar "not maintained", which should be revisited once Leon has read the paper.
-10. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+10. **Primes on the tower (§8.5 of triaxial.typ, 2026-12-08)**:
+   - **Figures:** primes < 3000 on the 27-ray hedgehog (only the newest rays carry primes, and 3 sits at the centre), and the "Frobenius tree" of symmetries mod 3, 9, 27 with the smallest prime naming each one.
+   - **Prime races** (`figures/primes/race.png`, from `tools/prime_figures.py`, to 10⁸): Chebyshev's bias says the primes prefer to name symmetries that mirror the tripod.
+   - **Prop. Ramification:** a^p is a symmetry iff p ∤ N; 3 is the ramified prime.
+   - **Doubling = Frob₂:** it generates every level, since 2 is a primitive root mod 3ⁿ.
+   - **Ideas:**
+     - Lean `orderOf 2 = 2·3^(n−1)` in (ZMod 3ⁿ)ˣ.
+     - Up to 10⁸, class 1 mod 27 (split completely) is the lowest count of all 18. Is this a second-order bias (prime squares)?
+     - Is there a hedgehog statement *proved* via Chebotarev?
+11. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).

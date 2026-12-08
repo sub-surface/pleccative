@@ -483,6 +483,14 @@ theorem card_tower (n : ℕ) (hn : 0 < n) :
     Nat.totient_prime_pow Nat.prime_three hn]
   ring
 
+/-- Doubling (the Frobenius at `2`) has order `54` on the `81` signs of level `4`: its powers are all
+`54` symmetries of that level, since `card_tower` gives `2 · 3³ = 54`. -/
+theorem two_generates_81 : orderOf (2 : ZMod 81) = 54 := by
+  rw [orderOf_eq_iff (by norm_num)]
+  refine ⟨by decide, ?_⟩
+  intro m hm hm0
+  interval_cases m <;> decide
+
 end Hedgehog
 
 #print axioms Hedgehog.autEquivGal
@@ -490,3 +498,4 @@ end Hedgehog
 #print axioms Hedgehog.epow_cm_iff
 #print axioms Hedgehog.eta_conjugate
 #print axioms Hedgehog.orbits_nine
+#print axioms Hedgehog.two_generates_81

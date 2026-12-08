@@ -960,6 +960,113 @@ The last row is the number of prime factors of $p$ in $ZZ[zeta_9]$, the ring of 
 
 *Why the tripod keeps these symmetries.* In the plane the symmetry of @cor-eta is impossible: it would fix $+1$, $-1$ and $|1$ but move $eta$, at $40 degree$, to $-eta$, at $160 degree$, and the only continuous automorphisms of $CC$ are the identity and complex conjugation. The hedgehog allows it because combination cannot see angles. It asks only whether two signs are equal, which is why $eta$ cancels $+1$ in the remark above, and it is also what lets the whole Galois group act. With three signs the two pictures have the same symmetries; from nine signs on, the hedgehog has more.
 
+== Primes on the tower <sec-primes>
+
+The last section showed that each prime $p eq.not 3$ names a symmetry of the tower, multiplication of signs by $p$. Here we draw this and follow some consequences. The symmetry named by $p$ sends the sign $1$ of level $n$ to the sign $p$, so it is natural to place the prime $p$ on the ray of sign $p$ modulo $3^n$.
+
+#let turnhue(t) = {   // a turn t in [0, 1), coloured between the two nearest original signs
+  let s = calc.rem(t * 3, 3)
+  let q = calc.floor(s)
+  let f = s - q
+  color.mix((COL.at(q), (1 - f) * 100%), (COL.at(calc.rem(q + 1, 3)), f * 100%), space: oklab)
+}
+#let isprime(n) = n > 1 and range(2, n).all(d => d * d > n or calc.rem(n, d) != 0)
+#let smallest-prime(u, m) = { let p = u; while not isprime(p) { p += m }; p }
+
+#figure(
+  {
+    let S = 330                              // box size (pt)
+    let c = S / 2
+    let L = 128                              // ray length
+    let B = 3000                             // primes below B
+    let at(k, r) = { let a = 30deg + k * 360deg / 27; ((c + r * calc.cos(a)) * 1pt, (c - r * calc.sin(a)) * 1pt) }
+    let ps = range(2, B).filter(isprime).filter(p => p != 3)
+    box(width: S * 1pt, height: S * 1pt, {
+      for k in range(27) {
+        let old = calc.rem(k, 3) == 0
+        place(top + left, line(start: at(k, 0), end: at(k, L), stroke: if old { (paint: luma(185), thickness: 0.6pt, dash: "dotted") } else { 0.5pt + turnhue(k / 27).lighten(40%) }))
+        let (lx, ly) = at(k, L + 14)
+        let lab = if old { text(fill: luma(120), size: 7.5pt, ninename.at(calc.quo(k, 3))) } else { text(fill: turnhue(k / 27).darken(15%), size: 7.5pt, str(smallest-prime(k, 27))) }
+        place(top + left, dx: lx - 12pt, dy: ly - 5pt, box(width: 24pt, align(center, lab)))
+      }
+      for p in ps {
+        let k = calc.rem(p, 27)
+        let (x, y) = at(k, L * calc.sqrt(p / B))
+        place(top + left, dx: x - 1.25pt, dy: y - 1.25pt, circle(radius: 1.25pt, fill: turnhue(k / 27), stroke: none))
+      }
+      place(top + left, dx: (c - 3.5) * 1pt, dy: (c - 3.5) * 1pt, circle(radius: 3.5pt, fill: white, stroke: 0.8pt + black))
+      place(top + left, dx: (c + 4) * 1pt, dy: (c + 2) * 1pt, text(size: 8pt)[$3$])
+    })
+  },
+  caption: [The primes below $3000$ on the hedgehog with $27$ rays: $p$ sits on the ray of sign $p$ modulo $27$, at distance proportional to $sqrt(p)$. Each new ray is labelled with the smallest prime on it. The nine dotted rays of the lower levels carry no primes, and $3$ sits at the centre.],
+) <fig-prime-hedgehog>
+
+Two things stand out in @fig-prime-hedgehog. The primes spread evenly over the $18$ newest rays: this is Dirichlet's theorem on primes in arithmetic progressions, and in the language of this paper it says that _every symmetry is named equally often_. And the rays of the lower levels are empty, apart from the prime $3$ at the centre, because a prime other than $3$ is prime to $3$, so its sign is a unit. This is the same split as in @thm-hedgehog-aut, read off from the power maps.
+
+#proposition(name: [Ramification])[
+  For a prime $p$ and $N >= 2$ the power map $a |-> a^p$ of $T_N$, followed by the $p$-th root on magnitudes, is a symmetry exactly when $p$ does not divide $N$, and then it is the symmetry named by $p$. On the tower, this holds for every prime except $3$, and cubing maps each level onto the level below.
+] <prop-ramified>
+
+#proof[The map is $(sg, m) |-> (p sg, m)$, which by @thm-hedgehog-aut is a symmetry exactly when $p$ is a unit modulo $N$, that is, when $p divides.not N$. Cubing multiplies signs by $3$, which sends the $3^n$ signs of level $n$ onto the $3^(n - 1)$ signs of level $n - 1$.]
+
+In the field $QQ(zeta_N)$ the primes dividing $N$ are exactly the _ramified_ primes, the ones whose factorisation has a repeated factor @washington; at every level of the tower the only one is $3$, since $3$ is a unit times $(1 - zeta_(3^n))^(2 dot 3^(n - 1))$. So _a prime ramifies in the tower exactly when its power map fails to be a symmetry_. This is the arithmetic behind two facts of @powers, that every cube lies on the ray of $+$ and that an integer is invertible as an exponent exactly when $3$ does not divide it: $3$ is the one prime that the tower cannot turn into a symmetry.
+
+*Doubling generates everything.* The prime $2$ is a primitive root modulo every power of $3$: its order modulo $3^n$ is $2 dot 3^(n - 1)$, because it is $6$ modulo $9$, and an element that generates the units modulo $p^2$ generates them modulo every $p^n$ @irelandrosen. For $81$ signs this is checked in `lean/Hedgehog.lean` (`two_generates_81`). So the symmetry named by $2$, which is the doubling map of the nonagon, generates the symmetry group of every level, and every symmetry of the whole tower is a $3$-adic limit of its powers. Its orbit through $eta$ visits all six new signs of level $2$ in the order $eta, mu, -eta, |mu, |eta, -mu$, and all $2 dot 3^(n - 1)$ new signs of level $n$.
+
+#figure(
+  {
+    let W = 440
+    let gap = W / 18
+    let ys = (0, 46, 104, 168)                       // depth of each level (pt)
+    let leaf-x = (:)                                  // x of node (n, u)
+    let order3 = (1, 2)
+    let kids(n, u) = range(3).map(j => u + j * calc.pow(3, n))
+    let leaves = ()
+    for a in order3 { for b in kids(1, a) { for c in kids(2, b) { leaves.push(c) } } }
+    for (i, u) in leaves.enumerate() { leaf-x.insert("3," + str(u), gap * (i + 0.5)) }
+    for n in (2, 1) {
+      let m = calc.pow(3, n)
+      for u in range(1, m) { if calc.rem(u, 3) != 0 {
+        let xs = kids(n, u).map(v => leaf-x.at(str(n + 1) + "," + str(v)))
+        leaf-x.insert(str(n) + "," + str(u), xs.sum() / 3)
+      } }
+    }
+    let root = W / 2
+    box(width: W * 1pt, height: (ys.at(3) + 34) * 1pt, {
+      let node(n, u) = (leaf-x.at(str(n) + "," + str(u)), ys.at(n))
+      let edge(a, b) = place(top + left, line(start: (a.at(0) * 1pt, (a.at(1) + 9) * 1pt), end: (b.at(0) * 1pt, (b.at(1) - 9) * 1pt), stroke: 0.5pt + luma(150)))
+      for a in order3 {
+        edge((root, ys.at(0)), node(1, a))
+        for b in kids(1, a) { edge(node(1, a), node(2, b)); for cc in kids(2, b) { edge(node(2, b), node(3, cc)) } }
+      }
+      let dot(x, y, u, m, r) = {
+        let ident = calc.rem(u, m) == 1
+        place(top + left, dx: (x - r) * 1pt, dy: (y - r) * 1pt, circle(radius: r * 1pt, fill: turnhue(u / m).lighten(25%), stroke: if ident { 1.2pt + black } else { none }))
+        place(top + left, dx: (x - 12) * 1pt, dy: (y - 4.5) * 1pt, box(width: 24pt, align(center, text(size: 7.5pt, fill: white, weight: "bold", str(u)))))
+      }
+      place(top + left, dx: (root - 4) * 1pt, dy: -4pt, circle(radius: 4pt, fill: luma(60)))
+      for n in (1, 2, 3) {
+        let m = calc.pow(3, n)
+        for u in range(1, m) { if calc.rem(u, 3) != 0 {
+          let (x, y) = node(n, u)
+          dot(x, y, u, m, 8.5)
+          if n == 3 { place(top + left, dx: (x - 12) * 1pt, dy: (y + 12) * 1pt, box(width: 24pt, align(center, text(size: 7pt, fill: luma(60), str(smallest-prime(u, 27)))))) }
+        } }
+      }
+      for (n, lab) in ((1, [mod $3$]), (2, [mod $9$]), (3, [mod $27$])) {
+        place(top + left, dx: -44pt, dy: (ys.at(n) - 5) * 1pt, text(size: 8pt, fill: luma(90), lab))
+      }
+    })
+  },
+  caption: [The symmetries of the first three levels as a tree: each symmetry of level $n$ restricts to the one above it at level $n - 1$. The bottom row gives the smallest prime naming each symmetry of level $3$. The ringed nodes are the identity of each level; the primes naming them are the ones that split completely, $p equiv 1$ modulo $3^n$. A symmetry of the whole tower is an infinite path down this tree.],
+) <fig-frob-tree>
+
+*Prime races.* Dirichlet's theorem says that every symmetry is named equally often in the long run, but in the short run some are ahead. Chebyshev noticed in 1853 that primes $p equiv 2$ modulo $3$ are usually more numerous than primes $p equiv 1$: the mirror leads the identity. The first prime at which the identity draws ahead is $608 thin 981 thin 813 thin 029$, and under standard conjectures the mirror leads for $99.9%$ of the time on a logarithmic scale @granvillemartin. The same bias appears at every level. The primes prefer the symmetries that are not squares, and the squares among the symmetries of level $n$ are exactly the ones with $u equiv 1$ modulo $3$, which fix the original rays. So _the primes prefer to mirror the tripod_ (@fig-race).
+
+#figure(image("figures/primes/race.png", width: 100%),
+  caption: [Left: the number of primes below $x$ naming the mirror, minus those naming the identity, scaled by $sqrt(x) slash log x$; it stays positive up to $10^8$. Right: the same scaled excess for each of the six symmetries of nine signs. The solid lines, $u = 2, 5, 8$, act on the original rays as the mirror and lie mostly above the dashed ones, $u = 1, 4, 7$ (`tools/prime_figures.py`).],
+) <fig-race>
+
 // =====================================================================================================
 = The golden and plastic numbers <constants>
 
