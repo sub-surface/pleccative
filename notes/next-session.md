@@ -46,5 +46,16 @@ git history; it is superseded by the triaxial-first plan.
      gentler introduction. Review notes sent to Leon in chat: zero cases missing from every definition; the
      identity proof lacks existence; distributivity case labels should compare m_b with m_c; exp(a ⊗ ln b) is
      reversed and the series is ill-defined (Theorem 7.1).
-5. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
+5. **Explore the Prüfer 3-group more.** `prufer3.png` (source `prufer3.typ`, at the top of the repo) draws
+   ℤ(3^∞) = ⟨g_n : g_(n+1)³ = g_n, g₁³ = e⟩ on the tripod, after Wikipedia's picture of the Prüfer 2-group:
+   - e = +1, g₁ = −1, g₁² = |1, g₂ = η, g₂² = μ;
+   - g_n^k is k/3ⁿ of a turn;
+   - seven levels drawn, five labelled.
+
+   Ideas:
+   - put it in paper §8 and on /tables;
+   - state the 3-adic picture properly (endomorphisms = ℤ₃-adic integers, Pontryagin dual = the 3-adic integers);
+   - ask what combination on 3ⁿ rays does as n → ∞;
+   - an interactive version on the site that zooms into a level.
+6. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
    and then Printify (in memory).
