@@ -94,7 +94,7 @@
   v(0.8em)
   text(size: 11pt)[The |Pleccation Hub community]
   v(0.1em)
-  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Ellie, BravoReturns, Olivia Maxwell, k, Mirabelle, luna and others \ December 2026 · a living document: corrections and additions are welcome]
+  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Ellie, BravoReturns, Olivia Maxwell, k, Mirabelle, luna, Leppy, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026 · a living document: corrections and additions are welcome]
 })
 #v(1em)
 #block(inset: (x: 2.2em))[
@@ -213,7 +213,7 @@ Combination has a geometric description, due to Ellie @ellie. Let $"mid"(x, y)$ 
 
 #proposition[
   Combination is commutative, $0$ is its identity, and it commutes with scaling: if every magnitude is multiplied by $t > 0$, so is the result. Moreover $0$ is the only number $e$ with $a cm e = a$ for even one nonzero $a$.
-]
+] <prop-basic>
 #lean("cm_comm", "zero_isIdentity", "cm_eq_self", "zero_cm", "cm_zero")
 
 #proof[Commutativity and scaling are visible in @def-cm. If $a cm e = a$ with $a eq.not 0$ and $e eq.not 0$, then $e$ on the ray of $a$ would increase the magnitude of $a$, and $e$ on another ray would decrease it or change its sign.]
@@ -476,6 +476,49 @@ The following results are due to Ellie @ellie. The _mirror_ is the map that exch
 #lean("mirror", "mirror_cm", "mirror_fu")
 
 _Sketch._ For (2): multiplying by a fixed number preserves combination by distributivity, so by (1) it permutes the signs and scales the magnitudes. Associativity makes the permutations obtained in this way a group acting simply transitively on three signs, and the only such group is the cyclic group of order $3$, which is addition in $ZZ_3$. Part (3) is proved in Lean; parts (1) and (2) are written out by Ellie but not yet formalised.
+
+== The whole structure <structure>
+
+We can now say what kind of algebraic object $T$ is. Recall the standard names for a set with one binary operation, a _magma_. A magma is a _semigroup_ if the operation is associative, and a _monoid_ if it also has an identity. It is a _quasigroup_ if every equation $b dot x = a$ and $x dot b = a$ has exactly one solution, and a _loop_ if it is a quasigroup with an identity. A _group_ is an associative loop, equivalently a monoid in which every element has an inverse.
+
+#proposition(name: [The structure of $(T, cm)$])[
+  $(T, cm)$ is a commutative magma with identity $0$ in which every equation $b cm x = a$ has one or two solutions. It is not associative, not cancellative, and not a quasigroup. In particular it is neither a monoid nor a loop, and so not a group.
+] <prop-cm-structure>
+#lean("cm_comm", "zero_isIdentity", "se_nonempty", "se_ncard_le_two", "cm_not_assoc")
+
+#proof[
+  Commutativity and the identity are @prop-basic. The solutions of $b cm x = a$ form the separation $a se b$, which has one or two elements by @thm-se. Associativity fails by the example $(+1 cm |1) cm -1 = -1$ and $+1 cm (|1 cm -1) = +1$. Cancellation fails because $|2 cm +1 = |1 = |2 cm -1$ with $+1 eq.not -1$; the same equation shows that $|2 cm x = |1$ has two solutions, so $(T, cm)$ is not a quasigroup. A loop is a quasigroup, a monoid is associative, and a group is both.
+]
+
+Some weak forms of associativity do hold. Every bracketing of terms that lie on at most two rays gives the same result (@lem-two-rays), so $(T, cm)$ is _power-associative_ (all bracketings of $x cm x cm dots.c cm x$ agree) and _flexible_ ($x cm (y cm x) = (x cm y) cm x$). Associativity fails only when all three rays are involved, and @thm-middle says exactly when.
+
+#proposition(name: [The structure of $(T, fu)$])[
+  $(T, fu)$ is a commutative monoid with identity $+1$, in which $0$ is absorbing. The nonzero numbers $T^times = T without {0}$ form an abelian group, and
+  $
+  T^times tilde.equiv ZZ_3 times RR_(>0) tilde.equiv ZZ_3 times RR,
+  $
+  by $(sg, m) |-> (sg, m)$ and then $(sg, m) |-> (sg, ln m)$. So $(T, fu)$ is a group with a zero adjoined.
+] <prop-fu-structure>
+#lean("fu_comm", "fu_assoc", "pOne_isIdentity", "fu_inv", "lg_fu", "lg_inj", "lg_surj")
+
+#proof[
+  Commutativity, associativity, the identity and inverses are @prop-fu-group. On nonzero numbers fusion adds signs in $ZZ_3$ and multiplies magnitudes in $RR_(>0)$, which is the product group $ZZ_3 times RR_(>0)$, and the natural logarithm is an isomorphism $RR_(>0) -> RR$. Finally $0 fu x = 0$ for every $x$ by definition.
+]
+
+So the whole set $T$ is not a group under either operation: under $cm$ it is only a commutative magma with identity, and under $fu$ the element $0$ has no inverse. Taken together, $(T, cm, fu)$ satisfies every axiom of a field except two: combination is not associative, and opposites are not unique (every nonzero number has two). The table below summarises the comparison with the real numbers.
+
+#align(center, table(columns: 4, align: (left, center, center, center), stroke: 0.5pt + luma(180), inset: (x: 6pt, y: 4pt),
+  [], [*$(RR, +)$*], [*$(T, cm)$*], [*$(T, fu)$*],
+  [closed, commutative], [yes], [yes], [yes],
+  [identity], [$0$], [$0$], [$+1$],
+  [associative], [yes], [no; yes on two rays], [yes],
+  [inverses], [one each], [two each (for $x eq.not 0$)], [one each, except $0$],
+  [$b dot x = a$ solvable], [uniquely], [one or two solutions], [uniquely, for $b eq.not 0$],
+  [cancellative], [yes], [no], [yes, for nonzero],
+  [name], [abelian group], [commutative unital magma], [abelian group with zero],
+))
+
+Fusion distributes over combination on both sides (@thm-distrib), so $(T, cm, fu)$ is a commutative, non-associative analogue of a field. Signs that combine without forming a group are studied for any number of signs in the multisign algebra @multisign.
 
 // =====================================================================================================
 = Powers, roots and logarithms <powers>

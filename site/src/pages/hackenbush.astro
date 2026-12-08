@@ -115,8 +115,8 @@ import { SETUP, SIZE_TIP, BOT_TIPS } from '../scripts/hb-setup.js';
           the analysis board is locked, the engine is hidden from the players, and only the players can chat.</p>
       </div>
       <div>
-        <h2>The value is a pleccative number</h2>
-        <p>While no edge holds up another colour, a position <em>is</em> its recipe of edge counts ⟨r, g, b⟩, read in the
+        <h2>What a position is worth</h2>
+        <p>While no edge holds up another colour, a position <em>is</em> its recipe of edge counts ⟨r, g, b⟩, read in the{' '}
           <a href="/planar">plane</a>: one of each colour is worth nothing, because a round of play uses one of each. Each cut steps the value
           one unit away from the mover’s arm, and the player the value points away from goes out first. Stack the colours and the
           counting breaks: one player can choose who goes out. When one player is out, the last two play Conway’s Hackenbush, where
@@ -296,7 +296,17 @@ import { SETUP, SIZE_TIP, BOT_TIPS } from '../scripts/hb-setup.js';
   .hb-board .hb-edge.dim line:first-child { opacity: 0.3; }
   .hb-board .hb-hit:hover { stroke: rgba(199, 147, 0, 0.16); }
   .hb-board .hb-marks, .hb-board .hb-overlay { pointer-events: none; }
-  :root[data-theme="dark"] .hb-board { filter: var(--diagram-filter); }
+  /* dark mode: no filter on the boards (it turned their background white); recolour the drawing instead */
+  :root[data-theme="dark"] main svg.hb-board, :root[data-theme="dark"] .hb-demo svg, :root[data-theme="dark"] main svg.mini { filter: none !important; }
+  :root[data-theme="dark"] #content svg [stroke="#E5262D"] { stroke: var(--r); }
+  :root[data-theme="dark"] #content svg [stroke="#12A150"] { stroke: var(--g); }
+  :root[data-theme="dark"] #content svg [stroke="#1F5FFF"] { stroke: var(--b); }
+  :root[data-theme="dark"] #content svg [fill="#E5262D"] { fill: var(--r); }
+  :root[data-theme="dark"] #content svg [fill="#12A150"] { fill: var(--g); }
+  :root[data-theme="dark"] #content svg [fill="#1F5FFF"] { fill: var(--b); }
+  :root[data-theme="dark"] #content svg [fill="#111113"] { fill: var(--ink); }
+  :root[data-theme="dark"] #content svg [stroke="#111113"] { stroke: var(--ink); }
+  :root[data-theme="dark"] #content svg [fill="#fff"] { fill: var(--card); }
 
   /* ---------- room */
   .hb-bar { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
