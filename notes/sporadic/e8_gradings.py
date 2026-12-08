@@ -65,3 +65,15 @@ def components(rs):
 for name, f in (("word", word), ("fused", fused)):
     g0 = [r for r in roots if f(r) == 0]
     print(f"{name:6s} grade-0 roots: rank {np.linalg.matrix_rank(np.array([vec(r) for r in g0]))}, component sizes {components(g0)}")
+
+# The word grading is the residue of the second coordinate (the letters of (a, b, a+b, a-b) sum to 3a + b = b mod 3).
+# Grade 0: the 6 roots theta*u in place 2 (A2, the three signs and their negatives scaled by theta) and the 72 roots
+# with x_2 = 0 (E6). Grade 1: a sign in place 2 times one of 27 vectors in the other places, the same 27 for each sign.
+print("\nword grade = residue of coordinate 2:", all(word(r) == mod_theta(r[1]) for r in roots))
+A2 = [r for r in roots if word(r) == 0 and r[1] != (0, 0)]
+E6 = [r for r in roots if r[1] == (0, 0)]
+print("A2 = theta*units in place 2:", sorted(A2) == sorted(tuple((0, 0) if i != 1 else mul(THETA, u) for i in range(4)) for u in W + [neg(w) for w in W]),
+      " E6 roots (x_2 = 0):", len(E6), components(E6))
+rest = {e: set((r[0], r[2], r[3]) for r in roots if r[1] == W[e]) for e in range(3)}
+print("grade 1 = (sign in place 2) x 27:", [len(rest[e]) for e in range(3)], "same 27 for each sign:", rest[0] == rest[1] == rest[2])
+print("grade 1 roots with a sign in place 2:", sum(1 for r in roots if word(r) == 1 and r[1] in W), "of", sum(1 for r in roots if word(r) == 1))

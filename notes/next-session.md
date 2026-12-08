@@ -163,7 +163,9 @@ git history; it is superseded by the triaxial-first plan.
    - **triaxial.typ §9.5.** The k-nacci equation x^k = [x^(k−1), …, +1] has an other-ray root on ray s exactly when ord(s) | k, given by m^k(2 + m + … + m^(M−1)) = 1. Corollary: the N-nacci and x^N = x ⊕ +1 share their other-ray roots (tribonacci and plastic share κ). Script: `notes/nacci/nacci_roots.py`.
    - **Done (same day):** the 9 weights of sl9 are the tetracode words, u_w = θ⁻¹(ω^w1, …, ω^w4), planar Prop. 7.4 (`notes/sporadic/sl9_weights.py`). Figures added: residues mod θ, the tetracode as hands, the gradings on the tripod, and k-nacci magnitudes.
    - **Ideas:**
-     - Does the word grading have a similar description (27 of E6 ⊗ 3 of sl3 via the signs)?
+     - Done: the word grading is the residue of coordinate 2; the A2 = differences of signs in place 2; g1 = (3 signs) ⊗ 27 (planar Prop. 7.5).
+     - Leppy's 'largest minus the rest' rule reviewed: triaxial remark in §3 (flat sum is the midpoint of Leppy's rule and the small-pair-first bracketing; undefined for half of random triples). Script notes/leppy/top_against_rest.py.
+     - Open: Thompson group Th < E8(F3) — does a Z3-grading of E8 over F3 see the tetracode?
      - The 84 = Λ³(9).
      - Lean versions of Prop. 9.6.
      - The k = 6, 9, 12 constants are not in the OEIS.

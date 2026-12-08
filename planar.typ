@@ -307,7 +307,7 @@ sends every nonzero residue modulo $p$ to a cube root of unity modulo $p$ (`plec
   caption: [Colours of the nonzero residues modulo $7$ (with $r = 2$) and modulo $13$ (with $r = 3$). Colours multiply like signs, $x$ and $p - x$ have the same colour, and the cubes are the residues of colour $+$.],
 )
 
-Since $p$ is odd, $(p - 1) slash 3$ is even and $-1$ has colour $+$ (`plecSign_neg_one`). So $1$ and $-1$ have the same colour and add to $0$: the colours are not closed under addition (`plec_rays_not_closed`). This is the modular shadow of the impossibility results of `triaxial.typ`: three signs can multiply like $ZZ_3$, but they cannot also add.
+Since $p$ is odd, $(p - 1) slash 3$ is even and $-1$ has colour $+$ (`plecSign_neg_one`). So $1$ and $-1$ have the same colour and add to $0$: the colours are not closed under addition (`plec_rays_not_closed`). This is the modular counterpart of the impossibility results of `triaxial.typ`: three signs can multiply like $ZZ_3$, but they cannot also add.
 
 The colours obey a reciprocity law, discovered by Eisenstein. Call a prime $pi$ of $ZZ[omega]$ _primary_ if $pi equiv 2 space (mod 3)$. For distinct primary primes $pi$, $rho$ whose norms are not divisible by $3$, the colour of $rho$ modulo $pi$ equals the colour of $pi$ modulo $rho$, where colours are now computed in the fields $ZZ[omega] slash pi$ and $ZZ[omega] slash rho$ @irelandrosen. This _cubic reciprocity_ is to the tripod what quadratic reciprocity is to the two signs of the real line. The colour of the sign $-$ itself, the residue playing the part of $omega$, is $(p - 1) slash 3$ modulo $3$, and in `triaxial.typ` it is the step by which the symmetry of the nine signs named by $p$, its Frobenius element, moves $eta$.
 
@@ -337,7 +337,7 @@ The six units account for the factor $6$, and $r(n)$ is OEIS A004016, the theta 
 
 The ring $ZZ[omega]$, and the field $QQ(omega)$ of fractions of its elements, have exactly two automorphisms: the identity and the mirror. As a lattice in the plane, $ZZ[omega]$ has twelve symmetries fixing $0$: the six rotations by units and the six reflections obtained by composing them with the mirror. Only the mirror and the identity respect multiplication.
 
-This matches `triaxial.typ`, where the mirror is the only symmetry of the tripod, and in its section on the symmetries of the tower that paper shows why: the automorphism group of the hedgehog with $N$ rays is $(ZZ slash N)^times$, the Galois group of the cyclotomic field $QQ(zeta_N)$. For $N = 3$ this is the group of $QQ(omega)$, with complex conjugation as the mirror.
+This matches `triaxial.typ`, where the mirror is the only symmetry of the tripod, and in its section on the symmetries of the tower of signs (the groups of $3$, $9$, $27$, $dots$ signs) that paper shows why: the automorphism group of the hedgehog with $N$ rays is $(ZZ slash N)^times$, the Galois group of the cyclotomic field $QQ(zeta_N)$. For $N = 3$ this is the group of $QQ(omega)$, with complex conjugation as the mirror.
 
 The two pictures part ways from nine signs on. The field $QQ(zeta_9)$ has six automorphisms, $zeta_9 |-> zeta_9^u$ for $u$ prime to $3$, and the hedgehog with nine rays keeps all six, because combination cannot see angles. The plane can: the automorphism $zeta_9 |-> zeta_9^4$ fixes $omega = zeta_9^3$ but moves a point at $40 degree$ to one at $160 degree$, and the only continuous automorphisms of $CC$ are the identity and complex conjugation. So the tripod keeps the arithmetic symmetries and forgets the geometry, while the plane keeps the geometry and loses all but one of the symmetries.
 
@@ -401,7 +401,7 @@ The first is the sum of the letters of the tetracode word of $x$. The second ext
 
 #proof[The dimension of $g_i$ is the number of roots of grade $i$, plus $8$ for $g_0$. A computer count over the $240$ roots of @thm-e8 (`notes/sporadic/e8_gradings.py`) gives $78, 81, 81$ roots for the first map and $72, 84, 84$ for the second. The roots of grade $0$ form a root subsystem of the simply laced system $E_8$, hence a simply laced one. For the first map they split into two mutually orthogonal components with $6$ and $72$ roots and total rank $8$; the only simply laced systems with these sizes are $A_2$ and $E_6$. For the second they form a single component of rank $8$ with $72$ roots, and the only simply laced irreducible system of rank $8$ with $72$ roots is $A_8$.]
 
-These are two of the four kinds of elements of order $3$ in the Lie group $E_8$ @kac. The first grading has degree-$0$ part $E_6 plus.o A_2$: the root systems of the three signs (@hex) and of the nine signs (@prop-e6) reappear inside $E_8$. In the second, the sign of a root, made additive by $sigma$, is the grading itself.
+These are two of the four kinds of elements of order $3$ in the Lie group $E_8$ @kac. The first grading has degree-$0$ part $E_6 plus.o A_2$: the root systems of the three signs (@hex) and of the nine signs (@prop-e6) appear again inside $E_8$. In the second, the grading is the sign of a root, extended additively by $sigma$.
 
 The grading by the fused sign has a further description in terms of the tetracode. The Lie algebra $frak(s l)_9$ acts on a space $V$ of dimension $9$, and its roots are the differences $u_i - u_j$ of the nine weights of $V$.
 
@@ -412,6 +412,16 @@ The grading by the fused sign has a further description in terms of the tetracod
 #proof[All three statements are equalities between finite sets of vectors in $QQ(omega)^4$ and were checked exactly (`notes/sporadic/sl9_weights.py`). As a consistency check, $Q(u_w) = 2/3 dot 4 dot 1/3 = 8/9$, the norm of a weight of the standard representation of $frak(s l)_9$, and $sum_w u_w = 0$, since each sign occurs three times in each place of the code.]
 
 So the triaxial structure of $E_8$ is visible on two levels. The grading of the Lie algebra is the fused sign, and the nine weights of its largest graded piece are the nine hands of the tetracode, a code in which the signs themselves are the letters.
+
+The grading by the word has an equally direct description. The letters of $(a, b, a + b, a - b)$ add up to $3 a + b equiv b$, so the grade of a root is the residue modulo $theta$ of its second coordinate. It is $0$ if that coordinate is a multiple of $theta$, $1$ if it is a sign, and $2$ if it is the negative of a sign.
+
+#proposition(name: [The word grading, place by place])[
+  The roots of grade $0$ are the $6$ roots with $theta u$, $u$ a unit, in the second place and $0$ elsewhere, which form $A_2$, and the $72$ roots with second coordinate $0$, which form $E_6$. Every root of grade $1$ has a sign in the second place. Its other three coordinates run over a set of $27$ vectors, the same for each of the three signs.
+] <prop-word-grading>
+
+#proof[A root of grade $0$ has second coordinate divisible by $theta$. By @thm-e8 that coordinate is then either $theta u$, and the others are $0$, or it is $0$. The roots of the second kind have rank $6$ and form one component with $72$ roots, so they are $E_6$ (computed as in @prop-gradings). A root of grade $1$ has second coordinate congruent to $1$, which by @thm-e8 and @prop-signs is a sign. Its word is $(a, 1, a + 1, a - 1)$ for some $a$, and the other coordinates are lifts of the letters $a$, $a + 1$, $a - 1$, which do not depend on the sign chosen in the second place. One letter is $0$ and two are nonzero, so for each $a$ there are $9$ lifts, $27$ in all.]
+
+The six roots of the $A_2$ are the differences $omega^i - omega^j$ of two signs in the second place, since these are exactly $theta$ times the six units. So $g_1 = W times.o U$, where $W$ is the $3$-dimensional representation of $frak(s l)_3$ whose weights are the three signs, and $U$ is the $27$-dimensional representation of $E_6$, in agreement with the standard decomposition of this grading @kac. The two gradings are therefore built in the same way: the weights of the special linear part are signs. In the grading by the fused sign they are the nine hands of four signs, divided by $theta$; in the grading by the word they are the three signs in one place.
 
 #figure(
   {
@@ -437,9 +447,9 @@ So the triaxial structure of $E_8$ is visible on two levels. The grading of the 
     }
     grid(columns: 2, column-gutter: 1.2em,
       tri((($frak(s l)_9$, [80]), ($Lambda^3 V$, [84]), ($Lambda^3 V^*$, [84])), [graded by the fused sign]),
-      tri((($E_6 plus.o frak(s l)_3$, [86]), ($g_1$, [81]), ($g_2$, [81])), [graded by the tetracode word]))
+      tri((($E_6 plus.o frak(s l)_3$, [86]), ($W times.o U$, [81]), ($W^* times.o U^*$, [81])), [graded by the tetracode word]))
   },
-  caption: [The two gradings of the Lie algebra $E_8$ (@prop-gradings), drawn on the tripod. The ray of each sign carries the part of that grade. The bracket of parts of grades $s$ and $t$ lies in the part of grade $s + t$, as in the sign table of fusion.],
+  caption: [The two gradings of the Lie algebra $E_8$ (@prop-gradings, @prop-weights, @prop-word-grading), drawn on the tripod. The ray of each sign carries the part of that grade. The bracket of parts of grades $s$ and $t$ lies in the part of grade $s + t$, as in the sign table of fusion.],
 ) <fig-gradings>
 
 // =====================================================================================================
@@ -492,12 +502,12 @@ Can a power of $2$ point anywhere but $+$? On the rays, no; on the circle, yes; 
 
 *On the rays: no.* For $2^(|1)$ to be a turned $2$, the exponent would have to turn a size ($ln 2$) into a turn. `triaxial.typ` proves that this is impossible with three signs, and with nine, or $27$, or any finite level of the tower of signs: $x = N dot (x slash N)$, and $N$ times any sign is $+$. #lean("no_size_to_sign", "power_keeps_positive") So every power of a positive number is positive, however many levels are added.
 
-*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: that is exactly what $e^(i theta)$ does, and it is the first place $pi$ is needed. #lean("circle_turns") So $pi$ appears exactly when sizes are allowed to become turns. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
+*On the circle: yes.* Once the turns form a whole circle, a size can become a turn: $e^(i theta)$ does this, and it is the first place $pi$ is needed. #lean("circle_turns") So $pi$ appears exactly when sizes are allowed to become turns. In the plane, Bravodius's $2^(|1) = e^((ln 2) P)$ is
 $
 2^(|1) = 1 / sqrt(2) "turned" 34.4 degree "towards" |, quad "about" 29% "of the way to the" | "ray".
 $
 
-*With $eta$: approximately, never exactly.* Each level of the tower has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ (sign $8 slash 3$, that is $-1 slash 3$), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so no level of the tower ever hits it; each level gets closer:
+*With $eta$: approximately, never exactly.* Each level of the tower of signs has a nearest sign to that direction. The nine signs already do well: the nearest is $|mu$ (sign $8 slash 3$, that is $-1 slash 3$), $5.6 degree$ away. The angle is $(sqrt(3) ln 2) slash (4 pi)$ of a turn, which by the Gelfond–Schneider theorem is not a fraction, so no level of the tower ever hits it; each level gets closer:
 
 #grid(columns: (1fr, auto), align: horizon, column-gutter: 1em,
   text(size: 0.9em, table(columns: 3, inset: 5pt, align: center,
@@ -569,7 +579,7 @@ $
 $
 theta_1 arrow.r.long.bar theta_2 arrow.r.long.bar theta_4 arrow.r.long.bar theta_8 = theta_1, quad quad theta_1 approx 1.532, quad theta_2 approx 0.347, quad theta_4 approx -1.879,
 $
-and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") Where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a triple turned by doubling. This is the shadow of $eta$ on the real sizes: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane, and doubling walks the six ninths that are not old rays in one cycle, $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$. In the language of `triaxial.typ`, doubling is the symmetry $u = 2$ of the nine-rayed hedgehog, which generates all six of its symmetries; its square $u = 4$ is the symmetry that fixes the three old rays and sends $eta$ to $-eta$.
+and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are the two roots of $x^2 + x - 1 = 0$. #lean("nona", "nona_double", "nona_cycle", "nona_cubic") Where the pentagon gives a pair of numbers swapped by doubling, the nonagon gives a triple turned by doubling. The triple comes from $eta$: $theta_k = eta^k + eta^(-k)$ when $eta$ is drawn in the plane, and doubling walks the six ninths that are not old rays in one cycle, $eta -> mu -> -eta -> |mu -> |eta -> -mu -> eta$. In the language of `triaxial.typ`, doubling is the symmetry $u = 2$ of the nine-rayed hedgehog, which generates all six of its symmetries; its square $u = 4$ is the symmetry that fixes the three old rays and sends $eta$ to $-eta$.
 
 // =====================================================================================================
 = Open questions <questions>
@@ -582,7 +592,7 @@ and they are the three roots of $x^3 - 3 x + 1 = 0$, as $phi - 1$ and $-phi$ are
 
 #question(name: [Combination on codes])[Does combination, applied place by place or through the flat sum of a hand, interact with the ternary Golay code in any structured way? A first test found that $22$ of the $729$ hands have flat sum $0$, which looks like noise.]
 
-#question(name: [Higher levels])[@prop-e6 finds $E_6$ among the ideals of the nine-sign ring. Which lattices do the ideals $(1 - zeta)^k ZZ[zeta]$ of the $27$-sign ring give, in rank $18$, and is there a pattern up the tower? A proof of @prop-e6 without a computer, and in Lean, would also be welcome.]
+#question(name: [Higher levels])[@prop-e6 finds $E_6$ among the ideals of the nine-sign ring. Which lattices do the ideals $(1 - zeta)^k ZZ[zeta]$ of the $27$-sign ring give, in rank $18$, and is there a pattern up the tower of signs? A proof of @prop-e6 without a computer, and in Lean, would also be welcome.]
 
 #question(name: [Colours and reciprocity])[State cubic reciprocity entirely in the language of colours and signs, and check it in Lean for small primes.]
 

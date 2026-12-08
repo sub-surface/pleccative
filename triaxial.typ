@@ -427,6 +427,10 @@ one answer on each ray. Olivia Maxwell found that the bracketings never stray fa
 
 It follows that two bracketings are at most $2C$ apart, in agreement with the formula above. The flat sum is not, however, a consensus of the bracketings: for the four terms $+1$, $-1$, $+1$, $|1$, all five bracketings give $0$, whereas $flatsum(+1, -1, +1, |1) = +1$ (by enumeration).
 
+#remark(name: [the largest against the rest])[Leppy proposed another rule for three terms on three rays: the largest magnitude is reduced by the sum of the other two. For example, $+3$, $-2$, $|1$ give $0$, and $+9$, $-1$, $|1$ give $+7$. With ray totals in place of magnitudes the rule applies to any number of terms. It gives $(sg, t_1 - t_2 - t_3)$, or $0$ if $t_1 = t_2 + t_3$, and agrees with combination on two terms. In the notation of the proof above, whenever $A >= B + C$ it equals the bracketings of Cases 1 and 3, which combine the largest term first. Case 2, which combines the two smaller terms first, gives $A - B + C$. The three rules for three terms therefore differ only in how they treat the smallest term. Leppy's rule counts it on the side of the middle term, the bracketing of Case 2 counts it against the middle term, and the flat sum $A - B$ ignores it. The flat sum is the midpoint of the other two.
+
+  The rule is not defined when $t_1 < t_2 + t_3$, as for $+1$, $-1$, $|1$ or $+3$, $-2$, $|2$. The result would then be a negative real number, which corresponds to no ray. For three independent magnitudes uniform in $(0, 1)$ this happens with probability $1 slash 2$. Where it is defined, the rule depends only on $t_1$ and $t_2 + t_3$. It reads the leading ray as positive and the other two as negative, so it is the real sum in a reading that depends on the terms, as Bivec2860 remarked. These statements were checked on 200,000 random triples (`notes/leppy/top_against_rest.py`).]
+
 Why prefer the flat sum to a fixed bracketing? Claud drew the combination of three numbers on three rays as a picture in three dimensions, colouring each point by the ray of the answer, and observed that the picture is lopsided @claud. The reason is that combining two numbers first leaves only their difference, which tends to be small, so that the number combined last tends to prevail.
 
 #proposition(name: [The last term prevails])[Let $A$, $B$, $C$ be independent and uniformly distributed in $(0, 1)$, and let $a$, $b$, $c$ be numbers with these magnitudes on three different rays. Then $(a cm b) cm c$ lies on the ray of $c$ with probability $2 slash 3$, and $(a cm b) cm c = a cm (b cm c)$ with probability $1 slash 6$.] <prop-last>
@@ -873,7 +877,7 @@ Two identities proposed on the server are false: $eta^2$ is $mu$, of sign $2 sla
 
 == The Prüfer group <sec-prufer>
 
-The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root") so the construction can be repeated, giving $27$ signs, then $81$, and so on, each level containing the previous one (@fig-tower). Square roots cause no difficulty at any level. #lean("nine_sq_inj")
+The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root") so the construction can be repeated, giving $27$ signs, then $81$, and so on. We call the sequence of groups of $3$, $9$, $27$, $dots$ signs, each contained in the next, the _tower of signs_, and the group of $3^n$ signs its _level_ $n$ (@fig-tower). Square roots cause no difficulty at any level. #lean("nine_sq_inj")
 
 #figure(
   grid(columns: 4, column-gutter: 0.4em, align: center + horizon,
@@ -882,19 +886,19 @@ The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root"
     labelled[$27$ signs][#rays(27, size: 95, len: 36, col: k => if calc.rem(k, 9) == 0 { COL.at(calc.quo(k, 9)) } else if calc.rem(k, 3) == 0 { luma(120) } else { luma(190) }, thick: k => if calc.rem(k, 9) == 0 { 2pt } else { 0.6pt })],
     labelled[$81$ signs][#rays(81, size: 95, len: 36, col: k => if calc.rem(k, 27) == 0 { COL.at(calc.quo(k, 27)) } else { luma(200) }, thick: k => if calc.rem(k, 27) == 0 { 2pt } else { 0.4pt })],
   ),
-  caption: [The tower of signs. Each level keeps the previous one and adds two new rays between each pair of neighbours.],
+  caption: [The first four levels of the tower of signs. Each level keeps the previous one and adds two new rays between each pair of neighbours.],
 ) <fig-tower>
 
 The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the group of fractions of a full turn whose denominator is a power of $3$. The following facts are standard @fuchs; they are not formalised in our Lean file.
 
 + $ZZ(3^infinity)$ is divisible: every sign has an $n$-th root for every $n >= 1$, and it is the smallest group of signs containing $+$, $-$, $|$ with this property. Every sign has exactly three cube roots.
 + Half a turn is never a sign, since $1 slash 2$ does not have a power of $3$ as its denominator. So neither the real $-1$ nor $i$ appears at any level; the group is dense in the circle, but it is not the circle.
-+ The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. At the top of the tower, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
++ The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. In $ZZ(3^infinity)$, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
 + @thm-no-size-sign used a finite group of signs. In $ZZ(3^infinity)$ there is no such bound, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but all of them require the axiom of choice, and every measurable one, in particular every continuous one, is zero. Powers of positive numbers therefore remain positive.
 
 #remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
 
-== Symmetries of the tower <sec-galois>
+== Symmetries of the tower of signs <sec-galois>
 
 When we named $eta$, we said that the choice among the three cube roots of $-1$ is a convention, as is the choice of $i$ rather than $-i$. For $i$ there is a reason behind the convention: complex conjugation exchanges $i$ and $-i$ and respects all of arithmetic, so no statement about the complex numbers can tell them apart. Is there a symmetry of the nine signs that fixes $-1$ and moves $eta$? The mirror cannot be it, since it exchanges $-1$ and $|1$. This section shows that such symmetries exist, and determines all symmetries at every level of the tower. They are the Galois groups of the cyclotomic fields, and the mirror is complex conjugation.
 
@@ -932,19 +936,19 @@ For three rays the units of $ZZ_3$ are $1$ and $2 = -1$, the identity and the mi
 
 #proof[The unit $4$ of $ZZ_9$ fixes the multiples of $3$, and $4 dot 1 = 4$, $4 dot 4 = 16 = 7$, $4 dot 7 = 28 = 1$ modulo $9$, which are the signs of $eta$, $-eta$, $|eta$. For the classes, the products $u sg$ with $u$ a unit are $0$ for $sg = 0$, the signs $3$ and $6$ for $sg = 3$, and all six signs prime to $3$ for $sg = 1$.]
 
-So any statement about combination and fusion that is true of $eta$, and otherwise mentions only numbers on the original rays, is also true of $-eta$ and $|eta$. The same holds at every level: in a cyclic group, the units act transitively on the elements of each order @fuchs, so two signs of the tower are exchanged by some symmetry exactly when they first appear at the same level. The level at which a sign appears is the only thing the arithmetic can see about it.
+So any statement about combination and fusion that is true of $eta$, and otherwise mentions only numbers on the original rays, is also true of $-eta$ and $|eta$. The same holds at every level: in a cyclic group, the units act transitively on the elements of each order @fuchs, so two signs of $ZZ(3^infinity)$ are exchanged by some symmetry exactly when they first appear at the same level. The level at which a sign appears is the only thing the arithmetic can see about it.
 
 *Galois groups.* The group $ZZ_N^times$ has a classical interpretation. Let $zeta$ be a primitive $N$-th root of unity in $CC$, and $QQ(zeta)$ the field it generates over the rationals. The automorphisms of this field are the maps $zeta |-> zeta^u$ for the units $u$ of $ZZ_N$, and they form a group isomorphic to $ZZ_N^times$, the _Galois group_ of $QQ(zeta)$ over $QQ$ @washington. If the sign $k$ is identified with $zeta^k$, the symmetry $a |-> a^((u, 1))$ acts on signs exactly as the Galois automorphism $zeta |-> zeta^u$ acts on roots of unity. The automorphism group of $T_N$ is therefore isomorphic to this Galois group (`autEquivGal`, using the cyclotomic fields of Mathlib @mathlib). For $N = 3$ the field is $QQ(omega)$ with $omega = e^(2 pi i slash 3)$, the field of the planar companion, and its nontrivial automorphism sends $omega$ to $omega^2 = overline(omega)$: the mirror _is_ complex conjugation.
 
-*The whole tower.* A symmetry of the whole tower restricts to a symmetry of each level, compatibly, so it is given by a sequence of units $u_n in ZZ_(3^n)$ with $u_(n+1) equiv u_n$ modulo $3^n$, that is, by a unit $u$ of the $3$-adic integers $ZZ_3$. The group of $3$-adic units splits as
+*All levels together.* A symmetry of $ZZ(3^infinity)$, the union of all levels, restricts to a symmetry of each level, compatibly, so it is given by a sequence of units $u_n in ZZ_(3^n)$ with $u_(n+1) equiv u_n$ modulo $3^n$, that is, by a unit $u$ of the $3$-adic integers $ZZ_3$. The group of $3$-adic units splits as
 $
 ZZ_3^times = {plus.minus 1} times (1 + 3 ZZ_3).
 $
 The factor ${plus.minus 1}$ is the mirror, extended to every level as $sg |-> -sg$. The factor $1 + 3 ZZ_3$ consists of the symmetries with $u equiv 1$ modulo $3$, which are invisible on the original rays; the symmetry of @cor-eta is one of them. Concretely, $u = 1 + 3 k$ acts by fusing each number with a power of its own unit: $a |-> a fu (sg_a, 1)^(3 k)$. As a group, $1 + 3 ZZ_3$ is isomorphic to $ZZ_3$ itself, and it is the Galois group of the union of the fields $QQ(zeta_(3^n))$ over $QQ(omega)$, the _cyclotomic $ZZ_3$-extension_ with which Iwasawa theory begins @washington. It is the same $ZZ_3$ that appears in the facts above, where the endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. Every such endomorphism respects fusion, and @thm-hedgehog-aut says that the ones that also respect combination are exactly the invertible ones. Cubing, for instance, is an endomorphism of fusion but not a symmetry.
 
-*The action of the Galois group.* The identification respects the actions on the signs, not only the group structures, and it extends to the Galois group of all algebraic numbers. An automorphism $g$ of the field $overline(QQ)$ of algebraic numbers sends every $3$-power root of unity $zeta$ to a power $zeta^(chi(g))$, the same power for all of them, where $chi(g)$ is a $3$-adic unit, the _cyclotomic character_ of $g$ @washington. Identify the sign $k$ at level $n$ with $zeta_(3^n)^k$. Then $g$ acts on the tower by $a |-> a^((chi(g), 1))$, which is a symmetry by @thm-hedgehog-aut, and every symmetry arises in this way, because the cyclotomic polynomials are irreducible. So the tower of signs with its symmetries is the Galois module $mu_(3^infinity)$ of $3$-power roots of unity. In particular, prime numbers act on the tower.
+*The action of the Galois group.* The identification respects the actions on the signs, not only the group structures, and it extends to the Galois group of all algebraic numbers. An automorphism $g$ of the field $overline(QQ)$ of algebraic numbers sends every $3$-power root of unity $zeta$ to a power $zeta^(chi(g))$, the same power for all of them, where $chi(g)$ is a $3$-adic unit, the _cyclotomic character_ of $g$ @washington. Identify the sign $k$ at level $n$ with $zeta_(3^n)^k$. Then $g$ acts on the signs of every level by $a |-> a^((chi(g), 1))$, which is a symmetry by @thm-hedgehog-aut, and every symmetry arises in this way, because the cyclotomic polynomials are irreducible. So the tower of signs with its symmetries is the Galois module $mu_(3^infinity)$ of $3$-power roots of unity. In particular, prime numbers act on the signs.
 
-*Primes as symmetries.* Each prime $p eq.not 3$ has a _Frobenius element_ in the Galois group, and it acts on the tower by multiplying every sign by $p$: it is the symmetry $a |-> a^((p, 1))$, the $p$-th power on the sign with the magnitude kept. We say that $p$ _names_ this symmetry. On the tripod, $p$ names the identity if $p equiv 1$ and the mirror if $p equiv 2$ modulo $3$, and this is exactly whether $p$ splits or stays prime in the planar integers $ZZ[omega]$ of the companion paper. On the nine signs:
+*Primes as symmetries.* Each prime $p eq.not 3$ has a _Frobenius element_ in the Galois group, and it acts on the signs of every level by multiplying each sign by $p$: it is the symmetry $a |-> a^((p, 1))$, the $p$-th power on the sign with the magnitude kept. We say that $p$ _names_ this symmetry. On the tripod, $p$ names the identity if $p equiv 1$ and the mirror if $p equiv 2$ modulo $3$, and this is exactly whether $p$ splits or stays prime in the planar integers $ZZ[omega]$ of the companion paper. On the nine signs:
 
 #align(center, text(size: 0.9em, table(columns: 7, inset: 5pt, align: center,
   [*symmetry* $u$], [$1$], [$2$], [$4$], [$5$], [$7$], [$8$],
@@ -952,7 +956,7 @@ The factor ${plus.minus 1}$ is the mirror, extended to every level as $sg |-> -s
   [*$p$ splits into*], [$6$], [$1$], [$2$], [$1$], [$2$], [$3$],
 )))
 
-The last row is the number of prime factors of $p$ in $ZZ[zeta_9]$, the ring of the nine signs drawn in the plane, and it is $6$ divided by the order of the symmetry; this was checked for every prime below $400$ (`notes/sporadic/frobenius.py`). By Dirichlet's theorem on primes in arithmetic progressions, every symmetry at every level is named by infinitely many primes, all symmetries of a level equally often, and every symmetry of the whole tower is a $3$-adic limit of primes. Three earlier observations are instances of this.
+The last row is the number of prime factors of $p$ in $ZZ[zeta_9]$, the ring of the nine signs drawn in the plane, and it is $6$ divided by the order of the symmetry; this was checked for every prime below $400$ (`notes/sporadic/frobenius.py`). By Dirichlet's theorem on primes in arithmetic progressions, every symmetry at every level is named by infinitely many primes, all symmetries of a level equally often, and every symmetry of $ZZ(3^infinity)$ is a $3$-adic limit of primes. Three earlier observations are instances of this.
 
 - _Doubling is Frobenius at $2$._ The symmetry named by $2$ multiplies signs by $2$; on the real numbers $theta_k = 2 cos(2 pi k slash 9)$ of the nonagon (companion paper) it is the doubling map $x |-> x^2 - 2$, which cycles $theta_1 -> theta_2 -> theta_4$. Since $x^2 - 2 equiv x^2$ modulo $2$, doubling is a lift of the Frobenius at $2$. In general the Chebyshev polynomial $D_p$ with $D_p (2 cos t) = 2 cos p t$ satisfies $D_p (x) equiv x^p$ modulo $p$.
 - _Which primes fix $eta$._ A prime $p equiv 1$ modulo $3$ fixes the original rays, and it moves $eta$ by fusing it with $eta^(p - 1) = (-1)^((p - 1) slash 3)$. So $p$ fixes $eta$ exactly when $p equiv 1$ modulo $9$, and the step $(p - 1) slash 3$ modulo $3$ is the cubic residue colour of the sign $-$ modulo $p$ defined in the companion paper. So $p$ fixes $eta$ exactly when $-$ has colour $+$ modulo $p$.
@@ -960,9 +964,9 @@ The last row is the number of prime factors of $p$ in $ZZ[zeta_9]$, the ring of 
 
 *Why the tripod keeps these symmetries.* In the plane the symmetry of @cor-eta is impossible: it would fix $+1$, $-1$ and $|1$ but move $eta$, at $40 degree$, to $-eta$, at $160 degree$, and the only continuous automorphisms of $CC$ are the identity and complex conjugation. The hedgehog allows it because combination cannot see angles. It asks only whether two signs are equal, which is why $eta$ cancels $+1$ in the remark above, and it is also what lets the whole Galois group act. With three signs the two pictures have the same symmetries; from nine signs on, the hedgehog has more.
 
-== Primes on the tower <sec-primes>
+== Primes on the tower of signs <sec-primes>
 
-Each prime $p eq.not 3$ names a symmetry of the tower, multiplication of signs by $p$ (@sec-galois). This section draws the correspondence and derives some consequences. The symmetry named by $p$ sends the sign $1$ of level $n$ to the sign $p$, so it is natural to place the prime $p$ on the ray of sign $p$ modulo $3^n$.
+Each prime $p eq.not 3$ names a symmetry of every level of the tower of signs, multiplication of signs by $p$ (@sec-galois). This section draws the correspondence and derives some consequences. The symmetry named by $p$ sends the sign $1$ of level $n$ to the sign $p$, so it is natural to place the prime $p$ on the ray of sign $p$ modulo $3^n$.
 
 #let turnhue(t) = {   // a turn t in [0, 1), coloured between the two nearest original signs
   let s = calc.rem(t * 3, 3)
@@ -1004,14 +1008,14 @@ Each prime $p eq.not 3$ names a symmetry of the tower, multiplication of signs b
 @fig-prime-hedgehog shows two things. The primes spread evenly over the $18$ newest rays: this is Dirichlet's theorem on primes in arithmetic progressions, and in the language of this paper it says that every symmetry is named equally often. And the rays of the lower levels are empty, apart from the prime $3$ at the centre, because a prime other than $3$ is prime to $3$, so its sign is a unit. This is the same split as in @thm-hedgehog-aut, read off from the power maps.
 
 #proposition(name: [Ramification])[
-  For a prime $p$ and $N >= 2$ the power map $a |-> a^p$ of $T_N$, followed by the $p$-th root on magnitudes, is a symmetry exactly when $p$ does not divide $N$, and then it is the symmetry named by $p$. On the tower, this holds for every prime except $3$, and cubing maps each level onto the level below.
+  For a prime $p$ and $N >= 2$ the power map $a |-> a^p$ of $T_N$, followed by the $p$-th root on magnitudes, is a symmetry exactly when $p$ does not divide $N$, and then it is the symmetry named by $p$. On the levels $N = 3^n$ of the tower of signs, this holds for every prime except $3$, and cubing maps each level onto the level below.
 ] <prop-ramified>
 
 #proof[The map is $(sg, m) |-> (p sg, m)$, which by @thm-hedgehog-aut is a symmetry exactly when $p$ is a unit modulo $N$, that is, when $p divides.not N$. Cubing multiplies signs by $3$, which sends the $3^n$ signs of level $n$ onto the $3^(n - 1)$ signs of level $n - 1$.]
 
 In the field $QQ(zeta_N)$ the primes dividing $N$ are exactly the _ramified_ primes, the ones whose factorisation has a repeated factor @washington; at every level of the tower the only one is $3$, since $3$ is a unit times $(1 - zeta_(3^n))^(2 dot 3^(n - 1))$. So a prime ramifies in the tower exactly when its power map is not a symmetry. This is the arithmetic behind two facts of @powers: every cube lies on the ray of $+$, and an integer is invertible as an exponent exactly when $3$ does not divide it.
 
-*The symmetry named by $2$.* The prime $2$ is a primitive root modulo every power of $3$: its order modulo $3^n$ is $2 dot 3^(n - 1)$, because it is $6$ modulo $9$, and an element that generates the units modulo $p^2$ generates them modulo every $p^n$ @irelandrosen. For $81$ signs this is checked in `lean/Hedgehog.lean` (`two_generates_81`). So the symmetry named by $2$, which is the doubling map of the nonagon, generates the symmetry group of every level, and every symmetry of the whole tower is a $3$-adic limit of its powers. Its orbit through $eta$ visits all six new signs of level $2$ in the order $eta, mu, -eta, |mu, |eta, -mu$, and all $2 dot 3^(n - 1)$ new signs of level $n$.
+*The symmetry named by $2$.* The prime $2$ is a primitive root modulo every power of $3$: its order modulo $3^n$ is $2 dot 3^(n - 1)$, because it is $6$ modulo $9$, and an element that generates the units modulo $p^2$ generates them modulo every $p^n$ @irelandrosen. For $81$ signs this is checked in `lean/Hedgehog.lean` (`two_generates_81`). So the symmetry named by $2$, which is the doubling map of the nonagon, generates the symmetry group of every level, and every symmetry of $ZZ(3^infinity)$ is a $3$-adic limit of its powers. Its orbit through $eta$ visits all six new signs of level $2$ in the order $eta, mu, -eta, |mu, |eta, -mu$, and all $2 dot 3^(n - 1)$ new signs of level $n$.
 
 #figure(
   {
@@ -1070,7 +1074,7 @@ In the field $QQ(zeta_N)$ the primes dividing $N$ are exactly the _ramified_ pri
 // =====================================================================================================
 = The golden and plastic numbers <constants>
 
-Leon asked on the server whether the $n$-th Fibonacci number is $(phi^n - psi^n) slash sqrt(5)$, where $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$; over the reals this is Binet's formula. This section asks how much of the theory of the equation $x^2 = x + 1$ survives on the tripod. The answer is that $phi$ survives and $psi$ splits into two numbers; but the natural triaxial counterpart of the golden equation turns out to be the cubic $x^3 = x + 1$ of the plastic number, which has exactly one root on each ray.
+Leon asked on the server whether the $n$-th Fibonacci number is $(phi^n - psi^n) slash sqrt(5)$, where $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$; over the reals this is Binet's formula. This section asks how much of the theory of the equation $x^2 = x + 1$ survives on the tripod. The answer is that $phi$ survives and $psi$ splits into two numbers; but the triaxial counterpart of the golden equation is the cubic $x^3 = x + 1$ of the plastic number, which has exactly one root on each ray.
 
 == The golden equation
 
@@ -1473,7 +1477,7 @@ A triaxial number consists of a sign and a magnitude, and the two can be varied 
 
 == Two different twos
 
-The real line has a tower of signs of its own. Its two signs are half a turn apart; adjoining $i$ adds the quarter turns, adjoining $sqrt(i)$ the eighths, and so on. The union is the group of turns $k slash 2^n$, the Prüfer $2$-group, just as the triaxial tower is the group of turns $k slash 3^n$. On the side of the signs, the correspondence is exact.
+The real line has a tower of signs of its own. Its two signs are half a turn apart; adjoining $i$ adds the quarter turns, adjoining $sqrt(i)$ the eighths, and so on. The union is the group of turns $k slash 2^n$, the Prüfer $2$-group, just as the union of the triaxial tower of signs is the group of turns $k slash 3^n$. On the side of the signs, the correspondence is exact.
 
 The dyadic rationals also appear as magnitudes, in Conway's construction of the surreal numbers @onag @knuth. The surreal numbers are created in stages, called days: $0$ on day $0$; $plus.minus 1$ on day $1$; $plus.minus 2$ and $plus.minus 1 slash 2$ on day $2$; and in general each new number is the simplest number between two existing neighbours, which on finite days is their midpoint. The numbers created on finite days are exactly the dyadic rationals. Here the $2$ comes from halving an interval.
 
@@ -1643,8 +1647,9 @@ This paper is a community effort, and most of its results were found in conversa
   c[Nicole][multiplication as turns.]
   c[Zappiks][triplication and branching inverses.]
   c[Bravodius and luna][the uniqueness of square roots, the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
-  c[maya][the question whether the Galois symmetries of the tower are more than an abstract isomorphism, which led to the action of the Galois group and of the primes (@sec-galois, @sec-primes).]
+  c[maya][the question whether the Galois symmetries of the tower of signs are more than an abstract isomorphism, which led to the action of the Galois group and of the primes (@sec-galois, @sec-primes).]
   c[Bivec2860][the limit definition of the exponential on the tripod (@flatexp).]
+  c[Leppy][the rule that reduces the largest term by the sum of the others (@flat).]
   c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; editing this paper.]
 }
 
