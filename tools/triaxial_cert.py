@@ -57,7 +57,7 @@ def parse_doc(src):
         h = re.match(r"^(=+)\s+(.+?)\s*(<[^>]*>)?\s*$", line)
         if h and len(h.group(1)) == 1:
             heading = h.group(2).replace("$", "")
-        for call in re.findall(r"#lean\(([^)]*)\)", line):
+        for call in re.findall(r"#lean(?:for)?\(([^)]*)\)", line):
             for n in re.findall(r'"([^"]+)"', call):
                 cites.setdefault(n, [])
                 if heading not in cites[n]:

@@ -77,9 +77,18 @@
 #let armxy(k, r) = (r * calc.cos(ANG.at(k)), r * calc.sin(ANG.at(k)))
 // The three rays, with dots at whole sizes; `pts` are (xy, label, colour); `segs` are (xy, xy, stroke).
 #let doodle(size: 220, unit: 22, reach: 4, pts: (), segs: (), rings: ()) = {
-  let c = size / 2
-  let P(p) = ((c + p.at(0) * unit) * 1pt, (c - p.at(1) * unit) * 1pt)
-  box(width: size * 1pt, height: size * 1pt, {
+  // The box is sized from the drawing itself, so rays, sign labels and point labels never leave it.
+  // `size` is kept for old calls and ignored.
+  let R = (reach + 0.4) * unit                       // length of each ray
+  let lab = 22                                       // room for the sign at the end of each ray
+  let extra = pts.fold(0, (m, p) => calc.max(m, calc.sqrt(calc.pow(p.at(0).at(0), 2) + calc.pow(p.at(0).at(1), 2)) * unit - R))
+  let Rx = calc.max(R, R + extra)
+  let hw = Rx * calc.cos(30deg) + lab + 34            // half width: ray, sign label, point labels on the right
+  let up = Rx * 0.5 + lab + 6
+  let bot = Rx + 10
+  for r in rings { bot = calc.max(bot, r * unit + 4); up = calc.max(up, r * unit + 4) }
+  let P(p) = ((hw + p.at(0) * unit) * 1pt, (up - p.at(1) * unit) * 1pt)
+  box(width: 2 * hw * 1pt, height: (up + bot) * 1pt, {
     for r in rings {
       let q = P((0, 0))
       place(top + left, dx: q.at(0) - r * unit * 1pt, dy: q.at(1) - r * unit * 1pt,
@@ -91,14 +100,20 @@
         let q = P(armxy(k, t))
         place(top + left, dx: q.at(0) - 1.6pt, dy: q.at(1) - 1.6pt, circle(radius: 1.6pt, fill: COL.at(k)))
       }
-      let q = P(armxy(k, reach + 0.4 + 14 / unit))
-      place(top + left, dx: q.at(0) - 5pt, dy: q.at(1) - 10pt, text(fill: COL.at(k), size: 16pt, signs.at(k)))
+      if k != 2 {
+        let q = P(armxy(k, reach + 0.4 + 14 / unit))
+        place(top + left, dx: q.at(0) - 5pt, dy: q.at(1) - 10pt, text(fill: COL.at(k), size: 14pt, signs.at(k)))
+      } else {
+        let q = P(armxy(k, reach + 0.4))
+        place(top + left, dx: q.at(0) + 6pt, dy: q.at(1) - 12pt, text(fill: COL.at(k), size: 14pt, signs.at(k)))
+      }
     }
     for sg in segs { place(top + left, line(start: P(sg.at(0)), end: P(sg.at(1)), stroke: sg.at(2))) }
     for pt in pts {
       let q = P(pt.at(0))
       place(top + left, dx: q.at(0) - 3.5pt, dy: q.at(1) - 3.5pt, circle(radius: 3.5pt, fill: pt.at(2)))
-      place(top + left, dx: q.at(0) + 6pt, dy: q.at(1) - 7pt, text(size: 12pt, fill: pt.at(2), pt.at(1)))
+      let off = if pt.len() > 3 { pt.at(3) } else { (6, -7) }   // optional label offset (dx, dy) in pt
+      place(top + left, dx: q.at(0) + off.at(0) * 1pt, dy: q.at(1) + off.at(1) * 1pt, text(size: 11pt, fill: pt.at(2), pt.at(1)))
     }
   })
 }

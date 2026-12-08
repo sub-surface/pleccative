@@ -1,9 +1,11 @@
 // =====================================================================================================
 //  Triaxial arithmetic: numbers with three signs.  A community paper of the |Pleccation Hub.
 //
-//  Every "✓ Lean" tag is proved in lean/Triaxial.lean; tools/triaxial_cert.py checks the citations both ways
-//  and writes the certificate printed in Appendix A. Tables, numbers and pictures are computed from the
-//  definitions when the document compiles. References: triaxial.bib. The plane has its own sketch: planar.typ.
+//  Every #lean(...) / #leanfor(...) names declarations proved in lean/Triaxial.lean; tools/triaxial_cert.py
+//  checks the citations both ways and writes the certificate printed in Appendix A. #leanfor marks the
+//  statement just above it (the theorem gets a dagger); #lean marks the sentence it sits in. Tables, numbers
+//  and pictures are computed from the definitions when the document compiles. References: triaxial.bib.
+//  The plane has its own sketch: planar.typ.
 //
 //  Compile:  typst compile triaxial.typ
 // =====================================================================================================
@@ -12,32 +14,51 @@
 
 // ---------------------------------------------------------------------------------------------- page
 #set document(title: "Triaxial arithmetic", author: "The |Pleccation Hub community")
-#set page(paper: "a4", margin: (x: 2.4cm, top: 2.5cm, bottom: 2.6cm), numbering: "1", number-align: center)
+#set page(paper: "a4", margin: (x: 2.5cm, top: 2.6cm, bottom: 2.7cm), numbering: "1", number-align: center)
 #set text(size: 11pt, lang: "en")
-#set par(justify: true, leading: 0.62em, first-line-indent: 1.2em, spacing: 0.75em)
-#set enum(indent: 1em)
-#set list(indent: 1em)
+#set par(justify: true, leading: 0.64em, first-line-indent: 1.2em, spacing: 0.8em)
+#set enum(indent: 1em, spacing: 0.9em)
+#set list(indent: 1em, spacing: 0.8em)
 #set heading(numbering: "1.1")
 #set footnote.entry(separator: line(length: 25%, stroke: 0.5pt))
 #set table(stroke: 0.5pt + luma(150))
+#set math.equation(numbering: none)
 #show figure.caption: set text(size: 0.9em)
-#show heading: set block(above: 1.5em, below: 0.8em)
+#show figure: set block(breakable: false, above: 1.3em, below: 1.3em)
+#show table: it => block(breakable: false, it)
+#show heading: set block(above: 1.6em, below: 0.85em, sticky: true)
 #show heading.where(level: 1): set text(size: 1.25em)
 #show heading.where(level: 2): set text(size: 1.05em)
 #show heading.where(level: 1): it => {
   counter(figure.where(kind: "thm")).update(0)
+  counter(figure.where(kind: "question")).update(0)
   it
 }
 #show link: set text(fill: rgb("#1F4FBF"))
 #show ref: set text(fill: rgb("#1F4FBF"))
 
+// ------------------------------------------------------------------------------------ Lean citations
+// A statement checked in Lean carries a dagger, linked to the index of formalised statements (Appendix A).
+// #leanfor(...) follows a theorem-like statement and marks it; #lean(...) marks the sentence it sits in.
+#let lean(..names) = [#metadata((names: names.pos(), inline: true)) <leanmark>#link(<lean-index>, super(text(fill: luma(70), sym.dagger)))]
+#let leanfor(..names) = [#metadata((names: names.pos(), inline: false)) <leanmark>]
+#let pos-before(a, b) = a.page < b.page or (a.page == b.page and a.y < b.y)
+
 // ---------------------------------------------------------------------- theorem-like environments
 // One counter for theorems, lemmas, propositions, corollaries and definitions, numbered by section.
 #let thm-numbering(n) = context numbering("1.1", counter(heading).get().first(), n)
-#show figure.where(kind: "thm"): set block(breakable: true)
-#show figure.where(kind: "thm"): it => block(width: 100%, above: 1.1em, below: 1.1em, align(left, {
+#let formalised(fig) = {
+  // the first #leanfor after this statement and before the next one marks it as checked in Lean
+  let me = fig.location()
+  let marks = query(selector(<leanmark>).after(me)).filter(m => not m.value.inline)
+  if marks.len() == 0 { return false }
+  let nxt = query(figure.where(kind: "thm").after(me)).filter(f => f.location() != me)
+  nxt.len() == 0 or pos-before(marks.first().location().position(), nxt.first().location().position())
+}
+#show figure.where(kind: "thm"): it => block(width: 100%, above: 1.15em, below: 1.15em, breakable: false, align(left, {
   strong[#it.supplement #it.counter.display(thm-numbering)]
   if it.caption != none [ (#it.caption.body)]
+  context if formalised(it) { link(<lean-index>, super(text(fill: luma(70), sym.dagger))) }
   strong[.]
   h(0.4em)
   it.body
@@ -45,10 +66,10 @@
 // A reference to a theorem-like figure: compute its number where the figure is, not where the reference is.
 #show ref: it => {
   let el = it.element
-  if el != none and el.func() == figure and el.kind == "thm" {
+  if el != none and el.func() == figure and (el.kind == "thm" or el.kind == "question") {
     let loc = el.location()
     let sec = counter(heading).at(loc).first()
-    let n = counter(figure.where(kind: "thm")).at(loc).first()
+    let n = counter(figure.where(kind: el.kind)).at(loc).first()
     link(loc, [#el.supplement #numbering("1.1", sec, n)])
   } else { it }
 }
@@ -60,10 +81,27 @@
 #let proposition(name: none, body) = env([Proposition], body, name: name)
 #let corollary(name: none, body) = env([Corollary], body, name: name)
 #let definition(name: none, body) = env([Definition], body, name: name, upright: true)
-#let remark(body) = block(width: 100%, above: 0.9em, below: 0.9em)[_Remark._ #body]
-#let proof(body, of: none) = block(width: 100%, above: 0.7em, below: 1em,
+#let remark(body, name: none) = block(width: 100%, above: 1em, below: 1em)[_Remark#if name != none [ (#name)]._ #body]
+#let example(body) = block(width: 100%, above: 0.9em, below: 0.9em)[_Example._ #body]
+#let proof(body, of: none) = block(width: 100%, above: 0.8em, below: 1.1em,
   [_Proof#if of != none [ of #of]._ #body #h(1fr) $square$])
-#let example(body) = block(width: 100%, inset: (left: 1em), above: 0.8em, below: 0.8em)[_Example._ #body]
+// one case of a proof, set off on its own line
+#let case(title, body) = block(width: 100%, above: 0.75em, below: 0.75em, inset: (left: 1em), {
+  set par(justify: false)
+  [_#title._#h(0.45em)#body]
+})
+// open questions are numbered by section and can be referenced
+#let question(body, name: none) = figure(kind: "question", supplement: [Question], outlined: false,
+  numbering: n => context numbering("1.1", counter(heading).get().first(), n),
+  caption: name, body)
+#show figure.where(kind: "question"): it => block(width: 100%, above: 1.1em, below: 1.1em, breakable: false, inset: (left: 1em), stroke: (left: 0.6pt + luma(150)), align(left, {
+  strong[#it.supplement #it.counter.display(n => context numbering("1.1", counter(heading).get().first(), n))]
+  if it.caption != none [ (#it.caption.body)]
+  strong[.]
+  h(0.4em)
+  it.body
+}))
+
 #let part(num, title, blurb) = {
   pagebreak(weak: true)
   v(5em)
@@ -94,13 +132,13 @@
   v(0.8em)
   text(size: 11pt)[The |Pleccation Hub community]
   v(0.1em)
-  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Ellie, BravoReturns, Olivia Maxwell, k, Mirabelle, luna, Leppy, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026 · a living document: corrections and additions are welcome]
+  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Ellie, BravoReturns, Olivia Maxwell, k, Mirabelle, luna, Leppy, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026]
 })
 #v(1em)
 #block(inset: (x: 2.2em))[
   #set par(first-line-indent: 0em)
   #text(size: 10pt)[
-    *Abstract.* A triaxial number is $0$ or a pair consisting of a sign in $ZZ_3$ and a positive real magnitude. We study the arithmetic of these numbers as it was developed on the |Pleccation Hub server. Addition (_combination_) is the tug of war: equal signs add their magnitudes, different signs subtract them. Multiplication (_fusion_) adds signs and multiplies magnitudes. Combination is commutative with identity $0$, every nonzero number has exactly two opposites, and we prove that $(a cm b) cm c = a cm (b cm c)$ for three numbers on different rays exactly when the middle magnitude is at least the sum of the other two. Fusion makes the nonzero numbers a group isomorphic to $ZZ_3 times RR$ and distributes over combination. The only symmetry of both operations, apart from the identity, is the _mirror_ that exchanges $-$ and $|$, an analogue of complex conjugation; so $-$ and $|$ are interchangeable, and only $+$ is special. We show that no non-constant map turns combination into a group operation, which rules out an exponential function, and that exponents are naturally pairs in $ZZ_3 times RR$. Cube roots of $-1$ require nine signs; continuing gives the Prüfer $3$-group. We describe the golden and plastic numbers on three axes, the flat exponential series, sign tables, and the effect of replacing real magnitudes by surreal ones. Most results are verified in Lean 4.
+    *Abstract.* A real number has one of two signs. We study an arithmetic with three. A _triaxial number_ is $0$ or a pair consisting of a sign in $ZZ_3$ and a positive real magnitude; geometrically, it is a point on one of three rays meeting at the origin. Addition, called _combination_, extends the real rule for adding numbers of opposite sign: the larger magnitude prevails, reduced by the smaller. Multiplication, called _fusion_, adds signs and multiplies magnitudes. Combination is commutative with identity $0$, but every nonzero number has exactly two opposites, and associativity fails; we prove that $(a cm b) cm c = a cm (b cm c)$ for numbers on three different rays exactly when the middle magnitude is at least the sum of the other two, and that no continuous associative addition on three rays exists. Fusion makes the nonzero numbers a group isomorphic to $ZZ_3 times RR$ and distributes over combination, and the only automorphism besides the identity is the _mirror_ that exchanges two of the signs. No non-constant map turns combination into a group operation, so there is no exponential function; exponents are instead pairs in $ZZ_3 times RR$. We then adjoin cube roots of $-1$, which leads to the Prüfer $3$-group, describe the golden and plastic numbers, sum the exponential series in an order-independent way, study the arithmetic of sign tables, and replace the real magnitudes by surreal numbers. Most results are formally verified in Lean 4.
   ]
 ]
 #v(0.5em)
@@ -109,96 +147,97 @@
 // =====================================================================================================
 = Introduction <intro>
 
-On the real line a nonzero number has one of two signs. The question that started the |Pleccation Hub server on 1 December 2026 was what happens with three: a number line with three arms (we call them _rays_), red $+$, blue $-$ and a new green $|$ (read "pleccative"), meeting at $0$ (@fig-tripod). This paper collects what the community has worked out, states it precisely, and proves it.
+Every nonzero real number has a sign and a magnitude, and the rule of signs says that the signs multiply like the group ${plus.minus 1} tilde.equiv ZZ_2$. This paper studies what happens when there are three signs instead of two. The question was raised on the |Pleccation Hub Discord server on 1 December 2026, when a participant drew a number line with a third arm, marked $|$, alongside the familiar $+$ and $-$. The mathematics recorded here was developed by the server's community in the days that followed; our aim is to state it precisely, to prove it, and to organise it.
 
-The answer depends on which rules one keeps. The system studied here keeps two: every number lies on one of the three rays, and the operations are defined directly on the rays. It gives up associativity of addition. The alternative, which places numbers in the plane between the rays and keeps associativity, is sketched separately in `planar.typ`.
+Two principles guide the construction. First, as on the real line, every nonzero number has a sign and a magnitude. Geometrically, it lies on one of three rays meeting at $0$, which we draw as a tripod (@fig-tripod). Second, the arithmetic operations are to be defined from signs and magnitudes alone, following the real case as closely as possible.
 
 #figure(
-  doodle(size: 210, unit: 21, pts: (
+  doodle(unit: 21, reach: 4, pts: (
     (armxy(0, 3), $+3$, COL.at(0)), (armxy(1, 2), $-2$, COL.at(1)), (armxy(2, 4), $|4$, COL.at(2)), ((0, 0), $0$, black),
   ), segs: (((0, 0), armxy(0, 3), 3pt + COL.at(0).lighten(50%)), ((0, 0), armxy(1, 2), 3pt + COL.at(1).lighten(50%)))),
-  caption: [The tripod. The distance from $+3$ to $-2$ is $5$, because the path between two rays runs through $0$.],
+  caption: [The tripod: three rays meeting at $0$, one for each sign. The distance from $+3$ to $-2$ is $5$, because a path from one ray to another passes through $0$.],
 ) <fig-tripod>
 
-== Summary of results
+*Addition.* On the real line, two numbers of the same sign are added by adding their magnitudes, and two numbers of opposite signs by subtracting the smaller magnitude from the larger and keeping the sign of the larger. The second rule makes sense for any two different signs, and with three signs it defines the addition studied here, called _combination_ and written $cm$. For example, $+5 cm |7 = |2$. The first surprise follows at once. Both $+1 cm -1$ and $+1 cm |1$ equal $0$, so the number $+1$ has two opposites. In an associative operation with an identity, inverses are unique; hence combination is not associative. Much of Part I is devoted to the question of exactly when brackets matter, and to an order-independent substitute, the _flat sum_. We also show that the failure of associativity is not an artefact of our definition: no continuous associative addition on three rays exists (@thm-mirabelle).
 
-Part I develops the arithmetic of three signs.
+*Multiplication.* On the real line the sign of a product is the product of the signs. With three signs the natural analogue is to identify the signs with $ZZ_3$, to add them, and to multiply magnitudes. This multiplication is called _fusion_ and written $fu$. Then $-1 fu -1 = |1$: the product of two negative numbers is not positive. Fusion is well behaved. The nonzero numbers form an abelian group under it, it distributes over combination, and it is essentially the only multiplication with these properties.
 
-- *Combination* (@combination) is the unique addition on the tripod that adds magnitudes along each ray and never increases distances; it equals twice the midpoint of its two arguments. It is commutative and has identity $0$, but every nonzero number has two opposites, so it cannot be associative. @thm-middle gives the exact condition for associativity, and @flat introduces the _flat sum_, which adds any number of terms without depending on their order.
-- *Separation* (@separation), the inverse of combination, has one or two answers, and every answer has the same magnitude.
-- *Fusion* (@fusion) adds signs and multiplies magnitudes. It is associative, has inverses, and distributes over combination; it is the only such multiplication up to symmetry. @structure describes the whole structure: $(T, cm)$ is a commutative magma with identity but not a group, and the nonzero numbers under fusion are the group $ZZ_3 times RR$. The only symmetries of both operations are the identity and the mirror.
-- *Powers and logarithms* (@powers): integer powers multiply the sign by the exponent, so every cube is positive. A logarithm that keeps the sign takes values in $ZZ_3 times RR$, and exponents are pairs in the same group.
-- *Two obstructions* (@walls): no non-trivial map turns combination into a group operation, so there is no exponential function of the usual kind; and with finitely many signs no additive map sends magnitudes to signs.
+*What follows.* Part I develops this arithmetic: the numbers and their geometry (@tripod), combination (@combination), its inverse, separation (@separation), fusion and the overall algebraic structure (@fusion), and powers and logarithms (@powers). It ends with the absence of an exponential function (@walls). Part II explores consequences. Adjoining cube roots of $-1$ requires nine signs and, continued, the Prüfer $3$-group (@eta). The golden ratio and the plastic number have triaxial counterparts (@constants). The exponential series can be summed in an order-independent way (@flatexp). Operations on signs form an arithmetic of their own, which we call the arithmetic of sign tables (@tables). Part III replaces the real magnitudes by surreal numbers and compares the result with three-player games (@surreal).
 
-Part II explores further. Cube roots of $-1$ require nine signs, and the full tower of cube roots is the Prüfer $3$-group (@eta). The golden ratio and the plastic number have natural triaxial forms (@constants). The exponential series, summed flat, gives a damped three-phase wave (@flatexp). Sign tables, which record what an operation does to signs, form an arithmetic of their own (@tables).
-
-Part III (@surreal) replaces the real magnitudes by surreal numbers and compares the result with three-player games.
+The system studied here keeps every number on one of the three rays and gives up associativity of addition. The alternative, which allows numbers in the plane between the rays and keeps associativity, is the ring of Eisenstein integers and its relatives; it is sketched separately in `planar.typ`.
 
 == Related work
 
-The same structure with an arbitrary number $s$ of signs, and with magnitudes from an abstract monoid, appears independently as the _multisign algebra_ of Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta @multisign. Their addition agrees with combination, they prove that each nonzero element has exactly $s - 1$ additive inverses, and they show that the nonzero elements under multiplication form $ZZ_s times P^times$. Their paper also discusses the PolySign numbers of von Eitzen and Golden, in which addition is associative and inverses are unique; those are the planar system of `planar.typ`.
+The same structure with an arbitrary number $s$ of signs, and with magnitudes from an abstract ordered monoid, appears independently as the _multisign algebra_ of Aliaga-Rojas, Landero-Sepúlveda and Inostroza-Ponta @multisign. Their addition agrees with combination; they prove that each nonzero element has exactly $s - 1$ additive inverses and that the nonzero elements under multiplication form $ZZ_s times P^times$. They also discuss the PolySign numbers of von Eitzen and Golden, in which addition is associative and inverses are unique; those correspond to the planar system.
 
-A set of rays glued at one point is called a _hedgehog_ in topology @engelking and a _metric spider_ in probability @basrak; the distance we use is the hedgehog metric, sometimes called the British Rail metric. Surreal numbers and Hackenbush are due to Conway @onag @winningways @knuth; Cincotti extended partizan games to three players @cincotti2005 @cincotti2010. The Prüfer group is classical @prufer @fuchs.
+A set of rays glued at one point is called a _hedgehog_ in topology @engelking and a _metric spider_ in probability @basrak; the distance we use is the hedgehog metric, sometimes called the British Rail metric. Surreal numbers and Hackenbush are due to Conway @onag @winningways @knuth, and Cincotti extended partizan games to three players @cincotti2005 @cincotti2010. The Prüfer group is classical @prufer @fuchs.
 
-== Conventions <conventions>
+== Conventions and notation <conventions>
 
-A tag such as #lean("cm_comm") marks a statement proved in `lean/Triaxial.lean` @lean4 @mathlib; Appendix A lists every declaration with a certificate of the check. Statements without a tag are proved in the text, or are marked as computed, conjectured or open. Proposals that the community has not yet agreed on are shown in blue boxes, open questions in purple, and common mistakes in red.
+A dagger #super(sym.dagger) after a statement or a sentence indicates that it has been proved in Lean 4 with Mathlib @lean4 @mathlib, in the file `lean/Triaxial.lean`; Appendix A lists the Lean declarations behind each dagger, together with a certificate of the check. Statements without a dagger are proved in the text, or are marked as computed or open.
 
-Results are credited to the people who found them, with references to their write-ups. Most of these are posts and notes on the |Pleccation Hub server; the earlier LaTeX book @book collects many of them and is archived in this repository.
+Results are credited to the people who found them, with references to their write-ups. Most of these are posts and notes on the |Pleccation Hub server; the earlier LaTeX book @book collects many of them and is archived in the project repository. The contributions are summarised at the end of the paper.
 
-*Notation.* The following is used throughout; each item is defined where shown.
+The following notation is used throughout; each item is defined where indicated.
 
 #align(center, text(size: 0.9em, table(columns: 3, inset: 4.5pt, align: (center, left, left), stroke: 0.5pt + luma(180),
-  table.header([*symbol*], [*meaning*], [*where*]),
+  table.header([*symbol*], [*meaning*], [*defined in*]),
   [$T$, $T^times$], [the triaxial numbers; the nonzero ones], [@def-num],
   [$sg_x$, $m_x$], [the sign and the magnitude of $x eq.not 0$; $m_0 = 0$], [@def-num],
   [$+3$, $-3$, $|3$], [the numbers $(0, 3)$, $(1, 3)$, $(2, 3)$], [@def-num],
-  [$overline(x)$], [the mirror of $x$: $-$ and $|$ exchanged], [@def-mirror],
-  [$d(x, y)$], [distance along the tripod], [@def-metric],
-  [$x cm y$, $x se y$], [combination; separation (a set of one or two numbers)], [@def-cm, @def-se],
-  [$x fu y$, $x fi y$], [fusion; diffusion], [@def-fu],
-  [$sg x$], [the number $x$ turned by the sign $sg$, that is $(sg, 1) fu x$; e.g. $-eta$], [@def-fu],
+  [$d(x, y)$], [the distance along the tripod], [@def-metric],
+  [$overline(x)$], [the mirror of $x$: the signs $-$ and $|$ exchanged], [@def-mirror],
+  [$x cm y$], [combination], [@def-cm],
   [$flatsum(x_1, dots, x_n)$], [the flat sum], [@def-flat],
+  [$x se y$], [separation: the set of solutions of $y cm z = x$], [@def-se],
+  [$x fu y$, $x fi y$], [fusion; diffusion], [@def-fu],
+  [$sg x$], [$x$ turned by the sign $sg$, that is $(sg, 1) fu x$], [@def-fu],
   [$x^n$, $x^((k, r))$], [integer powers; exponent pairs], [@prop-zpow, @def-epow],
   [$log x$], [$(sg_x, ln m_x) in ZZ_3 times RR$], [@def-lg],
 )))
 
-Brackets are always written out: since combination is not associative, $a cm b cm c$ has no meaning of its own, and the paper does not use it.
+Since combination is not associative, brackets are always written out: an expression such as $a cm b cm c$ has no meaning of its own, and the paper does not use one.
 
 // =====================================================================================================
-#part("I", [The triaxial numbers], [Three signs, the four operations, powers and logarithms, and two obstructions.])
+#part("I", [The triaxial numbers], [The numbers and their geometry, the two operations and their inverses, powers and logarithms, and the absence of an exponential function.])
 
 = Numbers on the tripod <tripod>
 
-#definition(name: [Triaxial numbers @otoor])[
-  A _sign_ is an element of $ZZ_3 = {0, 1, 2}$, written $+ = 0$, $- = 1$ and $| = 2$. A _triaxial number_ is either $0$ or a pair $(sg, m)$ of a sign $sg$ and a real _magnitude_ $m > 0$. We write $T$ for the set of triaxial numbers and $T^times$ for the nonzero ones, $+3$, $-2$, $|4$ for $(0, 3)$, $(1, 2)$, $(2, 4)$, and $sg_x$ and $m_x$ for the sign and magnitude of a nonzero $x$, with $m_0 = 0$. (We avoid writing $|x|$ for the magnitude, since $|$ is a sign.)
-] <def-num>
-#lean("ANum", "Sign", "pOne", "mOne", "bOne", "size")
+== Signs and magnitudes
 
-The number $0$ has no sign. Two nonzero numbers are equal when their signs and magnitudes agree. The three sets ${(sg, m) : m > 0}$ are the _rays_ of $T$; the community also calls them arms.
+#definition(name: [Triaxial numbers @otoor])[
+  A _sign_ is an element of $ZZ_3 = {0, 1, 2}$; the three signs are written $+ = 0$, $- = 1$ and $| = 2$. A _triaxial number_ is either $0$ or a pair $(sg, m)$ consisting of a sign $sg$ and a real _magnitude_ $m > 0$. We write $T$ for the set of triaxial numbers and $T^times = T without {0}$. For $x = (sg, m) in T^times$ we write $sg_x = sg$ and $m_x = m$, and we set $m_0 = 0$. The numbers $(0, 3)$, $(1, 3)$ and $(2, 3)$ are written $+3$, $-3$ and $|3$.
+] <def-num>
+#leanfor("ANum", "Sign", "pOne", "mOne", "bOne", "size")
+
+The number $0$ has no sign. Two nonzero numbers are equal when their signs and their magnitudes agree. For each sign $sg$ the set ${(sg, m) : m > 0}$ is the _ray_ of $sg$; the community also calls the rays _arms_. We avoid the notation $|x|$ for the magnitude, since $|$ is itself a sign.
 
 #align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: center,
-  table.header([*sign*], [*in* $ZZ_3$], [*name*], [*fusing by it turns the tripod by* (@fusion)]),
+  table.header([*sign*], [*element of* $ZZ_3$], [*name*], [*fusion by $(sg, 1)$ turns the tripod by* (@fusion)]),
   table.cell(fill: tint.at(0))[$+$], [$0$], [positive], [nothing],
   table.cell(fill: tint.at(1))[$-$], [$1$], [negative], [one third of a turn],
   table.cell(fill: tint.at(2))[$|$], [$2$], [pleccative], [two thirds of a turn],
 )))
 
-Signs are added modulo $3$. A sign is not itself a rotation: $-3$ is a negative number in the same sense as on the real line. The rotation appears with multiplication. Fusing by $-1$ (@fusion) moves every ray one place round, $+ -> - -> | -> +$, in the same way that multiplying by $-1$ turns the real line half a turn. Adding signs in $ZZ_3$ records this.
+Signs are added modulo $3$. A sign is not itself a rotation: $-3$ is negative in the same sense as on the real line, a magnitude $3$ on the ray of $-$. Rotation enters with multiplication. On the real line, multiplying by $-1$ turns the line through half a turn; on the tripod, fusing by $-1$ (@fusion) moves every ray one place round, $+ -> - -> | -> +$, which is a third of a turn. Adding signs in $ZZ_3$ records this.
 
-A reader may ask why $-$ is $1$ and $|$ is $2$, rather than the other way round. The choice is a convention, and both are in use: Otoor's draft @otoor uses this one, and the project site uses the other. The map between them gets a name, because it will turn out to be the one symmetry of the whole theory.
-
-#definition(name: [Mirror])[The _mirror_ of $x in T$ is the number $overline(x)$ obtained by exchanging the signs $-$ and $|$: $overline(0) = 0$ and $overline((sg, m)) = (-sg, m)$.] <def-mirror>
-#lean("mirror")
-
-The mirror fixes the $+$ ray and reflects the tripod across it. It respects every operation of this paper (@prop-aut), so any statement remains true when $-$ and $|$ are exchanged throughout, and a result proved for $-$ holds for $|$ as well. The only sign with a special role is $+$, which will be the identity of fusion. The situation is that of $i$ and $-i$ in the complex numbers: they cannot be told apart algebraically, and complex conjugation, which exchanges them, is the corresponding symmetry. We use the mirror in this way throughout, and it reappears as squaring of signs (@powers) and in the sign tables (@tables).
+== Distance
 
 #definition(name: [Hedgehog metric @ellie])[
-  For $x, y in T$ let $d(x, y) = abs(m_x - m_y)$ if $x$ and $y$ lie on the same ray or one of them is $0$, and $d(x, y) = m_x + m_y$ otherwise.
+  For $x, y in T$, let $d(x, y) = abs(m_x - m_y)$ if $x$ and $y$ lie on the same ray or one of them is $0$, and $d(x, y) = m_x + m_y$ otherwise.
 ] <def-metric>
-#lean("tdist", "tdist_mk_mk")
+#leanfor("tdist", "tdist_mk_mk")
 
-The distance is measured along the tripod: a path from one arm to another passes through $0$. With two rays this is the usual distance on $RR$. Most of what follows holds for any number of rays, and we say so where it matters. Any two paths starting from the same point share an initial piece and then separate for good; in the language of metric geometry the tripod is a _tree_.
+This is the length of the shortest path from $x$ to $y$ along the tripod, since a path from one ray to another must pass through $0$. With two rays it is the usual distance on $RR$. The tripod with this metric is a _tree_ in the sense of metric geometry: between any two points there is exactly one path without backtracking, and two such paths that start at the same point share an initial segment and then separate for good. The proof of @prop-nonexp uses this.
+
+== The mirror
+
+Why is $-$ the sign $1$ and $|$ the sign $2$, and not the other way round? The choice is a convention, and both conventions are in use: Otoor's draft @otoor uses this one and the project's website uses the other. The map that translates between them deserves a name, because it will turn out to be the only symmetry of the whole theory (@prop-aut).
+
+#definition(name: [Mirror])[The _mirror_ of $x in T$ is the number $overline(x)$ obtained by exchanging the signs $-$ and $|$: $overline(0) = 0$ and $overline((sg, m)) = (-sg, m)$.] <def-mirror>
+#leanfor("mirror")
+
+Geometrically, the mirror reflects the tripod across the ray of $+$. We shall see that it respects every operation of this paper, so that any statement remains true when $-$ and $|$ are exchanged throughout, and a result proved for one of these signs holds for the other. Only $+$ has a distinguished role, as the identity sign for fusion. The situation is that of $i$ and $-i$ in the complex numbers, which cannot be distinguished algebraically; complex conjugation, which exchanges them, plays the role of the mirror. The mirror reappears as the effect of squaring on signs (@powers) and in the arithmetic of sign tables (@tables).
 
 // =====================================================================================================
 = Combination <combination>
@@ -215,156 +254,194 @@ The distance is measured along the tripod: a path from one arm to another passes
     0 & "if" sg_a eq.not sg_b "and" m_a = m_b,
   )
   $
-  and $a cm 0 = 0 cm a = a$ for every $a$.
+  and $a cm 0 = 0 cm a = a$ for every $a in T$.
 ] <def-cm>
-#lean("cm")
+#leanfor("cm")
 
-On one ray this is addition of magnitudes. Between two rays it is a tug of war: the larger magnitude wins by the difference, and equal magnitudes cancel. For example $+5 cm |7 = |2$ and $|5 cm -2 = |3$.
+On a single ray, combination adds magnitudes. For numbers on two different rays it is the real rule for numbers of opposite sign: the larger magnitude prevails, reduced by the smaller, and equal magnitudes cancel. Informally, the two numbers pull against each other. For example, $+5 cm |7 = |2$ and $|5 cm -2 = |3$.
 
-Combination has a geometric description, due to Ellie @ellie. Let $"mid"(x, y)$ be the point halfway along the path from $x$ to $y$ in the hedgehog metric, and for a point $p$ let $2p$ double its magnitude.
+Ellie observed that combination has a purely geometric description @ellie. For $x, y in T$ let $"mid"(x, y)$ be the midpoint of the path from $x$ to $y$, and for a point $p$ of the tripod let $2 p$ be the point on the same ray with twice the magnitude.
 
-#proposition(name: [Twice the midpoint])[For all $x, y in T$, $x cm y = 2 dot "mid"(x, y)$.] <prop-mid>
-#lean("half", "half_cm_midpoint")
+#proposition(name: [Twice the midpoint])[For all $x, y in T$, $x cm y = 2 "mid"(x, y)$.] <prop-mid>
+#leanfor("half", "half_cm_midpoint")
 
-#proof[If $x$ and $y$ are on the same ray, the midpoint has magnitude $(m_x + m_y) slash 2$ on that ray. Otherwise the path has length $m_x + m_y$, and its midpoint lies at distance $(m_x + m_y) slash 2$ from $x$. If $m_x > m_y$ this point is on the ray of $x$ at magnitude $m_x - (m_x + m_y) slash 2 = (m_x - m_y) slash 2$; if $m_x < m_y$ it is on the ray of $y$ at magnitude $(m_y - m_x) slash 2$; if $m_x = m_y$ it is $0$. Doubling gives @def-cm in each case.]
+#proof[
+  If $x$ and $y$ lie on the same ray, or one of them is $0$, the path stays on one ray and its midpoint has magnitude $(m_x + m_y) slash 2$ on that ray; doubling gives $x cm y$.
+
+  Otherwise the path runs from $x$ to $0$ and on to $y$, and has length $m_x + m_y$. Its midpoint is at distance $(m_x + m_y) slash 2$ from $x$. If $m_x > m_y$, this point has not yet reached $0$: it lies on the ray of $x$ with magnitude $m_x - (m_x + m_y) slash 2 = (m_x - m_y) slash 2$. If $m_x < m_y$ it lies beyond $0$, on the ray of $y$, with magnitude $(m_y - m_x) slash 2$. If $m_x = m_y$ it is $0$. Doubling gives @def-cm in each case.
+]
 
 #figure(
-  doodle(size: 220, unit: 13, reach: 7, pts: (
+  doodle(unit: 13, reach: 7, pts: (
     (armxy(0, 5), $+5$, COL.at(0)), (armxy(2, 7), $|7$, COL.at(2)), (armxy(2, 1), $"mid"$, luma(90)), (armxy(2, 2), $|2$, black),
   ), segs: (((0, 0), armxy(0, 5), 3pt + COL.at(0).lighten(40%)), ((0, 0), armxy(2, 7), 3pt + COL.at(2).lighten(40%)))),
-  caption: [$+5$ and $|7$ are $12$ apart along the tripod. The midpoint is $|1$, so $+5 cm |7 = |2$.],
+  caption: [The path from $+5$ to $|7$ has length $12$, and its midpoint is $|1$. Hence $+5 cm |7 = |2$.],
 )
 
 == Basic properties
 
 #proposition[
-  Combination is commutative, $0$ is its identity, and it commutes with scaling: if every magnitude is multiplied by $t > 0$, so is the result. Moreover $0$ is the only number $e$ with $a cm e = a$ for even one nonzero $a$.
+  Combination is commutative, and $0$ is its identity. It commutes with scaling: if every magnitude is multiplied by $t > 0$, so is the result. Moreover, $0$ is the only number $e$ such that $a cm e = a$ for even a single nonzero $a$.
 ] <prop-basic>
-#lean("cm_comm", "zero_isIdentity", "cm_eq_self", "zero_cm", "cm_zero")
+#leanfor("cm_comm", "zero_isIdentity", "cm_eq_self", "zero_cm", "cm_zero")
 
-#proof[Commutativity and scaling are visible in @def-cm. If $a cm e = a$ with $a eq.not 0$ and $e eq.not 0$, then $e$ on the ray of $a$ would increase the magnitude of $a$, and $e$ on another ray would decrease it or change its sign.]
+#proof[Commutativity and compatibility with scaling are visible in @def-cm. Suppose $a cm e = a$ with $a$ and $e$ nonzero. If $e$ lies on the ray of $a$, then $a cm e$ has magnitude $m_a + m_e > m_a$. If $e$ lies on another ray, then $a cm e$ has magnitude $abs(m_a - m_e) < m_a$, or lies on the ray of $e$. In neither case is $a cm e = a$.]
 
-#lemma(name: [Two opposites])[Every nonzero number has exactly two opposites: if $a = (sg, m)$, the solutions of $a cm x = 0$ are the two numbers of magnitude $m$ on the other rays.] <lem-two-opp>
-#lean("two_opposites")
+#lemma(name: [Two opposites])[Every nonzero number has exactly two opposites: if $a = (sg, m)$, the solutions of $a cm x = 0$ are the two numbers of magnitude $m$ on the other two rays.] <lem-two-opp>
+#leanfor("two_opposites")
 
-For example $+1 cm -1 = +1 cm |1 = 0$. This single fact rules out associativity.
+#proof[By @def-cm, $a cm x = 0$ with $x eq.not 0$ happens exactly when $sg_x eq.not sg$ and $m_x = m$, and $x = 0$ gives $a cm 0 = a eq.not 0$.]
 
-#proposition[If an operation has an identity $0$ and is associative, opposites are unique. Hence combination is not associative.] <prop-inv-unique>
-#lean("inverse_unique", "IsIdentity", "identity_unique", "cm_not_assoc")
+For example, $+1 cm -1 = +1 cm |1 = 0$. This alone rules out associativity.
 
-#proof[If $x cm y = x cm z = 0$ and the operation were associative, then $y = y cm (x cm z) = (y cm x) cm z = 0 cm z = z$. Combination has two different opposites $-1$ and $|1$ of $+1$. Explicitly, $(+1 cm |1) cm -1 = 0 cm -1 = -1$, but $+1 cm (|1 cm -1) = +1 cm 0 = +1$.]
+#proposition[In an associative operation with an identity, every element has at most one inverse. Consequently combination is not associative; for instance,
+$
+(+1 cm |1) cm -1 = 0 cm -1 = -1, quad "whereas" quad +1 cm (|1 cm -1) = +1 cm 0 = +1.
+$] <prop-inv-unique>
+#leanfor("inverse_unique", "IsIdentity", "identity_unique", "cm_not_assoc")
 
-#gotcha[Removing brackets from a sum of three terms is not allowed in general. $(+1 cm |1) cm -1$ and $+1 cm (|1 cm -1)$ are different numbers. Without brackets, $a cm b cm c$ means the flat sum of @flat.]
+#proof[Let $*$ be associative with identity $0$, and suppose $x * y = x * z = 0$ and $y * x = 0$. Then $y = y * 0 = y * (x * z) = (y * x) * z = 0 * z = z$. Combination is commutative, and $+1$ has the two different opposites $-1$ and $|1$ by @lem-two-opp, so combination cannot be associative. The displayed computation exhibits a failure directly.]
 
-== Combination is forced
+== Why combination <why-cm>
 
-Why this definition? Any addition on the tripod should add magnitudes along each ray, as on the real line. Combination does that, but @prop-inv-unique shows it is not associative. The two results of this subsection show that this is not a defect of the particular definition: no reasonable addition on three rays is associative, and among those that are not, combination is singled out. Mirabelle proved the first @mirabelle; the proof below is Olivia Maxwell's @olivia.
+Any addition on the tripod ought to add magnitudes along each ray, as on the real line. Combination does so, but it is not associative. The two results of this subsection show that this is not a defect of the particular definition. The first, due to Mirabelle @mirabelle, shows that no reasonable addition on three rays is associative; the proof given here is Olivia Maxwell's @olivia. The second, due to Ellie @ellie, singles out combination among the non-associative ones.
 
 #theorem(name: [Mirabelle's theorem])[
-  There is no operation $ast.op$ on $T$ that is continuous (for the hedgehog metric), commutative and associative, and adds magnitudes on each ray: $(sg, r) ast.op (sg, s) = (sg, r + s)$.
+  There is no operation $ast.op$ on $T$ that is continuous for the hedgehog metric, commutative and associative, and adds magnitudes on each ray: $(sg, r) ast.op (sg, s) = (sg, r + s)$ for all $sg$ and all $r, s > 0$.
 ] <thm-mirabelle>
 
 #proof[
-  Suppose $ast.op$ is such an operation.
-  + _$0$ is an identity._ For $x = (sg, r)$, $x ast.op 0 = lim_(t -> 0) (sg, r) ast.op (sg, t) = lim_(t -> 0) (sg, r + t) = x$, and $0 ast.op 0 = 0$ in the same way. By commutativity $0 ast.op x = x$.
-  + _Opposites exist._ Let $sg eq.not tau$ be two rays and $gamma(t) = (sg, 1 - t) ast.op (tau, t)$ for $t in [0, 1]$. This path is continuous, $gamma(0) = (sg, 1)$ and $gamma(1) = (tau, 1)$. Every path from one ray to another passes through $0$, so $gamma(t_0) = 0$ for some $t_0 in (0, 1)$. With $alpha = 1 - t_0 > 0$ and $beta = t_0 > 0$ we have $(sg, alpha) ast.op (tau, beta) = 0$.
-  + _Opposites scale._ Let $n >= 1$ and $u = (sg, alpha slash n) ast.op (tau, beta slash n)$. By associativity and commutativity the $n$-fold product $u ast.op dots.c ast.op u$ equals $(sg, alpha) ast.op (tau, beta) = 0$. If $u eq.not 0$, the $n$-fold product of $u$ would be $u$'s ray with $n$ times its magnitude, which is not $0$. So $u = 0$. Taking $p$-fold products of $u = 0$ gives $(sg, q alpha) ast.op (tau, q beta) = 0$ for every rational $q = p slash n > 0$, and by continuity for every real $q > 0$.
-  + _Contradiction._ Fix $b = (tau, m)$. Step 3 gives an opposite $a$ of $b$ on ray $sg$, and the same argument with the third ray $sg'$ gives an opposite $c$ of $b$ on $sg'$. Then $a = a ast.op 0 = a ast.op (b ast.op c) = (a ast.op b) ast.op c = 0 ast.op c = c$, which is impossible since $a$ and $c$ lie on different rays.
+  Suppose that $ast.op$ is such an operation. We derive a contradiction in four steps.
+
+  #case[Step 1: $0$ is an identity][Let $x = (sg, r)$. As $t -> 0$ the number $(sg, t)$ tends to $0$, so by continuity $x ast.op 0 = lim_(t -> 0) (sg, r) ast.op (sg, t) = lim_(t -> 0) (sg, r + t) = x$. In the same way $0 ast.op 0 = lim_(t -> 0) (sg, 2t) = 0$, and $0 ast.op x = x$ by commutativity.]
+
+  #case[Step 2: opposites exist][Let $sg eq.not tau$ be two signs, and let $gamma(t) = (sg, 1 - t) ast.op (tau, t)$ for $t in [0, 1]$, where $(sg, 0)$ and $(tau, 0)$ mean $0$. By Step 1, $gamma(0) = (sg, 1)$ and $gamma(1) = (tau, 1)$, and $gamma$ is continuous. Every path from the ray of $sg$ to the ray of $tau$ passes through $0$, so $gamma(t_0) = 0$ for some $t_0 in (0, 1)$. Thus $(sg, alpha) ast.op (tau, beta) = 0$ with $alpha = 1 - t_0 > 0$ and $beta = t_0 > 0$.]
+
+  #case[Step 3: opposites scale][Let $n >= 1$ and $u = (sg, alpha slash n) ast.op (tau, beta slash n)$. By associativity and commutativity, the product of $n$ copies of $u$ can be rearranged into the product of $n$ copies of $(sg, alpha slash n)$ with $n$ copies of $(tau, beta slash n)$, which is $(sg, alpha) ast.op (tau, beta) = 0$. If $u$ were nonzero, the product of $n$ copies of $u$ would lie on the ray of $u$ with $n$ times its magnitude, and so would not be $0$. Hence $u = 0$. Taking products of $p$ copies of $u$ now gives $(sg, q alpha) ast.op (tau, q beta) = 0$ for every rational $q = p slash n > 0$, and by continuity for every real $q > 0$.]
+
+  #case[Step 4: a contradiction][Fix $b = (tau, m)$ with $m > 0$. By Step 3 there is a number $a$ on the ray of $sg$ with $a ast.op b = 0$, and, applying the same argument to $tau$ and the third sign $sg'$, a number $c$ on the ray of $sg'$ with $b ast.op c = 0$. Then
+  $ a = a ast.op 0 = a ast.op (b ast.op c) = (a ast.op b) ast.op c = 0 ast.op c = c, $
+  which is impossible, since $a$ and $c$ lie on different rays.]
 ]
 
-So an addition on the tripod that adds magnitudes along each ray must give up continuity or associativity. Combination gives up associativity. Ellie showed that, among the operations that give it up, combination is distinguished.
+So an addition on the tripod that adds magnitudes along each ray must give up either continuity or associativity. Combination is continuous (indeed, by the next proposition, it does not increase distances), so it must give up associativity. Among the operations that do, it is distinguished by the following property.
 
 #proposition(name: [Non-expansiveness @ellie])[
-  Combination does not increase distances: $d(x cm z, y cm z) <= d(x, y)$. Conversely, every operation $ast.op$ that has identity $0$, adds magnitudes along each ray, and does not increase distances in either argument is combination.
+  Combination does not increase distances: $d(x cm z, y cm z) <= d(x, y)$ for all $x, y, z in T$. Conversely, an operation $ast.op$ on $T$ with identity $0$ that adds magnitudes along each ray and does not increase distances in either argument is combination.
 ] <prop-nonexp>
 
 #proof[
-  By @prop-mid, $x cm z = 2 "mid"(x, z)$, and doubling all magnitudes doubles all distances, so it suffices to show $d("mid"(x, z), "mid"(y, z)) <= d(x, y) slash 2$. The paths from $z$ to $x$ and from $z$ to $y$ share an initial piece, up to a point $w$, and then separate. Let $p = d(z, w)$, $u = d(w, x)$ and $v = d(w, y)$, so $d(x, y) = u + v$. The two midpoints lie at distances $(p + u) slash 2$ and $(p + v) slash 2$ from $z$ along the two paths. If neither is past $w$, or exactly one is, they are $abs(u - v) slash 2$ apart; if both are past $w$, they are $(u + v) slash 2 - p$ apart. In every case the distance is at most $(u + v) slash 2$.
+  We prove the inequality first. By @prop-mid, $x cm z = 2 "mid"(x, z)$ and $y cm z = 2 "mid"(y, z)$. Doubling all magnitudes doubles all distances, so it suffices to show that
+  $ d("mid"(x, z), "mid"(y, z)) <= d(x, y) slash 2. $
+  Because the tripod is a tree, the paths from $z$ to $x$ and from $z$ to $y$ share an initial segment, from $z$ to a point $w$, and are disjoint after $w$. Put $p = d(z, w)$, $u = d(w, x)$ and $v = d(w, y)$; then $d(x, y) = u + v$. The midpoint of the path from $z$ to $x$ lies on it at distance $(p + u) slash 2$ from $z$, and similarly for $y$, at distance $(p + v) slash 2$.
 
-  For the converse, on one ray $ast.op$ adds magnitudes by assumption. Let $x$ and $y$ be nonzero on different rays and $s = x ast.op y$. Then $d(x, s) = d(x ast.op 0, x ast.op y) <= d(0, y) = m_y$ and similarly $d(s, y) <= m_x$, while $d(x, y) = m_x + m_y$. By the triangle inequality both bounds are equalities, so $s$ lies on the path from $x$ to $y$ at distance $m_y$ from $x$, which is $x cm y$.
+  #case[Case 1: neither midpoint lies beyond $w$][Both lie on the common segment, at distance $abs(u - v) slash 2$ from each other.]
+  #case[Case 2: exactly one midpoint lies beyond $w$][Say $(p + u) slash 2 > p >= (p + v) slash 2$. The path between the midpoints passes through $w$ and has length $((p + u) slash 2 - p) + (p - (p + v) slash 2) = (u - v) slash 2$.]
+  #case[Case 3: both midpoints lie beyond $w$][The path between them passes through $w$ and has length $((p + u) slash 2 - p) + ((p + v) slash 2 - p) = (u + v) slash 2 - p$.]
+
+  In every case the distance is at most $(u + v) slash 2 = d(x, y) slash 2$.
+
+  For the converse, let $x$ and $y$ be nonzero numbers on different rays and put $s = x ast.op y$. Since $0$ is the identity and $ast.op$ does not increase distances in its second argument,
+  $ d(x, s) = d(x ast.op 0, x ast.op y) <= d(0, y) = m_y, $
+  and similarly $d(s, y) <= m_x$. On the other hand $d(x, y) = m_x + m_y <= d(x, s) + d(s, y)$ by the triangle inequality. Hence both inequalities are equalities, and $s$ lies on the path from $x$ to $y$ at distance $m_y$ from $x$. By the proof of @prop-mid this point is $x cm y$. On one ray, $ast.op$ and combination both add magnitudes.
 ]
 
 == When brackets matter <assoc>
 
-Brackets never matter on one ray. On two rays they do not matter either: identifying one ray with the positive and the other with the negative real numbers turns combination into ordinary addition.
+Brackets never matter on a single ray, where combination is addition of magnitudes. They do not matter on two rays either.
 
-#lemma(name: [One or two rays])[If $a$, $b$ and $c$ lie on at most two rays, then $(a cm b) cm c = a cm (b cm c)$.] <lem-two-rays>
-#lean("cm_assoc_same_sign", "cm_assoc_two_rays")
+#lemma(name: [One or two rays])[If $a$, $b$ and $c$ lie on at most two rays (or are $0$), then $(a cm b) cm c = a cm (b cm c)$.] <lem-two-rays>
+#leanfor("cm_assoc_same_sign", "cm_assoc_two_rays")
 
-#proof[Let the rays be $sg$ and $tau$ and define $phi(sg, m) = m$, $phi(tau, m) = -m$, $phi(0) = 0$. Then $phi$ is injective on these two rays together with $0$, and $phi(x cm y) = phi(x) + phi(y)$ by @def-cm. Since real addition is associative, so is combination on these numbers.]
+#proof[Let the rays be those of $sg$ and $tau$, and define $phi : {0} union {(sg, m)} union {(tau, m)} -> RR$ by $phi(sg, m) = m$, $phi(tau, m) = -m$ and $phi(0) = 0$. Then $phi$ is a bijection onto $RR$, and comparing @def-cm with the rule for adding real numbers shows that $phi(x cm y) = phi(x) + phi(y)$ whenever $x$ and $y$ lie on these two rays. Since real addition is associative, so is combination on these numbers.]
 
-With three rays the answer depends on the magnitudes. The following criterion is due to Ellie @ellie.
+We shall call $phi$ the _reading_ of the two rays as a real line; it is used repeatedly below. With three rays the answer depends on the magnitudes, and the following criterion is due to Ellie @ellie.
 
 #theorem(name: [Middle-weight criterion])[
   Let $a$, $b$, $c$ be nonzero numbers on three different rays, with magnitudes $A$, $B$, $C$. Then $(a cm b) cm c = a cm (b cm c)$ if and only if $B >= A + C$.
 ] <thm-middle>
-#lean("assoc_three_rays")
+#leanfor("assoc_three_rays")
+
+In words: the brackets do not matter exactly when the middle term outweighs the other two together.
 
 #proof[
-  Write $sg_a$, $sg_b$, $sg_c$ for the three rays and $L = (a cm b) cm c$, $R = a cm (b cm c)$. In each case below the two numbers being combined lie on at most two rays, so we may compute on a real line as in @lem-two-rays.
+  Write $sg_a, sg_b, sg_c$ for the three (distinct) signs, and put $L = (a cm b) cm c$ and $R = a cm (b cm c)$. Each step below combines two numbers on at most two rays, so it can be computed with the reading of @lem-two-rays. We compare $B$ with $A$ and with $C$; the five cases below cover all possibilities.
 
-  + $B >= A + C$. Then $B > A$, so $a cm b = (sg_b, B - A)$, and $L = (sg_b, B - A) cm (sg_c, C)$, which is $(sg_b, B - A - C)$, or $0$ if $B = A + C$. Similarly $b cm c = (sg_b, B - C)$ and $R = (sg_a, A) cm (sg_b, B - C)$ gives the same value. So $L = R$.
-  + $B < A$ and $B < C$. Here $a cm b = (sg_a, A - B)$ and $b cm c = (sg_c, C - B)$, so $L$ and $R$ both lie on the line formed by rays $sg_a$ and $sg_c$. Reading $sg_a$ as positive, $L = (A - B) - C$ and $R = A - (C - B)$. These differ by $2B > 0$.
-  + $A <= B < C$. Then $L = (sg_b, B - A) cm (sg_c, C)$ (or $c$ itself if $A = B$) lies on ray $sg_c$ with magnitude $C - B + A$. And $R = (sg_a, A) cm (sg_c, C - B)$ is either on ray $sg_c$ with magnitude $C - B - A$, or on ray $sg_a$, or $0$. Since $A > 0$, $R eq.not L$.
-  + $C <= B < A$. This is case 3 with the roles of $a$ and $c$ exchanged: $L = (sg_a, A - B) cm (sg_c, C)$ has value $A - B - C$ on the line of $sg_a$ and $sg_c$, while $R = (sg_a, A) cm (sg_b, B - C)$ lies on ray $sg_a$ with magnitude $A - B + C$. These differ because $C > 0$.
-  + $B >= A$, $B >= C$ and $B < A + C$. Then $L = (sg_b, B - A) cm (sg_c, C)$ lies on ray $sg_c$ with magnitude $A + C - B$, and $R = (sg_a, A) cm (sg_b, B - C)$ lies on ray $sg_a$ with the same magnitude. They are on different rays, so $L eq.not R$.
+  #case[Case 1: $B >= A + C$][Then $B > A$ and $B > C$, so $a cm b = (sg_b, B - A)$ and $b cm c = (sg_b, B - C)$. Next, $B - A >= C$, so
+  $ L = (sg_b, B - A) cm (sg_c, C) = (sg_b, B - A - C), $
+  read as $0$ if $B = A + C$. Likewise $B - C >= A$, so $R = (sg_a, A) cm (sg_b, B - C) = (sg_b, B - A - C)$. Hence $L = R$.]
 
-  The five cases cover all possibilities, and only the first gives $L = R$.
+  #case[Case 2: $max(A, C) <= B < A + C$][Then $a cm b$ is $(sg_b, B - A)$, or $0$ if $B = A$. In either case its magnitude $B - A$ is less than $C$, so $L$ lies on the ray of $c$:
+  $ L = (sg_c, C - (B - A)) = (sg_c, A + C - B). $
+  Symmetrically $b cm c$ has magnitude $B - C < A$, so $R = (sg_a, A + C - B)$. Both are nonzero and lie on different rays, so $L eq.not R$.]
+
+  #case[Case 3: $B < A$ and $B < C$][Then $a cm b = (sg_a, A - B)$ and $b cm c = (sg_c, C - B)$, so both $L$ and $R$ are combinations of numbers on the rays of $a$ and $c$. Reading this pair of rays as a real line with the ray of $a$ positive,
+  $ phi(L) = (A - B) - C, quad phi(R) = A - (C - B). $
+  These differ by $2B > 0$, so $L eq.not R$.]
+
+  #case[Case 4: $A <= B < C$][Here $a cm b$ is $(sg_b, B - A)$ or $0$, of magnitude $B - A < C$, so $L = (sg_c, C - B + A)$. On the other side, $b cm c = (sg_c, C - B)$, and $R = (sg_a, A) cm (sg_c, C - B)$. Reading the rays of $c$ and $a$ as a real line with the ray of $c$ positive, $phi(L) = C - B + A$ and $phi(R) = C - B - A$, which differ by $2A > 0$.]
+
+  #case[Case 5: $C <= B < A$][This is Case 4 with the roles of $a$ and $c$ exchanged: $R = (sg_a, A - B + C)$, while $phi(L) = A - B - C$ with the ray of $a$ positive. They differ by $2C > 0$.]
+
+  If $B$ is at least both $A$ and $C$, Case 1 or Case 2 applies; if it is less than both, Case 3; otherwise Case 4 or Case 5. Only Case 1 gives $L = R$.
 ]
 
-In words: the brackets do not matter exactly when the middle term outweighs the other two together. The two results are never far apart. Ellie found that $d(L, R) = 2 max(0, min(A, B, C, A + C - B))$ (checked numerically), and @thm-gap below gives the matching statement for the flat sum.
+The two bracketings are never far apart. Ellie found numerically that $d(L, R) = 2 max(0, min(A, B, C, A + C - B))$, and @thm-gap below gives the corresponding exact statement for the flat sum.
 
 == The flat sum <flat>
 
-To add three or more numbers without choosing brackets, the community uses the _flat sum_. Olivia Maxwell and kurbusmax write it with square brackets, and adopt the convention that a sum written without brackets, $a cm b cm c$, means the flat sum @olivia @book.
+Combination adds two numbers. To add three or more without choosing brackets, the community uses the _flat sum_, written with square brackets by Olivia Maxwell and kurbusmax @olivia @book. The idea, due to mcbagz and 360Genius, is to pool the magnitudes on each ray and then let the two largest pools compete.
 
 #definition(name: [Flat sum])[
-  For a finite list $x_1, dots, x_n$ of triaxial numbers, the _ray totals_ $t_+$, $t_-$, $t_|$ are the sums of the magnitudes of the terms on each ray. Let $t_1 >= t_2 >= t_3$ be the ray totals in decreasing order, with $t_1$ the total of ray $sg$. Then
+  Let $x_1, dots, x_n in T$. The _ray totals_ $t_+$, $t_-$, $t_|$ are the sums of the magnitudes of those $x_i$ that lie on each ray. Let $t_1 >= t_2 >= t_3$ be the ray totals in decreasing order, with $t_1$ the total of the ray of $sg$. The _flat sum_ is
   $
   flatsum(x_1, dots, x_n) = cases((sg, t_1 - t_2) & "if" t_1 > t_2, 0 & "if" t_1 = t_2.)
   $
 ] <def-flat>
 
-Subtracting the smallest total $t_3$ from all three totals does not change the result, which is why the flat sum is also described as "cancel what all three rays have in common, then let the other two pull". For example $flatsum(+10, -2, |5) = +5$, since the totals are $10, 2, 5$.
+Subtracting the smallest total $t_3$ from all three totals does not change the result. The flat sum may therefore be described as follows: first cancel what the three rays have in common, then combine what remains. For example, $flatsum(+10, -2, |5) = +5$, since the totals are $10$, $2$ and $5$.
 
-#proposition[The flat sum does not depend on the order of its terms, ignores zero terms, and agrees with combination on two terms: $flatsum(x, y) = x cm y$. If all terms lie on at most two rays, it agrees with every bracketing of combination.] <prop-flat>
+#proposition[The flat sum does not depend on the order of its terms and ignores terms equal to $0$. On two terms it agrees with combination: $flatsum(x, y) = x cm y$. If all terms lie on at most two rays, it agrees with every bracketing of their combination.] <prop-flat>
 
-#proof[The totals depend only on the multiset of terms. For two terms the totals are $m_x$ and $m_y$ (or $m_x + m_y$ on one ray), and the definition reduces to @def-cm. On two rays both the flat sum and every bracketing equal the image under the map $phi$ of @lem-two-rays of the real sum of the terms.]
+#proof[The ray totals depend only on the multiset of nonzero terms. For two terms on different rays the totals are $m_x$, $m_y$ and $0$, and for two terms on the same ray they are $m_x + m_y$, $0$ and $0$; in both cases @def-flat reduces to @def-cm. If all terms lie on two rays, the flat sum and every bracketing are the image, under the inverse of the reading $phi$ of @lem-two-rays, of the real sum $phi(x_1) + dots.c + phi(x_n)$.]
 
-The flat sum of three terms on three rays can differ from both bracketings. For $+3$, $|5$, $-4$:
+On three rays the flat sum can differ from both bracketings. For the terms $+3$, $|5$, $-4$,
 $
-(+3 cm |5) cm -4 = -2, quad quad +3 cm (|5 cm -4) = +2, quad quad flatsum(+3, |5, -4) = |1,
+(+3 cm |5) cm -4 = -2, quad quad +3 cm (|5 cm -4) = +2, quad quad flatsum(+3, |5, -4) = |1:
 $
-one answer on each ray. Olivia Maxwell found that the bracketings never stray far from the flat sum @olivia; the bound is in fact an equality.
+one answer on each ray. Olivia Maxwell found that the bracketings never stray far from the flat sum @olivia. The bound is in fact an equality.
 
 #theorem(name: [Bracket gap])[
-  Let $a$, $b$, $c$ be nonzero numbers on three different rays, and let $C$ be the smallest of their magnitudes. Then every bracketing of $a$, $b$, $c$, in any order, lies at distance exactly $C$ from $flatsum(a, b, c)$.
+  Let $a$, $b$, $c$ be nonzero numbers on three different rays, and let $C$ be the smallest of their magnitudes. Every bracketing of $a$, $b$, $c$, in any order, lies at distance exactly $C$ from $flatsum(a, b, c)$.
 ] <thm-gap>
 
 #proof[
-  Relabel so that the magnitudes are $A >= B >= C$ on rays $sg_a, sg_b, sg_c$. The flat sum is $(sg_a, A - B)$, or $0$ if $A = B$. A bracketing combines two of the terms first.
-  + $a$ and $b$ first: $a cm b = (sg_a, A - B)$, and combining with $(sg_c, C)$ gives $(sg_a, A - B - C)$, $0$, or $(sg_c, C - A + B)$. The distance from $(sg_a, A - B)$ is $C$ in each case (in the last, the path runs through $0$: $(A - B) + (C - A + B) = C$).
-  + $b$ and $c$ first: $b cm c = (sg_b, B - C)$ or $0$, and combining with $a$ gives $(sg_a, A - B + C)$, at distance $C$.
-  + $a$ and $c$ first: $a cm c = (sg_a, A - C)$ or $0$, and combining with $(sg_b, B)$ gives $(sg_a, A - C - B)$ or a number on $sg_b$ of magnitude $B - A + C$; either way the distance is $C$.
+  Relabel the three numbers so that their magnitudes are $A >= B >= C$, on the rays of $sg_a$, $sg_b$, $sg_c$. The ray totals are $A$, $B$, $C$, so the flat sum is $f = (sg_a, A - B)$, or $0$ if $A = B$. A bracketing of three terms in some order first combines two of them and then combines the result with the third. By commutativity it is enough to consider which pair is combined first.
+
+  #case[Case 1: $a$ and $b$ first][Here $a cm b = f$, and the result is $f cm (sg_c, C)$. If $A - B >= C$ this is $(sg_a, A - B - C)$, at distance $C$ from $f$ along the ray of $a$. If $A - B < C$ it is $(sg_c, C - A + B)$, and the path from $f$ to it runs through $0$, with length $(A - B) + (C - A + B) = C$.]
+
+  #case[Case 2: $b$ and $c$ first][Here $b cm c$ is $(sg_b, B - C)$, or $0$ if $B = C$. Since $A >= B > B - C$, combining with $a$ gives $(sg_a, A - B + C)$ in both cases. This lies on the ray of $a$, and its distance from $f$ is $C$, whether $f$ lies on that ray or is $0$.]
+
+  #case[Case 3: $a$ and $c$ first][Here $a cm c$ is $(sg_a, A - C)$ or $0$, and combining with $(sg_b, B)$ gives either $(sg_a, A - C - B)$, at distance $C$ from $f$ along the ray of $a$, or a number on the ray of $b$ of magnitude $B - A + C$; in the second case the path from $f$ runs through $0$ and has length $(A - B) + (B - A + C) = C$.]
 ]
 
-It follows that two bracketings are at most $2C$ apart, in agreement with Ellie's formula above. The flat sum is not, however, a consensus of the bracketings. For the four terms $+1$, $-1$, $+1$, $|1$ all five bracketings give $0$, while $flatsum(+1, -1, +1, |1) = +1$ (computed by enumeration).
+It follows that two bracketings are at most $2C$ apart, in agreement with Ellie's formula above. The flat sum is not, however, a consensus of the bracketings: for the four terms $+1$, $-1$, $+1$, $|1$, all five bracketings give $0$, whereas $flatsum(+1, -1, +1, |1) = +1$ (by enumeration).
 
-*The order of a sum.* Claud drew combination of three numbers on the three rays as a picture in three dimensions, colouring each point by the ray of the answer, and observed that the picture is lopsided @claud. The reason is that combining two numbers first leaves only their difference, which tends to be small, so the number combined last tends to win.
+Why prefer the flat sum to a fixed bracketing? Claud drew the combination of three numbers on three rays as a picture in three dimensions, colouring each point by the ray of the answer, and observed that the picture is lopsided @claud. The reason is that combining two numbers first leaves only their difference, which tends to be small, so that the number combined last tends to prevail.
 
-#proposition[Choose magnitudes $A$, $B$, $C$ independently and uniformly in $(0, 1)$ for numbers on three different rays, and combine them as $(a cm b) cm c$. The result lies on the ray of $c$ with probability $2 slash 3$, and $(a cm b) cm c = a cm (b cm c)$ with probability $1 slash 6$.]
+#proposition(name: [The last term prevails])[Let $A$, $B$, $C$ be independent and uniformly distributed in $(0, 1)$, and let $a$, $b$, $c$ be numbers with these magnitudes on three different rays. Then $(a cm b) cm c$ lies on the ray of $c$ with probability $2 slash 3$, and $(a cm b) cm c = a cm (b cm c)$ with probability $1 slash 6$.] <prop-last>
 
-#proof[$|A - B|$ has density $2(1 - t)$ on $(0, 1)$, and the result lies on the ray of $c$ when $C > |A - B|$, which has probability $integral_0^1 2(1 - t)(1 - t) dif t = 2 slash 3$. By @thm-middle the two bracketings agree when $B >= A + C$, an event of probability $integral_0^1 integral_0^b (b - a) dif a dif b = 1 slash 6$.]
+#proof[The result lies on the ray of $c$ exactly when $C > abs(A - B)$. The variable $abs(A - B)$ has density $2(1 - t)$ on $(0, 1)$, so this event has probability $integral_0^1 2(1 - t)(1 - t) dif t = 2 slash 3$. By @thm-middle, the two bracketings agree exactly when $B >= A + C$, an event of probability $integral_0^1 integral_0^b (b - a) dif a dif b = 1 slash 6$.]
 
-Both values were also confirmed by simulation (200,000 random triples). When three or more numbers on three rays are added two at a time, the order of the additions therefore affects the result systematically, and the flat sum is the order-free alternative.
+Both values agree with a simulation of 200,000 random triples. When many numbers on three rays are combined two at a time, the order of combination thus biases the result systematically. The flat sum avoids this bias.
 
 // =====================================================================================================
 = Separation <separation>
 
-Separation undoes combination by solving an equation @otoor @ellie.
+On the real line, subtraction is defined by solving an equation: $a - b$ is the unique $x$ with $b + x = a$. The same definition on the tripod gives _separation_ @otoor @ellie. Because combination is not cancellative, the equation can have more than one solution, so separation takes values in sets.
 
-#definition(name: [Separation])[For $a, b in T$, $a se b = {x in T : b cm x = a}$.] <def-se>
-#lean("se", "mem_se")
+#definition(name: [Separation])[For $a, b in T$, let $a se b = {x in T : b cm x = a}$.] <def-se>
+#leanfor("se", "mem_se")
 
 #theorem(name: [Separation table])[
   For all $a, b in T$,
@@ -378,84 +455,75 @@ Separation undoes combination by solving an equation @otoor @ellie.
     "the two opposites of" (sg_b, m_b - m_a) & "if" sg_a = sg_b "and" m_a < m_b.
   )
   $
-  In particular $a se b$ always has one or two elements.
+  In particular, $a se b$ always has one or two elements.
 ] <thm-se>
-#lean("se_zero_right", "se_zero_left", "two_opposites", "se_diff", "se_same_gt", "se_self", "se_same_lt", "se_nonempty", "se_ncard_le_two")
+#leanfor("se_zero_right", "se_zero_left", "two_opposites", "se_diff", "se_same_gt", "se_self", "se_same_lt", "se_nonempty", "se_ncard_le_two")
 
 #proof[
-  The first line holds because $0$ is the identity, and the second is @lem-two-opp. Now let $a$ and $b$ be nonzero, and look for $x$ with $b cm x = a$.
-  - If $sg_a eq.not sg_b$: the result of $b cm x$ lies on the ray of $a$, so $x$ must win the tug of war. If $x$ were on the ray of $b$, the result would be on that ray; if on the third ray, the result would be on that ray. So $x = (sg_a, m)$ with $m - m_b = m_a$, which gives the unique solution $(sg_a, m_a + m_b)$.
-  - If $sg_a = sg_b$ and $m_a > m_b$: $x$ must add to $b$ along their common ray, so $x = (sg_a, m_a - m_b)$. A number on another ray would decrease the magnitude.
-  - If $a = b$: $x = 0$, since any nonzero $x$ changes $b$.
-  - If $sg_a = sg_b$ and $m_a < m_b$: $x$ must lie on another ray and pull $b$ down to $m_a$, so $x$ has magnitude $m_b - m_a$ and either of the two other signs. These are the two opposites of $(sg_b, m_b - m_a)$.
+  If $b = 0$, the only solution of $0 cm x = a$ is $x = a$, since $0$ is the identity. If $a = 0 eq.not b$, the solutions are the opposites of $b$, by @lem-two-opp. Now let $a$ and $b$ be nonzero; we look for all $x$ with $b cm x = a$. Note that $x = 0$ is a solution only if $a = b$.
+
+  #case[Case 1: $sg_a eq.not sg_b$][The result $b cm x$ must lie on the ray of $a$. If $x$ lay on the ray of $b$, the result would lie on that ray; if $x$ lay on the third ray, the result would lie on the ray of $b$ or of $x$, or be $0$. So $x = (sg_a, m)$, and $b cm x = (sg_a, m - m_b)$ requires $m - m_b = m_a$. The unique solution is $(sg_a, m_a + m_b)$.]
+
+  #case[Case 2: $sg_a = sg_b$ and $m_a > m_b$][A nonzero $x$ on another ray would decrease the magnitude of $b$ or move the result off the ray, so $x$ lies on the common ray and $m_b + m_x = m_a$. The unique solution is $(sg_a, m_a - m_b)$.]
+
+  #case[Case 3: $a = b$][Any nonzero $x$ changes $b$, so $x = 0$ is the unique solution.]
+
+  #case[Case 4: $sg_a = sg_b$ and $m_a < m_b$][Now $x$ must reduce the magnitude of $b$ to $m_a$ while keeping its sign, so $x$ lies on one of the other two rays and has magnitude $m_b - m_a$. Both choices of ray work. The two solutions are the opposites of $(sg_b, m_b - m_a)$.]
 ]
 
-For example $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$.
+For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separation can have two values, they always have the same magnitude.
 
 #proposition(name: [Separation measures distance @ellie])[Every element of $a se b$ has magnitude $d(a, b)$.] <prop-se-dist>
-#lean("size_of_mem_se", "tdist_cm_left")
+#leanfor("size_of_mem_se", "tdist_cm_left")
 
-#proof[Combining with $x$ moves a number by exactly $m_x$: $d(b, b cm x) = m_x$. This follows from @def-cm by checking the four cases. If $b cm x = a$, then $m_x = d(b, a)$.]
+#proof[Combining with $x$ moves a number by exactly $m_x$: $d(b, b cm x) = m_x$ for all $b$ and $x$, as one checks in each case of @def-cm. If $b cm x = a$, it follows that $m_x = d(b, a)$.]
 
 #figure(
   pair(
-    labelled[$|1 se |2 = {+1, -1}$][#doodle(size: 170, unit: 24, reach: 2, pts: (
+    labelled[$|1 se |2 = {+1, -1}$][#doodle(unit: 24, reach: 2, pts: (
       (armxy(2, 2), $b$, COL.at(2)), (armxy(2, 1), $a$, COL.at(2)),
       (armxy(0, 1), $+1$, COL.at(0)), (armxy(1, 1), $-1$, COL.at(1)),
     ))],
-    labelled[$a se |2$ has two answers][#doodle(size: 170, unit: 24, reach: 2, pts: (
+    labelled[$a se |2$ has two values][#doodle(unit: 24, reach: 2, pts: (
       (armxy(2, 2), $b = |2$, COL.at(2)), ((0, 0), $a = 0$, black),
     ), segs: (((0, 0), armxy(2, 2), 6pt + rgb("#D9822B").lighten(30%)),))],
   ),
-  caption: [Left: two numbers pull $|2$ back to $|1$; both have magnitude $1 = d(|1, |2)$. Right: for $b = |2$, every $a$ on the orange segment, from $0$ up to but not including $|2$, has two answers.],
+  caption: [Left: two numbers pull $|2$ back to $|1$, and both have magnitude $1 = d(|1, |2)$. Right: for $b = |2$, every $a$ on the shaded segment, from $0$ up to but not including $|2$, gives two values of $a se b$.],
 )
 
-#gotcha[Separation is not "combine with the negative". Since every number has two opposites, the negative is a set, $N(+2) = {-2, |2}$, and combining with it can give a wrong answer: $-3 cm N(+2) = {-5, -1}$, but only $-5$ solves $+2 cm x = -3$. Ellie showed that the two methods agree except when $a$ and $b$ are nonzero on different rays @ellie. Nor can one opposite be chosen consistently as "the" negative: pairing the three rays two by two is impossible, so for some number the negative of the negative would not be the number itself.]
+#remark(name: [two common errors])[
+  + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. Ellie showed that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative: a choice of one opposite for each number of magnitude $1$ would pair the three rays, and three rays cannot be paired.
+  + Simplifying a flat sum term by term loses solutions. In the equation $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.
+]
 
-#gotcha[Simplifying a flat equation term by term loses solutions. In $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.]
-
-== Assimilation
-
-Since brackets matter (@assoc), it is natural to look for an operation that moves them: one that computes $a cm (b cm c)$ from $a cm b$ and $c$. Following k @kassim (the name _assimilation_ is due to Vandell), call an operation $smash$ an _assimilation_ if
-$
-a cm (b cm c) = (a cm b) smash c quad "for all" a, b, c.
-$
-k observed that one case works, with separation undoing the cancellation caused by the brackets.
-
-#proposition(name: [Assimilation @kassim])[If $a$, $b$, $c$ lie on three different rays with $m_a > m_b >= m_c$, then $a cm (b cm c) in (a cm b) se c$. (Here $(a cm b) se c$ has a single element, by @thm-se.)]
-#lean("k_case_one")
-
-In general no assimilation exists, because $a cm b$ forgets too much.
-
-#theorem[There is no operation $smash$ on $T$ with $a cm (b cm c) = (a cm b) smash c$ for all $a, b, c$.]
-#lean("no_assimilation")
-
-#proof[Take $c = |1.5$. Then $+1 cm (-1 cm |1.5) = +1 cm |0.5 = +0.5$ and $+2 cm (-2 cm |1.5) = +2 cm |0.5 = +1.5$. But $+1 cm -1 = +2 cm -2 = 0$, so the right-hand side would be $0 smash |1.5$ in both cases.]
-
-In k's second case, sub-case 2, the step $a cm b = (sg_a, m_a - m_b)$ requires $m_a >= m_b$, which fails there; for example $+1 cm (-3 cm |2.5) = +0.5$ while $(+1 cm -3) se |2.5 = {-4.5}$.
+#remark(name: [assimilation])[Since brackets matter, one may ask for an operation that moves them: an _assimilation_ $smash$ with $a cm (b cm c) = (a cm b) smash c$ for all $a, b, c$ (k @kassim; the name is due to Vandell). None exists, because $a cm b$ forgets too much: $+1 cm (-1 cm |1.5) = +0.5$ and $+2 cm (-2 cm |1.5) = +1.5$, although $+1 cm -1 = +2 cm -2 = 0$, so $0 smash |1.5$ would have to take both values. #lean("no_assimilation") k observed that separation does the job in one regime: if $a$, $b$, $c$ lie on three different rays with $m_a > m_b >= m_c$, then $(a cm b) se c$ has a single element, and it is $a cm (b cm c)$. #lean("k_case_one")]
 
 // =====================================================================================================
-= Fusion and diffusion <fusion>
+= Fusion <fusion>
 
 == Definition
 
+On the real line, the sign of a product is the product of the signs, and the magnitude is the product of the magnitudes. With the signs identified with $ZZ_3$, the analogue is to add signs and multiply magnitudes.
+
 #definition(name: [Fusion and diffusion @otoor])[
-  For nonzero $a = (sg_a, m_a)$ and $b = (sg_b, m_b)$, the _fusion_ is $a fu b = (sg_a + sg_b, m_a m_b)$, and $0 fu x = x fu 0 = 0$. For $b eq.not 0$ the _diffusion_ is $a fi b = (sg_a - sg_b, m_a slash m_b)$, with $0 fi b = 0$.
+  For nonzero $a = (sg_a, m_a)$ and $b = (sg_b, m_b)$, the _fusion_ of $a$ and $b$ is $a fu b = (sg_a + sg_b, m_a m_b)$, and $0 fu x = x fu 0 = 0$ for all $x$. For $b eq.not 0$, the _diffusion_ of $a$ by $b$ is $a fi b = (sg_a - sg_b, m_a slash m_b)$, with $0 fi b = 0$.
 ] <def-fu>
-#lean("fu", "fu_zero", "zero_fu", "fi")
+#leanfor("fu", "fu_zero", "zero_fu", "fi")
 
 #proposition[
-  Fusion is commutative and associative with identity $+1$. Every nonzero $a = (sg, m)$ has the unique inverse $a^(-1) = (-sg, 1 slash m)$, and $a fi b = a fu b^(-1)$. There are no zero divisors.
+  Fusion is commutative and associative, with identity $+1$. Every nonzero $a = (sg, m)$ has the unique inverse $a^(-1) = (-sg, 1 slash m)$, and $a fi b = a fu b^(-1)$. There are no zero divisors.
 ] <prop-fu-group>
-#lean("fu_comm", "fu_assoc", "pOne_isIdentity", "inv", "fu_inv", "inv_unique", "fi_fu", "fi_eq_fu_inv")
+#leanfor("fu_comm", "fu_assoc", "pOne_isIdentity", "inv", "fu_inv", "inv_unique", "fi_fu", "fi_eq_fu_inv")
 
-#proof[Signs are added in the group $ZZ_3$ and magnitudes multiplied in the group of positive reals; both are commutative and associative, with identities $0$ and $1$ and inverses $-sg$ and $1 slash m$. A product of nonzero numbers has positive magnitude, so it is nonzero.]
+#proof[On nonzero numbers, fusion adds signs in the group $ZZ_3$ and multiplies magnitudes in the group of positive reals. Both operations are commutative and associative, with identities $0$ and $1$ and inverses $-sg$ and $1 slash m$. A fusion of nonzero numbers has positive magnitude, and so is nonzero.]
 
-So $-1 fu -1 = (1 + 1, 1) = |1$, not $+1$. #lean("mOne_sq") Fusing by $(sg, 1)$ turns a number by $sg$ without changing its magnitude, and we write $sg x$ for $(sg, 1) fu x$. This extends the notation $+3$, $-3$, $|3$: for instance $-(+3) = -3$, but $-(-3) = |3$, so $-x$ is $x$ turned by a third of a turn, not an opposite of $x$. The full sign tables of fusion and diffusion are below; in this and every later sign table the column is $a$ and the row is $b$.
+Thus $-1 fu -1 = (1 + 1, 1) = |1$, not $+1$. #lean("mOne_sq") The rule that signs add in $ZZ_3$ forces this, and we shall see that no reasonable alternative exists. The sign tables of fusion and diffusion are shown below; in this table and in every later sign table, the column gives the sign of $a$ and the row the sign of $b$.
 
 #pair(otable($fu$, (a, b) => a + b, cs: 26pt), otable($fi$, (a, b) => a - b, cs: 26pt))
 
-#gotcha[A negative times a negative is not positive here: $-1 fu -1 = |1$. The rule "signs add in $ZZ_3$" forces it, and @prop-fu-forced shows that no reasonable alternative exists.]
+Fusion by a number of magnitude $1$ changes only the sign. We write $sg x$ for $(sg, 1) fu x$; for instance $-x = -1 fu x$. This extends the notation $+3$, $-3$, $|3$, but note that $-(-3) = |3$: the number $-x$ is $x$ turned through a third of a turn, not an opposite of $x$.
+
+#remark[Since combination gives every number two opposites, the server asked whether fusion could also give a number a second inverse, a _pleconator_ $p$ with $p fu a = +1$ and $p fu (+1 fi a) = +1$. It cannot: inverses in a group are unique, so $p = +1 fi a$, then $(+1 fi a)^2 = +1$ and $a = +1$. #lean("pleconator")]
 
 == Distributivity
 
@@ -464,116 +532,117 @@ So $-1 fu -1 = (1 + 1, 1) = |1$, not $+1$. #lean("mOne_sq") Fusing by $(sg, 1)$ 
   $
   a fu (b cm c) = (a fu b) cm (a fu c) quad "and" quad (a cm b) fu c = (a fu c) cm (b fu c).
   $
-  Fusion by a nonzero number also distributes over separation (as sets), and diffusion distributes on the right: $(a cm b) fi c = (a fi c) cm (b fi c)$ for $c eq.not 0$.
+  Fusion by a nonzero number also distributes over separation, as an equality of sets, and diffusion distributes on the right: $(a cm b) fi c = (a fi c) cm (b fi c)$ for $c eq.not 0$.
 ] <thm-distrib>
-#lean("fu_cm", "cm_fu", "fu_se", "fi_cm", "inv_fu_fu")
+#leanfor("fu_cm", "cm_fu", "fu_se", "fi_cm", "inv_fu_fu")
 
-#proof[
-  By commutativity it suffices to prove the first identity. If $a$, $b$ or $c$ is $0$ both sides reduce to the same thing, so let all three be nonzero and write $a = (sg_a, m_a)$, $b = (sg_b, m_b)$, $c = (sg_c, m_c)$.
-  + $sg_b = sg_c$. Then $b cm c = (sg_b, m_b + m_c)$ and $a fu (b cm c) = (sg_a + sg_b, m_a (m_b + m_c))$. On the other side $a fu b = (sg_a + sg_b, m_a m_b)$ and $a fu c = (sg_a + sg_c, m_a m_c)$ have the same sign, so their combination is $(sg_a + sg_b, m_a m_b + m_a m_c)$, which is the same.
-  + $sg_b eq.not sg_c$ and $m_b > m_c$. Then $b cm c = (sg_b, m_b - m_c)$, so $a fu (b cm c) = (sg_a + sg_b, m_a (m_b - m_c))$. The signs $sg_a + sg_b$ and $sg_a + sg_c$ differ and $m_a m_b > m_a m_c$, so $(a fu b) cm (a fu c) = (sg_a + sg_b, m_a m_b - m_a m_c)$.
-  + $sg_b eq.not sg_c$ and $m_b < m_c$. As in case 2 with $b$ and $c$ exchanged; both sides equal $(sg_a + sg_c, m_a (m_c - m_b))$.
-  + $sg_b eq.not sg_c$ and $m_b = m_c$. Then $b cm c = 0$, and $a fu b$, $a fu c$ have different signs and equal magnitudes, so both sides are $0$.
-  For separation, $x in b se c$ means $c cm x = b$; applying the first identity, $(a fu c) cm (a fu x) = a fu b$, so $a fu x in (a fu b) se (a fu c)$, and fusing by $a^(-1)$ gives the converse. The statement for diffusion follows because $x fi c = x fu c^(-1)$.
-]
-
-Geometrically, fusing by a nonzero $a$ turns the whole tripod by $sg_a$ and stretches it by $m_a$. This keeps "same ray or not" and "which magnitude is larger", which is everything the tug of war depends on (@fig-turn).
+The idea of the proof is geometric. Fusion by a nonzero $a$ turns the whole tripod through $sg_a$ and stretches it by the factor $m_a$. This preserves whether two numbers lie on the same ray, and which of two magnitudes is larger, and these are the only things on which combination depends (@fig-turn).
 
 #figure(
   pair(
-    labelled[before: $b = +3$, $c = |1$][#doodle(size: 160, unit: 13, reach: 6, pts: (
-      (armxy(0, 3), $b$, COL.at(0)), (armxy(2, 1), $c$, COL.at(2)), (armxy(0, 2), $b cm c$, black),
+    labelled[before: $b = +3$, $c = |1$][#doodle(unit: 13, reach: 6, pts: (
+      (armxy(0, 3), $b$, COL.at(0), (-4, -18)), (armxy(2, 1), $c$, COL.at(2)), (armxy(0, 2), $b cm c$, black, (4, 2)),
     ))],
-    text(size: 1.4em)[$limits(arrow.long)^(fu -2)$],
-    labelled[after fusing by $-2$][#doodle(size: 160, unit: 13, reach: 6, pts: (
-      (armxy(1, 6), $-6$, COL.at(1)), (armxy(0, 2), $+2$, COL.at(0)), (armxy(1, 4), $-4$, black),
+    text(size: 1.3em)[$limits(arrow.long)^(fu -2)$],
+    labelled[after fusion by $-2$][#doodle(unit: 13, reach: 6, pts: (
+      (armxy(1, 6), $-6$, COL.at(1), (-6, -20)), (armxy(0, 2), $+2$, COL.at(0)), (armxy(1, 4), $-4$, black, (2, 3)),
     ))],
   ),
-  caption: [Fusing by $-2$ turns the picture a third of a turn and doubles every magnitude, so the tug of war has the same outcome: $-6 cm +2 = -4 = -2 fu (+3 cm |1)$.],
+  caption: [Fusion by $-2$ turns the tripod through a third of a turn and doubles every magnitude, so the comparison that decides a combination is unchanged: $-6 cm +2 = -4 = -2 fu (+3 cm |1)$.],
 ) <fig-turn>
 
-Diffusion does not distribute on the left: $+1 fi (+1 cm +1) = +1 slash 2$, while $(+1 fi +1) cm (+1 fi +1) = +2$. #lean("fi_not_left_distrib")
+#proof[
+  By commutativity of both operations, the second identity follows from the first. If $a$, $b$ or $c$ is $0$, both sides of the first identity reduce to the same expression, so let all three be nonzero.
 
-== Uniqueness of fusion
+  #case[Case 1: $sg_b = sg_c$][Then $b cm c = (sg_b, m_b + m_c)$, so $a fu (b cm c) = (sg_a + sg_b, m_a (m_b + m_c))$. The numbers $a fu b = (sg_a + sg_b, m_a m_b)$ and $a fu c = (sg_a + sg_c, m_a m_c)$ have the same sign, so their combination is $(sg_a + sg_b, m_a m_b + m_a m_c)$, the same number.]
 
-Was fusion the only possible choice? The following results are due to Ellie @ellie.
+  #case[Case 2: $sg_b eq.not sg_c$ and $m_b > m_c$][Then $b cm c = (sg_b, m_b - m_c)$ and $a fu (b cm c) = (sg_a + sg_b, m_a (m_b - m_c))$. The signs $sg_a + sg_b$ and $sg_a + sg_c$ are different, and $m_a m_b > m_a m_c$, so $(a fu b) cm (a fu c) = (sg_a + sg_b, m_a m_b - m_a m_c)$.]
 
-#proposition(name: [Fusion is forced])[
-  + Every map $T -> T$ that preserves combination is either $0$ or of the form $(sg, m) |-> (pi(sg), c m)$ for some $c > 0$ and some permutation $pi$ of the three signs.
-  + Consequently every associative multiplication that distributes over combination and is not identically zero is fusion, up to the choice of which sign is the identity and a rescaling.
-] <prop-fu-forced>
+  #case[Case 3: $sg_b eq.not sg_c$ and $m_b < m_c$][This is Case 2 with $b$ and $c$ exchanged; both sides equal $(sg_a + sg_c, m_a (m_c - m_b))$.]
 
-_Sketch._ For (2): multiplying by a fixed number preserves combination by distributivity, so by (1) it permutes the signs and scales the magnitudes. Associativity makes the permutations obtained in this way a group acting simply transitively on three signs, and the only such group is the cyclic group of order $3$, which is addition in $ZZ_3$. Both parts are written out by Ellie but not yet formalised.
+  #case[Case 4: $sg_b eq.not sg_c$ and $m_b = m_c$][Then $b cm c = 0$, and $a fu b$ and $a fu c$ have different signs and equal magnitudes, so both sides are $0$.]
 
-The symmetries of the whole theory are now easy to find. An _automorphism_ is a bijection $f : T -> T$ with $f(x cm y) = f(x) cm f(y)$ and $f(x fu y) = f(x) fu f(y)$ for all $x, y$.
+  For separation, let $a eq.not 0$. If $x in b se c$, then $c cm x = b$, and the first identity gives $(a fu c) cm (a fu x) = a fu b$, so $a fu x in (a fu b) se (a fu c)$. Applying the same argument with $a^(-1)$ gives the reverse inclusion. The statement for diffusion follows because $x fi c = x fu c^(-1)$.
+]
 
-#proposition(name: [The mirror is the only symmetry])[The automorphisms of $(T, cm, fu)$ are the identity and the mirror. In particular $overline(x cm y) = overline(x) cm overline(y)$ and $overline(x fu y) = overline(x) fu overline(y)$.] <prop-aut>
-#lean("mirror_cm", "mirror_fu")
+Diffusion does not distribute on the left: $+1 fi (+1 cm +1) = +1 slash 2$, whereas $(+1 fi +1) cm (+1 fi +1) = +2$. #lean("fi_not_left_distrib")
 
-#proof[The mirror is an automorphism: it negates signs in $ZZ_3$, which respects addition of signs and therefore fusion, and it keeps "same ray or not" and all magnitudes, which is all that combination depends on. Conversely, let $f$ be an automorphism. Since $f$ is a bijection preserving fusion, it fixes the identity $+1$ and the absorbing element $0$. The cubes are exactly the numbers on the $+$ ray, since $(sg, m)^3 = (3 sg, m^3) = (0, m^3)$, and $f$ preserves cubes, so $f$ maps the $+$ ray onto itself. There combination adds and fusion multiplies magnitudes, so on the $+$ ray $f$ is an additive and multiplicative bijection of the positive reals. Being additive with positive values, it is increasing, hence of the form $m |-> c m$, and multiplicativity gives $c = 1$. Finally $f(-1)^3 = f((-1)^3) = f(+1) = +1$, so $f(-1)$ is $-1$ or $|1$ (not $+1$, since $f$ is injective). Every number is $(sg, 1) fu (+m)$ or $0$, and $(sg, 1)$ is a power of $-1$, so $f$ is determined by $f(-1)$: it is the identity if $f(-1) = -1$ and the mirror if $f(-1) = |1$.]
+== Uniqueness and symmetry
 
-Lean proves that the mirror is an automorphism; that there are no others is proved only here.
+Was fusion the only possible choice? Ellie has argued @ellie that every map $T -> T$ preserving combination is either the zero map or of the form $(sg, m) |-> (pi(sg), c m)$ for a constant $c > 0$ and a permutation $pi$ of the signs. Granting this, fusion by a fixed nonzero number permutes the signs, by distributivity; if the multiplication is associative, these permutations form a group acting simply transitively on three signs, which must be the cyclic group of order $3$, that is, addition in $ZZ_3$. So every associative multiplication that distributes over combination and is not identically zero would be fusion, up to the choice of the identity sign and a rescaling. We have not checked a complete proof of the first claim, which is not formalised, and we do not use it below.
 
-== The whole structure <structure>
+The symmetries of the structure, by contrast, can be determined completely. An _automorphism_ of $(T, cm, fu)$ is a bijection $f : T -> T$ with $f(x cm y) = f(x) cm f(y)$ and $f(x fu y) = f(x) fu f(y)$ for all $x, y in T$.
 
-We can now say what kind of algebraic object $T$ is. Recall the standard names for a set with one binary operation, a _magma_. A magma is a _semigroup_ if the operation is associative, and a _monoid_ if it also has an identity. It is a _quasigroup_ if every equation $b dot x = a$ and $x dot b = a$ has exactly one solution, and a _loop_ if it is a quasigroup with an identity. A _group_ is an associative loop, equivalently a monoid in which every element has an inverse.
+#proposition(name: [The mirror is the only symmetry])[The automorphisms of $(T, cm, fu)$ are the identity and the mirror. In particular $overline(x cm y) = overline(x) cm overline(y)$ and $overline(x fu y) = overline(x) fu overline(y)$ for all $x, y in T$.] <prop-aut>
+#leanfor("mirror_cm", "mirror_fu")
+
+#proof[
+  _The mirror is an automorphism._ It is a bijection, since it is its own inverse. It negates signs in $ZZ_3$, which respects the addition of signs, and so it respects fusion. It preserves magnitudes and whether two numbers lie on the same ray, which is all that combination depends on, and so it respects combination.
+
+  _There are no others._ Let $f$ be an automorphism.
+
+  #case[Step 1][Since $f$ is a bijection that preserves fusion, it maps the identity $+1$ to itself and the absorbing element $0$ to itself.]
+  #case[Step 2][The cubes are exactly the numbers on the ray of $+$, together with $0$: for $(sg, m) eq.not 0$ we have $(sg, m)^3 = (3 sg, m^3) = (0, m^3)$, and every $(0, m)$ is the cube of $(0, m^(1 slash 3))$. Since $f$ preserves fusion it preserves cubes, so $f$ maps the ray of $+$ onto itself.]
+  #case[Step 3][On the ray of $+$, combination is addition of magnitudes and fusion is multiplication. So $f$ induces a bijection $g$ of the positive reals with $g(r + s) = g(r) + g(s)$ and $g(r s) = g(r) g(s)$. Since $g(r + s) > g(r)$, the map $g$ is increasing; an increasing additive map is of the form $g(r) = c r$; and multiplicativity gives $c = 1$. So $f$ fixes the ray of $+$ pointwise.]
+  #case[Step 4][We have $f(-1)^3 = f((-1)^3) = f(+1) = +1$, so $f(-1)$ is one of the cube roots $+1$, $-1$, $|1$ of $+1$ (@prop-zpow). It is not $+1$, since $f$ is injective. Every nonzero number is $(sg, 1) fu (+m)$, and $(sg, 1)$ is a power of $-1$, so $f$ is determined by $f(-1)$: it is the identity if $f(-1) = -1$ and the mirror if $f(-1) = |1$.]
+]
+
+The Lean file proves that the mirror is an automorphism; the fact that there are no others is proved only here.
+
+== The algebraic structure <structure>
+
+We can now say precisely what kind of algebraic object $T$ is. Recall the standard terms for a set with one binary operation, called a _magma_. A magma is a _semigroup_ if the operation is associative, and a _monoid_ if in addition it has an identity. It is a _quasigroup_ if each equation $b dot x = a$ and $x dot b = a$ has exactly one solution, and a _loop_ if it is a quasigroup with an identity. A _group_ is an associative loop, or equivalently a monoid in which every element has an inverse.
 
 #proposition(name: [The structure of $(T, cm)$])[
-  $(T, cm)$ is a commutative magma with identity $0$ in which every equation $b cm x = a$ has one or two solutions. It is not associative, not cancellative, and not a quasigroup. In particular it is neither a monoid nor a loop, and so not a group.
+  $(T, cm)$ is a commutative magma with identity $0$ in which every equation $b cm x = a$ has one or two solutions. It is neither associative nor cancellative, and it is not a quasigroup. In particular it is neither a monoid nor a loop, and so not a group.
 ] <prop-cm-structure>
-#lean("cm_comm", "zero_isIdentity", "se_nonempty", "se_ncard_le_two", "cm_not_assoc")
+#leanfor("cm_comm", "zero_isIdentity", "se_nonempty", "se_ncard_le_two", "cm_not_assoc")
 
-#proof[
-  Commutativity and the identity are @prop-basic. The solutions of $b cm x = a$ form the separation $a se b$, which has one or two elements by @thm-se. Associativity fails by the example $(+1 cm |1) cm -1 = -1$ and $+1 cm (|1 cm -1) = +1$. Cancellation fails because $|2 cm +1 = |1 = |2 cm -1$ with $+1 eq.not -1$; the same equation shows that $|2 cm x = |1$ has two solutions, so $(T, cm)$ is not a quasigroup. A loop is a quasigroup, a monoid is associative, and a group is both.
-]
+#proof[Commutativity and the identity are @prop-basic, and associativity fails by @prop-inv-unique. The solutions of $b cm x = a$ form the set $a se b$, which has one or two elements by @thm-se. Cancellation fails because $|2 cm +1 = |1 = |2 cm -1$ with $+1 eq.not -1$, and the same equation shows that $|2 cm x = |1$ has two solutions, so $(T, cm)$ is not a quasigroup. A loop is a quasigroup and a monoid is associative, so $(T, cm)$ is neither, and a group is both.]
 
-Some weak forms of associativity do hold. Every bracketing of terms that lie on at most two rays gives the same result (@lem-two-rays), so $(T, cm)$ is _power-associative_ (all bracketings of $x cm x cm dots.c cm x$ agree) and _flexible_ ($x cm (y cm x) = (x cm y) cm x$). Associativity fails only when all three rays are involved, and @thm-middle says exactly when.
+Weak forms of associativity do hold. Every bracketing of terms lying on at most two rays gives the same result (@lem-two-rays). Hence $(T, cm)$ is _power-associative_, meaning that all bracketings of $x cm x cm dots.c cm x$ agree, and _flexible_, meaning that $x cm (y cm x) = (x cm y) cm x$. Associativity fails only when three rays are involved, and @thm-middle says exactly when.
 
 #proposition(name: [The structure of $(T, fu)$])[
-  $(T, fu)$ is a commutative monoid with identity $+1$, in which $0$ is absorbing. The nonzero numbers $T^times = T without {0}$ form an abelian group, and
+  $(T, fu)$ is a commutative monoid with identity $+1$, in which $0$ is absorbing. The nonzero numbers form an abelian group, and
   $
-  T^times tilde.equiv ZZ_3 times RR_(>0) tilde.equiv ZZ_3 times RR,
+  (T^times, fu) tilde.equiv ZZ_3 times RR_(>0) tilde.equiv ZZ_3 times RR,
   $
-  where the second isomorphism is $(sg, m) |-> (sg, ln m)$, the logarithm of @def-lg. So $(T, fu)$ is a group with a zero adjoined.
+  where the second isomorphism is $(sg, m) |-> (sg, ln m)$. Thus $(T, fu)$ is a group with a zero adjoined.
 ] <prop-fu-structure>
-#lean("fu_comm", "fu_assoc", "pOne_isIdentity", "fu_inv", "lg_fu", "lg_inj", "lg_surj")
+#leanfor("fu_comm", "fu_assoc", "pOne_isIdentity", "fu_inv", "lg_fu", "lg_inj", "lg_surj")
 
-#proof[
-  Commutativity, associativity, the identity and inverses are @prop-fu-group. On nonzero numbers fusion adds signs in $ZZ_3$ and multiplies magnitudes in $RR_(>0)$, which is the product group $ZZ_3 times RR_(>0)$, and the natural logarithm is an isomorphism $RR_(>0) -> RR$. Finally $0 fu x = 0$ for every $x$ by definition.
-]
+#proof[The monoid structure and the inverses of nonzero numbers are @prop-fu-group, and $0 fu x = 0$ by definition. On nonzero numbers, fusion adds signs in $ZZ_3$ and multiplies magnitudes in $RR_(>0)$, which is the group operation of $ZZ_3 times RR_(>0)$, and the natural logarithm is an isomorphism from $(RR_(>0), dot)$ to $(RR, +)$.]
 
-So the whole set $T$ is not a group under either operation: under $cm$ it is only a commutative magma with identity, and under $fu$ the element $0$ has no inverse. Taken together, $(T, cm, fu)$ satisfies every axiom of a field except two: combination is not associative, and opposites are not unique (every nonzero number has two). The table below summarises the comparison with the real numbers.
+Neither operation, then, makes the whole of $T$ a group. Taken together, $(T, cm, fu)$ satisfies every axiom of a field except two: combination is not associative, and additive inverses are not unique. The table summarises the comparison with the real numbers.
 
-#align(center, table(columns: 4, align: (left, center, center, center), stroke: 0.5pt + luma(180), inset: (x: 6pt, y: 4pt),
+#align(center, text(size: 0.92em, table(columns: 4, align: (left, center, center, center), stroke: 0.5pt + luma(180), inset: (x: 6pt, y: 4pt),
   [], [*$(RR, +)$*], [*$(T, cm)$*], [*$(T, fu)$*],
-  [closed, commutative], [yes], [yes], [yes],
+  [commutative], [yes], [yes], [yes],
   [identity], [$0$], [$0$], [$+1$],
   [associative], [yes], [no; yes on two rays], [yes],
-  [inverses], [one each], [two each (for $x eq.not 0$)], [one each, except $0$],
-  [$b dot x = a$ solvable], [uniquely], [one or two solutions], [uniquely, for $b eq.not 0$],
-  [cancellative], [yes], [no], [yes, for nonzero],
-  [name], [abelian group], [commutative unital magma], [abelian group with zero],
-))
-
-Fusion distributes over combination on both sides (@thm-distrib), so $(T, cm, fu)$ is a commutative, non-associative analogue of a field. Signs that combine without forming a group are studied for any number of signs in the multisign algebra @multisign.
+  [inverses], [one each], [two each, for $x eq.not 0$], [one each, for $x eq.not 0$],
+  [solutions of $b dot x = a$], [exactly one], [one or two], [exactly one, for $b eq.not 0$],
+  [cancellative], [yes], [no], [yes, for nonzero elements],
+  [type], [abelian group], [commutative unital magma], [abelian group with zero],
+)))
 
 // =====================================================================================================
 = Powers, roots and logarithms <powers>
 
 == Integer powers
 
-Powers are repeated fusion @otoor: $a^0 = +1$, $a^(n + 1) = a^n fu a$, and $a^(-n) = (a^(-1))^n$.
+Powers are defined by repeated fusion @otoor: $a^0 = +1$, $a^(n + 1) = a^n fu a$, and $a^(-n) = (a^(-1))^n$ for nonzero $a$.
 
 #proposition[
-  For nonzero $a = (sg, m)$ and $n in ZZ$, $a^n = (n sg, m^n)$: the sign is multiplied by $n$ in $ZZ_3$ and the magnitude is raised to the power $n$. The usual laws hold: $a^(p + q) = a^p fu a^q$, $a^(p q) = (a^p)^q$ and $(a fu b)^n = a^n fu b^n$.
+  For nonzero $a = (sg, m)$ and $n in ZZ$, $a^n = (n sg, m^n)$: the sign is multiplied by $n$ in $ZZ_3$, and the magnitude is raised to the power $n$. The usual laws hold: $a^(p + q) = a^p fu a^q$, $a^(p q) = (a^p)^q$ and $(a fu b)^n = a^n fu b^n$.
 ] <prop-zpow>
-#lean("zpow", "zpow_succ", "zpow_one", "zpow_zero", "zpow_add", "zpow_neg", "zpow_mul", "fu_zpow", "zpow_sign_add_three")
+#leanfor("zpow", "zpow_succ", "zpow_one", "zpow_zero", "zpow_add", "zpow_neg", "zpow_mul", "fu_zpow", "zpow_sign_add_three")
 
-#proof[Induction on $n$, using @prop-fu-group. The laws hold separately for the sign in $ZZ_3$ and for the magnitude in the positive reals.]
+#proof[By induction on $n$, using @prop-fu-group; the laws hold separately for the sign in $ZZ_3$ and for the magnitude in the positive reals.]
 
-#example[$(-2)^5$ has sign $5 dot 1 = 2$, that is $|$, and magnitude $32$, so $(-2)^5 = |32$. Repeated fusion gives the same: $-2$, $|4$, $+8$, $-16$, $|32$.]
+#example[The power $(-2)^5$ has sign $5 dot 1 = 2$, that is $|$, and magnitude $32$, so $(-2)^5 = |32$. Repeated fusion gives the same: $-2$, $|4$, $+8$, $-16$, $|32$.]
 
-The powers of $+2$, $-2$ and $|2$ for $n = -2, dots, 8$:
+The powers of $+2$, $-2$ and $|2$ for $n = -2, dots, 8$ are as follows.
 
 #{
   let ns = range(-2, 9)
@@ -587,19 +656,19 @@ The powers of $+2$, $-2$ and $|2$ for $n = -2, dots, 8$:
   ))
 }
 
-Two facts about $ZZ_3$ explain the pattern. Since $3 = 0$, every cube is positive. #lean("cube_sign") Since $2 = -1$, squaring exchanges $-$ and $|$: the square of $a$ has the sign of $overline(a)$, which is also the sign of $a^(-1)$. #lean("zpow_two_sign")
+Two facts about $ZZ_3$ explain the pattern. Since $3 = 0$, every cube lies on the ray of $+$. #lean("cube_sign") Since $2 = -1$, squaring exchanges $-$ and $|$: the square of $a$ has the sign of the mirror $overline(a)$, which is also the sign of $a^(-1)$. #lean("zpow_two_sign") The first fact is the triaxial counterpart of the real fact that every square is positive, and it will lead to new numbers in @eta.
 
 == Logarithms
 
-Otoor's draft @otoor defined $a^b = exp(b ln a)$ with $exp$ given by its series. This does not work, for two reasons. First, a logarithm that turns fusion into combination cannot see the sign. #lean("log_forgets_sign") If $ln(a fu b) = ln a cm ln b$, then $ln(+1) = 0$; and $ln(-1)$ must also be $0$, because otherwise $ln(|1) = ln(-1) cm ln(-1)$ would double it and $ln(+1) = ln(|1) cm ln(-1)$ would triple it. Second, there is no non-constant map in the other direction either (@thm-no-hom). #lean("no_exponential")
+Otoor's draft @otoor defined $a^b = exp(b ln a)$, with $exp$ given by its power series. This cannot work as it stands. A logarithm that turns fusion into combination cannot detect the sign. #lean("log_forgets_sign") Indeed, if $ln(a fu b) = ln a cm ln b$ for all nonzero $a, b$, then $ln(+1) = 0$; and $ln(-1) = 0$ as well, since otherwise $ln(|1) = ln(-1) cm ln(-1)$ would double its magnitude and $ln(+1) = ln(|1) cm ln(-1)$ would triple it. In the other direction, there is no non-constant map turning combination into fusion at all (@thm-no-hom). #lean("no_exponential")
 
-What does work is to keep the sign beside the logarithm of the magnitude, which is the isomorphism of @prop-fu-structure. Here and below, $ZZ_3 times RR$ is a group under componentwise addition, and its elements are pairs $(k, x)$ with $k in ZZ_3$ and $x in RR$: the same shape as a nonzero number $(sg, m)$, with the magnitude replaced by its logarithm.
+What does work is to keep the sign beside the logarithm of the magnitude. This is the isomorphism of @prop-fu-structure. Its values are pairs $(k, x)$ with $k in ZZ_3$ and $x in RR$, added componentwise: the same shape as a nonzero number $(sg, m)$, with the magnitude replaced by its logarithm.
 
 #definition(name: [Logarithm])[For $a = (sg, m) eq.not 0$, let $log a = (sg, ln m) in ZZ_3 times RR$.] <def-lg>
-#lean("lg")
+#leanfor("lg")
 
-#proposition[$log$ is a bijection from $T^times$ to $ZZ_3 times RR$ with $log(a fu b) = log a + log b$ and $log(a^n) = n log a$.] <prop-lg>
-#lean("lg_fu", "lg_zpow", "lg_inj", "lg_surj")
+#proposition[The map $log$ is a bijection from $T^times$ to $ZZ_3 times RR$, with $log(a fu b) = log a + log b$ and $log(a^n) = n log a$.] <prop-lg>
+#leanfor("lg_fu", "lg_zpow", "lg_inj", "lg_surj")
 
 #figure(
   box(width: 360pt, height: 125pt, {
@@ -621,98 +690,91 @@ What does work is to keep the sign beside the logarithm of the magnitude, which 
     dot(2, calc.ln(3), $|3$)
     dot(0, calc.ln(6), $+6$)
   }),
-  caption: [The logarithm unrolls the tripod into three parallel lines, one per sign, placing each number at the logarithm of its magnitude. Fusion adds positions and adds line numbers: for $-2 fu |3$, $ln 2 + ln 3 = ln 6$ and $1 + 2 = 0$, so the answer is $+6$.],
+  caption: [The logarithm unrolls the tripod into three parallel lines, one for each sign, placing each number at the logarithm of its magnitude. Fusion adds positions and adds line numbers: for $-2 fu |3$, $ln 2 + ln 3 = ln 6$ and $1 + 2 = 0$, so the result is $+6$.],
 )
 
-== Exponents as pairs
+== Exponent pairs
 
-An integer exponent does two jobs at once: $a^n = (n sg, m^n)$ multiplies the sign by $n$ modulo $3$ and raises the magnitude to the power $n$. On the real line the same is true modulo $2$, and it is why $(-2)^x$ has no sensible value for most real $x$: the sign needs $x$ modulo $2$, and a real number has no residue modulo $2$. The way out on the tripod is to let two different numbers do the two jobs, one for the sign and one for the magnitude. In terms of the logarithm, $log(a^n) = n log a$ multiplies both components of $(sg, ln m)$ by the same $n$; an exponent pair multiplies them by different amounts.
+An integer exponent does two things at once: $a^n = (n sg, m^n)$ multiplies the sign by $n$ modulo $3$ and raises the magnitude to the power $n$. The same is true on the real line modulo $2$, and it explains why $(-2)^x$ has no sensible real value for most real $x$: the sign would require $x$ modulo $2$, and a real number has no residue modulo $2$. On the tripod the difficulty can be resolved by letting two separate numbers do the two jobs, one acting on the sign and one on the magnitude. In terms of the logarithm, $log(a^n) = n log a$ multiplies both components of $(sg, ln m)$ by the same integer $n$; an exponent pair multiplies them by different amounts.
 
-#definition(name: [Exponent pairs])[For $a = (sg, m) eq.not 0$, $k in ZZ_3$ and $x in RR$, let $a^((k, x)) = (k sg, m^x)$, so that $log(a^((k, x))) = (k sg, x ln m)$.] <def-epow>
-#lean("epow")
+#definition(name: [Exponent pairs])[For $a = (sg, m) eq.not 0$, $k in ZZ_3$ and $x in RR$, let $a^((k, x)) = (k sg, m^x)$. Equivalently, $log(a^((k, x))) = (k sg, x ln m)$.] <def-epow>
+#leanfor("epow")
 
-An integer $n$ corresponds to the pair $(n mod 3, n)$, and then $a^((n mod 3, n)) = a^n$. The pairs form the ring $ZZ_3 times RR$ under componentwise operations, the laws of exponents hold, and every value lies on the tripod. #lean("zpow_eq_epow", "epow_add", "epow_mul", "fu_epow", "epow_size")
+The exponent pairs form the ring $ZZ_3 times RR$ under componentwise operations. An integer $n$ corresponds to the pair $(n mod 3, n)$, and $a^((n mod 3, n)) = a^n$. The laws of exponents hold for pairs, and every value lies on the tripod. #lean("zpow_eq_epow", "epow_add", "epow_mul", "fu_epow", "epow_size") Some familiar maps are exponent pairs: #lean("mirror_eq_epow", "inv_eq_epow", "sqrt_eq_epow")
 
 #align(center, text(size: 0.9em, table(
   columns: 3, inset: 5pt, align: (center, left, center),
-  table.header([*pair*], [*operation*], [*applied to* $-2$]),
-  [$(1, 1)$], [identity], [$-2$],
-  [$(0, 1)$], [keeps the magnitude, forgets the sign], [$+2$],
-  [$(2, 1)$], [the mirror $overline(a)$], [$|2$],
+  table.header([*pair*], [*map*], [*value at* $-2$]),
+  [$(1, 1)$], [the identity], [$-2$],
+  [$(0, 1)$], [the magnitude, placed on the ray of $+$], [$+2$],
+  [$(2, 1)$], [the mirror $a |-> overline(a)$], [$|2$],
   [$(2, -1)$], [the inverse], [$|1 slash 2$],
   [$(2, 1 slash 2)$], [the square root], [$|sqrt(2)$],
   [$(2, 2)$], [squaring (the integer $2$)], [$|4$],
-))) #lean("mirror_eq_epow", "inv_eq_epow", "sqrt_eq_epow")
+)))
 
-*Fractional exponents.* The exponent $1 slash 2$ is the pair $(2, 1 slash 2)$, since $(2, 1 slash 2) dot (2, 2) = (1, 1)$. It gives the square root, which is unique: squaring permutes the signs, so no two numbers have the same square (BravoReturns @bravo). #lean("sqrt", "sqrt_sq", "sqrt_unique") The exponent $1 slash 3$ has no pair, because $3$ corresponds to $(0, 3)$ and $(0, 3) dot (k, x)$ has first component $0$. In general an integer $n$ is invertible as an exponent if and only if $3 divides.not n$. #lean("exponent_unit_iff") This is the exponent-side form of the fact that $-1$ and $|1$ have no cube roots on the tripod. #lean("no_cube_root") A single real number cannot serve as an exponent off the $+$ ray at all. #lean("no_real_exponential")
+*Fractional exponents.* The exponent $1 slash 2$ is the pair $(2, 1 slash 2)$, since $(2, 1 slash 2) dot (2, 2) = (1, 1)$. It gives the square root, which is unique: squaring permutes the signs, so no two numbers have the same square (BravoReturns @bravo). #lean("sqrt", "sqrt_sq", "sqrt_unique") The exponent $1 slash 3$, on the other hand, has no pair: the integer $3$ corresponds to $(0, 3)$, and $(0, 3) dot (k, x)$ has first component $0$, never $1$. In general an integer $n$ is invertible as an exponent if and only if $3 divides.not n$. #lean("exponent_unit_iff") This is the exponent-side form of the fact that $-1$ and $|1$ have no cube roots on the tripod. #lean("no_cube_root") A single real number cannot serve as an exponent off the ray of $+$. #lean("no_real_exponential")
 
-#remark[Olivia Maxwell @olivia defines _scalar powers_ $a^(p slash q)$ for rationals $p slash q$ in lowest terms with $3 divides.not q$, multiplying the sign by $p q^(-1)$ modulo $3$. These are the exponent pairs $(p q^(-1) mod 3, p slash q)$, and the map $p slash q |-> (p q^(-1) mod 3, p slash q)$ is a ring homomorphism from this set of rationals into $ZZ_3 times RR$. Her observation that $(|3)^(0.4999999999)$, $(|3)^(0.5)$ and $(|3)^(0.5000000001)$ lie on three different rays is the failure of continuity predicted by @thm-no-size-sign below.]
+#remark[Olivia Maxwell @olivia defines _scalar powers_ $a^(p slash q)$ for rationals $p slash q$ in lowest terms with $3 divides.not q$, multiplying the sign by $p q^(-1)$ modulo $3$. These are the exponent pairs $(p q^(-1) mod 3, p slash q)$, and the map $p slash q |-> (p q^(-1) mod 3, p slash q)$ is a ring homomorphism from this ring of rationals into $ZZ_3 times RR$. Her observation that $(|3)^(0.4999999999)$, $(|3)^(0.5)$ and $(|3)^(0.5000000001)$ lie on three different rays reflects the discontinuity of this homomorphism, which @thm-no-size-sign below shows to be unavoidable.]
+
+== Which maps are powers?
+
+A power map $a |-> a^e$ should satisfy $(a fu b)^e = a^e fu b^e$. Through the logarithm, such a map is an additive map from $ZZ_3 times RR$ to itself, and an additive map between products consists of four components:
+
+- from signs to signs: multiplication by some $k in ZZ_3$;
+- from magnitudes to magnitudes: if continuous, multiplication by some $x in RR$;
+- from signs to magnitudes: only $0$, because $3 v = 0$ forces $v = 0$ in $RR$;
+- from magnitudes to signs: only $0$, by the following theorem.
+
+#theorem[Every additive map from $(RR, +)$ to $ZZ_3$ is zero. The same holds with $ZZ_3$ replaced by any finite abelian group.] <thm-no-size-sign>
+#leanfor("no_size_to_sign")
+
+#proof[Let $g$ be additive and $x in RR$. Then $g(x) = g(3 dot x slash 3) = 3 g(x slash 3) = 0$ in $ZZ_3$. For a finite group of order $N$, write $x = N dot x slash N$ in the same way.]
+
+The continuous power maps are therefore exactly the exponent pairs, and every power map sends positive numbers to positive numbers. #lean("power_keeps_positive") In the first component, fusion adds signs and powers multiply them, so the signs carry the structure of the field $FF_3 = ZZ_3$:
+
+#align(center, labelled[the sign of $a^n$][#table(
+  columns: (24pt,) * 4, rows: (24pt,) * 4, align: center + horizon,
+  [$n$], ..signs,
+  ..range(3).map(n => ([$#n$],) + range(3).map(s => signcell(mod3(n * s)))).flatten(),
+)])
 
 // =====================================================================================================
-= Two obstructions <walls>
+= There is no exponential function <walls>
 
-Two results explain why the tripod has no exponential function and no rotation by an arbitrary angle. Both are statements about maps between the structures of @structure: $(T, cm)$, a commutative magma with identity, and $T^times$ under fusion, a group isomorphic to $ZZ_3 times RR$ by the logarithm. The maps of $T$ to itself that preserve combination are fusing by a nonzero number (@thm-distrib), the mirror (@prop-aut), and their composites with rescaling (@prop-fu-forced).
-
-#csquare($(b, c)$, $b cm c$, $(a fu b, a fu c)$, $a fu (b cm c)$, $cm$, $a fu$, $a fu$, $cm$)
-
-== Combination has no image in a group
+On the real line, the exponential function turns addition into multiplication. On the tripod, a map turning combination into fusion would be a homomorphism from the magma $(T, cm)$ to the group $(T^times, fu)$. The following theorem shows that no non-trivial homomorphism from $(T, cm)$ to any group exists.
 
 #theorem(name: [No homomorphism to a group])[
-  Let $G$ be a group and $f : T -> G$ a map with $f(x cm y) = f(x) f(y)$ for all $x, y$. Then $f$ is constant, equal to the identity of $G$.
+  Let $G$ be a group and $f : T -> G$ a map with $f(x cm y) = f(x) f(y)$ for all $x, y in T$. Then $f$ is constant, equal to the identity element of $G$.
 ] <thm-no-hom>
-#lean("cm_hom_trivial")
+#leanfor("cm_hom_trivial")
 
 #proof[
-  + $f(0) = f(0 cm 0) = f(0)^2$, so $f(0)$ is the identity $e$.
-  + Fix $m > 0$. Each two of $+m$, $-m$, $|m$ cancel, so $f(+m) f(-m) = f(+m) f(|m) = f(-m) f(|m) = e$.
-  + The first two equations show that $f(-m)$ and $f(|m)$ are both the inverse of $f(+m)$, so they are equal. The third then gives $f(-m)^2 = e$. By symmetry every value of $f$ squares to $e$.
-  + Every number is a combination of a number with itself: $(sg, m) = (sg, m slash 2) cm (sg, m slash 2)$. So $f(sg, m) = f(sg, m slash 2)^2 = e$.
+  Let $e$ be the identity of $G$.
+
+  #case[Step 1][$f(0) = f(0 cm 0) = f(0)^2$, so $f(0) = e$.]
+  #case[Step 2][Fix $m > 0$. Any two of $+m$, $-m$, $|m$ combine to $0$, so $f(+m) f(-m) = f(+m) f(|m) = f(-m) f(|m) = e$.]
+  #case[Step 3][The first two equations show that $f(-m)$ and $f(|m)$ are both inverse to $f(+m)$, so they are equal. The third equation then gives $f(-m)^2 = e$. By the symmetry of the argument, every value of $f$ squares to $e$.]
+  #case[Step 4][Every number is a combination of a number with itself: $(sg, m) = (sg, m slash 2) cm (sg, m slash 2)$. Hence $f(sg, m) = f(sg, m slash 2)^2 = e$.]
 ]
 
-An exponential function would be a map from an additive structure to a multiplicative group turning addition into multiplication. By @thm-no-hom, no map turns combination into fusion except the constant $+1$. #lean("no_exponential") In the language of algebra, the group completion of $(T, cm)$ is trivial. Exponents must therefore come from a group, and the natural one is $ZZ_3 times RR$, where the exponent pairs live.
+In particular, the only map turning combination into fusion is the constant map with value $+1$. #lean("no_exponential") In algebraic terms, the group completion of $(T, cm)$ is trivial. Exponents must therefore come from a group, and the natural one is $ZZ_3 times RR$, where the exponent pairs live. A series definition of the exponential nevertheless survives in a modified form, using the flat sum (@flatexp).
 
-== Power maps
-
-A power map $a |-> a^e$ should satisfy $(a fu b)^e = a^e fu b^e$, so through $log$ it is an additive map from $ZZ_3 times RR$ to itself. Such a map consists of four parts:
-
-- signs to signs: multiplication by some $k in ZZ_3$;
-- magnitudes to magnitudes: for continuous maps, multiplication by some $x in RR$;
-- signs to magnitudes: only $0$, because $3 v = 0$ forces $v = 0$ in $RR$;
-- magnitudes to signs: only $0$, by the next theorem.
-
-#theorem[Every additive map from $(RR, +)$ to $ZZ_3$ is zero. The same holds with $ZZ_3$ replaced by any finite group of signs.] <thm-no-size-sign>
-#lean("no_size_to_sign")
-
-#proof[If $g$ is additive and $x in RR$, then $g(x) = g(3 dot x slash 3) = 3 g(x slash 3) = 0$ in $ZZ_3$. For a finite group of order $N$ use $x = N dot x slash N$.]
-
-So the continuous power maps are exactly the exponent pairs, and every power map sends positive numbers to positive numbers. #lean("power_keeps_positive") The first component of an exponent pair lives in the field $FF_3$: fusion adds signs and powers multiply them.
-
-#pair(
-  labelled[fusion adds signs][#otable($fu$, (a, b) => a + b, cs: 24pt)],
-  labelled[powers multiply them: the sign of $a^n$][#table(
-    columns: (24pt,) * 4, rows: (24pt,) * 4, align: center + horizon,
-    [$n$], ..signs,
-    ..range(3).map(n => ([$#n$],) + range(3).map(s => signcell(mod3(n * s)))).flatten(),
-  )],
-)
-
-#remark[Since combination has two opposites, the server asked whether fusion could have a second inverse too, a _pleconator_ $p$ with $p fu a = +1$ and $p fu (+1 fi a) = +1$. It cannot: inverses in a group are unique, so $p = +1 fi a$, then $(+1 fi a)^2 = +1$ and $a = +1$. #lean("pleconator") A second inverse would need fusion to be non-associative, which would also break the laws of exponents.]
-
-#remark[@thm-no-size-sign uses that there are finitely many signs. If the signs fill a whole circle, magnitudes can be sent to signs continuously; that is where $pi$, Euler's formula and $2^(|1)$ belong, and they are treated in `planar.typ`.]
+#remark[@thm-no-size-sign uses the fact that there are only finitely many signs. If the signs fill a whole circle, magnitudes can be sent to signs continuously; that is the setting of $pi$, of Euler's formula and of expressions such as $2^(|1)$, which belong to the planar system (`planar.typ`).]
 
 // =====================================================================================================
-#part("II", [Further out], [More signs, the golden and plastic numbers, the flat exponential, and sign tables.])
+#part("II", [Further out], [More signs, the golden and plastic numbers, the flat exponential, and the arithmetic of sign tables.])
 
 = Nine signs and the Prüfer group <eta>
 
 == Cube roots of $-1$
 
-BravoReturns observed on 5 December 2026 that squaring permutes the signs while cubing sends all of them to $+$ @bravo:
+On the real line every nonzero square is positive, so a square root of $-1$ requires a new number, $i$. On the tripod every cube lies on the ray of $+$ (@powers), so by the same reasoning a cube root of $-1$ requires a new number. #lean("sqrt_unique", "cube_sign", "no_cube_root") BravoReturns made this observation on 5 December 2026 @bravo:
 
 #block(inset: (left: 1.2em), stroke: (left: 1pt + luma(170)), text(size: 0.92em)[
-_Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. There are no repeated signs after squaring, meaning no square root can have two different signs. [...] However, cube roots are not invertible because $+++ = +$, $--- = +$, $||| = +$. [...] The only sign that maintains its original self when cubed is $+$, so $root(3, +1) = +1$. However, the other two aren't so lucky, becoming imaginary: $root(3, -1) = eta$, $root(3, |1) = mu$._])
+_Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. [...] However, cube roots are not invertible because $+++ = +$, $--- = +$, $||| = +$. [...] The only sign that maintains its original self when cubed is $+$, so $root(3, +1) = +1$. However, the other two aren't so lucky, becoming imaginary: $root(3, -1) = eta$, $root(3, |1) = mu$._])
 
-This is the triaxial analogue of the introduction of $i$. On the real line every square is positive, so $sqrt(-1)$ requires a new number; on the tripod every cube is positive, so $root(3, -1)$ does. #lean("sqrt_unique", "cube_sign", "no_cube_root")
+Adjoining $i$ to the real line turns two signs into four, the quarter turns. Adjoining $eta$ to the tripod turns three signs into nine (@fig-nine).
 
 #figure(
   grid(columns: 4, column-gutter: 0.2em, align: center + horizon,
@@ -722,18 +784,18 @@ This is the triaxial analogue of the introduction of $i$. On the real line every
     labelled[with $eta$: nine][#rays(9, size: 105, len: 30, col: k => ninecol(k), lab: k => [], thick: k => if calc.rem(k, 3) == 0 { 2pt } else { 0.9pt })],
   ),
   caption: [A square root of $-1$ turns two signs into four; a cube root of $-1$ turns three signs into nine. The original signs are drawn thick.],
-)
+) <fig-nine>
 
 == The nine signs
 
-Since $eta^3 = -1$, the sign of $eta$ is one third of the sign of $-1$. As in @fusion, $-eta$ means $-1 fu eta$ and $|eta$ means $|1 fu eta$. Writing signs in units of the old signs, the nine signs are $0, 1 slash 3, 2 slash 3, dots, 8 slash 3$ modulo $3$; equivalently, multiplying by $3$, they are $ZZ_9$, which is how the Lean file counts them. Fusion still adds signs and multiplies magnitudes. #lean("Sign9", "toNine", "toNine_add", "eta", "mu")
+Since $eta^3 = -1$, the sign of $eta$ must be one third of the sign of $-1$. Measured in units of the original signs, the nine signs are therefore $0, 1 slash 3, 2 slash 3, dots, 8 slash 3$ modulo $3$; multiplying by $3$, they form $ZZ_9$, which is how the Lean file represents them. Fusion still adds signs and multiplies magnitudes, and $ZZ_3$ sits inside $ZZ_9$ as the multiples of $3$. #lean("Sign9", "toNine", "toNine_add", "eta", "mu") The notation $sg x$ of @fusion extends: $-eta$ means $-1 fu eta$ and $|eta$ means $|1 fu eta$.
 
 #align(center, text(size: 0.85em, table(columns: 10, inset: 4pt, align: center,
   [sign], ..([$0$], [$1/3$], [$2/3$], [$1$], [$4/3$], [$5/3$], [$2$], [$7/3$], [$8/3$]),
   [name], ..range(9).map(k => table.cell(fill: ninecol(k).lighten(80%))[#ninename.at(k)]),
 )))
 
-The powers $x^1, dots, x^9$ of every unit with nine signs (rows are the nine units, columns the powers):
+The powers $x^1, dots, x^9$ of the nine units, that is, the nine numbers of magnitude $1$ (rows: the units; columns: the powers):
 
 #{
   let ps = range(1, 10)
@@ -746,29 +808,17 @@ The powers $x^1, dots, x^9$ of every unit with nine signs (rows are the nine uni
   )))
 }
 
-From the row of $eta$: $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$, $eta^6 = |1 = mu^3$, and $eta^9 = +1$ with no smaller positive power equal to $+1$. These confirm the computations of BravoReturns and luna. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six", "eta_order") Since the $n$-th power multiplies the sign by $n$ in $ZZ_9$:
+The row of $eta$ shows $eta^2 = mu$, $eta^3 = -1$, $eta^4 = -eta$ and $eta^6 = |1 = mu^3$, and $eta^9 = +1$ with no smaller positive power equal to $+1$. These confirm the computations of BravoReturns and luna. #lean("eta_cube", "mu_cube", "mu_eq_eta_sq", "eta_four", "eta_five", "eta_six", "eta_order") Since the $n$-th power multiplies the sign by $n$ in $ZZ_9$, the table can be read as follows.
 
-- the columns $x^2, x^4, x^5, x^7, x^8$ are permutations of the nine signs, so every nine-sign number has a unique square root, fifth root, and so on;
-- the columns $x^3$ and $x^6$ send three signs to one, onto the original rays, so cube roots come in threes;
-- $x^n = +1$ has $gcd(n, 9)$ solutions among the nine units.
+- The columns $x^2, x^4, x^5, x^7, x^8$ permute the nine units, so every number with nine signs has a unique square root, a unique fifth root, and so on.
+- The columns $x^3$ and $x^6$ map three signs to one, onto the original rays, so cube roots come in threes; in particular $-1$ has the three cube roots $eta$, $-eta$ and $|eta$, and the choice of $eta$ among them is a convention, as is the choice of $i$ rather than $-i$. #lean("cube_roots_of_mOne") The cube of every number with nine signs lies on an original ray. #lean("cube_on_axes")
+- The equation $x^n = +1$ has $gcd(n, 9)$ solutions among the nine units. For instance, there are no new fourth roots of unity. #lean("fourth_roots_of_one")
 
-Some questions from the server, with answers:
-
-#{
-  set text(size: 0.9em)
-  table(columns: (auto, 1fr), inset: 5pt, align: (left, left),
-    table.header([*question*], [*answer*]),
-    [Is $eta^2 = |1$?], [No: $eta^2 = mu$, with sign $2 slash 3$. It is $eta^6$ that equals $|1$.],
-    [Is $mu^2 = eta$?], [No: $mu^2 = eta^4 = -eta$. #lean("mu_sq")],
-    [Are there new fourth roots of unity?], [No: $x^4 = +1$ only for $x = +1$, since $gcd(4, 9) = 1$. #lean("fourth_roots_of_one")],
-    [Is $eta$ the only cube root of $-1$?], [There are three, $eta$, $-eta$, $|eta$. Choosing one is a convention, as with $i$ and $-i$. #lean("cube_roots_of_mOne")],
-    [Do cubes of nine-sign numbers lie on the original rays?], [Always. #lean("cube_on_axes")],
-  )
-}
+Two identities proposed on the server are false: $eta^2$ is $mu$, of sign $2 slash 3$, not $|1$ (it is $eta^6$ that equals $|1$); and $mu^2 = eta^4 = -eta$, not $eta$. #lean("mu_sq")
 
 == The Prüfer group <sec-prufer>
 
-The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root") so the construction can be repeated: $27$ signs, then $81$, and so on, each level containing the previous one. Squares cause no difficulty at any level. #lean("nine_sq_inj")
+The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root") so the construction can be repeated, giving $27$ signs, then $81$, and so on, each level containing the previous one (@fig-tower). Square roots cause no difficulty at any level. #lean("nine_sq_inj")
 
 #figure(
   grid(columns: 4, column-gutter: 0.4em, align: center + horizon,
@@ -777,97 +827,73 @@ The number $eta$ has no cube root among the nine signs, #lean("eta_no_cube_root"
     labelled[$27$ signs][#rays(27, size: 95, len: 36, col: k => if calc.rem(k, 9) == 0 { COL.at(calc.quo(k, 9)) } else if calc.rem(k, 3) == 0 { luma(120) } else { luma(190) }, thick: k => if calc.rem(k, 9) == 0 { 2pt } else { 0.6pt })],
     labelled[$81$ signs][#rays(81, size: 95, len: 36, col: k => if calc.rem(k, 27) == 0 { COL.at(calc.quo(k, 27)) } else { luma(200) }, thick: k => if calc.rem(k, 27) == 0 { 2pt } else { 0.4pt })],
   ),
-  caption: [The tower of signs. Each level keeps the previous one and adds two new rays between each neighbouring pair.],
-)
+  caption: [The tower of signs. Each level keeps the previous one and adds two new rays between each pair of neighbours.],
+) <fig-tower>
 
-The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer, the group of fractions of a full turn with a power of $3$ as denominator. The following facts are standard @fuchs (they are not formalised in our Lean file):
+The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the group of fractions of a full turn whose denominator is a power of $3$. The following facts are standard @fuchs; they are not formalised in our Lean file.
 
-+ $ZZ(3^infinity)$ is divisible: every sign has an $n$-th root for every $n >= 1$, and it is the smallest group of signs containing $+, -, |$ with this property. A sign has exactly three cube roots.
-+ Half a turn is never a sign, since $1 slash 2$ does not have a power of $3$ as denominator. So neither the real $-1$ nor $i$ appears at any level, and the group, though dense in the circle, is not the circle.
-+ The endomorphisms of $ZZ(3^infinity)$ are given by multiplication by $3$-adic integers. Exponent pairs therefore become pairs (3-adic integer, real number) at the top of the tower.
-+ @thm-no-size-sign used a fixed finite order $N$. In $ZZ(3^infinity)$ there is no such $N$, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but they all depend on the axiom of choice, and every measurable (in particular every continuous) one is zero. Powers of positive numbers remain positive.
++ $ZZ(3^infinity)$ is divisible: every sign has an $n$-th root for every $n >= 1$, and it is the smallest group of signs containing $+$, $-$, $|$ with this property. Every sign has exactly three cube roots.
++ Half a turn is never a sign, since $1 slash 2$ does not have a power of $3$ as its denominator. So neither the real $-1$ nor $i$ appears at any level; the group is dense in the circle, but it is not the circle.
++ The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. At the top of the tower, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
++ @thm-no-size-sign used a finite group of signs. In $ZZ(3^infinity)$ there is no such bound, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but all of them require the axiom of choice, and every measurable one, in particular every continuous one, is zero. Powers of positive numbers therefore remain positive.
 
-#proposal[*Combination with nine rays.* Ellie's description, twice the midpoint along the hedgehog, makes sense for any number of rays; with two rays it is addition on $RR$. With nine rays it is the tug of war of @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged (checked on 100,000 random triples; the proof of @thm-middle never uses the number of rays). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, points $a + b eta + c eta^2$ off the arms, is planar.]
+#remark(name: [combination with nine rays])[Ellie's description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
 
 // =====================================================================================================
 = The golden and plastic numbers <constants>
 
-Leon asked on the server whether the $n$-th Fibonacci number is $(phi^n - psi^n) slash sqrt(5)$, where $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$. It is (Binet's formula). This section asks how much of the formula, and of the equation $x^2 = x + 1$ behind it, survives on the tripod. We show that $phi$ survives, $psi$ splits into two numbers, Binet's formula holds in a modified form, and the natural triaxial analogue of the golden ratio is the plastic number.
+Leon asked on the server whether the $n$-th Fibonacci number is $(phi^n - psi^n) slash sqrt(5)$, where $phi = (1 + sqrt(5)) slash 2$ and $psi = (1 - sqrt(5)) slash 2$; over the reals this is Binet's formula. This section asks how much of the theory of the equation $x^2 = x + 1$ survives on the tripod. The answer is that $phi$ survives and $psi$ splits into two numbers; but the natural triaxial counterpart of the golden equation turns out to be the cubic $x^3 = x + 1$ of the plastic number, which has exactly one root on each ray.
 
 == The golden equation
 
 Read $x^2 = x + 1$ with fusion and combination: $x fu x = x cm +1$.
 
-#proposition[On the tripod, $x fu x = x cm +1$ has exactly one solution, $phi = +#num(PHI)$.] <prop-gold>
-#lean("gold", "gold_sq", "gold_unique")
+#proposition[On the tripod, the equation $x fu x = x cm +1$ has exactly one solution, $phi = +#num(PHI)$.] <prop-gold>
+#leanfor("gold", "gold_sq", "gold_unique")
 
-#proof[On the $+$ ray the equation is $m^2 = m + 1$, with the unique positive solution $phi$. If $x$ has sign $sg eq.not +$, then $x^2$ has sign $2 sg$, which is $|$ for $sg = -$ and $-$ for $sg = |$; but $x cm +1$ has sign $sg$ or $+$ or is $0$. The signs never match.]
+#proof[A solution is nonzero, since $0 fu 0 = 0 eq.not +1 = 0 cm +1$. On the ray of $+$ the equation reads $m^2 = m + 1$, whose unique positive solution is $phi$. If $x$ has sign $sg eq.not +$, then $x^2$ has sign $2 sg$, which is $|$ for $sg = -$ and $-$ for $sg = |$; but $x cm +1$ has sign $sg$ or $+$, or is $0$. The two sides can never agree.]
 
-On the real line the equation also has the root $psi = 1 - phi approx -#num(PHI - 1)$. On the tripod, $1 - phi$ is a separation, and since $phi > 1$ it has two values:
+Over the reals the equation also has the root $psi = 1 - phi approx -#num(PHI - 1)$. On the tripod, $1 - phi$ is a separation, and since $phi > 1$ it has two values: #lean("psi_two")
 $
-+1 se phi = {-1 slash phi, |1 slash phi}, quad 1 slash phi = phi - 1 approx #num(PHI - 1).
++1 se phi = {-1 slash phi, |1 slash phi}, quad "where" 1 slash phi = phi - 1 approx #num(PHI - 1).
 $
-#lean("psi_two") Both values keep the two relations between $phi$ and $psi$: $phi cm psi = +1$, and $phi fu psi$ is an opposite of $+1$. #lean("gold_cm_psi", "gold_fu_psi") Neither solves the golden equation. #lean("psi_not_golden")
+Both values keep the two relations between $phi$ and $psi$: $phi cm psi = +1$, and $phi fu psi$ is an opposite of $+1$. #lean("gold_cm_psi", "gold_fu_psi") Neither solves the golden equation. #lean("psi_not_golden")
 
 == Fibonacci by combination
 
-Define $x_(n + 2) = x_(n + 1) cm x_n$. From $+1, +1$ this is the Fibonacci sequence on the $+$ ray, and any ray works the same way. #lean("cfib", "cfib_one_one") The powers of $phi$ satisfy the recursion because fusion distributes over combination: multiply $phi^2 = phi cm +1$ by $phi^n$. #lean("geom_of_root")
+Define a sequence by $x_(n + 2) = x_(n + 1) cm x_n$. From $x_0 = x_1 = +1$ this is the Fibonacci sequence on the ray of $+$, and the same holds on any ray. #lean("cfib", "cfib_one_one") The powers of $phi$ satisfy the recursion, because fusion distributes over combination: fuse $phi^2 = phi cm +1$ with $phi^n$. #lean("geom_of_root")
 
-With seeds on two different rays each step is a tug of war, and usually one side eventually wins.
+With starting values on two different rays, each step is a combination of numbers on different rays, and usually one ray eventually prevails. The golden ratio is exactly the balance point.
 
-#theorem(name: [Balanced seeds])[From $x_0 = +1$ and $x_1 = -1 slash phi$ (or $|1 slash phi$), the sequence alternates between the two rays and $m_(x_n) = phi^(-n)$:
+#theorem(name: [Balanced seeds])[Starting from $x_0 = +1$ and $x_1 = -1 slash phi$ (or $|1 slash phi$), the sequence alternates between the two rays, and $m_(x_n) = phi^(-n)$:
 $
 +1, quad -0.618, quad +0.382, quad -0.236, quad +0.146, quad dots
 $] <thm-balanced>
-#lean("cfib_balanced")
+#leanfor("cfib_balanced")
 
-#proof[Since $1 - 1 slash phi = 1 slash phi^2$, each new term is the difference of the previous two magnitudes, which is the next power of $1 slash phi$, and it lies on the ray of the larger one.]
+#proof[Since $1 - 1 slash phi = 1 slash phi^2$, and more generally $phi^(-n) - phi^(-n - 1) = phi^(-n - 2)$, each new term has as its magnitude the difference of the previous two magnitudes, which is the next power of $1 slash phi$, and it lies on the ray of the larger of the two.]
 
-For any other second seed the balance tips: below $1 slash phi$ the $+$ side wins, above it the other side wins (computed).
+For any other second starting value on the ray of $-$ the balance tips: below $1 slash phi$ the ray of $+$ prevails, above it the ray of $-$ (computed; @fig-seeds).
 
 #figure(
   grid(columns: 3, column-gutter: 0.6em, align: center + bottom,
-    labelled[seeds $+1, -0.55$: $+$ wins][#walk(cfibs((0, 1.0), (1, 0.55), 14), 1, luma(110), size: 140, unit: 50)],
-    labelled[seeds $+1, -1 slash phi$: balanced][#walk(cfibs((0, 1.0), (1, PHI - 1), 14), 1, luma(110), size: 140, unit: 50)],
-    labelled[seeds $+1, -0.7$: $-$ wins][#walk(cfibs((0, 1.0), (1, 0.7), 14), 1, luma(110), size: 140, unit: 50)],
+    labelled[$x_1 = -0.55$: $+$ prevails][#walk(cfibs((0, 1.0), (1, 0.55), 14), 1, luma(110), unit: 50)],
+    labelled[$x_1 = -1 slash phi$: balanced][#walk(cfibs((0, 1.0), (1, PHI - 1), 14), 1, luma(110), unit: 50)],
+    labelled[$x_1 = -0.7$: $-$ prevails][#walk(cfibs((0, 1.0), (1, 0.7), 14), 1, luma(110), unit: 50)],
   ),
-  caption: [Fibonacci by combination from seeds on two rays. Only the golden ratio keeps the tug of war going, with the terms shrinking towards $0$.],
-)
+  caption: [The recursion $x_(n + 2) = x_(n + 1) cm x_n$ from $x_0 = +1$. Only $x_1 = -1 slash phi$ keeps both rays in play, with the terms shrinking to $0$.],
+) <fig-seeds>
 
-== Binet's formula
-
-Let $psi_n$ be the balanced sequence of @thm-balanced: $psi_0 = +1$, $psi_1 = psi$, $psi_2 = +1 slash phi^2$, and so on.
-
-#theorem(name: [Binet on the tripod])[For every $n >= 1$ and either choice of $psi$, $phi^n se psi_n = sqrt(5) F_n$, where $F_n$ is the $n$-th Fibonacci number.] <thm-binet>
-#lean("binet_axes")
-
-For even $n$, $psi_n$ lies on the $+$ ray and separation subtracts; for odd $n$ it lies on another ray and separation adds (@thm-se). This reproduces the alternating sign in the real formula.
-
-#{
-  let F = fibs(12)
-  let xs = cfibs((0, 1.0), (1, PHI - 1), 9)
-  align(center, text(size: 0.85em, table(
-    columns: 6, align: center + horizon, inset: 4pt,
-    table.header([$n$], [$phi^n$], [$psi_n$], [$phi^n se psi_n$], [$div sqrt(5)$], [$F_n$]),
-    ..range(1, 9).map(n => {
-      let (s, m) = xs.at(n)
-      let r = if s == 0 { calc.pow(PHI, n) - m } else { calc.pow(PHI, n) + m }
-      ([$#n$], [$+#num(calc.pow(PHI, n), d: 3)$], table.cell(fill: tint.at(s))[$#signs.at(s)#num(m, d: 3)$],
-       [$+#num(r, d: 3)$], [$+#num(r / calc.sqrt(5), d: 3)$], [$#F.at(n)$])
-    }).flatten(),
-  )))
-}
-
-On the real line $psi_n = psi^n$, because $(-1)^2 = +1$. On the tripod the powers of $-1 slash phi$ visit all three rays, since $-1 fu -1 = |1$, so they are not the balanced sequence. The two-step alternation of the real formula has no fusion power behind it here; the triaxial version should be built from cubes.
+#remark(name: [Binet's formula])[Let $psi_n$ be the balanced sequence of @thm-balanced. Then $phi^n se psi_n = sqrt(5) F_n$ for every $n >= 1$ and either choice of $psi_1$, where $F_n$ is the $n$-th Fibonacci number. #lean("binet_axes") For even $n$, $psi_n$ lies on the ray of $+$ and the separation subtracts; for odd $n$ it lies on another ray and the separation adds, which reproduces the alternating sign of the real formula. Over the reals $psi_n = psi^n$, because $(-1)^2 = +1$; on the tripod the powers of $-1 slash phi$ visit all three rays, since $-1 fu -1 = |1$, so $psi_n$ is not a power. The two-step alternation of Binet's formula has no fusion power behind it, which suggests that the natural triaxial analogue should be built from cubes. We turn to it now.]
 
 == The plastic number
 
-On the real line squaring removes the sign, and $x^2 = x + 1$ has one root on each side of $0$. On the tripod cubing removes the sign, so the analogous equation is $x^3 = x cm +1$.
+Over the reals, squaring removes the sign, and the golden equation has one root on each side of $0$. On the tripod it is cubing that removes the sign, so the analogous equation is $x^3 = x cm +1$.
 
-#theorem[The equation $x^3 = x cm +1$ has exactly one solution on each ray: $rho approx +#num(RHO)$, the plastic number, with $rho^3 = rho + 1$; and $-kappa$ and $|kappa$, where $kappa approx #num(KAP)$ is the root of $kappa^3 = 1 - kappa$.] <thm-plastic>
-#lean("cube_golden_iff", "plastic_exists_unique", "kappa_exists_unique")
+#theorem[The equation $x^3 = x cm +1$ has exactly one solution on each ray: the plastic number $rho approx +#num(RHO)$, with $rho^3 = rho + 1$, on the ray of $+$; and $-kappa$ and $|kappa$, where $kappa approx #num(KAP)$ is the real root of $kappa^3 = 1 - kappa$.] <thm-plastic>
+#leanfor("cube_golden_iff", "plastic_exists_unique", "kappa_exists_unique")
 
-This parallels the real case: $phi^2 = phi + 1$ on the positive side and $|psi|^2 = 1 - |psi|$ on the negative side.
+This parallels the real case, where $phi^2 = phi + 1$ on the positive side and $abs(psi)^2 = 1 - abs(psi)$ on the negative side. The theorem is the case $N = 3$ of @prop-n-arms below, which gives the proof.
 
 #figure(
   grid(columns: 3, column-gutter: 0.6em, align: center + bottom,
@@ -879,62 +905,71 @@ This parallels the real case: $phi^2 = phi + 1$ on the positive side and $|psi|^
         place(top + left, dx: px * 1pt - 7pt, dy: 65pt, text(size: 10pt, fill: c, lab))
       }
     })],
-    labelled[tripod: $x^2 = x cm 1$ and $1 se phi$][#doodle(size: 135, unit: 36, reach: 1, pts: (
+    labelled[tripod: $x^2 = x cm +1$ and $+1 se phi$][#doodle(unit: 36, reach: 1, pts: (
       (armxy(0, PHI), $phi$, COL.at(0)), (armxy(1, PHI - 1), $psi$, COL.at(1).lighten(40%)), (armxy(2, PHI - 1), $psi$, COL.at(2).lighten(40%))))],
-    labelled[tripod: $x^3 = x cm 1$][#doodle(size: 135, unit: 40, reach: 1, pts: (
+    labelled[tripod: $x^3 = x cm +1$][#doodle(unit: 40, reach: 1, pts: (
       (armxy(0, RHO), $rho$, COL.at(0)), (armxy(1, KAP), $-kappa$, COL.at(1)), (armxy(2, KAP), $|kappa$, COL.at(2))))],
   ),
-  caption: [Left: the golden equation has a root on each side of $0$. Middle: on the tripod it has only $phi$; the pale points are the two values of $1 se phi$. Right: the cubic equation has one root on every ray.],
+  caption: [Left: the golden equation has a root on each side of $0$. Middle: on the tripod it has only $phi$; the pale points are the two values of $+1 se phi$. Right: the cubic equation has exactly one root on every ray.],
 )
 
-The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x_n$: $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, dots$. On the tripod the powers of each of the three roots satisfy $x_(n + 3) = x_(n + 1) cm x_n$, by the same argument as for $phi$. #lean("geom_of_root") The powers of $-kappa$ visit $-$, $|$, $+$ in turn while shrinking; they are the triaxial counterpart of $psi^n$.
+The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x_n$, which runs $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, dots$. On the tripod the powers of each of the three roots satisfy $x_(n + 3) = x_(n + 1) cm x_n$, by the same argument as for $phi$. #lean("geom_of_root") The powers of $-kappa$ visit $-$, $|$, $+$ in turn while shrinking: they are the triaxial counterpart of the powers of $psi$.
 
 #figure(
   grid(columns: 3, column-gutter: 0.6em, align: center + bottom,
-    labelled[$rho^n$ grows on $+$][#walk(range(5).map(n => (0, calc.pow(RHO, n))), 1, COL.at(0), size: 140, unit: 32, reach: 2, maxr: 3.2)],
-    labelled[$(-kappa)^n$ turns one way][#walk(range(12).map(n => (calc.rem(n, 3), calc.pow(KAP, n))), 1, luma(110), size: 140, unit: 50)],
-    labelled[$(|kappa)^n$ turns the other][#walk(range(12).map(n => (calc.rem(2 * n, 3), calc.pow(KAP, n))), 1, luma(110), size: 140, unit: 50)],
+    labelled[$rho^n$ grows on $+$][#walk(range(5).map(n => (0, calc.pow(RHO, n))), 1, COL.at(0), unit: 32, reach: 2, maxr: 3.2)],
+    labelled[$(-kappa)^n$ turns one way][#walk(range(12).map(n => (calc.rem(n, 3), calc.pow(KAP, n))), 1, luma(110), unit: 50)],
+    labelled[$(|kappa)^n$ turns the other][#walk(range(12).map(n => (calc.rem(2 * n, 3), calc.pow(KAP, n))), 1, luma(110), unit: 50)],
   ),
-  caption: [The three solutions of $x_(n + 3) = x_(n + 1) cm x_n$ that are powers, one per ray.],
+  caption: [The three solutions of $x_(n + 3) = x_(n + 1) cm x_n$ that are powers, one for each ray.],
 )
 
 == Any number of rays
 
-#proposition[On a hedgehog with $N$ rays, with signs in $ZZ_N$ and fusion defined as before, $x^N = x cm +1$ has exactly one root on every ray: the magnitude $r > 1$ with $r^N = r + 1$ on the $+$ ray, and the magnitude $k < 1$ with $k^N = 1 - k$ on every other ray.] <prop-n-arms>
+#proposition[On a hedgehog with $N >= 2$ rays, with signs in $ZZ_N$ and fusion defined as before, the equation $x^N = x cm +1$ has exactly one root on every ray: the magnitude $r > 1$ with $r^N = r + 1$ on the ray of $+$, and the magnitude $k < 1$ with $k^N = 1 - k$ on every other ray.] <prop-n-arms>
 
-#proof[Every $N$-th power has sign $+$, so $x cm +1$ must lie on the $+$ ray. On the $+$ ray the equation reads $m^N = m + 1$, which has one positive solution because $m^N - m - 1$ is negative on $(0, 1]$ and increasing on $[1, infinity)$. On another ray $x$ must lose the tug of war against $+1$, so $m < 1$ and $m^N = 1 - m$, which has one solution in $(0, 1)$ because the left side increases and the right side decreases.]
+#proof[
+  Every nonzero $N$-th power has sign $N sg = 0$, that is $+$, and $x = 0$ is not a solution. So $x cm +1$ must lie on the ray of $+$.
+
+  #case[On the ray of $+$][The equation reads $m^N = m + 1$. The function $h(m) = m^N - m - 1$ is negative on $(0, 1]$, and on $[1, infinity)$ it is increasing and unbounded. So it has exactly one positive zero, and that zero exceeds $1$.]
+  #case[On another ray][Now $x cm +1$ lies on the ray of $+$ only if $m < 1$, in which case it is $(+, 1 - m)$. The equation reads $m^N = 1 - m$ with $0 < m < 1$; the left side increases from $0$ to $1$ and the right side decreases from $1$ to $0$, so there is exactly one solution.]
+]
 
 #{
   let bis(f, lo, hi) = { let (a, b) = (lo, hi); for i in range(60) { let c = (a + b) / 2; if f(a) * f(c) <= 0 { b = c } else { a = c } }; a }
   align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: center,
     table.header([*rays* $N$], [*root on* $+$], [*root on the other rays*], [*remark*]),
-    ..((2, [$phi$ and $|psi|$]), (3, [$rho$ and $kappa$]), (4, []), (5, []), (9, [nine signs])).map(((n, name)) => (
+    ..((2, [$phi$ and $abs(psi)$]), (3, [$rho$ and $kappa$]), (4, []), (5, []), (9, [nine signs])).map(((n, name)) => (
       [$#n$], [$#num(bis(m => calc.pow(m, n) - m - 1, 1, 2), d: 6)$], [$#num(bis(m => calc.pow(m, n) + m - 1, 0, 1), d: 6)$], name)).flatten(),
   )))
 }
 
-The roots on $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006, A060007, A160155, A230162), as is $kappa$ (A263719). The roots on the other rays for $N = 4, 5, 9$ ($0.724492$, $0.754878$, $0.824301$) were not found there in December 2026. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs do not match; $x^9 = x cm +1$ reaches all nine.
+The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5, 9$ (A060006, A060007, A160155, A230162), as is $kappa$ (A263719). The roots on the other rays for $N = 4, 5, 9$, namely $0.724492$, $0.754878$ and $0.824301$, did not appear there in December 2026. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs cannot match; the equation $x^9 = x cm +1$ reaches all nine.
 
-#openq[*A triaxial Binet formula for Padovan.* Over $RR$, the Padovan numbers are $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha, overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be written in terms of $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combining matters.]
+#question(name: [Padovan])[Over $RR$, the Padovan numbers can be written as $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha$ and $overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be expressed through $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combination will matter.]
 
 // =====================================================================================================
 = The flat exponential <flatexp>
 
-@thm-no-hom rules out an exponential that turns combination into fusion. The exponential _series_ can still be summed, using the flat sum of @flat. This was done by Olivia Maxwell @olivia and is also in the archived book @book.
+By @thm-no-hom there is no exponential function turning combination into fusion. The exponential _series_ can nevertheless be summed, if the flat sum of @flat is used in place of repeated combination. This was done by Olivia Maxwell @olivia and is also treated in the archived book @book.
 
-#definition[For $z in T$, $E(z) = flatsum(+1, z, z^2 slash 2!, z^3 slash 3!, dots)$. Here $z^n slash n!$ is $z^n$ with its magnitude divided by $n!$, and the ray totals of @def-flat are the (convergent) sums of the magnitudes of the terms on each ray.]
+#definition[For $z in T$, let $E(z) = flatsum(+1, z, z^2 slash 2!, z^3 slash 3!, dots)$. Here $z^n slash n!$ denotes $z^n$ with its magnitude divided by $n!$, and the ray totals of @def-flat are the sums of the magnitudes of the terms on each ray, which converge.]
 
-On the $+$ ray every term is positive and $E(+r) = +e^r$. On another ray the terms cycle through all three rays and largely cancel.
+On the ray of $+$ every term is positive and $E(+r) = +e^r$. On the other rays the terms cycle through all three rays and largely cancel.
 
 #theorem(name: [The damped wave @olivia @book])[
   Let $r >= 0$ and $theta = sqrt(3) r slash 2$. The ray totals of the series for $|r$ are
   $
-  c_k(r) = 1/3 (e^r + 2 e^(-r slash 2) cos(theta - 2 pi k slash 3)), quad k = 0, 1, 2,
+  c_k (r) = 1/3 (e^r + 2 e^(-r slash 2) cos(theta - 2 pi k slash 3)), quad k = 0, 1, 2,
   $
-  on the rays $+$, $|$, $-$ respectively. Consequently $E(|r) = 0$ exactly when $r = r_m = 2 pi (2m + 1) slash (3 sqrt(3))$ for $m = 0, 1, 2, dots$, that is $r approx 1.2092, 3.6276, 6.0460, dots$; between consecutive zeros $E(|r)$ lies on one ray, in the cyclic order $+, |, -, +, dots$; and its magnitude is at most $e^(-r slash 2)$.
+  on the rays of $+$, $|$ and $-$ respectively. Consequently $E(|r) = 0$ exactly when $r = r_m = 2 pi (2m + 1) slash (3 sqrt(3))$ for some $m = 0, 1, 2, dots$, that is, $r approx 1.2092, 3.6276, 6.0460, dots$. Between consecutive zeros $E(|r)$ lies on a single ray, the rays occurring in the cyclic order $+, |, -, +, dots$, and its magnitude is at most $e^(-r slash 2)$.
 ] <thm-wave>
 
-#proof[The term $(|r)^n slash n!$ has sign $2n$ modulo $3$, so the terms with $n equiv 0, 1, 2$ (mod $3$) lie on the rays $+$, $|$, $-$ respectively. The formula is the standard multisection of the exponential series with the cube roots of unity. The common term $e^r slash 3$ cancels in the flat sum, which therefore depends only on the three numbers $cos(theta - 2 pi k slash 3)$: the winner is the largest, by its lead over the middle one. Two of the three cosines tie for largest exactly when $theta$ is an odd multiple of $pi slash 3$, which gives $r_m$. The lead of the largest of three cosines spaced by $2 pi slash 3$ over the middle one is at most $3 slash 2$ (when the largest is $1$ and the other two are $-1 slash 2$), so the magnitude is at most $2 slash 3 dot 3 slash 2 dot e^(-r slash 2) = e^(-r slash 2)$.]
+#proof[
+  The term $(|r)^n slash n!$ has sign $2n$ modulo $3$. So the terms with $n equiv 0, 1, 2 space (mod 3)$ lie on the rays of $+$, $|$, $-$ respectively, and the ray totals are the three sums $sum_(n equiv k) r^n slash n!$. These are given by the standard multisection of the exponential series with the cube roots of unity, which yields the formula for $c_k (r)$.
+
+  The common term $e^r slash 3$ is cancelled in the flat sum, which therefore depends only on the three numbers $u_k = cos(theta - 2 pi k slash 3)$, scaled by $2 e^(-r slash 2) slash 3$: the result lies on the ray with the largest $u_k$, with magnitude equal to its lead over the middle one. Two of the three values tie for the largest exactly when $theta$ is an odd multiple of $pi slash 3$, which gives the zeros $r_m$. Finally, for three cosines at angles spaced by $2 pi slash 3$, the lead of the largest over the middle is at most $3 slash 2$, attained when the largest is $1$ and the other two are $-1 slash 2$. So the magnitude is at most $(2 slash 3) dot (3 slash 2) dot e^(-r slash 2) = e^(-r slash 2)$.
+]
 
 #figure(
   plot((
@@ -942,33 +977,43 @@ On the $+$ ray every term is positive and $E(+r) = +e^r$. On another ray the ter
     (r => Fk(1, r) * 1.5 * calc.exp(r / 2) - calc.exp(r) * 0.5 * calc.exp(r / 2), COL.at(2)),
     (r => Fk(2, r) * 1.5 * calc.exp(r / 2) - calc.exp(r) * 0.5 * calc.exp(r / 2), COL.at(1)),
   ), 0, 8, -1.2, 1.2, w: 360, h: 130),
-  caption: [The three ray totals of $E(|r)$ after removing the common part $e^r slash 3$ and rescaling by $3 e^(r slash 2) slash 2$: the curves are $cos(theta - 2 pi k slash 3)$ for the rays $+$ (red), $|$ (green) and $-$ (blue). The flat sum is the lead of the top curve over the middle one; it is $0$ where the top two cross.],
+  caption: [The three ray totals of $E(|r)$, after removing the common part $e^r slash 3$ and rescaling by $3 e^(r slash 2) slash 2$: the curves $cos(theta - 2 pi k slash 3)$ for the rays of $+$ (red), $|$ (green) and $-$ (blue). The flat sum is the lead of the top curve over the middle one, and it vanishes where the top two cross.],
 )
 
-The magnitude of $E(z)$ off the $+$ ray never exceeds $e^(-2 pi slash (3 sqrt(3))) approx 0.298436$, attained at $r = 4 pi slash (3 sqrt(3))$ on the ray $|$ (computed; this is the bound of @thm-wave, attained at $theta = 2 pi slash 3$). In particular $E$ never takes the values $-1$ or $|1$, so it has no inverse on the whole tripod. There is no contradiction with @thm-no-hom: $E(x cm y) eq.not E(x) fu E(y)$ in general. In the planar system $E$ is the planar exponential followed by a projection onto the tripod (`planar.typ`).
+Off the ray of $+$, the magnitude of $E(z)$ never exceeds $e^(-2 pi slash (3 sqrt(3))) approx 0.298436$, attained at $r = 4 pi slash (3 sqrt(3))$ on the ray of $|$ (computed; this is the bound of @thm-wave at $theta = 2 pi slash 3$). In particular $E$ never takes the values $-1$ or $|1$, and it has no inverse on the whole tripod. This does not contradict @thm-no-hom, because $E(x cm y) eq.not E(x) fu E(y)$ in general. In the planar system, $E$ is the planar exponential followed by a projection onto the tripod (`planar.typ`).
 
 // =====================================================================================================
 = Sign tables <tables>
 
-Every binary operation on signs is a $3 times 3$ table, with column $a$, row $b$, and entry in $ZZ_3$. Leon observed that such tables can themselves be added, entry by entry, and that sums of the basic tables have meanings @leontables. Adding two tables entry by entry is fusing their results. We write
+== Tables and their arithmetic
+
+Every binary operation on triaxial numbers that is computed sign by sign has a _sign table_: the function from pairs of signs to signs that gives the sign of the result. Fusion, diffusion and powers are examples. Such a table is a $3 times 3$ array with entries in $ZZ_3$; as elsewhere, the column gives the sign of $a$ and the row the sign of $b$. Leon observed that tables can themselves be added, entry by entry, and that sums of the basic tables have meanings @leontables. The reason is simple: adding two tables entrywise is the same as fusing the results of the two operations, because fusion adds signs. We write
 $
 F = a + b, quad D = a - b, quad P = a b
 $
-for the fusion table, the diffusion table, and the power table (the sign of $a^n$ with $n = b$). Applying the mirror to every entry of a table multiplies it by $2 = -1$; we call the result the table's mirror image.
+for the table of fusion, the table of diffusion, and the _power table_, which gives the sign of $a^n$ for $n = b$. The table whose every entry is $c$ is written $c$, and $k X$ means $X + dots.c + X$ ($k$ terms). Applying the mirror to every entry of a table multiplies it by $2 = -1$; we call the result the _mirror image_ of the table.
+
+Functions from $ZZ_3 times ZZ_3$ to $ZZ_3$ form a ring under entrywise addition and multiplication. Every such function is a polynomial in $a$ and $b$ with coefficients in the field $FF_3 = ZZ_3$, so there are $3^9 = 19683$ sign tables, all of them polynomials. #lean("table_same_poly") For instance the table "are the signs equal?" is $1 - (a - b)^2$. The identities below are identities between such polynomials, but each has a meaning for the operations involved.
 
 == Table equations
 
+#block(breakable: false)[
 #teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$=$], (ntab((a, b) => 2 * (a + b)), [$2F$: sign of $(a fu b)^2$]))
 #v(0.3em)
 #teq((ntab((a, b) => 2 * (a + b)), [$2F$]), [$=$], (ntab((a, b) => 2 * a), [$F + D = 2a$]), [$+$], (ntab((a, b) => 2 * b), [$F - D = 2b$]))
+]
 
-The table $2F$ is the sign of $(a fu b)^2 = a^2 fu b^2$. It splits as $F + D$, the sign of $(a fu b) fu (a fi b) = a^2$, which depends only on the column, plus $F - D$, the sign of $b^2$, which depends only on the row. Since squaring exchanges $-$ and $|$, $2F$ is the mirror image of $F$: the sign of $(a fu b)^2$ is the sign of $overline(a fu b)$. #lean("table_add", "table_sub")
+The table $2F$ is the sign of $(a fu b)^2 = a^2 fu b^2$. It splits as $F + D$, the sign of $(a fu b) fu (a fi b) = a^2$, which depends only on the column, plus $F - D$, the sign of $b^2$, which depends only on the row. Since squaring exchanges $-$ and $|$, the table $2F$ is the mirror image of $F$: the sign of $(a fu b)^2$ is the sign of $overline(a fu b)$. #lean("table_add", "table_sub")
 
+#block(breakable: false)[
 #teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a + b), [$F$]), [$=$], (ntab((a, b) => 0), [$3F = 0$]))
 #v(0.3em)
-#teq((ntab((a, b) => a - b), [$D$]), [$+$], (ntab((a, b) => b - a), [$D^T$]), [$=$], (ntab((a, b) => 0), [$0$]), [#h(1.5em)], (ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a * b), [$P$]), [$+ 1 =$], (ntab((a, b) => (a + 1) * (b + 1)), [$P$ shifted]))
+#teq((ntab((a, b) => a - b), [$D$]), [$+$], (ntab((a, b) => b - a), [$D^T$]), [$=$], (ntab((a, b) => 0), [$0$]))
+#v(0.3em)
+#teq((ntab((a, b) => a + b), [$F$]), [$+$], (ntab((a, b) => a * b), [$P$]), [$+$], (ntab((a, b) => 1), [$1$]), [$=$], (ntab((a, b) => (a + 1) * (b + 1)), [$P$ shifted]))
+]
 
-The last identity is $(a + b) + a b + 1 = (a + 1)(b + 1)$. #lean("table_fu_pow", "table_transpose")
+The table $3F$ is the sign of a cube, which is always $+$. The transpose $D^T$ exchanges the roles of $a$ and $b$, and $D + D^T = 0$ says that $a fi b$ and $b fi a$ are inverse. The last identity is $(a + b) + a b + 1 = (a + 1)(b + 1)$: the power table shifted by one sign in each argument. #lean("table_fu_pow", "table_transpose")
 
 == Multiples of tables
 
@@ -988,7 +1033,7 @@ Adding the power table $P$ to itself $k$ times gives the sign of $(a^n)^k = a^(k
   )]),
 ))
 
-With nine signs the power table has $81$ entries. Three copies send every entry to the original rays (cubes of nine-sign numbers lie on the original rays, #lean("cube_on_axes")), and nine copies make every entry $+$. Similarly, three copies of the nine-sign fusion table are the $3 times 3$ fusion table repeated in a $3 times 3$ pattern, which is the inclusion $ZZ_3 -> ZZ_9$ read backwards.
+With nine signs the power table has $81$ entries. Three copies of it send every entry to an original ray, since cubes of numbers with nine signs lie on the original rays, #lean("cube_on_axes") and nine copies make every entry $+$. Similarly, three copies of the nine-sign fusion table give the $3 times 3$ fusion table repeated in a $3 times 3$ pattern: multiplication by $3$ maps $ZZ_9$ onto the copy of $ZZ_3$ inside it.
 
 #align(center, grid(columns: 2, column-gutter: 2em, align: bottom,
   labelled[$F$ with nine signs][#text(size: 6pt, table(columns: (11pt,) * 9, rows: 11pt, inset: 0pt, align: center + horizon, stroke: 0.3pt + luma(200),
@@ -999,7 +1044,7 @@ With nine signs the power table has $81$ entries. Three copies send every entry 
 
 == Fibonacci and Pascal
 
-Tables can be added, so they can follow the Fibonacci recursion. Starting from $X_0 = D$ and $X_1 = F$ with $X_(n + 2) = X_(n + 1) + X_n$, the sequence has period $8$, and $X_4$ is the mirror image of $X_0$:
+Since tables can be added, they can follow the Fibonacci recursion. Starting from $X_0 = D$ and $X_1 = F$ with $X_(n + 2) = X_(n + 1) + X_n$, the sequence has period $8$, and $X_4$ is the mirror image of $X_0$:
 
 #{
   let fm = (1, 0, 1, 1, 2, 0, 2, 2, 1, 0)   // Fibonacci mod 3 from F_(-1)
@@ -1007,9 +1052,9 @@ Tables can be added, so they can follow the Fibonacci recursion. Starting from $
     ..range(9).map(n => labelled[$X_#n$][#grid3((a, b) => fm.at(n) * (a - b) + fm.at(n + 1) * (a + b), cs: 13pt)])))
 }
 
-The tables $X_2 = F + D$ and $X_7 = F - D$ are the two halves of $2F$ above. For any two starting tables, four steps multiply every entry by $2$, which is the mirror. #lean("tstep", "fib_tables_mirror") With nine signs the mirror appears after twelve steps and the period is twenty-four. #lean("fib_tables_mirror_nine") These periods are those of the Fibonacci numbers modulo $3$ and modulo $9$.
+The tables $X_2 = F + D$ and $X_7 = F - D$ are the two parts of $2F$ above. For any two starting tables, four steps multiply every entry by $2$, which is to say that they produce the mirror image. #lean("tstep", "fib_tables_mirror") With nine signs, the mirror image appears after twelve steps and the period is twenty-four. #lean("fib_tables_mirror_nine") These are the periods of the Fibonacci numbers modulo $3$ and modulo $9$: since the $n$-th table is $F_(n - 1) X_0 + F_n X_1$, the sequence of tables repeats exactly when the Fibonacci numbers do. More generally, with $3^k$ signs the period is $8 dot 3^(k - 1)$, the period of the Fibonacci numbers modulo $3^k$ @wall.
 
-A Pascal triangle built by fusion, with $a$ at the top, $+1$ outside, and each entry the fusion of the two above it, has $a^(binom(n, k))$ in row $n$, place $k$. #lean("fpas", "fpas_eq_zpow") For $a = -2$ the signs form Pascal's triangle modulo $3$, a three-coloured Sierpiński triangle.
+A Pascal triangle built by fusion, with $a$ at the apex, $+1$ along both edges, and each entry the fusion of the two above it, has $a^(binom(n, k))$ in row $n$ and place $k$. #lean("fpas", "fpas_eq_zpow") For $a = -2$ the signs form Pascal's triangle modulo $3$, a three-coloured Sierpiński triangle.
 
 #figure(
   {
@@ -1025,12 +1070,12 @@ A Pascal triangle built by fusion, with $a$ at the top, $+1$ outside, and each e
         box(width: w * 1pt, height: w * 1pt, fill: if rows.at(n).at(k) == 0 { tint.at(0) } else { COL.at(rows.at(n).at(k)) }))
     }})
   },
-  caption: [Pascal's triangle by fusion from $-2$, $27$ rows ($+$ pale, $-$ blue, $|$ green). The middle copy in the bottom third is the mirror image of the top third, because it is multiplied by $binom(2, 1) = 2$.],
+  caption: [Pascal's triangle by fusion from $-2$, with $27$ rows ($+$ pale, $-$ blue, $|$ green). The middle copy in the bottom third is the mirror image of the top third, because it is multiplied by $binom(2, 1) = 2$.],
 )
 
-== Where brackets matter, for unit numbers
+== Where brackets matter, sign by sign
 
-Combining three numbers of magnitude $1$ both ways round, the brackets matter for exactly $6$ of the $27$ sign choices, those with three different signs, in agreement with @thm-middle. #lean("unit_assoc_iff", "unit_same", "unit_diff", "two_one")
+For numbers of magnitude $1$, the middle-weight criterion becomes a statement about signs alone. Combining three such numbers both ways round, the brackets matter for exactly $6$ of the $27$ choices of signs: those in which the three signs are different. #lean("unit_assoc_iff", "unit_same", "unit_diff", "two_one")
 
 #align(center, grid(columns: 3, column-gutter: 1.2em,
   ..range(3).map(u => labelled[third term $#signs.at(u) 1$][#table(
@@ -1043,28 +1088,28 @@ Combining three numbers of magnitude $1$ both ways round, the brackets matter fo
   )]),
 ))
 
-There are $3^9 = 19683$ sign tables, and every one is a polynomial in $a$ and $b$ over $FF_3$; for instance the table "are the signs equal?" is $1 - (a - b)^2$. #lean("table_same_poly") The fusion table is a Latin square: $a fu x = c$ has exactly one solution.
+The fusion table is a Latin square: for all $a$ and $c$ the equation $a fu x = c$ has exactly one solution, as it must be for a group operation.
 
 == Many signs
 
-With $N$ signs the power table has entry $n a mod N$ in row $n$ and column $a$. Drawing each sign as a colour that goes once round the colour wheel as the sign goes once round $ZZ_N$ (red for $+$, then green, then blue) gives the following pictures for $N = 3, 9, 27, 81, 243$. They were drawn with `tools/sign_tables.py`; the animation `figures/tables/power-tower.gif` runs through every $N$ from $3$ to $81$.
+With $N$ signs the power table has the entry $n a mod N$ in row $n$ and column $a$. Drawing each sign as a colour that goes once round the colour wheel as the sign goes once round $ZZ_N$ (red for $+$, then green, then blue) gives the following pictures for $N = 3, 9, 27, 81, 243$. They were drawn with `tools/sign_tables.py`; the animation `figures/tables/power-tower.gif` runs through every $N$ from $3$ to $81$.
 
 #let tfig(name, w: 100%) = image("figures/tables/" + name, width: w, scaling: "pixelated")
 #align(center, grid(columns: 5, column-gutter: 0.4em,
   ..((3, [$3$]), (9, [$9$]), (27, [$27$]), (81, [$81$]), (243, [$243$])).map(((n, lab)) =>
     labelled(lab, tfig("power-" + str(n) + ".png", w: 72pt)))))
 
-The following features are visible and easily explained.
+Each visible feature has a simple explanation.
 
-- Row $0$ and column $0$ are all $+$; row $n$ goes $n$ times round the colour wheel.
-- Row $N - n$ is the mirror image of row $n$, since $-n a$ is the mirror of $n a$ (with $N$ signs the mirror is $sg |-> -sg$). With the symmetry $n a = a n$ this gives the picture a four-fold symmetry.
-- Near $n = N slash 2$ neighbouring entries differ by almost half a turn, which produces a checkerboard. Half a turn is never a sign when $N$ is a power of $3$ (@sec-prufer), so the checkerboard drifts slowly, producing rings.
-- The rings are level sets of $n a$ modulo $N$, which are families of hyperbolas $n a = c + j N$.
-- Rows divisible by $3$ use only a third of the colours. At $N = 81$, rows $27$ and $54$ use only the three original signs. Every row not divisible by $3$ uses each colour exactly once.
+- Row $0$ and column $0$ are entirely $+$, and row $n$ goes $n$ times round the colour wheel.
+- Row $N - n$ is the mirror image of row $n$, since $-n a$ is the mirror of $n a$ (with $N$ signs the mirror is $sg |-> -sg$). Together with the symmetry $n a = a n$ this gives the picture a four-fold symmetry.
+- Near $n = N slash 2$, neighbouring entries differ by almost half a turn, which produces a checkerboard. Half a turn is never a sign when $N$ is a power of $3$ (@sec-prufer), so the checkerboard drifts slowly and forms rings.
+- The rings are level sets of $n a$ modulo $N$, that is, families of hyperbolas $n a = c + j N$.
+- Rows divisible by $3$ use only a third of the colours; at $N = 81$, rows $27$ and $54$ use only the three original signs. Every row not divisible by $3$ uses each colour exactly once.
 
-Adding the power table to itself $k$ times replaces row $n$ by row $k n$, so the picture becomes a $k times k$ grid of near-copies. For $k = 3$ and $N = 81$ the copies are exact: $3 n a$ modulo $81$ is $n a$ modulo $27$, so $3P$ with $81$ signs is the $27$-sign table, tiled.
+Adding the power table to itself $k$ times replaces row $n$ by row $k n$, so the picture becomes a $k times k$ grid of near-copies. For $k = 3$ and $N = 81$ the copies are exact: $3 n a$ modulo $81$ is determined by $n a$ modulo $27$, so $3P$ with $81$ signs is the $27$-sign table, tiled (@fig-tiling).
 
-#figure(tfig("tiling.png", w: 70%), caption: [Three copies of the $81$-sign power table are the $27$-sign table, tiled (`figures/tables/tiling.typ`).])
+#figure(tfig("tiling.png", w: 100%), caption: [Three copies of the $81$-sign power table are the $27$-sign table, tiled (`figures/tables/tiling.typ`).]) <fig-tiling>
 
 #align(center, grid(columns: 4, column-gutter: 0.5em,
   labelled([$P$, $81$ signs], tfig("power-81.png", w: 80pt)),
@@ -1073,27 +1118,27 @@ Adding the power table to itself $k$ times replaces row $n$ by row $k n$, so the
   labelled([$4 P$], tfig("power-81-times-4.png", w: 80pt)),
 ))
 
-Dividing the exponent instead takes roots. For $3 divides.not n$ every sign has exactly one $n$-th root, with sign $n^(-1) a$ where $n n^(-1) equiv 1$ modulo $81$. The root table is therefore the power table with its rows permuted by $n |-> n^(-1)$. Multiplying the exponent keeps neighbouring rows together; inverting it separates them, and the rings disappear.
+Dividing the exponent instead takes roots. For $3 divides.not n$, every sign has exactly one $n$-th root, with sign $n^(-1) a$, where $n n^(-1) equiv 1$ modulo $81$. The root table is therefore the power table with its rows permuted by $n |-> n^(-1)$. Multiplying the exponent keeps neighbouring rows together; inverting it separates them, and the rings disappear.
 
 #align(center, grid(columns: 2, column-gutter: 1em,
-  labelled([powers $a^n$, the $54$ rows with $3 divides.not n$], tfig("powers-81-units.png", w: 140pt)),
-  labelled([roots $a^(1 slash n)$, the same rows], tfig("roots-81.png", w: 140pt)),
+  labelled([powers $a^n$: the $54$ rows with $3 divides.not n$], tfig("powers-81-units.png", w: 140pt)),
+  labelled([roots $a^(1 slash n)$: the same rows], tfig("roots-81.png", w: 140pt)),
 ))
 
 // =====================================================================================================
-#part("III", [Other magnitudes], [The dyadic rationals, surreal magnitudes, and three-player games.])
+#part("III", [Other magnitudes], [Dyadic and surreal magnitudes, and three-player games.])
 
 = Halves and thirds <surreal>
 
-A triaxial number has a sign and a magnitude, and the two can be changed independently. Part II enlarged the signs. This part enlarges the magnitudes, following a suggestion of Leon's: the dyadic rationals $k slash 2^n$ resemble the tower of signs $k slash 3^n$, and the dyadic rationals are where the surreal numbers begin.
+A triaxial number consists of a sign and a magnitude, and the two can be varied independently. Part II enlarged the group of signs. This part considers enlarging the magnitudes, following a suggestion of Leon's. The motivation is a numerical coincidence: the tower of signs of @sec-prufer consists of the turns $k slash 3^n$, the dyadic rationals $k slash 2^n$ have the same shape with $2$ in place of $3$, and the dyadic rationals are where Conway's surreal numbers begin. We explain why the two constructions are nonetheless different, describe the tripod with surreal magnitudes, and compare it with three-player games.
 
 == Two different twos
 
-The real line has its own tower of signs. Its two signs are half a turn apart; adjoining $i$ adds the quarter turns, $sqrt(i)$ the eighths, and so on. The union is the group of turns $k slash 2^n$, the Prüfer $2$-group. The triaxial tower is the group of turns $k slash 3^n$ (@sec-prufer). On the side of the signs the correspondence is therefore exact: the dyadic turns belong to the line as the triadic turns belong to the tripod.
+The real line has a tower of signs of its own. Its two signs are half a turn apart; adjoining $i$ adds the quarter turns, adjoining $sqrt(i)$ the eighths, and so on. The union is the group of turns $k slash 2^n$, the Prüfer $2$-group, just as the triaxial tower is the group of turns $k slash 3^n$. On the side of the signs, the correspondence is exact.
 
-The dyadic rationals also appear as magnitudes, in Conway's construction of the surreal numbers @onag @knuth. The surreal numbers are created in stages ("days"): $0$ on day $0$; $plus.minus 1$ on day $1$; $plus.minus 2$ and $plus.minus 1 slash 2$ on day $2$; and in general each new number is the simplest number between two existing neighbours, which for finite days is their midpoint. The numbers created on finite days are exactly the dyadic rationals. Here the $2$ comes from halving.
+The dyadic rationals also appear as magnitudes, in Conway's construction of the surreal numbers @onag @knuth. The surreal numbers are created in stages, called days: $0$ on day $0$; $plus.minus 1$ on day $1$; $plus.minus 2$ and $plus.minus 1 slash 2$ on day $2$; and in general each new number is the simplest number between two existing neighbours, which on finite days is their midpoint. The numbers created on finite days are exactly the dyadic rationals. Here the $2$ comes from halving an interval.
 
-These are different twos. One counts directions; the other comes from the midpoint. On the real line they coincide, because Conway's construction has two sides, left and right, which correspond to $+$ and $-$. On the tripod they separate:
+These are two different twos: one counts directions, the other comes from taking midpoints. On the real line they coincide, because Conway's construction has two sides, left and right, corresponding to $+$ and $-$. On the tripod they separate:
 
 #align(center, text(size: 0.9em, table(columns: 3, inset: 5pt, align: (left, left, left),
   table.header([], [*real line*], [*tripod*]),
@@ -1105,38 +1150,39 @@ Halving is already central to Part I, since combination is twice the midpoint (@
 
 == Surreal magnitudes
 
-The definitions and algebraic results of Sections 2 to 6 use only the following operations on magnitudes: addition, subtraction of a smaller magnitude from a larger one, multiplication, division and comparison. They therefore hold for magnitudes taken from any ordered field. The surreal numbers form an ordered field containing the real numbers, infinite numbers such as $omega$, and infinitesimals such as $epsilon = 1 slash omega$ @onag. The _surreal tripod_ consists of $0$ and the pairs of a sign and a positive surreal magnitude. For example
+The definitions and the algebraic results of @tripod to @powers use only the following operations on magnitudes: addition, subtraction of a smaller magnitude from a larger one, multiplication, division and comparison. They therefore hold verbatim for magnitudes taken from any ordered field. The surreal numbers form an ordered field containing the real numbers, infinite numbers such as $omega$, and infinitesimals such as $epsilon = 1 slash omega$ @onag. The _surreal tripod_ consists of $0$ and the pairs of a sign and a positive surreal magnitude. For example,
 $
 +omega cm |1 = +(omega - 1), quad +omega cm |omega = 0, quad -epsilon fu |omega = +1, quad (-omega)^3 = +omega^3,
 $
-and the middle-weight criterion applies unchanged: $(+omega cm |omega) cm -epsilon = -epsilon$, but $+omega cm (|omega cm -epsilon) = +epsilon$.
+and the middle-weight criterion applies unchanged: $(+omega cm |omega) cm -epsilon = -epsilon$, whereas $+omega cm (|omega cm -epsilon) = +epsilon$.
 
-More carries over than the field axioms alone would suggest. The surreal numbers are real-closed, so a polynomial that changes sign between two surreal numbers has a root between them; this is all that @prop-n-arms uses, so the golden-type equations still have exactly one root per arm. The surreal numbers also have an exponential and a logarithm @gonshor, so the logarithm $(sg, ln m)$ of @def-lg is defined. What does not carry over automatically are the uniqueness results of @combination and @fusion, which use the completeness of $RR$: over the surreals there are more order-preserving additive maps. Our Lean file fixes the magnitudes as real numbers, so these statements are not formalised.
+More carries over than the field axioms alone would suggest. The surreal numbers form a real-closed field, so a polynomial that changes sign between two surreal numbers has a root between them; this is all that the proof of @prop-n-arms uses, so the equations $x^N = x cm +1$ still have exactly one root on each ray. The surreal numbers also carry an exponential and a logarithm @gonshor, so the logarithm $(sg, ln m)$ of @def-lg is defined. What does not carry over automatically are the results that use the completeness of $RR$: Mirabelle's theorem (@thm-mirabelle) uses limits, and the classification of power maps uses the continuity of additive maps on $RR$. Over the surreals there are more order-preserving additive maps. Our Lean file fixes the magnitudes to be real numbers, so none of these statements is formalised.
 
-#proposal[*Two independent parameters.* A system of this kind is determined by a group of signs and an ordered field of magnitudes; combination (twice the midpoint on the hedgehog) and fusion (add signs, multiply magnitudes) make sense for every choice.
-#align(center, text(size: 0.95em, table(columns: 3, inset: 4pt, align: (left, left, left),
+In this light, a system of the kind studied in this paper is determined by two independent choices: a group of signs and an ordered field of magnitudes. Combination, as twice the midpoint on the hedgehog, and fusion, adding signs and multiplying magnitudes, make sense for every choice.
+
+#align(center, text(size: 0.92em, table(columns: 3, inset: 4.5pt, align: (left, left, left),
   table.header([*system*], [*signs*], [*magnitudes*]),
   [the real line], [$ZZ_2$], [$RR$],
   [the triaxial numbers], [$ZZ_3$], [$RR$],
-  [with $eta$], [$ZZ_9$], [$RR$],
+  [with $eta$ (@eta)], [$ZZ_9$], [$RR$],
   [the whole tower], [$ZZ(3^infinity)$], [$RR$],
   [the surreal tripod], [$ZZ_3$], [surreal numbers],
-)))]
+)))
 
 == Three-player games
 
-Conway's numbers arise from two-player games, of which Hackenbush is the standard example @winningways: a stalk of $n$ edges of one player's colour is worth $n$ or $-n$, and an edge of one colour with an edge of the other on top is worth $1 slash 2$. The project site has a three-player version, and experiments with it (`hackenbush/research/SURREALS.md`) found the following.
+Conway's numbers arise as values of two-player games, of which Hackenbush is the standard example @winningways: a stalk of $n$ edges of one player's colour is worth $n$ or $-n$, and an edge of one colour with an edge of the other colour on top of it is worth $1 slash 2$. The project's website implements a three-player version, in which each player may cut only edges of their own colour, and experiments with it suggest the following picture.#footnote[The experiments are recorded in the project repository, in `hackenbush/research/SURREALS.md`. They are computational and exploratory, and the statements here should be read as observations rather than theorems.]
 
-- Positions consisting of separate single-coloured stalks behave like the triple $chevron.l a, b, c chevron.r$ of the numbers of red, blue and green edges (the colours of $+$, $-$ and $|$), and adding one edge of each colour changes nothing. Projecting the triple onto the tripod gives the flat sum $flatsum(+a, -b, |c)$.
-- A position in which one colour holds up another behaves like a half, as in Conway's theory, only while the third player is absent. With three players the outcome of a sum is not determined by the outcomes of its parts, because one player can decide which of the other two wins.
-- What does behave additively is the triple of two-player values obtained by freezing one colour at a time. For separate stalks these three values add to $0$; for stacked positions they do not.
+- A position consisting of separate single-coloured stalks behaves like the triple $chevron.l a, b, c chevron.r$ of the numbers of red, blue and green edges (the colours of $+$, $-$ and $|$), and adding one edge of each colour does not change the outcome. Projecting the triple onto the tripod gives the flat sum $flatsum(+a, -b, |c)$.
+- A position in which an edge of one colour supports an edge of another behaves like a half, as in Conway's theory, only while the third player is absent. With three players, the outcome of a sum is not determined by the outcomes of its parts, because one player can decide which of the other two wins.
+- What does behave additively is the triple of two-player values obtained by freezing one colour at a time. For separate stalks these three values sum to $0$; for stacked positions they need not.
 
-A theory of three-player partizan games with numbers of the form ${L | C | R}$ was developed by Cincotti @cincotti2005 @cincotti2010. It avoids the problem of an ordering by introducing three orders, one for each player, each of which is a total order on the numbers. Outcomes are judged in the worst case for each player, who is assumed to face a coalition of the other two, following Propp @propp. The numbers of day $1$ are $0$ and three new numbers ${0 | | }$, ${ | 0 | }$, ${ | | 0}$, analogous to $+1$, $-1$, $|1$. Cincotti shows that every position of three-player Hackenbush is such a number, and that its outcome class is determined by the three two-player Hackenbush positions obtained by merging two colours into one. Our experiments freeze a colour where Cincotti merges two; both reduce the three-player game to three two-player games.
+A theory of three-player partizan games, with numbers of the form ${L | C | R}$, was developed by Cincotti @cincotti2005 @cincotti2010. It sidesteps the question of a single ordering by introducing three orders, one for each player, each of which is a total order on the numbers. Outcomes are judged in the worst case for each player, who is assumed to face a coalition of the other two, following Propp @propp. The numbers born on day $1$ are $0$ and three new numbers ${0 | | }$, ${ | 0 | }$ and ${ | | 0}$, analogous to $+1$, $-1$ and $|1$. Cincotti shows that every position of three-player Hackenbush is such a number, and that its outcome class is determined by the three two-player Hackenbush positions obtained by merging two of the colours into one. Our experiments freeze a colour where Cincotti merges two; both approaches reduce the three-player game to three two-player games.
 
-#openq[*Cincotti's numbers and the tripod.* Cincotti's sum is associative and commutative, while combination is not associative. Is there a natural map from Cincotti's numbers to the tripod, for instance through the three merged two-player values, under which his sum becomes the flat sum? Which triples of pairwise values are realised by finite three-colour Hackenbush positions, and are the numbers born on finite days related to the tripod with dyadic magnitudes?]
+#question(name: [Cincotti's numbers and the tripod])[Cincotti's sum is associative and commutative, whereas combination is not associative. Is there a natural map from Cincotti's numbers to the tripod, for instance through the three merged two-player values, under which his sum becomes the flat sum? Which triples of two-player values are realised by finite three-colour Hackenbush positions, and are the numbers born on finite days related to the tripod with dyadic magnitudes?]
 
 // =====================================================================================================
-#part("", [Appendices], [The Lean certificate, computed data, and references.])
+#part("", [Appendices], [The Lean certificate, computed data, contributions and references.])
 
 #counter(heading).update(0)
 #set heading(numbering: "A.1")
@@ -1145,21 +1191,52 @@ A theory of three-player partizan games with numbers of the form ${L | C | R}$ w
 
 #let cert = json("lean/Triaxial.cert.json")
 
-Every statement tagged ✓ Lean, here or in `planar.typ`, is proved in `lean/Triaxial.lean`, and every declaration in that file is cited in one of the two documents or used in the proof of one that is. The check was made by `python tools/triaxial_cert.py`.
+Every statement marked with a dagger #super(sym.dagger), here or in `planar.typ`, is proved in `lean/Triaxial.lean`, and every declaration in that file is cited in one of the two documents or used in the proof of a cited one. The check was made by `python tools/triaxial_cert.py`.
 
-#block(stroke: 0.8pt + rgb("#12A150"), inset: 10pt, radius: 3pt, width: 100%, text(size: 0.9em)[
+#block(stroke: 0.8pt + luma(120), inset: 10pt, width: 100%, text(size: 0.9em)[
   *Certificate.* File `lean/Triaxial.lean` (SHA-256 #raw(cert.sha256.slice(0, 16))…), checked #cert.date with #cert.lean, Mathlib #raw(cert.mathlib.slice(0, 12)). \
   #cert.theorems theorems and #cert.definitions definitions; #cert.errors errors, #cert.warnings warnings, #cert.sorry uses of `sorry`. \
   Axioms used: #cert.axioms_used.join(", ") #if cert.nonstandard_axioms.len() == 0 [(the three standard axioms of Lean, and no others)]. \
   #cert.results declarations are cited in the two documents; the other #cert.helpers are lemmas used in their proofs.
 ])
 
+== Index of formalised statements <lean-index>
+
+Each row gives a statement or passage marked with a dagger, and the Lean declarations that prove it. Statements are identified by number; daggers within the text by section and page.
+
+#context {
+  set text(size: 0.8em)
+  set par(justify: false, first-line-indent: 0em)
+  let rows = ()
+  for m in query(<leanmark>) {
+    let loc = m.location()
+    let place-of = if not m.value.inline {
+      let figs = query(figure.where(kind: "thm").before(loc))
+      if figs.len() == 0 { [] } else {
+        let f = figs.last()
+        let fl = f.location()
+        let sec = counter(heading).at(fl).first()
+        let n = counter(figure.where(kind: "thm")).at(fl).first()
+        link(fl, [#f.supplement #numbering("1.1", sec, n)])
+      }
+    } else {
+      let h = counter(heading).at(loc)
+      link(loc, [Section #numbering("1.1", ..h.slice(0, calc.min(2, h.len()))), p. #loc.page()])
+    }
+    rows.push(place-of)
+    rows.push(m.value.names.map(n => raw(n)).join(", "))
+  }
+  grid(columns: (8.5em, 1fr), column-gutter: 6pt, row-gutter: 5pt, ..rows)
+}
+
+== The structure of the Lean file
+
 #figure(
-  image("lean/Triaxial-map.png", width: 85%),
+  image("lean/Triaxial-map.png", width: 80%),
   caption: [The structure of the Lean file. Each declaration is a point on the circle, grouped by section. A curve joins each result to the earlier results (coloured) or definitions (grey) its proof uses. Drawn by `tools/triaxial_map.py`.],
 )
 
-Every declaration by section; cited ones in black, helper lemmas in grey. Statements in words are in `lean/Triaxial.md`.
+Every declaration, by section: cited declarations in black, helper lemmas in grey. Statements in words are in `lean/Triaxial.md`.
 
 #{
   set text(size: 0.78em)
@@ -1167,7 +1244,7 @@ Every declaration by section; cited ones in black, helper lemmas in grey. Statem
   let secs = ()
   for d in cert.decls { if d.section not in secs { secs.push(d.section) } }
   for s in secs {
-    block(above: 0.7em, below: 0.25em, text(weight: "bold", s))
+    block(above: 0.7em, below: 0.25em, sticky: true, text(weight: "bold", s))
     par(cert.decls.filter(d => d.section == s).map(d =>
       if d.role == "result" { raw(d.name) } else { text(fill: luma(130), raw(d.name)) }).join(h(0.6em)))
   }
@@ -1175,7 +1252,7 @@ Every declaration by section; cited ones in black, helper lemmas in grey. Statem
 
 = Computed data <data>
 
-The following counts are for sums of $n$ unit numbers $(sg_1, 1), dots, (sg_n, 1)$ in a fixed order, over all $3^n$ sign sequences and all bracketings (computed by enumeration). The first three sequences did not appear in the OEIS @oeis in December 2026; the last is $ceil(n slash 2)$ for $n <= 8$.
+The following counts are for combinations of $n$ unit numbers $(sg_1, 1), dots, (sg_n, 1)$ in a fixed order, taken over all $3^n$ sequences of signs and all bracketings; they were computed by enumeration. The first three sequences did not appear in the OEIS @oeis in December 2026. The last is $ceil(n slash 2)$ for $n <= 8$.
 
 #align(center, text(size: 0.9em, table(columns: 9, inset: 4pt, align: center,
   table.header([$n$], [$1$], [$2$], [$3$], [$4$], [$5$], [$6$], [$7$], [$8$]),
@@ -1192,13 +1269,13 @@ Constants used in the text, with their OEIS entries where they exist:
   [plastic number $rho$, $rho^3 = rho + 1$], [$1.3247179572$], [A060006],
   [$kappa$, $kappa^3 = 1 - kappa$], [$0.6823278038$], [A263719],
   [first zero of $E(|r)$, $2 pi slash (3 sqrt(3))$], [$1.2091995762$], [A248897],
-  [largest value of $E$ off the $+$ ray, $e^(-2 pi slash (3 sqrt(3)))$], [$0.2984360592$], [not found],
+  [largest magnitude of $E$ off the ray of $+$, $e^(-2 pi slash (3 sqrt(3)))$], [$0.2984360592$], [not found],
   [roots of $k^N = 1 - k$ for $N = 4, 5, 9$], [$0.7244919590, 0.7548776662, 0.8243005632$], [not found],
 )))
 
 #heading(numbering: none)[Contributions] <contrib>
 
-This paper is a community effort, and most of its results were found in conversation on the |Pleccation Hub server. Snowval drew the original three-armed number line, and Granderutai runs the server. The people below are credited for specific results, in the order in which those results appear.
+This paper is a community effort, and most of its results were found in conversation on the |Pleccation Hub server. Snowval drew the original three-armed number line, and Granderutai runs the server. The following people are credited for specific results, in the order in which those results appear.
 
 #{
   set par(first-line-indent: 0em, hanging-indent: 1.2em)
@@ -1207,18 +1284,18 @@ This paper is a community effort, and most of its results were found in conversa
   c[Leppy, wilkal and Kali][the sign table of fusion and its alternatives.]
   c[kurbusmax][the reference write-up of the operations.]
   c[Otoor][the notation and definitions of combination, separation, fusion and diffusion; the step-by-step proof of distributivity (@thm-distrib); the draft @otoor from which this paper grew.]
-  c[Ellie][the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness; the uniqueness of fusion @ellie.]
-  c[mcbagz and 360Genius][subtracting the smallest total, which became the flat sum.]
-  c[Olivia Maxwell][the flat-sum notation, the bracket gap (@thm-gap), the proof of Mirabelle's theorem given here, the ray-pool method, and the flat exponential @olivia.]
-  c[Claud][the three-dimensional pictures of combination, and the observation that the last term combined tends to win @claud.]
+  c[Ellie][the hedgehog metric; the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness (@prop-nonexp); the argument for the uniqueness of fusion @ellie.]
   c[Mirabelle][the theorem that no continuous associative addition exists on three rays (@thm-mirabelle) @mirabelle.]
-  c[k][assimilation @kassim.]
+  c[mcbagz and 360Genius][subtracting the smallest total, which became the flat sum.]
+  c[Olivia Maxwell][the flat-sum notation, the bracket gap (@thm-gap), the proof of Mirabelle's theorem given here, the ray-pool method, scalar powers, and the flat exponential @olivia.]
+  c[Claud][the three-dimensional pictures of combination, and the observation that the last term combined tends to prevail @claud.]
+  c[k and Vandell][assimilation @kassim.]
   c[Nicole][multiplication as turns.]
   c[Zappiks][triplication and branching inverses.]
-  c[BravoReturns and luna][the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
-  c[Leon][sign tables and table equations @leontables; editing this paper.]
+  c[BravoReturns and luna][the uniqueness of square roots, the cube roots $eta$ and $mu$ of $-1$, and their powers @bravo.]
+  c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; editing this paper.]
 }
 
-The Lean formalisation (@cert), the computations in @data and much of the drafting were done by Leon with Claude (Anthropic). Errors are the editor's; corrections are welcome on the server or as issues on the repository.
+The Lean formalisation (Appendix A), the computations in Appendix B and much of the drafting were done by Leon with Claude (Anthropic). Errors are the editor's; corrections are welcome on the server or as issues on the repository.
 
 #bibliography("triaxial.bib", title: [References], style: "ieee")
