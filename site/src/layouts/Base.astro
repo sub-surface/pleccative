@@ -17,7 +17,7 @@ const {
   planar = false,
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const nav = [['/', 'home'], ['/play', 'playground'], ['/tables', 'tables'], ['/hackenbush', 'hackenbush'], ['/paper', 'paper']];
+const nav = [['/', 'home'], ['/play', 'playground'], ['/tables', 'tables'], ['/hackenbush', 'hackenbush'], ['/deck', 'deck'], ['/paper', 'paper']];
 const here = nav.findIndex(([h]) => h === path);
 const prev = here > 0 ? nav[here - 1] : null;
 const next = here >= 0 && here < nav.length - 1 ? nav[here + 1] : null;
@@ -43,6 +43,9 @@ const built = new Date().toISOString().slice(0, 10);
       try { t = localStorage.getItem('plec-theme'); } catch (e) {}
       if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
+      let l = null;
+      try { l = localStorage.getItem('plec-look'); } catch (e) {}
+      document.documentElement.dataset.look = l === 'modern' ? 'modern' : 'plain';
     })();
     // Dark mode for canvases: their code draws in the light palette, so remap colours as they are set.
     // Neutral greys flip lightness; saturated colours keep their hue and are lifted a little. Gradients pass through.
@@ -91,7 +94,7 @@ const built = new Date().toISOString().slice(0, 10);
       {nav.map(([href, label]) => (
         <a href={href} class={path === href ? 'here' : ''} aria-current={path === href ? 'page' : undefined}>{label}</a>
       ))}
-      <span class="warn" aria-hidden="true">⚠</span><a href="/planar" class={`hz${inPlanar ? ' here' : ''}`} aria-current={path === '/planar' ? 'page' : undefined} title="older work on the plane, not maintained">planar corner</a>
+      <span class="pcorner"><span class="warn" aria-hidden="true">⚠</span><a href="/planar" class={`hz${inPlanar ? ' here' : ''}`} aria-current={path === '/planar' ? 'page' : undefined} title="older work on the plane, not maintained">planar corner</a></span>
     </nav>
     <div class="tools">
       <button class="iconbtn" id="calcbtn" type="button" title="Quick calculator (press =)" aria-label="Quick calculator">⊕</button>
@@ -101,6 +104,7 @@ const built = new Date().toISOString().slice(0, 10);
           <line x1="0" y1="7.5" x2="0" y2="10" /><line x1="6.5" y1="-3.75" x2="8.66" y2="-5" /><line x1="-6.5" y1="-3.75" x2="-8.66" y2="-5" /></g></svg>
         <svg class="moon keep" viewBox="-12 -12 24 24" width="16" height="16" aria-hidden="true"><path d="M3.5 -8.5 A9 9 0 1 0 8.5 4 A7 7 0 0 1 3.5 -8.5 Z" fill="currentColor" /></svg>
       </button>
+      <button class="iconbtn lookbtn" id="lookbtn" type="button" title="Plain or modern style (press s)" aria-label="Switch between the plain and the modern style">Aa</button>
       <button class="iconbtn" id="keysbtn" type="button" title="Keyboard shortcuts (press ?)" aria-label="Keyboard shortcuts">?</button>
     </div>
   </header>
@@ -159,6 +163,7 @@ const built = new Date().toISOString().slice(0, 10);
     <table class="tbl keys">
       <tr><td><kbd>=</kbd></td><td>quick calculator</td></tr>
       <tr><td><kbd>t</kbd></td><td>light / dark</td></tr>
+      <tr><td><kbd>s</kbd></td><td>plain / modern style</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>previous / next page</td></tr>
       <tr><td><kbd>h</kbd> <kbd>p</kbd> <kbd>g</kbd></td><td>home / playground / paper</td></tr>
       <tr><td><kbd>?</kbd></td><td>this list</td></tr>
@@ -182,7 +187,18 @@ const built = new Date().toISOString().slice(0, 10);
     (() => {
       const root = document.documentElement;
       const meta = document.querySelector('meta[name="theme-color"]');
-      const paint = () => { meta.content = root.dataset.theme === 'dark' ? '#121212' : '#ffffff'; };
+      const paint = () => {
+        const modern = root.dataset.look === 'modern', dark = root.dataset.theme === 'dark';
+        meta.content = dark ? (modern ? '#0b0b0d' : '#121212') : (modern ? '#fbfaf6' : '#ffffff');
+      };
+      const restyle = () => {
+        root.dataset.look = root.dataset.look === 'modern' ? 'plain' : 'modern';
+        try { localStorage.setItem('plec-look', root.dataset.look); } catch (e) {}
+        paint();
+        window.dispatchEvent(new Event('plec-theme'));
+        if (document.querySelector('main canvas')) window.dispatchEvent(new Event('resize'));
+      };
+      document.getElementById('lookbtn').addEventListener('click', restyle);
       const flip = () => {
         root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
         try { localStorage.setItem('plec-theme', root.dataset.theme); } catch (e) {}
@@ -215,6 +231,7 @@ const built = new Date().toISOString().slice(0, 10);
         if (document.querySelector('dialog[open]') && e.key !== '?') return;
         const go = (sel) => { const a = document.querySelector(sel); if (a) location.href = a.getAttribute('href'); };
         if (e.key === 't') flip();
+        else if (e.key === 's') restyle();
         else if (e.key === '[') go('.pager a[data-key="prev"]');
         else if (e.key === ']') go('.pager a[data-key="next"]');
         else if (e.key === 'h') location.href = '/';
@@ -283,76 +300,10 @@ const built = new Date().toISOString().slice(0, 10);
 </script>
 
 <style is:global>
-  @font-face { font-family: 'Pagella'; src: url('/fonts/pagella-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Pagella'; src: url('/fonts/pagella-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
-  @font-face { font-family: 'Pagella'; src: url('/fonts/pagella-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Pagella'; src: url('/fonts/pagella-bolditalic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
-
-  :root {
-    --bg: #ffffff; --card: #ffffff; --paper: #f4f4f4; --th: #e0e0e0;
-    --ink: #000000; --soft: #555555; --faint: #e4e4e4; --line: #a0a0a0;
-    --link: #0000ee; --visited: #551a8b; --notice: #ffffcc;
-    --r: #E5262D; --g: #12A150; --b: #1F5FFF; --gold: #b08000; --sel: #ffff99; --focus: #1F5FFF;
-    --serif: 'Times New Roman', Times, 'Liberation Serif', serif;
-    --mono: 'Courier New', Courier, monospace;
-    --shadow: none; --shadow-up: none;
-    --diagram-filter: none;
-    color-scheme: light;
-  }
-  :root[data-theme="dark"] {
-    --bg: #121212; --card: #161616; --paper: #1e1e1e; --th: #262626;
-    --ink: #e8e6e3; --soft: #a8a49e; --faint: #2c2c2c; --line: #5a5a5a;
-    --link: #8cb4ff; --visited: #c9a3ff; --notice: #2b2810;
-    --r: #ff6b6b; --g: #4fd683; --b: #7aa7ff; --gold: #e0b040; --sel: #4a3f00; --focus: #8cb4ff;
-    --diagram-filter: invert(1) hue-rotate(180deg) brightness(1.5) saturate(1.5);
-    color-scheme: dark;
-  }
-  * { box-sizing: border-box; }
-  html { background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.45; scroll-padding-top: 1.5rem; }
-  body { margin: 0; overflow-x: clip; }
-  a { color: var(--link); }
-  a:visited { color: var(--visited); }
-  a:hover { color: var(--r); }
-  ::selection { background: var(--sel); }
-  .hub { fill: var(--ink); }
-
-  main svg:not(.keep) { filter: var(--diagram-filter); }
-  :root[data-theme="dark"] main img:not(.keep) { filter: brightness(0.9); }
-
-  .skip { position: absolute; left: -999px; top: 0.5rem; background: var(--card); padding: 0.4rem 0.8rem; z-index: 20; border: 1px solid var(--ink); }
-  .skip:focus { left: 0.5rem; }
-
-  /* ---------- masthead: tripod, title, [bracketed] links, a rule */
-  .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; max-width: 50rem; margin: 0 auto; padding: 0.9rem 1rem 0.4rem; border-bottom: 1px solid var(--line); }
-  body.wide .top { max-width: 70rem; }
-  .brand { display: flex; align-items: center; gap: 0.4rem; text-decoration: none; color: var(--ink) !important; align-self: center; }
-  .brand .name { font-weight: 700; font-size: 1.3rem; }
-  .brand .tripod { transition: transform 0.6s cubic-bezier(.3,1.6,.5,1); }
-  .brand:hover .tripod { transform: rotate(120deg); }
-  .mainnav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.4rem; flex: 1; font-size: 0.95rem; }
-  .mainnav a::before { content: '['; color: var(--soft); margin-right: 0.1em; }
-  .mainnav a::after { content: ']'; color: var(--soft); margin-left: 0.1em; }
-  .mainnav a:visited { color: var(--link); }
-  .mainnav a.here { color: var(--ink); text-decoration: none; font-weight: 700; }
-  .mainnav .warn { margin-left: auto; color: var(--gold); font-size: 0.85rem; }
-  .mainnav a.hz { font-size: 0.85rem; }
-  .tools { display: flex; gap: 0.25rem; align-self: center; }
-  .iconbtn { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; padding: 0; border: 2px outset var(--faint);
-    background: var(--th); color: var(--ink); font-size: 0.9rem; cursor: pointer; box-shadow: none; }
-  .iconbtn:active { border-style: inset; transform: none; }
-  #themebtn .moon { display: none; }
-  :root[data-theme="dark"] #themebtn .sun { display: none; }
-  :root[data-theme="dark"] #themebtn .moon { display: block; }
-
-  /* hazard tape over the planar corner */
-  .tape { overflow: hidden; white-space: nowrap; background: repeating-linear-gradient(-45deg, #f5c400 0 18px, #17171a 18px 36px);
-    border-block: 2px solid #17171a; padding: 0.28rem 0; transform: rotate(-0.6deg); margin: 0.2rem -1rem 0.6rem; }
-  .tape span { display: inline-block; margin: 0 1.6rem; padding: 0.05rem 0.7rem; background: #f5c400; color: #17171a; font: 700 0.72rem/1.4 var(--mono);
-    letter-spacing: 0.2em; text-transform: uppercase; border: 1.5px solid #17171a; animation: crawl 22s linear infinite; }
-  @keyframes crawl { to { transform: translateX(-100%); } }
-
-  /* the drifting signs behind the page: faint, slow, and still for anyone who asks for less motion */
-  .deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  /* Shared by both looks: fonts, animations, the drifting signs. */
+@font-face { font-family: 'Pagella'; src: url('/fonts/pagella-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }@font-face { font-family: 'Pagella'; src: url('/fonts/pagella-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }@font-face { font-family: 'Pagella'; src: url('/fonts/pagella-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }@font-face { font-family: 'Pagella'; src: url('/fonts/pagella-bolditalic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }  .mainnav .pcorner { margin-left: auto; white-space: nowrap; }
+  .mainnav .warn { color: var(--gold); font-size: 0.85rem; margin-right: 0.15rem; }
+@keyframes crawl { to { transform: translateX(-100%); } }  .deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   body.full .deco { display: none; }
   .deco > * { position: absolute; opacity: 0.08; font-style: italic; font-size: 3.2rem; color: var(--ink); white-space: nowrap; animation: drift 34s ease-in-out infinite; }
   .deco .d1 { top: 14%; left: 3%; font-size: 4.4rem; }
@@ -366,157 +317,415 @@ const built = new Date().toISOString().slice(0, 10);
   .deco .d9 { top: 52%; left: 2%; font-size: 2.2rem; animation-duration: 49s; animation-direction: reverse; }
   .deco .d10 { top: 90%; right: 3%; font-size: 2.8rem; animation-duration: 39s; }
   .deco .d11 { top: 70%; left: 14%; width: 4.5rem; height: 4.5rem; opacity: 0.1; animation: spin 90s linear infinite; }
-  @keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(10px, -16px) rotate(4deg); } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .top, main, footer, .tape { position: relative; z-index: 1; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(10px, -16px) rotate(4deg); } }@keyframes spin { to { transform: rotate(360deg); } }@keyframes tipin { from { opacity: 0; } to { opacity: 1; } }@media (max-width: 700px) {  .mainnav .pcorner { margin-left: 0; }
+}
 
-  main { padding: 1rem 1rem 2.5rem; max-width: 50rem; margin: 0 auto; }
-  body.wide main { max-width: 70rem; }
-  footer { padding: 0 1rem 2rem; color: var(--soft); font-size: 0.85rem; text-align: center; max-width: 50rem; margin: 0 auto; }
-  footer p { max-width: 44rem; margin: 0.6rem auto; }
-  footer .hr { display: flex; justify-content: center; gap: 0.9rem; margin: 0 0 1rem; font-size: 1.1rem; }
-  footer .hr::before, footer .hr::after { content: ''; flex: 1; border-top: 1px solid var(--line); align-self: center; }
-  footer .quote { max-width: 38rem; margin: 1rem auto 0; padding: 0; font-style: italic; }
-  footer .quote p { margin: 0; font-size: 0.95rem; color: var(--ink); }
-  footer .quote cite { display: block; font-style: normal; font-size: 0.8rem; margin-top: 0.2rem; }
-  footer .stamp { font-family: var(--mono); font-size: 0.75rem; }
-  footer .mascot { display: block; margin: 0.6rem auto 0; transition: transform 0.4s; }
-  footer .mascot:hover { transform: rotate(120deg); }
+  .lookbtn { font-family: 'Pagella', 'Palatino Linotype', Palatino, serif; font-style: italic; }
+  :root[data-look="modern"] .mainnav .warn { display: none; }
+  :root[data-look="modern"] .lookbtn { font-family: 'Times New Roman', Times, serif; font-style: normal; }
 
-  /* 88×31 badges, the old way */
-  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1.2rem 0 0.4rem; }
-  .badge { width: 88px; height: 31px; display: flex; align-items: center; gap: 4px; padding: 0 4px; text-decoration: none; overflow: hidden;
+  /* The plain look (default): an older, homemade page. */
+  :where(:root:not([data-look="modern"])) {
+    --bg: #ffffff; --card: #ffffff; --paper: #f4f4f4; --th: #e0e0e0;
+    --ink: #000000; --soft: #555555; --faint: #e4e4e4; --line: #a0a0a0;
+    --link: #0000ee; --visited: #551a8b; --notice: #ffffcc;
+    --r: #E5262D; --g: #12A150; --b: #1F5FFF; --gold: #b08000; --sel: #ffff99; --focus: #1F5FFF;
+    --serif: 'Times New Roman', Times, 'Liberation Serif', serif;
+    --mono: 'Courier New', Courier, monospace;
+    --shadow: none; --shadow-up: none;
+    --diagram-filter: none;
+    color-scheme: light;
+  }
+  :where(:root:not([data-look="modern"])[data-theme="dark"]) {
+    --bg: #121212; --card: #161616; --paper: #1e1e1e; --th: #262626;
+    --ink: #e8e6e3; --soft: #a8a49e; --faint: #2c2c2c; --line: #5a5a5a;
+    --link: #8cb4ff; --visited: #c9a3ff; --notice: #2b2810;
+    --r: #ff6b6b; --g: #4fd683; --b: #7aa7ff; --gold: #e0b040; --sel: #4a3f00; --focus: #8cb4ff;
+    --diagram-filter: invert(1) hue-rotate(180deg) brightness(1.5) saturate(1.5);
+    color-scheme: dark;
+  }
+  :where(:root:not([data-look="modern"])) * { box-sizing: border-box; }
+  :where(:root:not([data-look="modern"])) { background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.45; scroll-padding-top: 1.5rem; }
+  :where(:root:not([data-look="modern"])) body { margin: 0; overflow-x: clip; }
+  :where(:root:not([data-look="modern"])) a { color: var(--link); }
+  :where(:root:not([data-look="modern"])) a:visited { color: var(--visited); }
+  :where(:root:not([data-look="modern"])) a:hover { color: var(--r); }
+  :where(:root:not([data-look="modern"])) ::selection { background: var(--sel); }
+  :where(:root:not([data-look="modern"])) .hub { fill: var(--ink); }
+  :where(:root:not([data-look="modern"])) main svg:not(.keep) { filter: var(--diagram-filter); }
+  :where(:root:not([data-look="modern"])[data-theme="dark"]) main img:not(.keep) { filter: brightness(0.9); }
+  :where(:root:not([data-look="modern"])) .skip { position: absolute; left: -999px; top: 0.5rem; background: var(--card); padding: 0.4rem 0.8rem; z-index: 20; border: 1px solid var(--ink); }
+  :where(:root:not([data-look="modern"])) .skip:focus { left: 0.5rem; }
+  :where(:root:not([data-look="modern"])) .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; max-width: 50rem; margin: 0 auto; padding: 0.9rem 1rem 0.4rem; border-bottom: 1px solid var(--line); }
+  :where(:root:not([data-look="modern"])) body.wide .top { max-width: 70rem; }
+  :where(:root:not([data-look="modern"])) .brand { display: flex; align-items: center; gap: 0.4rem; text-decoration: none; color: var(--ink) !important; align-self: center; }
+  :where(:root:not([data-look="modern"])) .brand .name { font-weight: 700; font-size: 1.3rem; }
+  :where(:root:not([data-look="modern"])) .brand .tripod { transition: transform 0.6s cubic-bezier(.3,1.6,.5,1); }
+  :where(:root:not([data-look="modern"])) .brand:hover .tripod { transform: rotate(120deg); }
+  :where(:root:not([data-look="modern"])) .mainnav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.4rem; flex: 1; font-size: 0.95rem; }
+  :where(:root:not([data-look="modern"])) .mainnav a::before { content: '['; color: var(--soft); margin-right: 0.1em; }
+  :where(:root:not([data-look="modern"])) .mainnav a::after { content: ']'; color: var(--soft); margin-left: 0.1em; }
+  :where(:root:not([data-look="modern"])) .mainnav a:visited { color: var(--link); }
+  :where(:root:not([data-look="modern"])) .mainnav a.here { color: var(--ink); text-decoration: none; font-weight: 700; }
+  :where(:root:not([data-look="modern"])) .mainnav a.hz { font-size: 0.85rem; }
+  :where(:root:not([data-look="modern"])) .tools { display: flex; gap: 0.25rem; align-self: center; }
+  :where(:root:not([data-look="modern"])) .iconbtn { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; padding: 0; border: 2px outset var(--faint);
+    background: var(--th); color: var(--ink); font-size: 0.9rem; cursor: pointer; box-shadow: none; }
+  :where(:root:not([data-look="modern"])) .iconbtn:active { border-style: inset; transform: none; }
+  :where(:root:not([data-look="modern"])) #themebtn .moon { display: none; }
+  :where(:root:not([data-look="modern"])[data-theme="dark"]) #themebtn .sun { display: none; }
+  :where(:root:not([data-look="modern"])[data-theme="dark"]) #themebtn .moon { display: block; }
+  :where(:root:not([data-look="modern"])) .tape { overflow: hidden; white-space: nowrap; background: repeating-linear-gradient(-45deg, #f5c400 0 18px, #17171a 18px 36px);
+    border-block: 2px solid #17171a; padding: 0.28rem 0; transform: rotate(-0.6deg); margin: 0.2rem -1rem 0.6rem; }
+  :where(:root:not([data-look="modern"])) .tape span { display: inline-block; margin: 0 1.6rem; padding: 0.05rem 0.7rem; background: #f5c400; color: #17171a; font: 700 0.72rem/1.4 var(--mono);
+    letter-spacing: 0.2em; text-transform: uppercase; border: 1.5px solid #17171a; animation: crawl 22s linear infinite; }
+  :where(:root:not([data-look="modern"])) .top, :where(:root:not([data-look="modern"])) main, :where(:root:not([data-look="modern"])) footer, :where(:root:not([data-look="modern"])) .tape { position: relative; z-index: 1; }
+  :where(:root:not([data-look="modern"])) main { padding: 1rem 1rem 2.5rem; max-width: 50rem; margin: 0 auto; }
+  :where(:root:not([data-look="modern"])) body.wide main { max-width: 70rem; }
+  :where(:root:not([data-look="modern"])) footer { padding: 0 1rem 2rem; color: var(--soft); font-size: 0.85rem; text-align: center; max-width: 50rem; margin: 0 auto; }
+  :where(:root:not([data-look="modern"])) footer p { max-width: 44rem; margin: 0.6rem auto; }
+  :where(:root:not([data-look="modern"])) footer .hr { display: flex; justify-content: center; gap: 0.9rem; margin: 0 0 1rem; font-size: 1.1rem; }
+  :where(:root:not([data-look="modern"])) footer .hr::before, :where(:root:not([data-look="modern"])) footer .hr::after { content: ''; flex: 1; border-top: 1px solid var(--line); align-self: center; }
+  :where(:root:not([data-look="modern"])) footer .quote { max-width: 38rem; margin: 1rem auto 0; padding: 0; font-style: italic; }
+  :where(:root:not([data-look="modern"])) footer .quote p { margin: 0; font-size: 0.95rem; color: var(--ink); }
+  :where(:root:not([data-look="modern"])) footer .quote cite { display: block; font-style: normal; font-size: 0.8rem; margin-top: 0.2rem; }
+  :where(:root:not([data-look="modern"])) footer .stamp { font-family: var(--mono); font-size: 0.75rem; }
+  :where(:root:not([data-look="modern"])) footer .mascot { display: block; margin: 0.6rem auto 0; transition: transform 0.4s; }
+  :where(:root:not([data-look="modern"])) footer .mascot:hover { transform: rotate(120deg); }
+  :where(:root:not([data-look="modern"])) .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1.2rem 0 0.4rem; }
+  :where(:root:not([data-look="modern"])) .badge { width: 88px; height: 31px; display: flex; align-items: center; gap: 4px; padding: 0 4px; text-decoration: none; overflow: hidden;
     font: 700 8px/1.05 var(--mono); letter-spacing: 0.02em; text-align: left; border: 1px solid #000; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.35), inset 1px 1px 0 rgba(255,255,255,0.5); image-rendering: pixelated; }
-  .badge b { font-size: 15px; line-height: 1; }
-  .badge:hover { filter: brightness(1.08); }
-  .b1, .b1:visited { background: linear-gradient(#2a2a2a, #111); color: #8ff0a4; }
-  .b2, .b2:visited { background: linear-gradient(#fff, #e9e3cf); color: #111; }
-  .b2 b { color: #12A150; }
-  .b3, .b3:visited { background: #1F5FFF; color: #fff; }
-  .b3 .tri i { font-style: normal; } .b3 .tri .r { color: #ffb3b5; } .b3 .tri .g { color: #a6ffc6; } .b3 .tri .b { color: #fff; }
-  .b4 { background: repeating-linear-gradient(90deg, #f6f1dc 0 2px, #efe7c6 2px 4px); color: #333; justify-content: center; text-align: center; font-weight: 400; }
-  .b4 b { font-size: 8px; }
-
-  .pager { display: flex; justify-content: space-between; margin-top: 2.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
-
-  .totop { position: fixed; right: 1.2rem; bottom: 1.2rem; opacity: 0; pointer-events: none; z-index: 9; }
-  .totop.show { opacity: 1; pointer-events: auto; }
-
-  dialog { border: 2px outset var(--faint); background: var(--card); color: var(--ink); padding: 1rem 1.2rem; }
-  dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
-  dialog h3 { margin-top: 0; }
-  #calc { width: min(34rem, 92vw); }
-  .calcform { display: grid; gap: 0.5rem; }
-  .calcform input { width: 100%; font-size: 1.3rem; padding: 0.3rem 0.5rem; }
-  .calcpad { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-  .calcpad button { min-width: 2.1rem; padding: 0.1rem 0.4rem; font-size: 1rem; }
-  #calcout { display: grid; gap: 0.2rem; min-height: 3.6rem; }
-  #calcout .big { font-size: 1.6rem; font-weight: 400; }
-  .calcfoot { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 0.9rem; }
-  .keys td { text-align: left !important; }
-  kbd { font-family: var(--mono); font-size: 0.85rem; border: 1px solid var(--line); padding: 0 0.3rem; background: var(--paper); }
-
-  /* number colours, used by the engine's html() */
-  .s0 { color: var(--r); } .s1 { color: var(--g); } .s2 { color: var(--b); } .z0 { color: var(--ink); }
-  .or { color: var(--soft); font-style: italic; font-size: 0.85em; margin: 0 0.2em; }
-
-  /* full-screen pages (the playground): masthead, then one surface filling the window */
-  body.full { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  body.full main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; position: relative; }
-  body.full footer, body.full .totop { display: none; }
-  body.full .top { max-width: none; width: 100%; margin: 0; padding-bottom: 0.5rem; }
-
-  /* ---------- page title */
-  .sheettop { margin-bottom: 1.2rem; }
-  .kicker, .eyebrow { font-size: 0.8rem; font-variant: small-caps; letter-spacing: 0.05em; }
-  .kicker { color: var(--soft); }
-  .sheettop h1 { font-size: 2rem; line-height: 1.15; margin: 0.1rem 0 0.3rem; }
-  .sheettop .aside { margin: 0; font-style: italic; color: var(--soft); max-width: 40rem; }
-
-  h1 { font-weight: 700; font-size: 2rem; line-height: 1.15; margin: 0.4rem 0 0.4rem; }
-  h2 { font-weight: 700; font-size: 1.35rem; margin: 2rem 0 0.6rem; border-bottom: 1px solid var(--faint); padding-bottom: 0.1rem; clear: both; }
-  h2::before { content: '§ '; color: var(--line); font-weight: 400; }
-  h2:target { background: var(--notice); }
-  h2 .anchor { margin-left: 0.4em; color: var(--soft); text-decoration: none; opacity: 0; font-size: 0.8em; font-weight: 400; }
-  h2:hover .anchor, h2 .anchor:focus { opacity: 1; }
-  h3 { font-weight: 700; font-size: 1.05rem; margin: 1.3rem 0 0.3rem; }
-  .lede { font-size: 1.1rem; max-width: 42rem; margin: 0 0 1.4rem; }
-
-  /* ---------- boxes: a thin grey line, nothing more */
-  .card, .panel { background: var(--card); border: 1px solid var(--line); padding: 0.7rem 0.9rem; }
-  a.card { display: block; text-decoration: none; color: var(--ink); }
-  a.card:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
-  a.card .eyebrow { color: var(--link); text-decoration: underline; }
-  .card p, .panel p { margin: 0.3rem 0; }
-  .eyebrow { display: block; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
-  .eyebrow .n { margin-right: 0.45em; }
-  .grid { display: grid; gap: 0.8rem; }
-  .g2 { grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
-  .g3 { grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
-  .g4 { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-  .panel h3 { margin-top: 0; }
-
-  .col { max-width: 42rem; position: relative; }
-  .col::after { content: ''; display: block; clear: both; }
-  .note { font-size: 0.85rem; line-height: 1.35; color: var(--soft); }
-  @media (min-width: 1100px) { .col .note { float: right; clear: right; width: 14rem; margin-right: -16rem; margin-top: 0.3rem; } }
-  @media (max-width: 1099px) { .col .note { display: block; margin: 0.4rem 0 0.8rem 1rem; padding-left: 0.7rem; border-left: 2px solid var(--faint); } }
-
-  .r { color: var(--r); } .g { color: var(--g); } .b { color: var(--b); } .gold { color: var(--gold); } .soft { color: var(--soft); }
-  .m { font-style: italic; }
-  code, .mono { font-family: var(--mono); font-size: 0.9em; }
-
-  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.45rem 0; }
-  input[type=text], input[type=number], select { font: inherit; font-size: 1rem; padding: 0.15rem 0.35rem; border: 2px inset var(--faint);
+  :where(:root:not([data-look="modern"])) .badge b { font-size: 15px; line-height: 1; }
+  :where(:root:not([data-look="modern"])) .badge:hover { filter: brightness(1.08); }
+  :where(:root:not([data-look="modern"])) .b1, :where(:root:not([data-look="modern"])) .b1:visited { background: linear-gradient(#2a2a2a, #111); color: #8ff0a4; }
+  :where(:root:not([data-look="modern"])) .b2, :where(:root:not([data-look="modern"])) .b2:visited { background: linear-gradient(#fff, #e9e3cf); color: #111; }
+  :where(:root:not([data-look="modern"])) .b2 b { color: #12A150; }
+  :where(:root:not([data-look="modern"])) .b3, :where(:root:not([data-look="modern"])) .b3:visited { background: #1F5FFF; color: #fff; }
+  :where(:root:not([data-look="modern"])) .b3 .tri i { font-style: normal; }
+  :where(:root:not([data-look="modern"])) .b3 .tri .r { color: #ffb3b5; }
+  :where(:root:not([data-look="modern"])) .b3 .tri .g { color: #a6ffc6; }
+  :where(:root:not([data-look="modern"])) .b3 .tri .b { color: #fff; }
+  :where(:root:not([data-look="modern"])) .b4 { background: repeating-linear-gradient(90deg, #f6f1dc 0 2px, #efe7c6 2px 4px); color: #333; justify-content: center; text-align: center; font-weight: 400; }
+  :where(:root:not([data-look="modern"])) .b4 b { font-size: 8px; }
+  :where(:root:not([data-look="modern"])) .pager { display: flex; justify-content: space-between; margin-top: 2.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+  :where(:root:not([data-look="modern"])) .totop { position: fixed; right: 1.2rem; bottom: 1.2rem; opacity: 0; pointer-events: none; z-index: 9; }
+  :where(:root:not([data-look="modern"])) .totop.show { opacity: 1; pointer-events: auto; }
+  :where(:root:not([data-look="modern"])) dialog { border: 2px outset var(--faint); background: var(--card); color: var(--ink); padding: 1rem 1.2rem; }
+  :where(:root:not([data-look="modern"])) dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
+  :where(:root:not([data-look="modern"])) dialog h3 { margin-top: 0; }
+  :where(:root:not([data-look="modern"])) #calc { width: min(34rem, 92vw); }
+  :where(:root:not([data-look="modern"])) .calcform { display: grid; gap: 0.5rem; }
+  :where(:root:not([data-look="modern"])) .calcform input { width: 100%; font-size: 1.3rem; padding: 0.3rem 0.5rem; }
+  :where(:root:not([data-look="modern"])) .calcpad { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  :where(:root:not([data-look="modern"])) .calcpad button { min-width: 2.1rem; padding: 0.1rem 0.4rem; font-size: 1rem; }
+  :where(:root:not([data-look="modern"])) #calcout { display: grid; gap: 0.2rem; min-height: 3.6rem; }
+  :where(:root:not([data-look="modern"])) #calcout .big { font-size: 1.6rem; font-weight: 400; }
+  :where(:root:not([data-look="modern"])) .calcfoot { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 0.9rem; }
+  :where(:root:not([data-look="modern"])) .keys td { text-align: left !important; }
+  :where(:root:not([data-look="modern"])) kbd { font-family: var(--mono); font-size: 0.85rem; border: 1px solid var(--line); padding: 0 0.3rem; background: var(--paper); }
+  :where(:root:not([data-look="modern"])) .s0 { color: var(--r); }
+  :where(:root:not([data-look="modern"])) .s1 { color: var(--g); }
+  :where(:root:not([data-look="modern"])) .s2 { color: var(--b); }
+  :where(:root:not([data-look="modern"])) .z0 { color: var(--ink); }
+  :where(:root:not([data-look="modern"])) .or { color: var(--soft); font-style: italic; font-size: 0.85em; margin: 0 0.2em; }
+  :where(:root:not([data-look="modern"])) body.full { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  :where(:root:not([data-look="modern"])) body.full main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; position: relative; }
+  :where(:root:not([data-look="modern"])) body.full footer, :where(:root:not([data-look="modern"])) body.full .totop { display: none; }
+  :where(:root:not([data-look="modern"])) body.full .top { max-width: none; width: 100%; margin: 0; padding-bottom: 0.5rem; }
+  :where(:root:not([data-look="modern"])) .sheettop { margin-bottom: 1.2rem; }
+  :where(:root:not([data-look="modern"])) .kicker, :where(:root:not([data-look="modern"])) .eyebrow { font-size: 0.8rem; font-variant: small-caps; letter-spacing: 0.05em; }
+  :where(:root:not([data-look="modern"])) .kicker { color: var(--soft); }
+  :where(:root:not([data-look="modern"])) .sheettop h1 { font-size: 2rem; line-height: 1.15; margin: 0.1rem 0 0.3rem; }
+  :where(:root:not([data-look="modern"])) .sheettop .aside { margin: 0; font-style: italic; color: var(--soft); max-width: 40rem; }
+  :where(:root:not([data-look="modern"])) h1 { font-weight: 700; font-size: 2rem; line-height: 1.15; margin: 0.4rem 0 0.4rem; }
+  :where(:root:not([data-look="modern"])) h2 { font-weight: 700; font-size: 1.35rem; margin: 2rem 0 0.6rem; border-bottom: 1px solid var(--faint); padding-bottom: 0.1rem; clear: both; }
+  :where(:root:not([data-look="modern"])) h2::before { content: '§ '; color: var(--line); font-weight: 400; }
+  :where(:root:not([data-look="modern"])) h2:target { background: var(--notice); }
+  :where(:root:not([data-look="modern"])) h2 .anchor { margin-left: 0.4em; color: var(--soft); text-decoration: none; opacity: 0; font-size: 0.8em; font-weight: 400; }
+  :where(:root:not([data-look="modern"])) h2:hover .anchor, :where(:root:not([data-look="modern"])) h2 .anchor:focus { opacity: 1; }
+  :where(:root:not([data-look="modern"])) h3 { font-weight: 700; font-size: 1.05rem; margin: 1.3rem 0 0.3rem; }
+  :where(:root:not([data-look="modern"])) .lede { font-size: 1.1rem; max-width: 42rem; margin: 0 0 1.4rem; }
+  :where(:root:not([data-look="modern"])) .card, :where(:root:not([data-look="modern"])) .panel { background: var(--card); border: 1px solid var(--line); padding: 0.7rem 0.9rem; }
+  :where(:root:not([data-look="modern"])) a.card { display: block; text-decoration: none; color: var(--ink); }
+  :where(:root:not([data-look="modern"])) a.card:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+  :where(:root:not([data-look="modern"])) a.card .eyebrow { color: var(--link); text-decoration: underline; }
+  :where(:root:not([data-look="modern"])) .card p, :where(:root:not([data-look="modern"])) .panel p { margin: 0.3rem 0; }
+  :where(:root:not([data-look="modern"])) .eyebrow { display: block; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  :where(:root:not([data-look="modern"])) .eyebrow .n { margin-right: 0.45em; }
+  :where(:root:not([data-look="modern"])) .grid { display: grid; gap: 0.8rem; }
+  :where(:root:not([data-look="modern"])) .g2 { grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
+  :where(:root:not([data-look="modern"])) .g3 { grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+  :where(:root:not([data-look="modern"])) .g4 { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  :where(:root:not([data-look="modern"])) .panel h3 { margin-top: 0; }
+  :where(:root:not([data-look="modern"])) .col { max-width: 42rem; position: relative; }
+  :where(:root:not([data-look="modern"])) .col::after { content: ''; display: block; clear: both; }
+  :where(:root:not([data-look="modern"])) .note { font-size: 0.85rem; line-height: 1.35; color: var(--soft); }
+@media (min-width: 1100px) {  :where(:root:not([data-look="modern"])) .col .note { float: right; clear: right; width: 14rem; margin-right: -16rem; margin-top: 0.3rem; }
+}
+@media (max-width: 1099px) {  :where(:root:not([data-look="modern"])) .col .note { display: block; margin: 0.4rem 0 0.8rem 1rem; padding-left: 0.7rem; border-left: 2px solid var(--faint); }
+}
+  :where(:root:not([data-look="modern"])) .r { color: var(--r); }
+  :where(:root:not([data-look="modern"])) .g { color: var(--g); }
+  :where(:root:not([data-look="modern"])) .b { color: var(--b); }
+  :where(:root:not([data-look="modern"])) .gold { color: var(--gold); }
+  :where(:root:not([data-look="modern"])) .soft { color: var(--soft); }
+  :where(:root:not([data-look="modern"])) .m { font-style: italic; }
+  :where(:root:not([data-look="modern"])) code, :where(:root:not([data-look="modern"])) .mono { font-family: var(--mono); font-size: 0.9em; }
+  :where(:root:not([data-look="modern"])) .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.45rem 0; }
+  :where(:root:not([data-look="modern"])) input[type=text], :where(:root:not([data-look="modern"])) input[type=number], :where(:root:not([data-look="modern"])) select { font: inherit; font-size: 1rem; padding: 0.15rem 0.35rem; border: 2px inset var(--faint);
     background: var(--card); color: var(--ink); }
-  input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-  input[type=text] { width: 9.5rem; }
-  input[type=number] { width: 5rem; }
-  button { font: inherit; font-size: 0.92rem; padding: 0.1rem 0.6rem; border: 2px outset var(--faint);
+  :where(:root:not([data-look="modern"])) input:focus, :where(:root:not([data-look="modern"])) select:focus, :where(:root:not([data-look="modern"])) button:focus-visible, :where(:root:not([data-look="modern"])) a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  :where(:root:not([data-look="modern"])) input[type=text] { width: 9.5rem; }
+  :where(:root:not([data-look="modern"])) input[type=number] { width: 5rem; }
+  :where(:root:not([data-look="modern"])) button { font: inherit; font-size: 0.92rem; padding: 0.1rem 0.6rem; border: 2px outset var(--faint);
     background: var(--th); color: var(--ink); cursor: pointer; }
-  button:active { border-style: inset; }
-  button:disabled { opacity: 0.45; cursor: default; }
-  button.on, button.primary { border-style: inset; background: var(--paper); font-weight: 700; }
-  button.ghost { border-color: transparent; background: none; color: var(--soft); }
-  button.ghost:hover { color: var(--ink); }
-  button.link { border: 0; background: none; padding: 0; color: var(--link); text-decoration: underline; font-size: 0.9rem; }
-
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 0; }
-  .seg button { font-size: 0.85rem; padding: 0.05rem 0.55rem; }
-  .seg button.on, .seg button[aria-checked="true"] { border-style: inset; background: var(--paper); font-weight: 700; }
-
-  a.term { color: inherit; text-decoration: underline dotted var(--soft); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  a.term:hover { text-decoration-style: solid; }
-  [data-tip] { position: relative; }
-  [data-tip]:hover::after, [data-tip]:focus-visible::after {
+  :where(:root:not([data-look="modern"])) button:active { border-style: inset; }
+  :where(:root:not([data-look="modern"])) button:disabled { opacity: 0.45; cursor: default; }
+  :where(:root:not([data-look="modern"])) button.on, :where(:root:not([data-look="modern"])) button.primary { border-style: inset; background: var(--paper); font-weight: 700; }
+  :where(:root:not([data-look="modern"])) button.ghost { border-color: transparent; background: none; color: var(--soft); }
+  :where(:root:not([data-look="modern"])) button.ghost:hover { color: var(--ink); }
+  :where(:root:not([data-look="modern"])) button.link { border: 0; background: none; padding: 0; color: var(--link); text-decoration: underline; font-size: 0.9rem; }
+  :where(:root:not([data-look="modern"])) .seg { display: inline-flex; flex-wrap: wrap; gap: 0; }
+  :where(:root:not([data-look="modern"])) .seg button { font-size: 0.85rem; padding: 0.05rem 0.55rem; }
+  :where(:root:not([data-look="modern"])) .seg button.on, :where(:root:not([data-look="modern"])) .seg button[aria-checked="true"] { border-style: inset; background: var(--paper); font-weight: 700; }
+  :where(:root:not([data-look="modern"])) a.term { color: inherit; text-decoration: underline dotted var(--soft); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  :where(:root:not([data-look="modern"])) a.term:hover { text-decoration-style: solid; }
+  :where(:root:not([data-look="modern"])) [data-tip] { position: relative; }
+  :where(:root:not([data-look="modern"])) [data-tip]:hover::after, :where(:root:not([data-look="modern"])) [data-tip]:focus-visible::after {
     content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 40;
     width: max-content; max-width: 17rem; padding: 0.3rem 0.5rem; background: #ffffe1; color: #000; border: 1px solid #000;
     font: 400 0.8rem/1.3 var(--serif); font-style: normal; letter-spacing: 0; text-transform: none; white-space: normal; text-align: left; pointer-events: none;
     animation: tipin 0.1s ease-out 0.3s both; }
-  @keyframes tipin { from { opacity: 0; } to { opacity: 1; } }
-  .info { display: inline-grid; place-items: center; width: 0.95rem; height: 0.95rem; border: 1px solid var(--line); border-radius: 50%;
+  :where(:root:not([data-look="modern"])) .info { display: inline-grid; place-items: center; width: 0.95rem; height: 0.95rem; border: 1px solid var(--line); border-radius: 50%;
     font: italic 0.62rem/1 var(--serif); color: var(--soft); cursor: help; margin-left: 0.3rem; vertical-align: 0.1em; text-transform: none; letter-spacing: 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0; }
-  .chips button { font-size: 0.85rem; padding: 0 0.45rem; }
-  .chips a { font-size: 0.9rem; }
-  .chips a + a::before { content: '· '; color: var(--soft); }
-  .hint { color: var(--soft); font-size: 0.88rem; }
-  .err { color: var(--r); }
-  .idea { background: var(--notice); border: 1px solid var(--gold); padding: 0.6rem 0.9rem; margin: 1rem 0; }
-  table.tbl { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.95rem; }
-  table.tbl td, table.tbl th { padding: 0.2rem 0.5rem; text-align: center; border: 1px solid var(--line); }
-  table.tbl th { font-weight: 700; background: var(--th); }
-  .yes { color: var(--g); } .no { color: var(--r); }
-  figure { margin: 0; }
-  figcaption { font-size: 0.88rem; color: var(--soft); margin-top: 0.3rem; }
-  img { max-width: 100%; height: auto; display: block; }
+  :where(:root:not([data-look="modern"])) .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0; }
+  :where(:root:not([data-look="modern"])) .chips button { font-size: 0.85rem; padding: 0 0.45rem; }
+  :where(:root:not([data-look="modern"])) .chips a { font-size: 0.9rem; }
+  :where(:root:not([data-look="modern"])) .chips a + a::before { content: '· '; color: var(--soft); }
+  :where(:root:not([data-look="modern"])) .hint { color: var(--soft); font-size: 0.88rem; }
+  :where(:root:not([data-look="modern"])) .err { color: var(--r); }
+  :where(:root:not([data-look="modern"])) .idea { background: var(--notice); border: 1px solid var(--gold); padding: 0.6rem 0.9rem; margin: 1rem 0; }
+  :where(:root:not([data-look="modern"])) table.tbl { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.95rem; }
+  :where(:root:not([data-look="modern"])) table.tbl td, :where(:root:not([data-look="modern"])) table.tbl th { padding: 0.2rem 0.5rem; text-align: center; border: 1px solid var(--line); }
+  :where(:root:not([data-look="modern"])) table.tbl th { font-weight: 700; background: var(--th); }
+  :where(:root:not([data-look="modern"])) .yes { color: var(--g); }
+  :where(:root:not([data-look="modern"])) .no { color: var(--r); }
+  :where(:root:not([data-look="modern"])) figure { margin: 0; }
+  :where(:root:not([data-look="modern"])) figcaption { font-size: 0.88rem; color: var(--soft); margin-top: 0.3rem; }
+  :where(:root:not([data-look="modern"])) img { max-width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) {  :where(:root:not([data-look="modern"])) *, :where(:root:not([data-look="modern"])) *::before, :where(:root:not([data-look="modern"])) *::after { transition: none !important; animation: none !important; }
+}
+@media print {  :where(:root:not([data-look="modern"])) .top, :where(:root:not([data-look="modern"])) .pager, :where(:root:not([data-look="modern"])) .totop, :where(:root:not([data-look="modern"])) footer, :where(:root:not([data-look="modern"])) .skip, :where(:root:not([data-look="modern"])) dialog, :where(:root:not([data-look="modern"])) .tape { display: none !important; }
+  :where(:root:not([data-look="modern"])) { background: #fff; color: #000; font-size: 11pt; }
+  :where(:root:not([data-look="modern"])) main canvas, :where(:root:not([data-look="modern"])) main svg, :where(:root:not([data-look="modern"])) main img { filter: none !important; }
+  :where(:root:not([data-look="modern"])) .card, :where(:root:not([data-look="modern"])) .panel { box-shadow: none; break-inside: avoid; }
+}
 
-  @media (max-width: 700px) { .mainnav .warn { margin-left: 0; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  @media print {
-    .top, .pager, .totop, footer, .skip, dialog, .tape { display: none !important; }
-    html { background: #fff; color: #000; font-size: 11pt; }
-    main canvas, main svg, main img { filter: none !important; }
-    .card, .panel { box-shadow: none; break-inside: avoid; }
+  /* The modern look: Pagella, cream paper, hard shadows (the site before 8 Dec 2026). */
+  :where(:root[data-look="modern"]) {
+    --bg: #fbfaf6; --card: #ffffff; --paper: #f4f2ea;
+    --ink: #17171a; --soft: #5f5f66; --faint: #e8e5da; --line: #cfcabb;
+    --r: #E5262D; --g: #12A150; --b: #1F5FFF; --gold: #C79300; --sel: #fff0b3; --focus: #1F5FFF;
+    --serif: 'Pagella', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --shadow: 3px 3px 0 var(--line);
+    --shadow-up: 4px 4px 0 var(--ink);
+    --diagram-filter: none;
+    color-scheme: light;
   }
+  :where(:root[data-look="modern"][data-theme="dark"]) {
+    --bg: #0b0b0d; --card: #121215; --paper: #18181c;
+    --ink: #eeeeea; --soft: #9a9aa3; --faint: #222228; --line: #3a3a42;
+    --r: #FF5555; --g: #50FA7B; --b: #5C9DFF; --gold: #FFD60A; --sel: #4a3f00; --focus: #5C9DFF;
+    --diagram-filter: invert(1) hue-rotate(180deg) brightness(1.5) saturate(1.5);
+    color-scheme: dark;
+  }
+  :where(:root[data-look="modern"]) * { box-sizing: border-box; }
+  :where(:root[data-look="modern"]) { background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scroll-padding-top: 1.5rem; }
+  :where(:root[data-look="modern"]) body { margin: 0; }
+  :where(:root[data-look="modern"]) a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  :where(:root[data-look="modern"]) a:hover { color: var(--gold); }
+  :where(:root[data-look="modern"]) ::selection { background: var(--sel); }
+  :where(:root[data-look="modern"]) .hub { fill: var(--ink); }
+  :where(:root[data-look="modern"]) main svg:not(.keep) { filter: var(--diagram-filter); }
+  :where(:root[data-look="modern"][data-theme="dark"]) main img:not(.keep) { filter: brightness(0.9); }
+  :where(:root[data-look="modern"]) .skip { position: absolute; left: -999px; top: 0.5rem; background: var(--card); padding: 0.4rem 0.8rem; z-index: 20; border: 1px solid var(--ink); }
+  :where(:root[data-look="modern"]) .skip:focus { left: 0.5rem; }
+  :where(:root[data-look="modern"]) .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; max-width: 62rem; margin: 0 auto; padding: 1rem 4vw 0.7rem; }
+  :where(:root[data-look="modern"]) body.full .top, :where(:root[data-look="modern"]) body.wide .top { max-width: none; }
+  :where(:root[data-look="modern"]) .brand { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+  :where(:root[data-look="modern"]) .brand .name { font-style: italic; font-size: 1.2rem; letter-spacing: 0.01em; }
+  :where(:root[data-look="modern"]) .brand .tripod { transition: transform 0.6s cubic-bezier(.3,1.6,.5,1); }
+  :where(:root[data-look="modern"]) .brand:hover .tripod { transform: rotate(120deg); }
+  :where(:root[data-look="modern"]) .mainnav { display: flex; flex-wrap: wrap; gap: 0.1rem 0.35rem; flex: 1; font-size: 0.92rem; }
+  :where(:root[data-look="modern"]) .mainnav a { text-decoration: none; color: var(--soft); padding: 0.05rem 0.1rem; }
+  :where(:root[data-look="modern"]) .mainnav a::before { content: '['; color: var(--line); margin-right: 0.08em; }
+  :where(:root[data-look="modern"]) .mainnav a::after { content: ']'; color: var(--line); margin-left: 0.08em; }
+  :where(:root[data-look="modern"]) .mainnav a:hover { color: var(--ink); }
+  :where(:root[data-look="modern"]) .mainnav a.here { color: var(--ink); background: var(--sel); }
+  :where(:root[data-look="modern"]) .mainnav a.hz { margin-left: auto; font-size: 0.82rem; }
+  :where(:root[data-look="modern"]) .mainnav a.hz::before { content: '⚠ ['; color: #d4a300; }
+  :where(:root[data-look="modern"]) .tools { display: flex; gap: 0.3rem; }
+  :where(:root[data-look="modern"]) .iconbtn { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 2px; border: 1px solid var(--line);
+    background: var(--card); color: var(--soft); font-size: 0.9rem; cursor: pointer; }
+  :where(:root[data-look="modern"]) .iconbtn:hover { color: var(--ink); border-color: var(--ink); }
+  :where(:root[data-look="modern"]) #themebtn .moon { display: none; }
+  :where(:root[data-look="modern"][data-theme="dark"]) #themebtn .sun { display: none; }
+  :where(:root[data-look="modern"][data-theme="dark"]) #themebtn .moon { display: block; }
+  :where(:root[data-look="modern"]) .tape { overflow: hidden; white-space: nowrap; background: repeating-linear-gradient(-45deg, #f5c400 0 18px, #17171a 18px 36px);
+    border-block: 2px solid #17171a; padding: 0.28rem 0; transform: rotate(-0.6deg); margin: 0.2rem -1rem 0.6rem; }
+  :where(:root[data-look="modern"]) .tape span { display: inline-block; margin: 0 1.6rem; padding: 0.05rem 0.7rem; background: #f5c400; color: #17171a; font: 700 0.72rem/1.4 var(--mono);
+    letter-spacing: 0.2em; text-transform: uppercase; border: 1.5px solid #17171a; animation: crawl 22s linear infinite; }
+  :where(:root[data-look="modern"]) main { padding: 1.4rem 4vw 3rem; max-width: 62rem; margin: 0 auto; }
+  :where(:root[data-look="modern"]) body.wide main { max-width: 80rem; }
+  :where(:root[data-look="modern"]) footer { padding: 0 4vw 2.4rem; color: var(--soft); font-size: 0.82rem; text-align: center; max-width: 62rem; margin: 0 auto; }
+  :where(:root[data-look="modern"]) footer p { max-width: 44rem; margin: 0.6rem auto; }
+  :where(:root[data-look="modern"]) footer .hr { display: flex; justify-content: center; gap: 0.9rem; margin: 0 0 1rem; font-size: 1.1rem; }
+  :where(:root[data-look="modern"]) footer .hr::before, :where(:root[data-look="modern"]) footer .hr::after { content: ''; flex: 1; border-top: 1px dashed var(--line); align-self: center; }
+  :where(:root[data-look="modern"]) footer .quote { max-width: 38rem; margin: 1rem auto 0; padding: 0; font-style: italic; }
+  :where(:root[data-look="modern"]) footer .quote p { margin: 0; font-size: 0.95rem; color: var(--ink); opacity: 0.8; }
+  :where(:root[data-look="modern"]) footer .quote cite { display: block; font-style: normal; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.2rem; }
+  :where(:root[data-look="modern"]) footer .stamp { font-family: var(--mono); font-size: 0.72rem; }
+  :where(:root[data-look="modern"]) footer .mascot { display: block; margin: 0.6rem auto 0; transition: transform 0.4s; }
+  :where(:root[data-look="modern"]) footer .mascot:hover { transform: rotate(120deg); }
+  :where(:root[data-look="modern"]) .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1.2rem 0 0.4rem; }
+  :where(:root[data-look="modern"]) .badge { width: 88px; height: 31px; display: flex; align-items: center; gap: 4px; padding: 0 4px; text-decoration: none; overflow: hidden;
+    font: 700 8px/1.05 var(--mono); letter-spacing: 0.02em; text-align: left; border: 1px solid #000; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.35), inset 1px 1px 0 rgba(255,255,255,0.5); image-rendering: pixelated; }
+  :where(:root[data-look="modern"]) .badge b { font-size: 15px; line-height: 1; }
+  :where(:root[data-look="modern"]) .badge:hover { color: inherit; filter: brightness(1.08); }
+  :where(:root[data-look="modern"]) .b1 { background: linear-gradient(#2a2a2a, #111); color: #8ff0a4; }
+  :where(:root[data-look="modern"]) .b2 { background: linear-gradient(#fff, #e9e3cf); color: #111; }
+  :where(:root[data-look="modern"]) .b2 b { color: var(--g); }
+  :where(:root[data-look="modern"]) .b3 { background: #1F5FFF; color: #fff; }
+  :where(:root[data-look="modern"]) .b3 .tri i { font-style: normal; }
+  :where(:root[data-look="modern"]) .b3 .tri .r { color: #ffb3b5; }
+  :where(:root[data-look="modern"]) .b3 .tri .g { color: #a6ffc6; }
+  :where(:root[data-look="modern"]) .b3 .tri .b { color: #fff; }
+  :where(:root[data-look="modern"]) .b4 { background: repeating-linear-gradient(90deg, #f6f1dc 0 2px, #efe7c6 2px 4px); color: #333; justify-content: center; text-align: center; font-weight: 400; }
+  :where(:root[data-look="modern"]) .b4 b { font-size: 8px; }
+  :where(:root[data-look="modern"]) .pager { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 0.8rem; border-top: 1px dashed var(--line); font-style: italic; }
+  :where(:root[data-look="modern"]) .pager a { text-decoration: none; color: var(--soft); }
+  :where(:root[data-look="modern"]) .pager a:hover { color: var(--ink); }
+  :where(:root[data-look="modern"]) .totop { position: fixed; right: 1.2rem; bottom: 1.2rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 9; }
+  :where(:root[data-look="modern"]) .totop.show { opacity: 1; pointer-events: auto; }
+  :where(:root[data-look="modern"]) dialog { border: 1px solid var(--ink); border-radius: 2px; background: var(--card); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 1.1rem 1.4rem; }
+  :where(:root[data-look="modern"]) dialog::backdrop { background: rgba(20, 18, 10, 0.3); }
+  :where(:root[data-look="modern"]) dialog h3 { margin-top: 0; }
+  :where(:root[data-look="modern"]) #calc { width: min(34rem, 92vw); }
+  :where(:root[data-look="modern"]) .calcform { display: grid; gap: 0.5rem; }
+  :where(:root[data-look="modern"]) .calcform input { width: 100%; font-size: 1.3rem; padding: 0.4rem 0.6rem; }
+  :where(:root[data-look="modern"]) .calcpad { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  :where(:root[data-look="modern"]) .calcpad button { min-width: 2.1rem; padding: 0.1rem 0.4rem; font-size: 1rem; }
+  :where(:root[data-look="modern"]) #calcout { display: grid; gap: 0.2rem; min-height: 3.6rem; }
+  :where(:root[data-look="modern"]) #calcout .big { font-size: 1.6rem; font-weight: 400; }
+  :where(:root[data-look="modern"]) .calcfoot { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 0.9rem; }
+  :where(:root[data-look="modern"]) .keys td { text-align: left !important; }
+  :where(:root[data-look="modern"]) kbd { font-family: var(--mono); font-size: 0.8rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 0.35rem; background: var(--paper); }
+  :where(:root[data-look="modern"]) .s0 { color: var(--r); }
+  :where(:root[data-look="modern"]) .s1 { color: var(--g); }
+  :where(:root[data-look="modern"]) .s2 { color: var(--b); }
+  :where(:root[data-look="modern"]) .z0 { color: var(--ink); }
+  :where(:root[data-look="modern"]) .or { color: var(--soft); font-style: italic; font-size: 0.85em; margin: 0 0.2em; }
+  :where(:root[data-look="modern"]) body.full { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  :where(:root[data-look="modern"]) body.full main { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; position: relative; }
+  :where(:root[data-look="modern"]) body.full footer, :where(:root[data-look="modern"]) body.full .totop { display: none; }
+  :where(:root[data-look="modern"]) body.full .top { border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; width: 100%; margin: 0; }
+  :where(:root[data-look="modern"]) .sheettop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.6rem 2rem;
+    border-bottom: 1.5px solid var(--ink); padding-bottom: 0.5rem; margin-bottom: 1.8rem; }
+  :where(:root[data-look="modern"]) .kicker, :where(:root[data-look="modern"]) .eyebrow { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; font-variant-numeric: lining-nums; }
+  :where(:root[data-look="modern"]) .kicker { color: var(--soft); margin-bottom: 0.1rem; }
+  :where(:root[data-look="modern"]) .sheettop h1 { font-style: italic; font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.05; margin: 0; }
+  :where(:root[data-look="modern"]) .sheettop .aside { margin: 0; text-align: right; font-size: 0.95rem; max-width: 26rem; }
+@media (max-width: 700px) {  :where(:root[data-look="modern"]) .sheettop .aside { text-align: left; }
+}
+  :where(:root[data-look="modern"]) h1 { font-weight: 400; font-style: italic; font-size: 2.4rem; line-height: 1.15; margin: 0 0 0.4rem; }
+  :where(:root[data-look="modern"]) h2 { font-weight: 400; font-style: italic; font-size: 1.45rem; margin: 2.4rem 0 0.7rem; }
+  :where(:root[data-look="modern"]) h2::before { content: '§ '; color: var(--line); font-style: normal; }
+  :where(:root[data-look="modern"]) h2 .anchor { margin-left: 0.4em; color: var(--soft); text-decoration: none; opacity: 0; transition: opacity 0.15s; font-size: 0.8em; }
+  :where(:root[data-look="modern"]) h2:hover .anchor, :where(:root[data-look="modern"]) h2 .anchor:focus { opacity: 1; }
+  :where(:root[data-look="modern"]) h3 { font-weight: 700; font-size: 1rem; margin: 1.4rem 0 0.4rem; }
+  :where(:root[data-look="modern"]) .lede { font-size: 1.18rem; max-width: 40rem; margin: 0 0 1.6rem; }
+  :where(:root[data-look="modern"]) .card, :where(:root[data-look="modern"]) .panel { background: var(--card); border: 1px solid var(--line); border-radius: 2px; box-shadow: var(--shadow); padding: 0.95rem 1.1rem; }
+  :where(:root[data-look="modern"]) a.card { display: block; text-decoration: none; transition: box-shadow 0.12s, transform 0.12s, border-color 0.12s; }
+  :where(:root[data-look="modern"]) a.card:hover { box-shadow: var(--shadow-up); border-color: var(--ink); transform: translate(-1px, -1px); color: inherit; }
+  :where(:root[data-look="modern"]) .card p, :where(:root[data-look="modern"]) .panel p { margin: 0.35rem 0; }
+  :where(:root[data-look="modern"]) .eyebrow { display: block; font-weight: 700; color: var(--ink); margin-bottom: 0.45rem; }
+  :where(:root[data-look="modern"]) .eyebrow .n { margin-right: 0.45em; }
+  :where(:root[data-look="modern"]) .grid { display: grid; gap: 1.1rem; }
+  :where(:root[data-look="modern"]) .g2 { grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
+  :where(:root[data-look="modern"]) .g3 { grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+  :where(:root[data-look="modern"]) .g4 { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  :where(:root[data-look="modern"]) .panel h3 { margin-top: 0; }
+  :where(:root[data-look="modern"]) .col { max-width: 40rem; position: relative; }
+  :where(:root[data-look="modern"]) .col::after { content: ''; display: block; clear: both; }
+  :where(:root[data-look="modern"]) .note { font-size: 0.8rem; line-height: 1.4; color: var(--soft); }
+@media (min-width: 1100px) {  :where(:root[data-look="modern"]) .col .note { float: right; clear: right; width: 15rem; margin-right: -17.5rem; margin-top: 0.3rem; }
+}
+@media (max-width: 1099px) {  :where(:root[data-look="modern"]) .col .note { display: block; margin: 0.4rem 0 0.8rem 1rem; padding-left: 0.7rem; border-left: 2px solid var(--faint); }
+}
+  :where(:root[data-look="modern"]) .r { color: var(--r); }
+  :where(:root[data-look="modern"]) .g { color: var(--g); }
+  :where(:root[data-look="modern"]) .b { color: var(--b); }
+  :where(:root[data-look="modern"]) .gold { color: var(--gold); }
+  :where(:root[data-look="modern"]) .soft { color: var(--soft); }
+  :where(:root[data-look="modern"]) .m { font-style: italic; }
+  :where(:root[data-look="modern"]) code, :where(:root[data-look="modern"]) .mono { font-family: var(--mono); font-size: 0.82em; }
+  :where(:root[data-look="modern"]) code { background: var(--paper); padding: 0.05em 0.3em; border-radius: 2px; }
+  :where(:root[data-look="modern"]) .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.45rem 0; }
+  :where(:root[data-look="modern"]) input[type=text], :where(:root[data-look="modern"]) input[type=number], :where(:root[data-look="modern"]) select { font: inherit; font-size: 1rem; padding: 0.3rem 0.55rem; border: 1px solid var(--line);
+    border-radius: 2px; background: var(--card); color: var(--ink); box-shadow: inset 1px 1px 0 var(--faint); }
+  :where(:root[data-look="modern"]) input:focus, :where(:root[data-look="modern"]) select:focus, :where(:root[data-look="modern"]) button:focus-visible, :where(:root[data-look="modern"]) a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  :where(:root[data-look="modern"]) input[type=text] { width: 9.5rem; }
+  :where(:root[data-look="modern"]) input[type=number] { width: 5rem; }
+  :where(:root[data-look="modern"]) button { font: inherit; font-size: 0.92rem; padding: 0.22rem 0.8rem; border: 1px solid var(--line); border-radius: 2px;
+    background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 1.5px 1.5px 0 var(--line); transition: border-color 0.12s, background-color 0.12s, color 0.12s; }
+  :where(:root[data-look="modern"]) button:hover { border-color: var(--ink); }
+  :where(:root[data-look="modern"]) button:active { transform: translate(1px, 1px); box-shadow: none; }
+  :where(:root[data-look="modern"]) button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+  :where(:root[data-look="modern"]) button.on, :where(:root[data-look="modern"]) button.primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  :where(:root[data-look="modern"]) button.primary:hover { background: color-mix(in srgb, var(--ink) 85%, var(--gold)); }
+  :where(:root[data-look="modern"]) button.ghost { border-color: transparent; background: none; color: var(--soft); box-shadow: none; }
+  :where(:root[data-look="modern"]) button.ghost:hover { color: var(--ink); border-color: var(--line); }
+  :where(:root[data-look="modern"]) button.link { border: 0; background: none; padding: 0; color: var(--soft); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; font-size: 0.85rem; box-shadow: none; }
+  :where(:root[data-look="modern"]) button.link:hover { color: var(--ink); }
+  :where(:root[data-look="modern"]) .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 2px; background: var(--card); }
+  :where(:root[data-look="modern"]) .seg button { border: 0; border-radius: 0; background: none; color: var(--soft); font-size: 0.84rem; padding: 0.2rem 0.7rem; box-shadow: none; }
+  :where(:root[data-look="modern"]) .seg button + button { box-shadow: inset 1px 0 0 var(--faint); }
+  :where(:root[data-look="modern"]) .seg button:hover { color: var(--ink); background: var(--paper); }
+  :where(:root[data-look="modern"]) .seg button.on, :where(:root[data-look="modern"]) .seg button[aria-checked="true"] { background: var(--ink); color: var(--card); box-shadow: none; }
+  :where(:root[data-look="modern"]) a.term { color: inherit; text-decoration: underline dotted var(--soft); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  :where(:root[data-look="modern"]) a.term:hover { text-decoration-style: solid; }
+  :where(:root[data-look="modern"]) [data-tip] { position: relative; }
+  :where(:root[data-look="modern"]) [data-tip]:hover::after, :where(:root[data-look="modern"]) [data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 40;
+    width: max-content; max-width: 17rem; padding: 0.4rem 0.6rem; background: #fffbe0; color: #17171a; border: 1px solid #17171a; box-shadow: 2px 2px 0 #17171a;
+    font: 400 0.78rem/1.35 var(--serif); font-style: normal; letter-spacing: 0; text-transform: none; white-space: normal; text-align: left; pointer-events: none;
+    animation: tipin 0.12s ease-out 0.3s both; }
+  :where(:root[data-look="modern"]) .info { display: inline-grid; place-items: center; width: 0.95rem; height: 0.95rem; border: 1px solid var(--line); border-radius: 50%;
+    font: italic 0.62rem/1 var(--serif); color: var(--soft); cursor: help; margin-left: 0.3rem; vertical-align: 0.1em; text-transform: none; letter-spacing: 0; }
+  :where(:root[data-look="modern"]) .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0; }
+  :where(:root[data-look="modern"]) .chips button, :where(:root[data-look="modern"]) .chips a { font-size: 0.85rem; padding: 0.08rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; box-shadow: none; background: var(--card); }
+  :where(:root[data-look="modern"]) .chips a:hover { border-color: var(--ink); color: inherit; }
+  :where(:root[data-look="modern"]) .hint { color: var(--soft); font-size: 0.85rem; }
+  :where(:root[data-look="modern"]) .err { color: var(--r); }
+  :where(:root[data-look="modern"]) .idea { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 0.75rem 1.1rem; margin: 1.2rem 0; }
+  :where(:root[data-look="modern"]) table.tbl { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.95rem; font-variant-numeric: lining-nums; }
+  :where(:root[data-look="modern"]) table.tbl td, :where(:root[data-look="modern"]) table.tbl th { padding: 0.25rem 0.6rem; text-align: center; }
+  :where(:root[data-look="modern"]) table.tbl th { font-weight: 400; color: var(--soft); }
+  :where(:root[data-look="modern"]) table.tbl tr.rule td, :where(:root[data-look="modern"]) table.tbl thead th { border-bottom: 1px solid var(--ink); }
+  :where(:root[data-look="modern"]) .yes { color: var(--g); }
+  :where(:root[data-look="modern"]) .no { color: var(--r); }
+  :where(:root[data-look="modern"]) figure { margin: 0; }
+  :where(:root[data-look="modern"]) figcaption { font-size: 0.82rem; color: var(--soft); margin-top: 0.45rem; }
+  :where(:root[data-look="modern"]) img { max-width: 100%; height: auto; display: block; }
+@media (max-width: 700px) {  :where(:root[data-look="modern"]) .mainnav a.hz { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {  :where(:root[data-look="modern"]) *, :where(:root[data-look="modern"]) *::before, :where(:root[data-look="modern"]) *::after { transition: none !important; animation: none !important; }
+}
+@media print {  :where(:root[data-look="modern"]) .top, :where(:root[data-look="modern"]) .pager, :where(:root[data-look="modern"]) .totop, :where(:root[data-look="modern"]) footer, :where(:root[data-look="modern"]) .skip, :where(:root[data-look="modern"]) dialog, :where(:root[data-look="modern"]) .tape { display: none !important; }
+  :where(:root[data-look="modern"]) { background: #fff; color: #000; font-size: 11pt; }
+  :where(:root[data-look="modern"]) main canvas, :where(:root[data-look="modern"]) main svg, :where(:root[data-look="modern"]) main img { filter: none !important; }
+  :where(:root[data-look="modern"]) .card, :where(:root[data-look="modern"]) .panel { box-shadow: none; break-inside: avoid; }
+}
 </style>

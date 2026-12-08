@@ -1,0 +1,83 @@
+---
+// The triaxial deck: three suits (+ | −) of thirteen, two jokers and a back. The pictures are WebP rasters of the
+// SVGs in games/deck/ (python games/deck/raster.py), so the page draws them as plain images.
+import Base from '../layouts/Base.astro';
+const ranks = Array.from({ length: 13 }, (_, i) => String(i + 1).padStart(2, '0'));
+const suits = [['r', '+'], ['g', '|'], ['b', '−']];
+const name = (n, s) => `${s}${({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[+n] ?? +n}`;
+---
+<Base title="The deck" description="A pack of cards with three signs: + | − in red, green and blue, thirteen of each, two jokers, and a little arithmetic."
+  eyebrow="Cards" heading="The deck" wide={true}
+  aside="Three suits are three signs. Every card is a triaxial number, and a hand of them adds up.">
+
+  <div class="col">
+    <p>The suits are the signs <span class="r">+</span>, <span class="g">|</span> and <span class="b">−</span>, and a card is its number:
+      the <span class="g">|7</span> is seven on the green ray. Cards of one suit add up; cards of different suits pull against each other and the
+      larger wins by the difference, so <span class="r">+9</span> and <span class="b">−4</span> make <span class="r">+5</span>, and a <span class="r">+5</span>, <span class="g">|5</span>, <span class="b">−5</span> together make nothing at all.
+      Jacks, Queens and Kings count 11, 12 and 13.</p>
+  </div>
+
+  <h2>Deal three</h2>
+  <div class="card dk-deal">
+    <div class="dk-hand" id="dk-hand"></div>
+    <div class="dk-sums" id="dk-sums"></div>
+    <p><button id="dk-again" type="button">deal again</button> <span class="soft" id="dk-tally"></span></p>
+  </div>
+  <p class="col soft">Combination is not associative, so the order you add a hand in can matter. For three cards dealt from this deck the two
+    ways agree 562 times in 703, about four deals in five; the fifth deal is where the brackets decide, and games can be built on that.</p>
+
+  <h2>All of it</h2>
+  <div class="dk-grid">
+    {suits.map(([k, s]) => ranks.map((n) => (
+      <img src={`/cards/${n}${k}.webp`} alt={name(n, s)} title={name(n, s)} width="250" height="350" loading="lazy" decoding="async" />
+    )))}
+  </div>
+  <div class="dk-grid dk-extra">
+    <img src="/cards/joker-zero.webp" alt="the Zero joker" title="Joker · Zero" width="250" height="350" loading="lazy" />
+    <img src="/cards/joker-bracket.webp" alt="the Bracket joker" title="Joker · Bracket" width="250" height="350" loading="lazy" />
+    <img src="/cards/back.webp" alt="the back" title="the back" width="250" height="350" loading="lazy" />
+  </div>
+  <p class="col soft">Drawn by a Python script as SVG, printed in two plates (colour, then a wobbly keyline overprinted), with dithered shading and
+    blackletter indices. The whole deck is one sprite sheet, <a href="/cards/deck.webp">deck.webp</a>, with offsets in <a href="/cards/deck.json">deck.json</a>, for anyone who wants to build a game with it.</p>
+</Base>
+
+<script>
+  import * as T from '../scripts/triaxial.js';
+  const hand = document.getElementById('dk-hand');
+  const sums = document.getElementById('dk-sums');
+  const tally = document.getElementById('dk-tally');
+  const K = ['r', 'g', 'b'];
+  const NAME = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+  let deals = 0, agree = 0;
+  function deal() {
+    const deck = [];
+    for (let s = 0; s < 3; s++) for (let n = 1; n <= 13; n++) deck.push([s, n]);
+    const pick = [];
+    while (pick.length < 3) pick.push(deck.splice(Math.floor(Math.random() * deck.length), 1)[0]);
+    hand.innerHTML = pick.map(([s, n]) =>
+      `<img src="/cards/${String(n).padStart(2, '0')}${K[s]}.webp" alt="${T.SIGN[s]}${NAME[n] ?? n}" width="250" height="350" />`).join('');
+    const [a, b, c] = pick.map(([s, n]) => T.num(s, n));
+    const left = T.add(T.add(a, b), c), right = T.add(a, T.add(b, c));
+    const same = T.same(left, right);
+    deals++; if (same) agree++;
+    sums.innerHTML =
+      `<p>(${T.html(a)} ⊕ ${T.html(b)}) ⊕ ${T.html(c)} = ${T.html(T.add(a, b))} ⊕ ${T.html(c)} = <b>${T.html(left)}</b></p>` +
+      `<p>${T.html(a)} ⊕ (${T.html(b)} ⊕ ${T.html(c)}) = ${T.html(a)} ⊕ ${T.html(T.add(b, c))} = <b>${T.html(right)}</b></p>` +
+      `<p class="soft">${same ? 'The two ways agree.' : 'The two ways disagree: the brackets decide.'}</p>`;
+    tally.textContent = `${agree} of ${deals} deals agreed`;
+  }
+  document.getElementById('dk-again').addEventListener('click', deal);
+  deal();
+</script>
+
+<style is:global>
+  .dk-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 0.35rem; margin: 0.6rem 0; }
+  .dk-extra { grid-template-columns: repeat(13, 1fr); }
+  .dk-grid img, .dk-hand img { width: 100%; height: auto; display: block; transition: transform 0.12s; }
+  .dk-grid img:hover { transform: translateY(-4px) rotate(-1deg); }
+  .dk-hand { display: flex; gap: 0.6rem; }
+  .dk-hand img { width: min(9rem, 30%); filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.25)); }
+  .dk-hand img:nth-child(1) { transform: rotate(-4deg); } .dk-hand img:nth-child(3) { transform: rotate(4deg); }
+  .dk-sums { font-size: 1.1rem; margin-top: 0.6rem; }
+  @media (max-width: 760px) { .dk-grid, .dk-extra { grid-template-columns: repeat(7, 1fr); } }
+</style>

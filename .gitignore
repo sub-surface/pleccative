@@ -45,3 +45,5 @@ hackenbush/film/media/
 /site/public/figs/hackenbush-replay.mp4
 triaxial.pdf
 planar.pdf
+# card pictures rastered by games/deck/raster.py (the site keeps WebP copies in site/public/cards/)
+/games/deck/png/
