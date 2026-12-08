@@ -1147,7 +1147,7 @@ The fusion table is a Latin square: for all $a$ and $c$ the equation $a fu x = c
 
 == Many signs
 
-With $N$ signs the power table has the entry $n a mod N$ in row $n$ and column $a$. Drawing each sign as a colour that goes once round the colour wheel as the sign goes once round $ZZ_N$ (red for $+$, then green, then blue) gives the following pictures for $N = 3, 9, 27, 81, 243$. They were drawn with `tools/sign_tables.py`; the animation `figures/tables/power-tower.gif` runs through every $N$ from $3$ to $81$.
+With $N$ signs the power table has the entry $n a mod N$ in row $n$ and column $a$. Drawing each sign as a colour that goes once round the colour wheel as the sign goes once round $ZZ_N$ (red for $+$, then green, then blue) gives the following pictures for $N = 3, 9, 27, 81, 243$. They were drawn with `tools/sign_tables.py`; the animation `figures/tables/power-tower.gif` runs through every $N$ from $3$ to $243$.
 
 #let tfig(name, w: 100%) = image("figures/tables/" + name, width: w, scaling: "pixelated")
 #align(center, grid(columns: 5, column-gutter: 0.4em,
