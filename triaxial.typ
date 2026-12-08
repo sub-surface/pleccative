@@ -1333,7 +1333,7 @@ Constants used in the text, with their OEIS entries where they exist:
 This paper is a community effort, and most of its results were found in conversation on the |Pleccation Hub server. Snowval drew the original three-armed number line, and Granderutai runs the server. The following people are credited for specific results, in the order in which those results appear.
 
 #{
-  set par(first-line-indent: 0em, hanging-indent: 1.2em)
+  set par(first-line-indent: 0em, hanging-indent: 0em)
   set text(size: 0.95em)
   let c(who, what) = [*#who*: #what \ ]
   c[Lepanem, wilkal and Kali][the sign table of fusion and its alternatives.]

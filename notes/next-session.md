@@ -32,5 +32,21 @@ git history; it is superseded by the triaxial-first plan.
    - maya's presentations (an R-algebra with i² = −1, j² = |1) use |1 inside their own relations. Any associative
      R-algebra has distributive addition, so it describes the planar system. Fusion alone embeds in R[ℤ₃] = R[x]/(x³ − 1). Leon decided: not for the paper.
    - The n-ary combination being discussed with Zelestian is not done yet.
-4. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
+4. **Paper additions from Otoor and Lepanem's "An analysis of triaxial arithmetic"** (shared 2026-12-08; all
+   four points agreed by Leon):
+   - State the one-sided identities: separation has the right identity 0 only (a ⊖ 0 = {a}, but 0 ⊖ a is the
+     opposites of a); diffusion has +1 on the right only.
+   - Notation table: add "analogous to" (addition, subtraction, …), identity and inverse columns.
+   - Mention their ¬σ_b ("either sign other than σ_b") for two-valued answers, alongside "the two opposites of b".
+   - A remark with their direct proof of distributivity over separation: adding σ_a is a bijection of ℤ₃, so it
+     maps the two signs other than σ_c onto the two signs other than σ_a + σ_c.
+   - Take pointers from their introductory pages: the big up-front tables that set uniaxial and triaxial
+     operations side by side, and the symbols glossary. Consider something similar before §2.
+   - Once they fix the zero cases and the exponent section, link their document from the site's paper page as a
+     gentler introduction. Review notes sent to Leon in chat: zero cases missing from every definition; the
+     identity proof lacks existence; distributivity case labels should compare m_b with m_c; exp(a ⊗ ln b) is
+     reversed and the series is ill-defined (Theorem 7.1).
+5. **Unpushed:** the wider plain-look column (60rem) in `site/src/layouts/Base.astro`. Commit, push and deploy
+   when Leon says.
+6. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
    and then Printify (in memory).
