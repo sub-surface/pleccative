@@ -61,5 +61,9 @@ git history; it is superseded by the triaxial-first plan.
      level/cubes ≅ ℤ₃: every level collapses back to the three original sign classes. The dual ℤ₃ (3-adic
      integers, a pro-3 group) also has Prüfer rank 1. A clean way to say why the construction keeps producing
      "three signs" at every scale. Discussed with Leon 2026-12-08.
+   - Pontryagin duality (nLab, "Prüfer group"): ℤ[3⁻¹]/ℤ ↪ ℚ/ℤ ↪ ℝ/ℤ dualises to ℤ₃ ← ℤ̂ ← ℤ. So the dual of the
+     tower is the 3-adic integers, which is why exponent pairs become (3-adic, real) at the top of the tower. The
+     trade-off: the whole circle allows only integer exponents (z ↦ zⁿ), and the tower allows 3-adic ones
+     (1/2 yes, 1/3 no). A good framing for an expanded §8.
 6. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing), the printable card sheet
    and then Printify (in memory).
