@@ -186,5 +186,8 @@ git history; it is superseded by the triaxial-first plan.
       - Leppy vs the flat sum vs the Case 2 bracketing, on one ray;
       - the square and hexagonal lattices (planar Prop. 5.1: lattices closed under ω are hexagonal).
     - **Idea:** is the fold the nearest-point projection for some metric? It is not the Euclidean one. Its level sets are chevrons parallel to the sector walls.
-15. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+15. Separation and the constant theorem (Dec 10): new §4.1 "Working with separation" (Prop. rules, three worked equations incl. Choco's x³ ⊕ +1 = 0); new §9.5 "Changing the constant" (Thm: solutions of x^k = x ⊕ c are r_k·c and κ_k·u for k-th roots u ≠ c; checked by notes/eta/cube_equations.py). Proofs converted to numbered steps.
+    - **Open:** extend the theorem to non-unit constants (scaling by |c|^(1/(k-1))?) and to flat sums x^k = [x^(k-1), …, c].
+    - Elisia's cone (bib elisia) cited in the nine-signs remark; a fuller comparison could go in planar related work.
+16. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).

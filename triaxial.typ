@@ -132,7 +132,7 @@
   v(0.8em)
   text(size: 11pt)[The |Pleccation Hub community]
   v(0.1em)
-  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Elisia, Bravodius, Olivia Maxwell, k, Mirabelle, luna, maya, Lepanem, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026]
+  text(size: 9.5pt, fill: luma(90))[Edited by Leon, from work by Otoor, Elisia, Bravodius, Leppy, Olivia Maxwell, k, Mirabelle, luna, maya, Lepanem, Benhide, Choco, Onzé, Vandell, Bivec2860 and others \ December 2026]
 })
 #v(1em)
 #block(inset: (x: 2.2em))[
@@ -195,6 +195,8 @@ The following notation is used throughout; each item is defined where indicated.
   [$x^n$, $x^((k, r))$], [integer powers; exponent pairs], [@prop-zpow, @def-epow],
   [$log x$], [$(sg_x, ln m_x) in ZZ_3 times RR$], [@def-lg],
 )))
+
+Proofs are written as numbered steps wherever the argument is a chain of short deductions; each step names the definition or result it uses, so that a reader can check one step at a time. Proofs that consist of a single computation or a picture are written as prose.
 
 Since combination is not associative, brackets are always written out: an expression such as $a cm b cm c$ has no meaning of its own, and the paper does not use one.
 
@@ -285,12 +287,24 @@ Combination has a purely geometric description, which is the basis of the Onze-H
 ] <prop-basic>
 #leanfor("cm_comm", "zero_isIdentity", "cm_eq_self", "zero_cm", "cm_zero")
 
-#proof[Commutativity and compatibility with scaling are visible in @def-cm. Suppose $a cm e = a$ with $a$ and $e$ nonzero. If $e$ lies on the ray of $a$, then $a cm e$ has magnitude $m_a + m_e > m_a$. If $e$ lies on another ray, then $a cm e$ has magnitude $abs(m_a - m_e) < m_a$, or lies on the ray of $e$. In neither case is $a cm e = a$.]
+#proof[
+  + Commutativity and compatibility with scaling are visible in @def-cm: each case is symmetric in $a$ and $b$, and multiplying both magnitudes by $lambda > 0$ multiplies the result by $lambda$.
+  + $0$ is an identity by the last line of @def-cm.
+  + For uniqueness, suppose $a cm e = a$ with $a$ and $e$ nonzero.
+  + If $e$ lies on the ray of $a$, then $a cm e$ has magnitude $m_a + m_e > m_a$, so $a cm e eq.not a$.
+  + If $e$ lies on another ray, then $a cm e$ has magnitude $abs(m_a - m_e) < m_a$ or lies on the ray of $e$, so again $a cm e eq.not a$.
+  + Hence a nonzero $e$ is never an identity, even for a single nonzero $a$.
+]
 
 #lemma(name: [Two opposites])[Every nonzero number has exactly two opposites: if $a = (sg, m)$, the solutions of $a cm x = 0$ are the two numbers of magnitude $m$ on the other two rays.] <lem-two-opp>
 #leanfor("two_opposites")
 
-#proof[By @def-cm, $a cm x = 0$ with $x eq.not 0$ happens exactly when $sg_x eq.not sg$ and $m_x = m$, and $x = 0$ gives $a cm 0 = a eq.not 0$.]
+#proof[
+  + $x = 0$ is not a solution, since $a cm 0 = a eq.not 0$.
+  + For $x eq.not 0$ on the ray of $a$, the result has magnitude $m + m_x > 0$.
+  + For $x eq.not 0$ on another ray, @def-cm gives $0$ exactly when $m_x = m$.
+  + So the solutions are the numbers of magnitude $m$ on the two other rays, and there are exactly two.
+]
 
 For example, $+1 cm -1 = +1 cm |1 = 0$. This alone rules out associativity.
 
@@ -300,7 +314,13 @@ $
 $] <prop-inv-unique>
 #leanfor("inverse_unique", "IsIdentity", "identity_unique", "cm_not_assoc")
 
-#proof[Let $*$ be associative with identity $0$, and suppose $x * y = x * z = 0$ and $y * x = 0$. Then $y = y * 0 = y * (x * z) = (y * x) * z = 0 * z = z$. Combination is commutative, and $+1$ has the two different opposites $-1$ and $|1$ by @lem-two-opp, so combination cannot be associative. The displayed computation exhibits a failure directly.]
+#proof[
+  + Let $*$ be an associative operation with identity $0$, and suppose $x * y = x * z = 0$ and $y * x = 0$.
+  + Then $y = y * 0 = y * (x * z) = (y * x) * z = 0 * z = z$, using the identity, the assumption, associativity, the assumption, and the identity.
+  + So in an associative operation with identity, an element has at most one two-sided inverse.
+  + Combination is commutative (@prop-basic), so every opposite is two-sided, and $+1$ has the two different opposites $-1$ and $|1$ (@lem-two-opp).
+  + Hence combination is not associative. The displayed computation exhibits a failure directly.
+]
 
 == Why combination <why-cm>
 
@@ -461,7 +481,9 @@ Both values agree with a simulation of 200,000 random triples. When many numbers
 // =====================================================================================================
 = Separation <separation>
 
-On the real line, subtraction is defined by solving an equation: $a - b$ is the unique $x$ with $b + x = a$. The same definition on the tripod gives _separation_ @otoor @ellie. Because combination is not cancellative, the equation can have more than one solution, so separation takes values in sets.
+On the real line, subtraction is defined by solving an equation: $a - b$ is the unique $x$ with $b + x = a$. On the tripod the same equation can have two solutions. The simplest case is $+1 cm x = 0$, which is solved by $x = -1$ and by $x = |1$, because $+1$ has two opposites (@lem-two-opp). There is therefore no single number that deserves the name "$0$ minus $+1$". The definition below keeps every solution, so that _separation_ takes values in sets of numbers @otoor @ellie. As Choco put it on the server, separation is a function from pairs of triaxial numbers to subsets of $T$, not to $T$.
+
+This section answers three questions that come up whenever separation is used: what the set $a se b$ is in each case, which familiar rules of subtraction survive, and how separation is used to solve equations.
 
 #definition(name: [Separation])[For $a, b in T$, let $a se b = {x in T : b cm x = a}$.] <def-se>
 #leanfor("se", "mem_se")
@@ -483,15 +505,41 @@ On the real line, subtraction is defined by solving an equation: $a - b$ is the 
 #leanfor("se_zero_right", "se_zero_left", "two_opposites", "se_diff", "se_same_gt", "se_self", "se_same_lt", "se_nonempty", "se_ncard_le_two")
 
 #proof[
-  If $b = 0$, the only solution of $0 cm x = a$ is $x = a$, since $0$ is the identity. If $a = 0 eq.not b$, the solutions are the opposites of $b$, by @lem-two-opp. Now let $a$ and $b$ be nonzero; we look for all $x$ with $b cm x = a$. Note that $x = 0$ is a solution only if $a = b$.
+  We find all $x$ with $b cm x = a$, case by case.
 
-  #case[Case 1: $sg_a eq.not sg_b$][The result $b cm x$ must lie on the ray of $a$. If $x$ lay on the ray of $b$, the result would lie on that ray; if $x$ lay on the third ray, the result would lie on the ray of $b$ or of $x$, or be $0$. So $x = (sg_a, m)$, and $b cm x = (sg_a, m - m_b)$ requires $m - m_b = m_a$. The unique solution is $(sg_a, m_a + m_b)$.]
-
-  #case[Case 2: $sg_a = sg_b$ and $m_a > m_b$][A nonzero $x$ on another ray would decrease the magnitude of $b$ or move the result off the ray, so $x$ lies on the common ray and $m_b + m_x = m_a$. The unique solution is $(sg_a, m_a - m_b)$.]
-
-  #case[Case 3: $a = b$][Any nonzero $x$ changes $b$, so $x = 0$ is the unique solution.]
-
-  #case[Case 4: $sg_a = sg_b$ and $m_a < m_b$][Now $x$ must reduce the magnitude of $b$ to $m_a$ while keeping its sign, so $x$ lies on one of the other two rays and has magnitude $m_b - m_a$. Both choices of ray work. The two solutions are the opposites of $(sg_b, m_b - m_a)$.]
+  #case[Case $b = 0$][
+    + $0 cm x = x$ for every $x$, since $0$ is the identity of combination (@prop-basic).
+    + So $0 cm x = a$ holds exactly for $x = a$, and $a se 0 = {a}$.
+  ]
+  #case[Case $a = 0 eq.not b$][
+    + $b cm x = 0$ says that $x$ is an opposite of $b$.
+    + By @lem-two-opp, $b$ has exactly two opposites, the numbers of magnitude $m_b$ on the two rays other than the ray of $b$.
+  ]
+  From now on $a$ and $b$ are nonzero.
+  #case[Case 1: $sg_a eq.not sg_b$][
+    + $x = 0$ is not a solution, since $b cm 0 = b eq.not a$.
+    + If $x$ lies on the ray of $b$, then $b cm x$ lies on the ray of $b$ (@def-cm), so $b cm x eq.not a$.
+    + If $x$ lies on the third ray, then $b cm x$ lies on the ray of $b$ or on the ray of $x$, or is $0$ (@def-cm), so again $b cm x eq.not a$.
+    + Hence $x = (sg_a, m)$ for some $m > 0$. Then $b cm x$ lies on the ray of $a$ only if $m > m_b$, and in that case $b cm x = (sg_a, m - m_b)$.
+    + So $b cm x = a$ exactly when $m - m_b = m_a$, that is, $m = m_a + m_b$. The unique solution is $(sg_a, m_a + m_b)$.
+  ]
+  #case[Case 2: $sg_a = sg_b$ and $m_a > m_b$][
+    + $x = 0$ gives $b eq.not a$.
+    + If $x$ lies on another ray, then $b cm x$ is $0$, or lies on the ray of $x$, or equals $(sg_b, m_b - m_x)$, whose magnitude is less than $m_b < m_a$. None of these is $a$.
+    + If $x$ lies on the common ray, then $b cm x = (sg_a, m_b + m_x)$, which equals $a$ exactly when $m_x = m_a - m_b$.
+    + The unique solution is $(sg_a, m_a - m_b)$.
+  ]
+  #case[Case 3: $a = b$][
+    + $x = 0$ is a solution.
+    + A nonzero $x$ on the ray of $b$ increases the magnitude, and a nonzero $x$ on another ray gives $0$, a number on the ray of $x$, or a number of magnitude less than $m_b$ (@def-cm). In no case is the result $b$.
+    + The unique solution is $0$.
+  ]
+  #case[Case 4: $sg_a = sg_b$ and $m_a < m_b$][
+    + $x = 0$ gives $b eq.not a$, and a nonzero $x$ on the ray of $b$ gives magnitude $m_b + m_x > m_a$.
+    + Let $x$ lie on one of the other two rays. If $m_x >= m_b$, then $b cm x$ is $0$ or lies on the ray of $x$, so it is not $a$.
+    + If $m_x < m_b$, then $b cm x = (sg_b, m_b - m_x)$, which equals $a$ exactly when $m_x = m_b - m_a$.
+    + Either of the two other rays may carry $x$. The two solutions are the numbers of magnitude $m_b - m_a$ on those rays, that is, the two opposites of $(sg_b, m_b - m_a)$.
+  ]
 ]
 
 For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separation can have two values, they always have the same magnitude.
@@ -499,7 +547,10 @@ For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separatio
 #proposition(name: [Separation measures distance @ellie])[Every element of $a se b$ has magnitude $d(a, b)$.] <prop-se-dist>
 #leanfor("size_of_mem_se", "tdist_cm_left")
 
-#proof[Combining with $x$ moves a number by exactly $m_x$: $d(b, b cm x) = m_x$ for all $b$ and $x$, as one checks in each case of @def-cm. If $b cm x = a$, it follows that $m_x = d(b, a)$.]
+#proof[
+  + Combining with $x$ moves a number by exactly $m_x$: $d(b, b cm x) = m_x$ for all $b$ and $x$. On one ray the magnitude changes by $m_x$. On two rays with $m_b >= m_x$ the result stays on the ray of $b$, $m_x$ closer to $0$. On two rays with $m_b < m_x$ the path runs from $b$ to $0$ and on to the result, a total length of $m_b + (m_x - m_b) = m_x$.
+  + If $x in a se b$, then $b cm x = a$ (@def-se), so $m_x = d(b, b cm x) = d(b, a)$.
+]
 
 #figure(
   pair(
@@ -514,8 +565,38 @@ For example, $+2 se +9 = {-7, |7}$ and $|1 se |2 = {+1, -1}$. Although separatio
   caption: [Left: two numbers pull $|2$ back to $|1$, and both have magnitude $1 = d(|1, |2)$. Right: for $b = |2$, every $a$ on the shaded segment, from $0$ up to but not including $|2$, gives two values of $a se b$.],
 )
 
+== Working with separation <se-rules>
+
+Separation is well defined: by @thm-se the set $a se b$ is never empty and has at most two elements. What is not defined, when the set has two elements, is a single number "$a$ minus $b$", and the first remark at the end of this section explains why no rule can pick one of the two consistently. The following rules say exactly how far separation behaves like subtraction. For a set $S$ of numbers and $c in T$, write $c fu S = {c fu x : x in S}$.
+
+#proposition(name: [Rules for separation])[
+  For all $a, b in T$:
+  + $x in a se b$ if and only if $b cm x = a$. Solving $b cm x = a$ for $x$ means computing $a se b$.
+  + Combination undoes separation: $b cm x = a$ for every $x in a se b$.
+  + Separation undoes combination up to a choice: $a in (a cm b) se b$, but this set can have a second element.
+  + If $a se b$ has two elements, they are the two opposites of a single number on the ray of $b$. They have the same magnitude $d(a, b)$, lie on the two rays other than the ray of $b$, and are exchanged by the reflection of the tripod that fixes the ray of $b$.
+  + Fusion distributes over separation: $c fu (a se b) = (c fu a) se (c fu b)$ for every $c eq.not 0$.
+] <prop-se-rules>
+#leanfor("mem_se", "fu_se")
+
+#proof[
+  + Statement 1 is @def-se.
+  + Statement 2 is the implication from left to right in statement 1.
+  + Since combination is commutative (@prop-basic), $b cm a = a cm b$. By statement 1 this says $a in (a cm b) se b$. For a second element, take $a = +1$ and $b = -1$: then $a cm b = 0$, and $0 se -1 = {+1, |1}$ by @thm-se.
+  + By @thm-se the two-element cases are $a = 0 eq.not b$, with the opposites of $b$, and $sg_a = sg_b$, $m_a < m_b$, with the opposites of $(sg_b, m_b - m_a)$. In both cases the number lies on the ray of $b$, so its two opposites lie on the other two rays and share its magnitude, which is $d(a, b)$ by @prop-se-dist. The reflection fixing the ray of $b$ exchanges the other two rays and keeps magnitudes.
+  + Let $c eq.not 0$. If $b cm x = a$, then $(c fu b) cm (c fu x) = c fu a$ by distributivity (@thm-distrib), so $c fu x in (c fu a) se (c fu b)$. Conversely, if $(c fu b) cm y = c fu a$, fuse both sides with $c^(-1)$ and use distributivity again: $b cm (c^(-1) fu y) = a$, so $y = c fu (c^(-1) fu y)$ lies in $c fu (a se b)$.
+]
+
+Three examples show how separation is used in practice.
+
+- _An equation with one solution._ To solve $+2 cm x = -3$, compute $-3 se +2$. The signs differ, so Case 1 of @thm-se applies, and the only solution is $x = -5$.
+- _An equation with two solutions._ To solve $|9 cm x = |2$, compute $|2 se |9$. The signs agree and $2 < 9$, so Case 4 applies: $x = -7$ or $x = +7$. Both work, and both have magnitude $d(|2, |9) = 7$.
+- _An equation with no solution._ Choco rewrote the equation $x^3 cm +1 = 0$ as $x^3 in 0 se +1 = {-1, |1}$. Every nonzero cube lies on the ray of $+$ (@powers), so neither value can be a cube, and the equation has no solution on the tripod. This is the triaxial counterpart of $x^2 + 1 = 0$ over the reals, and it is the equation that the cube roots $eta$ and $mu$ of @eta are introduced to solve.
+
+When an expression contains a separation, later operations apply to each element of the set. For instance $+3 fu (0 se +1) = {-3, |3}$, by statement 5 of @prop-se-rules or by direct computation.
+
 #remark(name: [two common errors])[
-  + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. The Onze-Hong method shows that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative: a choice of one opposite for each number of magnitude $1$ would pair the three rays, and three rays cannot be paired.
+  + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. The Onze-Hong method shows that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative. On the real line, taking the negative twice returns the original number. A rule that picks one opposite of each number and has this property would split the three numbers of magnitude $1$ into pairs, and three objects cannot be split into pairs.
   + Simplifying a flat sum term by term loses solutions. In the equation $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.
 ]
 
@@ -676,7 +757,14 @@ We can now say precisely what kind of algebraic object $T$ is. Recall the standa
 ] <prop-cm-structure>
 #leanfor("cm_comm", "zero_isIdentity", "se_nonempty", "se_ncard_le_two", "cm_not_assoc")
 
-#proof[Commutativity and the identity are @prop-basic, and associativity fails by @prop-inv-unique. The solutions of $b cm x = a$ form the set $a se b$, which has one or two elements by @thm-se. Cancellation fails because $|2 cm +1 = |1 = |2 cm -1$ with $+1 eq.not -1$, and the same equation shows that $|2 cm x = |1$ has two solutions, so $(T, cm)$ is not a quasigroup. A loop is a quasigroup and a monoid is associative, so $(T, cm)$ is neither, and a group is both.]
+#proof[
+  + Commutativity and the identity are @prop-basic.
+  + Associativity fails by @prop-inv-unique.
+  + The solutions of $b cm x = a$ form the set $a se b$, which has one or two elements by @thm-se.
+  + Cancellation fails: $|2 cm +1 = |1 = |2 cm -1$, although $+1 eq.not -1$.
+  + The same equation shows that $|2 cm x = |1$ has two solutions. A quasigroup requires exactly one, so $(T, cm)$ is not a quasigroup.
+  + A loop is a quasigroup with identity, and a monoid is associative, so $(T, cm)$ is neither; a group is both.
+]
 
 Weak forms of associativity do hold. Every bracketing of terms lying on at most two rays gives the same result (@lem-two-rays). Hence $(T, cm)$ is _power-associative_, meaning that all bracketings of $x cm x cm dots.c cm x$ agree, and _flexible_, meaning that $x cm (y cm x) = (x cm y) cm x$. Associativity fails only when three rays are involved, and @thm-middle says exactly when.
 
@@ -832,7 +920,12 @@ A power map $a |-> a^e$ should satisfy $(a fu b)^e = a^e fu b^e$. Through the lo
 #theorem[Every additive map from $(RR, +)$ to $ZZ_3$ is zero. The same holds with $ZZ_3$ replaced by any finite abelian group.] <thm-no-size-sign>
 #leanfor("no_size_to_sign")
 
-#proof[Let $g$ be additive and $x in RR$. Then $g(x) = g(3 dot x slash 3) = 3 g(x slash 3) = 0$ in $ZZ_3$. For a finite group of order $N$, write $x = N dot x slash N$ in the same way.]
+#proof[
+  + Let $g$ be additive and $x in RR$.
+  + Write $x = 3 dot (x slash 3)$. Additivity gives $g(x) = g(x slash 3) + g(x slash 3) + g(x slash 3) = 3 g(x slash 3)$.
+  + In $ZZ_3$, three times any element is $0$. So $g(x) = 0$.
+  + For a finite group of order $N$, write $x = N dot (x slash N)$ and use that $N$ times any element is the identity.
+]
 
 The continuous power maps are therefore exactly the exponent pairs, and every power map sends positive numbers to positive numbers. #lean("power_keeps_positive") In the first component, fusion adds signs and powers multiply them, so the signs carry the structure of the field $FF_3 = ZZ_3$:
 
@@ -877,7 +970,7 @@ On the real line every nonzero square is positive, so a square root of $-1$ requ
 #block(inset: (left: 1.2em), stroke: (left: 1pt + luma(170)), text(size: 0.92em)[
 _Squares are invertible in pleccative because $++ = +$, $-- = |$, $|| = -$. [...] However, cube roots are not invertible because $+++ = +$, $--- = +$, $||| = +$. [...] The only sign that maintains its original self when cubed is $+$, so $root(3, +1) = +1$. However, the other two aren't so lucky, becoming imaginary: $root(3, -1) = eta$, $root(3, |1) = mu$._])
 
-Adjoining $i$ to the real line turns two signs into four, the quarter turns. Adjoining $eta$ to the tripod turns three signs into nine (@fig-nine).
+Adjoining $i$ to the real line turns two signs into four, the quarter turns. Adjoining $eta$ to the tripod turns three signs into nine (@fig-nine). In terms of separation, $x^3 = -1$ or $x^3 = |1$ says that $x^3 cm +1 = 0$, that is, $x^3 in 0 se +1$, and this equation has no solution on the tripod (@se-rules). Adjoining $eta$ also makes the plastic equation with constant $-1$ solvable; @sec-constant shows that its solutions are the numbers of magnitude $kappa$ on the rays of $eta$, $-eta$ and $|eta$.
 
 #figure(
   grid(columns: 4, column-gutter: 0.2em, align: center + horizon,
@@ -940,7 +1033,7 @@ The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the
 + The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. In $ZZ(3^infinity)$, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
 + @thm-no-size-sign used a finite group of signs. In $ZZ(3^infinity)$ there is no such bound, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but all of them require the axiom of choice, and every measurable one, in particular every continuous one, is zero. Powers of positive numbers therefore remain positive.
 
-#remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. In the same way $eta cm mu = 0$, since both have magnitude $1$ and lie on different rays, whereas $eta fu mu = eta^3 = -1$. Combination never produces a new sign: its result lies on the ray of one of its arguments or is $0$. Signs add only under fusion. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar.]
+#remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. In the same way $eta cm mu = 0$, since both have magnitude $1$ and lie on different rays, whereas $eta fu mu = eta^3 = -1$. Combination never produces a new sign: its result lies on the ray of one of its arguments or is $0$. Signs add only under fusion. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar. A third possibility is the cone of Elisia V. @elisia: three Euclidean half-planes glued along their edges into a cone of total angle $3 pi$, so that any two of the original rays meet at a straight angle. Combination is again twice the midpoint of the shortest path, so it agrees with @def-cm on the tripod, but every direction in between is available. The nine signs become nine directions a sixth of a straight angle apart, and $eta$ no longer cancels $+1$: their combination is a vector sum within one half-plane. In Elisia's notation the letter $mu$ denotes a cube root of $-1$, the number called $eta$ here.]
 
 == Symmetries of the tower of signs <sec-galois>
 
@@ -1129,7 +1222,14 @@ Read $x^2 = x + 1$ with fusion and combination: $x fu x = x cm +1$.
 #proposition[On the tripod, the equation $x fu x = x cm +1$ has exactly one solution, $phi = +#num(PHI)$.] <prop-gold>
 #leanfor("gold", "gold_sq", "gold_unique")
 
-#proof[A solution is nonzero, since $0 fu 0 = 0 eq.not +1 = 0 cm +1$. On the ray of $+$ the equation reads $m^2 = m + 1$, whose unique positive solution is $phi$. If $x$ has sign $sg eq.not +$, then $x^2$ has sign $2 sg$, which is $|$ for $sg = -$ and $-$ for $sg = |$; but $x cm +1$ has sign $sg$ or $+$, or is $0$. The two sides can never agree.]
+#proof[
+  + $x eq.not 0$, since $0 fu 0 = 0$ but $0 cm +1 = +1$.
+  + Write $x = (sg, m)$. Then $x fu x = (2 sg, m^2)$ (@def-fu).
+  + If $sg = +$, then $x cm +1 = (+, m + 1)$, and the equation reads $m^2 = m + 1$. Its unique positive solution is $phi$.
+  + If $sg eq.not +$, then $x cm +1$ lies on the ray of $sg$ or on the ray of $+$, or is $0$ (@def-cm).
+  + But $x fu x$ lies on the ray of $2 sg$, which is $|$ for $sg = -$ and $-$ for $sg = |$: neither the ray of $sg$ nor the ray of $+$.
+  + So there is no solution off the ray of $+$, and $phi$ is the only solution.
+]
 
 Over the reals the equation also has the root $psi = 1 - phi = -1 slash phi approx -#num(PHI - 1)$, the conjugate of $phi$ that appears in Binet's formula $F_n = (phi^n - psi^n) slash sqrt(5)$. The letter $psi$ is used with this meaning throughout; elsewhere it also denotes the supergolden ratio, the real root of $x^3 = x^2 + 1$, and the reciprocal Fibonacci constant $sum 1 slash F_n$, neither of which appears here. On the tripod, $1 - phi$ is a separation, and since $phi > 1$ it has two values: #lean("psi_two")
 $
@@ -1211,11 +1311,16 @@ The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x
 #proposition[On a hedgehog with $N >= 2$ rays, with signs in $ZZ_N$ and fusion defined as before, the equation $x^N = x cm +1$ has exactly one root on every ray: the magnitude $r > 1$ with $r^N = r + 1$ on the ray of $+$, and the magnitude $k < 1$ with $k^N = 1 - k$ on every other ray.] <prop-n-arms>
 
 #proof[
-  Every nonzero $N$-th power has sign $N sg = 0$, that is $+$, and $x = 0$ is not a solution. So $x cm +1$ must lie on the ray of $+$.
-
-  #case[On the ray of $+$][The equation reads $m^N = m + 1$. The function $h(m) = m^N - m - 1$ is negative on $(0, 1]$, and on $[1, infinity)$ it is increasing and unbounded. So it has exactly one positive zero, and that zero exceeds $1$.]
-  #case[On another ray][Now $x cm +1$ lies on the ray of $+$ only if $m < 1$, in which case it is $(+, 1 - m)$. The equation reads $m^N = 1 - m$ with $0 < m < 1$; the left side increases from $0$ to $1$ and the right side decreases from $1$ to $0$, so there is exactly one solution.]
+  + $x eq.not 0$, since $0^N = 0$ but $0 cm +1 = +1$.
+  + Write $x = (sg, m)$. Then $x^N = (N sg, m^N) = (+, m^N)$: every nonzero $N$-th power lies on the ray of $+$.
+  + So a solution needs $x cm +1$ on the ray of $+$ as well.
+  + _On the ray of $+$._ Here $x cm +1 = (+, m + 1)$, and the equation reads $m^N = m + 1$. The function $h(m) = m^N - m - 1$ is negative on $(0, 1]$, and increasing and unbounded on $[1, infinity)$, so it has exactly one zero, and that zero exceeds $1$.
+  + _On another ray, with $m > 1$._ Here $x cm +1 = (sg, m - 1)$ lies on the ray of $sg$, not of $+$. No solution.
+  + _On another ray, with $m = 1$._ Here $x cm +1 = 0 eq.not x^N$. No solution.
+  + _On another ray, with $m < 1$._ Here $+1$ prevails, $x cm +1 = (+, 1 - m)$, and the equation reads $m^N = 1 - m$. On $(0, 1)$ the left side increases from $0$ to $1$ and the right side decreases from $1$ to $0$, so there is exactly one solution.
 ]
+
+Step 7 is the one that is easy to overlook. A number off the ray of $+$ can solve the equation because combining it with $+1$ lands on the ray of $+$ when $+1$ is the larger of the two, and every $N$-th power lands there too.
 
 #{
   let bis(f, lo, hi) = { let (a, b) = (lo, hi); for i in range(60) { let c = (a + b) / 2; if f(a) * f(c) <= 0 { b = c } else { a = c } }; a }
@@ -1257,6 +1362,78 @@ $
 For $N = 2, 3, 5, 9$ this predicts $0.5$, $0.667$, $0.633$ and $0.632$; the primes below $20 thin 000$ give $0.496$, $0.663$, $0.632$ and $0.631$.
 
 *Even numbers of rays.* Replacing $x$ by $-x$ turns $x^N + x - 1$ into $x^N - x - 1$ when $N$ is even. So for even $N$ the root on the other rays is minus the negative real root of $x^N - x - 1$: the two magnitudes are conjugate up to sign. For $N = 2$ this is $k = -psi = 1 slash phi$; for $N = 4, 6, 8$ it gives $0.724492$, $0.778090$, $0.811652$.
+
+== Changing the constant <sec-constant>
+
+Otoor asked on the server what the plastic numbers can tell us about $eta$ and $mu$. The connection appears when the constant $+1$ in the golden and plastic equations is replaced by another number of magnitude $1$. Over the reals, $x^2 = x + 1$ has the two roots $phi$ and $psi$, but, as Otoor pointed out, $x^2 = x - 1$ has no real root: its discriminant is $-3$. On the tripod, $x^3 = x cm +1$ has a root on every ray (@thm-plastic), but $x^3 = x cm -1$ has none. The theorem below explains both facts, and shows what happens when more signs are available.
+
+Let $N >= 2$ and $k >= 2$, and work in $T_N$, the hedgehog with $N$ rays of @sec-galois. A _unit_ is a number of magnitude $1$, and a _$k$-th root_ of a unit $c$ is a unit $u$ with $u^k = c$. For a unit $u$ and a magnitude $m > 0$, write $m u$ for the number of magnitude $m$ on the ray of $u$. Let $r_k > 1$ and $kappa_k in (0, 1)$ be the positive roots of
+$
+r^k = r + 1 quad "and" quad kappa^k = 1 - kappa.
+$
+For $k = 2$ these are $phi$ and $1 slash phi$; for $k = 3$ they are $rho$ and $kappa$.
+
+#theorem(name: [The golden equation with any constant])[
+  Let $c$ be a unit of $T_N$. The solutions of $x^k = x cm c$ are
+  - the number $r_k c$, if $c$ is a $k$-th root of itself, that is, if $(k - 1) sg_c = 0$; and
+  - the numbers $kappa_k u$, one for each $k$-th root $u$ of $c$ other than $c$.
+  There are no others. In particular, the equation has a solution if and only if $c$ has a $k$-th root.
+] <thm-any-constant>
+
+#proof[
+  + $x eq.not 0$, since $0^k = 0$ but $0 cm c = c$.
+  + Write $x = (s, m)$. Then $x^k = (k s, m^k)$.
+  + _Case $s = sg_c$._ Here $x cm c = (sg_c, m + 1)$. The equation holds exactly when $k sg_c = sg_c$ and $m^k = m + 1$, that is, when $c$ is its own $k$-th root and $m = r_k$. This gives the solution $r_k c$.
+  + _Case $s eq.not sg_c$, $m > 1$._ Here $x cm c = (s, m - 1)$. The magnitudes would have to satisfy $m^k = m - 1$, but $m^k > m > m - 1$. No solution.
+  + _Case $s eq.not sg_c$, $m = 1$._ Here $x cm c = 0 eq.not x^k$. No solution.
+  + _Case $s eq.not sg_c$, $m < 1$._ Here $c$ prevails: $x cm c = (sg_c, 1 - m)$. The equation holds exactly when $k s = sg_c$ and $m^k = 1 - m$, that is, when $u = (s, 1)$ is a $k$-th root of $c$ different from $c$ and $m = kappa_k$. This gives the solutions $kappa_k u$.
+  + The equations $m^k = m + 1$ and $m^k = 1 - m$ have exactly one positive solution each, by the argument of @prop-n-arms. So the solutions found are all the solutions.
+  + If $c$ is its own $k$-th root, it has a $k$-th root. Otherwise there are solutions exactly when $c$ has some $k$-th root. This proves the last sentence.
+]
+
+The theorem includes @prop-gold (with $N = 3$, $k = 2$: the unit $+1$ has the single square root $+1$ on the tripod), @thm-plastic ($N = k = 3$) and @prop-n-arms ($k = N$, where every sign is an $N$-th root of $+1$). The following table lists the cases discussed on the server. On the hedgehog with four rays the signs are $+1$, $i$, $-1$, $-i$, the quarter turns, as in @fig-nine.
+
+#align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: (center, center, center, left),
+  table.header([*rays*], [*equation*], [*roots of the constant*], [*solutions*]),
+  [$2$ (real line)], [$x^2 = x cm +1$], [$+1, -1$], [$phi$ and $(1 slash phi)(-1) = psi$],
+  [$2$], [$x^2 = x cm -1$], [none], [none],
+  [$4$ (with $i$)], [$x^2 = x cm -1$], [$i, -i$], [$(1 slash phi) i$ and $(1 slash phi)(-i)$],
+  [$3$ (tripod)], [$x^3 = x cm +1$], [$+1, -1, |1$], [$rho$, $-kappa$, $|kappa$],
+  [$3$], [$x^3 = x cm -1$], [none], [none],
+  [$9$ (with $eta$)], [$x^3 = x cm -1$], [$eta, -eta, |eta$], [$kappa eta$, $kappa (-eta)$, $kappa (|eta)$],
+  [$9$], [$x^3 = x cm |1$], [$mu, -mu, |mu$], [$kappa mu$, $kappa (-mu)$, $kappa (|mu)$],
+)))
+
+The theorem separates the two ingredients of a root. Its _direction_ is a $k$-th root of the constant. Its _magnitude_ is $r_k$ if that direction is the constant itself, and $kappa_k$ otherwise. The magnitudes depend only on $k$: the golden pair $phi$, $1 slash phi$ for squares and the plastic pair $rho$, $kappa$ for cubes, whatever the constant and whatever the number of rays. The signs enter only through the directions, and an equation fails to have a solution exactly when its constant has no $k$-th root among the available signs.
+
+This is the obstruction already met in @eta: on the tripod, $-1$ and $|1$ have no cube roots. Adjoining $eta$ removes it, and the plastic equation with constant $-1$ then has three roots, all of magnitude $kappa$, on the rays of the three cube roots $eta$, $-eta$, $|eta$ of $-1$ (@fig-constant). In this sense $eta$ supplies the direction and $kappa$ the magnitude. Leon made this comparison on the server, pairing $kappa$ with the equation $x^3 = x - 1$. On the tripod that equation has no solution, and on nine rays its solutions are $kappa eta$, $kappa (-eta)$ and $kappa (|eta)$. The same pattern holds on the real line: $x^2 = x - 1$ has no real solution because $-1$ has no square root among the signs $plus.minus 1$, and on four rays it has the solutions $(1 slash phi) i$ and $(1 slash phi)(-i)$. In the complex plane the same equation has the roots $e^(plus.minus i pi slash 3)$, of magnitude $1$. The difference is that the four-ray hedgehog combines numbers by @def-cm, whereas the complex plane adds them as vectors.
+
+#figure(
+  {
+    let S = 280.0
+    let c = S / 2
+    let u = 64.0
+    let at(k, r) = ((c + r * u * calc.cos(30deg + k * 40deg)) * 1pt, (c - r * u * calc.sin(30deg + k * 40deg)) * 1pt)
+    box(width: S * 1pt, height: S * 1pt, {
+      place(top + left, dx: (c - u) * 1pt, dy: (c - u) * 1pt, circle(radius: u * 1pt, stroke: (paint: luma(185), thickness: 0.5pt, dash: "dashed")))
+      for k in range(9) {
+        place(top + left, line(start: at(k, 0), end: at(k, 1.72), stroke: (if calc.rem(k, 3) == 0 { 1.7pt } else { 0.8pt }) + ninecol(k)))
+        let (lx, ly) = at(k, 1.95)
+        place(top + left, dx: lx - 14pt, dy: ly - 6pt, box(width: 28pt, align(center, text(size: 8.5pt, fill: ninecol(k), ninename.at(k)))))
+      }
+      for (k, r, col) in ((0, RHO, COL.at(0)), (3, KAP, COL.at(0)), (6, KAP, COL.at(0)),
+                          (1, KAP, COL.at(1)), (4, KAP, COL.at(1)), (7, KAP, COL.at(1)),
+                          (2, KAP, COL.at(2)), (5, KAP, COL.at(2)), (8, KAP, COL.at(2))) {
+        let (x, y) = at(k, r)
+        place(top + left, dx: x - 3.8pt, dy: y - 3.8pt, circle(radius: 3.8pt, fill: col, stroke: 0.6pt + white))
+      }
+      place(top + left, dx: c * 1pt - 2.4pt, dy: c * 1pt - 2.4pt, circle(radius: 2.4pt, fill: black))
+    })
+  },
+  caption: [The solutions of $x^3 = x cm c$ on nine rays, coloured by the constant: red for $c = +1$, blue for $c = -1$, green for $c = |1$. The dashed circle has radius $1$. For $c = +1$ the solutions are $rho$ and the points of magnitude $kappa$ on the rays of $-1$ and $|1$; for $c = -1$ they are the points of magnitude $kappa$ on the rays of $eta$, $-eta$, $|eta$; for $c = |1$ those on the rays of $mu$, $-mu$, $|mu$. Each group sits on the rays of the three cube roots of its constant. Only the red group exists on the tripod.],
+) <fig-constant>
+
+These statements were also checked numerically on hedgehogs with $3$, $5$, $7$, $9$, $15$ and $27$ rays for cubes, and with four rays for squares, for every unit $c$ (`notes/eta/cube_equations.py`).
 
 == $k$-nacci numbers <sec-nacci>
 
@@ -1333,7 +1510,13 @@ The values on the ray of $+$ are the Fibonacci, tribonacci, tetranacci and hexan
 
 #corollary(name: [Shared roots])[On $N$ rays, the $N$-nacci equation and the equation $x^N = x cm +1$ of @prop-n-arms have the same solution on every ray other than that of $+$.] <cor-nacci>
 
-#proof[By @prop-n-arms the latter solution has magnitude $m$ with $m^N = 1 - m$. Then $m^N (1 + m + dots.c + m^(N - 1)) = m^N (1 - m^N) slash (1 - m) = 1 - m^N$, so $m^N (2 + m + dots.c + m^(N - 1)) = 1$, which is the equation of @prop-nacci with $k = M = N$.]
+#proof[
+  + By @prop-n-arms the solution of $x^N = x cm +1$ off the ray of $+$ has magnitude $m$ with $m^N = 1 - m$.
+  + The geometric sum gives $1 + m + dots.c + m^(N - 1) = (1 - m^N) slash (1 - m)$.
+  + Multiply by $m^N$ and use step 1: $m^N (1 + m + dots.c + m^(N - 1)) = m^N (1 - m^N) slash (1 - m) = (1 - m)(1 - m^N) slash (1 - m) = 1 - m^N$.
+  + Add $m^N$ to both sides: $m^N (2 + m + dots.c + m^(N - 1)) = 1$.
+  + This is the equation of @prop-nacci with $k = M = N$, whose solution in $(0, 1)$ is unique.
+]
 
 So on the tripod the tribonacci equation $x^3 = flatsum(x^2, x, +1)$ and the plastic equation $x^3 = x cm +1$ share the roots $-kappa$ and $|kappa$, although their roots on the ray of $+$, $1.839287$ and $rho approx 1.324718$, differ. The reason is visible in the flat sum: for $m < 1$ the term $x^2$ is the smallest of three on three rays and is cancelled entirely. The other-ray constants of Appendix B are thus also the $N$-nacci roots. These statements were checked numerically for $N = 2, 4, 5, 6, 9$ and all signs (`notes/nacci/nacci_roots.py`).
 
@@ -1687,7 +1870,7 @@ This paper is a community effort, and most of its results were found in conversa
   let c(who, what) = [*#who*: #what \ ]
   c[Lepanem, wilkal and Kali][the sign table of fusion and its alternatives.]
   c[kurbusmax][the reference write-up of the operations.]
-  c[Otoor][the notation and definitions of combination, separation, fusion and diffusion; the step-by-step proof of distributivity (@thm-distrib); the draft @otoor from which this paper grew.]
+  c[Otoor][the notation and definitions of combination, separation, fusion and diffusion; the step-by-step proof of distributivity (@thm-distrib) and the numbered style of proof adopted here; the question of what the plastic numbers say about $eta$ and $mu$, which led to @sec-constant; the draft @otoor from which this paper grew.]
   c[Elisia][the Onze-Hong method: the hedgehog metric; the midpoint description of combination; the middle-weight criterion (@thm-middle); non-expansiveness (@prop-nonexp); the argument for the uniqueness of fusion @ellie.]
   c[Mirabelle][the theorem that no continuous associative addition exists on three rays (@thm-mirabelle) @mirabelle.]
   c[mcbagz and 360Genius][subtracting the smallest total, which became the flat sum.]
@@ -1700,7 +1883,9 @@ This paper is a community effort, and most of its results were found in conversa
   c[maya][the question whether the Galois symmetries of the tower of signs are more than an abstract isomorphism, which led to the action of the Galois group and of the primes (@sec-galois, @sec-primes).]
   c[Bivec2860][the limit definition of the exponential on the tripod (@flatexp).]
   c[Leppy][the rule that reduces the largest term by the sum of the others (@flat).]
-  c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; editing this paper.]
+  c[Choco][the description of separation as a set-valued function, and the reduction of $x^3 cm +1 = 0$ to $x^3 in 0 se +1$ (@se-rules).]
+  c[Elisia V.][the cone of total angle $3 pi$ on which combination extends to all directions @elisia.]
+  c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; the pairing of $kappa$ with $eta$ (@sec-constant); the reading of triaxial numbers as vectors (@vectors); editing this paper.]
 }
 
 The Lean formalisation (Appendix A), the computations in Appendix B and much of the drafting were done by Leon with Claude (Anthropic). Errors are the editor's; corrections are welcome on the server or as issues on the repository.
