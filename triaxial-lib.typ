@@ -277,3 +277,101 @@
     place(top + left, dx: 0pt, dy: size * 1pt, box(width: size * 1pt, align(center, text(size: 9pt, title))))
   })
 }
+
+// ---------------------------------------------------------------- steps of combination
+// An arrow from p to q (points as (x, y) in pt, floats), with a filled head at q, stopped `shorten` short of q.
+#let arrow-seg(p, q, col, thickness: 1.1pt, head: 6.0, shorten: 0.0) = {
+  let (x1, y1) = p
+  let (x2, y2) = q
+  let dx = x2 - x1
+  let dy = y2 - y1
+  let L = calc.sqrt(dx * dx + dy * dy)
+  let ux = dx / L
+  let uy = dy / L
+  let ex = x2 - ux * shorten
+  let ey = y2 - uy * shorten
+  let bx = ex - ux * head
+  let by = ey - uy * head
+  let w = head * 0.42
+  place(top + left, line(start: (x1 * 1pt, y1 * 1pt), end: (bx * 1pt, by * 1pt), stroke: thickness + col))
+  place(top + left, polygon(fill: col, stroke: none,
+    (ex * 1pt, ey * 1pt), ((bx - uy * w) * 1pt, (by + ux * w) * 1pt), ((bx + uy * w) * 1pt, (by - ux * w) * 1pt)))
+}
+
+// Nine rays (signs k = 0..8 at angles 30° + 40° k) with steps of combination drawn on them.
+//   circles:  (r, label-angle, label)            dashed circles about 0
+//   paths:    (k1, r1, k2, r2, colour)           a step from (k1, r1) through 0 to (k2, r2)
+//   outward:  (k, r1, r2, colour, label)         a step along the ray of k, with a bracket marking its length
+//   rings:    (k, r, colour, radius)             values x ⊕ c
+//   roots:    (k, r, colour, radius)             solutions x
+//   labels:   (k, r, angle, distance, content, colour)
+#let nine-steps(u: 85.0, W: 400.0, H: 295.0, cx: 150.0, cy: 145.0, plus-len: 2.75, len: 1.45,
+                circles: (), paths: (), outward: (), rings: (), roots: (), labels: ()) = box(width: W * 1pt, height: H * 1pt, {
+  let ang(k) = 30deg + k * 40deg
+  let at(k, r) = (cx + r * u * calc.cos(ang(k)), cy - r * u * calc.sin(ang(k)))
+  let P(p) = (p.at(0) * 1pt, p.at(1) * 1pt)
+  for (r, la, lab) in circles {
+    place(top + left, dx: (cx - r * u) * 1pt, dy: (cy - r * u) * 1pt,
+      circle(radius: r * u * 1pt, stroke: (paint: luma(175), thickness: 0.5pt, dash: "dashed")))
+    let lx = cx + r * u * calc.cos(la)
+    let ly = cy - r * u * calc.sin(la)
+    place(top + left, dx: lx * 1pt - 8pt, dy: ly * 1pt - 5pt,
+      box(width: 16pt, fill: white, inset: 0.5pt, align(center, text(size: 7pt, fill: luma(110), lab))))
+  }
+  for k in range(9) {
+    let old = calc.rem(k, 3) == 0
+    let L = if k == 0 { plus-len } else { len }
+    place(top + left, line(start: P(at(k, 0)), end: P(at(k, L)),
+      stroke: (if old { 1.6pt } else { 0.6pt }) + luma(if old { 170 } else { 195 })))
+    let (lx, ly) = at(k, L + 0.17)
+    let col = if old { COL.at(calc.quo(k, 3)) } else { luma(120) }
+    place(top + left, dx: lx * 1pt - 15pt, dy: ly * 1pt - 6pt,
+      box(width: 30pt, align(center, text(size: 9.5pt, fill: col, ninename.at(k)))))
+  }
+  for (k1, r1, k2, r2, col) in paths {
+    let c = col.transparentize(15%)
+    place(top + left, line(start: P(at(k1, r1)), end: P(at(k1, 0)), stroke: 1.2pt + c))
+    arrow-seg(at(k1, 0), at(k2, r2), c, thickness: 1.2pt, head: 6.0, shorten: 3.2)
+  }
+  for (k, r1, r2, col, lab) in outward {
+    arrow-seg(at(k, r1), at(k, r2), col, thickness: 1.4pt, head: 7.0, shorten: 3.6)
+    let a = ang(k) + 90deg
+    let ox = 7.0 * calc.cos(a)
+    let oy = -7.0 * calc.sin(a)
+    let (x1, y1) = at(k, r1)
+    let (x2, y2) = at(k, r2)
+    let thin = 0.45pt + col.lighten(30%)
+    place(top + left, line(start: ((x1 + ox) * 1pt, (y1 + oy) * 1pt), end: ((x2 + ox) * 1pt, (y2 + oy) * 1pt), stroke: thin))
+    for (x, y) in ((x1, y1), (x2, y2)) {
+      place(top + left, line(start: ((x + 0.6 * ox) * 1pt, (y + 0.6 * oy) * 1pt), end: ((x + 1.4 * ox) * 1pt, (y + 1.4 * oy) * 1pt), stroke: thin))
+    }
+    place(top + left, dx: ((x1 + x2) / 2 + 2.0 * ox) * 1pt - 8pt, dy: ((y1 + y2) / 2 + 2.0 * oy) * 1pt - 5pt,
+      box(width: 16pt, align(center, text(size: 7.5pt, fill: col, lab))))
+  }
+  for (k, r, col, rad) in rings {
+    let (x, y) = at(k, r)
+    place(top + left, dx: (x - rad) * 1pt, dy: (y - rad) * 1pt, circle(radius: rad * 1pt, fill: white, stroke: 1.1pt + col))
+  }
+  for (k, r, col, rad) in roots {
+    let (x, y) = at(k, r)
+    place(top + left, dx: (x - rad) * 1pt, dy: (y - rad) * 1pt, circle(radius: rad * 1pt, fill: col, stroke: 0.5pt + white))
+  }
+  place(top + left, dx: cx * 1pt - 1.8pt, dy: cy * 1pt - 1.8pt, circle(radius: 1.8pt, fill: black))
+  for (k, r, la, dist, body, col) in labels {
+    let (x, y) = at(k, r)
+    let lx = x + dist * calc.cos(la)
+    let ly = y - dist * calc.sin(la)
+    place(top + left, dx: lx * 1pt - 30pt, dy: ly * 1pt - 5.5pt, box(width: 60pt, align(center, text(size: 8.5pt, fill: col, body))))
+  }
+})
+
+// Symbols for keys.
+#let key-root(col: black) = box(baseline: -1pt, circle(radius: 3.2pt, fill: col))
+#let key-ring(col: black) = box(baseline: -1pt, circle(radius: 3pt, fill: white, stroke: 1.1pt + col))
+#let key-both(col: black) = box(baseline: -0.5pt, width: 10pt, height: 10pt, {
+  place(top + left, circle(radius: 5pt, fill: white, stroke: 1.1pt + col))
+  place(top + left, dx: 2.3pt, dy: 2.3pt, circle(radius: 2.7pt, fill: col))
+})
+#let key-arrow(col: black) = box(width: 20pt, height: 8pt, { arrow-seg((0.0, 4.0), (20.0, 4.0), col, thickness: 1.1pt, head: 6.0) })
+#let key-line(th, col, dash: none) = box(baseline: -3pt, line(length: 18pt, stroke: (thickness: th, paint: col, dash: dash)))
+#let key-swatch(col) = box(baseline: -1pt, rect(width: 11pt, height: 7pt, fill: col))

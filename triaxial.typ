@@ -162,7 +162,7 @@ Two principles guide the construction. First, as on the real line, every nonzero
 
 *Multiplication.* On the real line the sign of a product is the product of the signs. With three signs the natural analogue is to identify the signs with $ZZ_3$, to add them, and to multiply magnitudes. This multiplication is called _fusion_ and written $fu$. Then $-1 fu -1 = |1$: the product of two negative numbers is not positive. Fusion is well behaved. The nonzero numbers form an abelian group under it, it distributes over combination, and it is essentially the only multiplication with these properties.
 
-*What follows.* Part I develops this arithmetic: the numbers and their geometry (@tripod), combination (@combination), its inverse, separation (@separation), fusion and the overall algebraic structure (@fusion), and powers and logarithms (@powers). It ends with the absence of an exponential function (@walls). Part II explores consequences. Adjoining cube roots of $-1$ requires nine signs and, continued, the Prüfer $3$-group, whose symmetries are Galois groups and are named by prime numbers (@eta). The golden ratio and the plastic number have triaxial counterparts (@constants). The exponential series can be summed in an order-independent way (@flatexp). Operations on signs form an arithmetic of their own, which we call the arithmetic of sign tables (@tables). Part III replaces the real magnitudes by surreal numbers and compares the result with three-player games (@surreal). Part I needs no background beyond the real numbers. Part II uses some number theory, such as fields, Galois groups and prime factorisation; these terms are explained where they first appear.
+*What follows.* Part I develops this arithmetic: the numbers and their geometry (@tripod), combination (@combination), its inverse, separation (@separation), fusion and the overall algebraic structure (@fusion), and powers, roots and logarithms (@powers). It ends with the absence of an exponential function (@walls). Part II explores consequences. Adjoining cube roots of $-1$ requires nine signs and, continued, the Prüfer $3$-group, whose symmetries are Galois groups and are named by prime numbers (@eta). The golden ratio and the plastic number have triaxial counterparts, and replacing the constant in their equations shows how the plastic magnitudes and the new signs fit together (@constants). The exponential series can be summed in an order-independent way (@flatexp). Operations on signs form an arithmetic of their own, which we call the arithmetic of sign tables (@tables). Part II ends with a summary of which equations over $T$ are solved and which questions remain open (@equations). Part III replaces the real magnitudes by surreal numbers and compares the result with three-player games (@surreal). Part I needs no background beyond the real numbers. Part II uses some number theory, such as fields, Galois groups and prime factorisation; these terms are explained where they first appear.
 
 The system studied here keeps every number on one of the three rays and gives up associativity of addition. The alternative, which allows numbers in the plane between the rays and keeps associativity, is the ring of Eisenstein integers and its relatives; it is sketched separately in `planar.typ`.
 
@@ -268,9 +268,11 @@ Combination has a purely geometric description, which is the basis of the Onze-H
 #leanfor("half", "half_cm_midpoint")
 
 #proof[
-  If $x$ and $y$ lie on the same ray, or one of them is $0$, the path stays on one ray and its midpoint has magnitude $(m_x + m_y) slash 2$ on that ray; doubling gives $x cm y$.
-
-  Otherwise the path runs from $x$ to $0$ and on to $y$, and has length $m_x + m_y$. Its midpoint is at distance $(m_x + m_y) slash 2$ from $x$. If $m_x > m_y$, this point has not yet reached $0$: it lies on the ray of $x$ with magnitude $m_x - (m_x + m_y) slash 2 = (m_x - m_y) slash 2$. If $m_x < m_y$ it lies beyond $0$, on the ray of $y$, with magnitude $(m_y - m_x) slash 2$. If $m_x = m_y$ it is $0$. Doubling gives @def-cm in each case.
+  + _Same ray, or one of them is $0$._ The path from $x$ to $y$ stays on one ray, and its midpoint has magnitude $(m_x + m_y) slash 2$ on that ray. Doubling gives magnitude $m_x + m_y$ on that ray, which is $x cm y$ by @def-cm.
+  + _Different rays._ The path runs from $x$ to $0$ and on to $y$, and has length $m_x + m_y$. Its midpoint lies at distance $(m_x + m_y) slash 2$ from $x$.
+  + If $m_x > m_y$, then $(m_x + m_y) slash 2 < m_x$, so the midpoint has not reached $0$. It lies on the ray of $x$ with magnitude $m_x - (m_x + m_y) slash 2 = (m_x - m_y) slash 2$, and doubling gives $(sg_x, m_x - m_y) = x cm y$.
+  + If $m_x < m_y$, the midpoint lies beyond $0$, on the ray of $y$, with magnitude $(m_y - m_x) slash 2$. Doubling gives $(sg_y, m_y - m_x) = x cm y$.
+  + If $m_x = m_y$, the midpoint is $0$, and doubling gives $0 = x cm y$.
 ]
 
 #figure(
@@ -333,15 +335,33 @@ Any addition on the tripod ought to add magnitudes along each ray, as on the rea
 #proof[
   Suppose that $ast.op$ is such an operation. We derive a contradiction in four steps.
 
-  #case[Step 1: $0$ is an identity][Let $x = (sg, r)$. As $t -> 0$ the number $(sg, t)$ tends to $0$, so by continuity $x ast.op 0 = lim_(t -> 0) (sg, r) ast.op (sg, t) = lim_(t -> 0) (sg, r + t) = x$. In the same way $0 ast.op 0 = lim_(t -> 0) (sg, 2t) = 0$, and $0 ast.op x = x$ by commutativity.]
-
-  #case[Step 2: opposites exist][Let $sg eq.not tau$ be two signs, and let $gamma(t) = (sg, 1 - t) ast.op (tau, t)$ for $t in [0, 1]$, where $(sg, 0)$ and $(tau, 0)$ mean $0$. By Step 1, $gamma(0) = (sg, 1)$ and $gamma(1) = (tau, 1)$, and $gamma$ is continuous. Every path from the ray of $sg$ to the ray of $tau$ passes through $0$, so $gamma(t_0) = 0$ for some $t_0 in (0, 1)$. Thus $(sg, alpha) ast.op (tau, beta) = 0$ with $alpha = 1 - t_0 > 0$ and $beta = t_0 > 0$.]
-
-  #case[Step 3: opposites scale][Let $n >= 1$ and $u = (sg, alpha slash n) ast.op (tau, beta slash n)$. By associativity and commutativity, the product of $n$ copies of $u$ can be rearranged into the product of $n$ copies of $(sg, alpha slash n)$ with $n$ copies of $(tau, beta slash n)$, which is $(sg, alpha) ast.op (tau, beta) = 0$. If $u$ were nonzero, the product of $n$ copies of $u$ would lie on the ray of $u$ with $n$ times its magnitude, and so would not be $0$. Hence $u = 0$. Taking products of $p$ copies of $u$ now gives $(sg, q alpha) ast.op (tau, q beta) = 0$ for every rational $q = p slash n > 0$, and by continuity for every real $q > 0$.]
-
-  #case[Step 4: a contradiction][Fix $b = (tau, m)$ with $m > 0$. By Step 3 there is a number $a$ on the ray of $sg$ with $a ast.op b = 0$, and, applying the same argument to $tau$ and the third sign $sg'$, a number $c$ on the ray of $sg'$ with $b ast.op c = 0$. Then
-  $ a = a ast.op 0 = a ast.op (b ast.op c) = (a ast.op b) ast.op c = 0 ast.op c = c, $
-  which is impossible, since $a$ and $c$ lie on different rays.]
+  #case[Step 1: $0$ is an identity][
+    + Let $x = (sg, r)$. As $t -> 0$, the number $(sg, t)$ tends to $0$.
+    + By continuity, $x ast.op 0 = lim_(t -> 0) (sg, r) ast.op (sg, t) = lim_(t -> 0) (sg, r + t) = x$.
+    + In the same way, $0 ast.op 0 = lim_(t -> 0) (sg, t) ast.op (sg, t) = lim_(t -> 0) (sg, 2t) = 0$.
+    + By commutativity, $0 ast.op x = x$ as well.
+  ]
+  #case[Step 2: opposites exist][
+    + Let $sg eq.not tau$ be two signs, and put $gamma(t) = (sg, 1 - t) ast.op (tau, t)$ for $t in [0, 1]$, where $(sg, 0)$ and $(tau, 0)$ mean $0$.
+    + By Step 1, $gamma(0) = (sg, 1)$ and $gamma(1) = (tau, 1)$, and $gamma$ is continuous.
+    + Every path from the ray of $sg$ to the ray of $tau$ passes through $0$, so $gamma(t_0) = 0$ for some $t_0 in (0, 1)$.
+    + Thus $(sg, alpha) ast.op (tau, beta) = 0$ with $alpha = 1 - t_0 > 0$ and $beta = t_0 > 0$.
+  ]
+  #case[Step 3: opposites scale][
+    + Let $n >= 1$ and $u = (sg, alpha slash n) ast.op (tau, beta slash n)$.
+    + By associativity and commutativity, the product of $n$ copies of $u$ can be rearranged into the product of $n$ copies of $(sg, alpha slash n)$ with $n$ copies of $(tau, beta slash n)$.
+    + Since $ast.op$ adds magnitudes on each ray, this product is $(sg, alpha) ast.op (tau, beta) = 0$.
+    + If $u$ were nonzero, the product of $n$ copies of $u$ would lie on the ray of $u$ with $n$ times its magnitude, and would not be $0$. Hence $u = 0$.
+    + Rearranging a product of $p$ copies of $u$ in the same way gives $(sg, q alpha) ast.op (tau, q beta) = 0$ for every rational $q = p slash n > 0$.
+    + By continuity, the same holds for every real $q > 0$.
+  ]
+  #case[Step 4: a contradiction][
+    + Fix $b = (tau, m)$ with $m > 0$, and let $sg'$ be the third sign.
+    + By Step 3 with $q = m slash beta$, there is a number $a$ on the ray of $sg$ with $a ast.op b = 0$.
+    + Applying Steps 2 and 3 to the signs $tau$ and $sg'$, there is a number $c$ on the ray of $sg'$ with $b ast.op c = 0$.
+    + Then $a = a ast.op 0 = a ast.op (b ast.op c) = (a ast.op b) ast.op c = 0 ast.op c = c$.
+    + This is impossible, since $a$ and $c$ are nonzero numbers on different rays.
+  ]
 ]
 
 So an addition on the tripod that adds magnitudes along each ray must give up either continuity or associativity. Combination is continuous (indeed, by the next proposition, it does not increase distances), so it must give up associativity. Among the operations that do, it is distinguished by the following property.
@@ -351,19 +371,24 @@ So an addition on the tripod that adds magnitudes along each ray must give up ei
 ] <prop-nonexp>
 
 #proof[
-  We prove the inequality first. By @prop-mid, $x cm z = 2 "mid"(x, z)$ and $y cm z = 2 "mid"(y, z)$. Doubling all magnitudes doubles all distances, so it suffices to show that
-  $ d("mid"(x, z), "mid"(y, z)) <= d(x, y) slash 2. $
-  Because the tripod is a tree, the paths from $z$ to $x$ and from $z$ to $y$ share an initial segment, from $z$ to a point $w$, and are disjoint after $w$. Put $p = d(z, w)$, $u = d(w, x)$ and $v = d(w, y)$; then $d(x, y) = u + v$. The midpoint of the path from $z$ to $x$ lies on it at distance $(p + u) slash 2$ from $z$, and similarly for $y$, at distance $(p + v) slash 2$.
-
-  #case[Case 1: neither midpoint lies beyond $w$][Both lie on the common segment, at distance $abs(u - v) slash 2$ from each other.]
-  #case[Case 2: exactly one midpoint lies beyond $w$][Say $(p + u) slash 2 > p >= (p + v) slash 2$. The path between the midpoints passes through $w$ and has length $((p + u) slash 2 - p) + (p - (p + v) slash 2) = (u - v) slash 2$.]
-  #case[Case 3: both midpoints lie beyond $w$][The path between them passes through $w$ and has length $((p + u) slash 2 - p) + ((p + v) slash 2 - p) = (u + v) slash 2 - p$.]
-
-  In every case the distance is at most $(u + v) slash 2 = d(x, y) slash 2$.
-
-  For the converse, let $x$ and $y$ be nonzero numbers on different rays and put $s = x ast.op y$. Since $0$ is the identity and $ast.op$ does not increase distances in its second argument,
-  $ d(x, s) = d(x ast.op 0, x ast.op y) <= d(0, y) = m_y, $
-  and similarly $d(s, y) <= m_x$. On the other hand $d(x, y) = m_x + m_y <= d(x, s) + d(s, y)$ by the triangle inequality. Hence both inequalities are equalities, and $s$ lies on the path from $x$ to $y$ at distance $m_y$ from $x$. By the proof of @prop-mid this point is $x cm y$. On one ray, $ast.op$ and combination both add magnitudes.
+  #case[The inequality][
+    + By @prop-mid, $x cm z = 2 "mid"(x, z)$ and $y cm z = 2 "mid"(y, z)$. Doubling all magnitudes doubles all distances, so it suffices to show that $d("mid"(x, z), "mid"(y, z)) <= d(x, y) slash 2$.
+    + The tripod is a tree, so the paths from $z$ to $x$ and from $z$ to $y$ share an initial segment, from $z$ to a point $w$, and are disjoint after $w$.
+    + Put $p = d(z, w)$, $u = d(w, x)$ and $v = d(w, y)$. Then $d(x, y) = u + v$. By symmetry we may assume $u >= v$.
+    + The midpoint for $x$ lies on the path from $z$ to $x$ at distance $(p + u) slash 2$ from $z$, and the midpoint for $y$ at distance $(p + v) slash 2$. Since $u >= v$, the midpoint for $y$ lies beyond $w$ only if the midpoint for $x$ does.
+    + _Neither midpoint lies beyond $w$._ Both lie on the common segment, at distance $(u - v) slash 2$ from each other.
+    + _Only the midpoint for $x$ lies beyond $w$._ Then $(p + u) slash 2 > p >= (p + v) slash 2$. The path between the midpoints passes through $w$ and has length $((p + u) slash 2 - p) + (p - (p + v) slash 2) = (u - v) slash 2$.
+    + _Both lie beyond $w$._ The path between them passes through $w$ and has length $((p + u) slash 2 - p) + ((p + v) slash 2 - p) = (u + v) slash 2 - p$.
+    + In every case the distance is at most $(u + v) slash 2 = d(x, y) slash 2$.
+  ]
+  #case[The converse][
+    + Let $ast.op$ be as stated, let $x$ and $y$ be nonzero numbers on different rays, and put $s = x ast.op y$.
+    + Since $0$ is the identity and $ast.op$ does not increase distances in its second argument, $d(x, s) = d(x ast.op 0, x ast.op y) <= d(0, y) = m_y$.
+    + In the same way, using the first argument, $d(s, y) = d(x ast.op y, 0 ast.op y) <= d(x, 0) = m_x$.
+    + By the triangle inequality, $m_x + m_y = d(x, y) <= d(x, s) + d(s, y) <= m_y + m_x$.
+    + So steps 2 and 3 are equalities, and since the tripod is a tree, $s$ lies on the path from $x$ to $y$, at distance $m_y$ from $x$.
+    + By the proof of @prop-mid this point is $x cm y$. On a single ray $ast.op$ and combination both add magnitudes, and both have identity $0$. Hence $ast.op$ is combination.
+  ]
 ]
 
 == When brackets matter <assoc>
@@ -373,7 +398,13 @@ Brackets never matter on a single ray, where combination is addition of magnitud
 #lemma(name: [One or two rays])[If $a$, $b$ and $c$ lie on at most two rays (or are $0$), then $(a cm b) cm c = a cm (b cm c)$.] <lem-two-rays>
 #leanfor("cm_assoc_same_sign", "cm_assoc_two_rays")
 
-#proof[Let the rays be those of $sg$ and $tau$, and define $phi : {0} union {(sg, m)} union {(tau, m)} -> RR$ by $phi(sg, m) = m$, $phi(tau, m) = -m$ and $phi(0) = 0$. Then $phi$ is a bijection onto $RR$, and comparing @def-cm with the rule for adding real numbers shows that $phi(x cm y) = phi(x) + phi(y)$ whenever $x$ and $y$ lie on these two rays. Since real addition is associative, so is combination on these numbers.]
+#proof[
+  + Let the rays be those of $sg$ and $tau$. Define $phi$ on ${0} union {(sg, m)} union {(tau, m)}$ by $phi(sg, m) = m$, $phi(tau, m) = -m$ and $phi(0) = 0$. It is a bijection onto $RR$.
+  + Let $x$ and $y$ lie on these two rays. If they lie on the same ray, $x cm y$ adds their magnitudes, and so does $phi(x) + phi(y)$.
+  + If they lie on different rays, $x cm y$ keeps the sign of the larger magnitude and reduces it by the smaller (@def-cm). This is the rule for adding a positive and a negative real number, so again $phi(x cm y) = phi(x) + phi(y)$.
+  + The combinations $a cm b$ and $b cm c$ also lie on the two rays. So $phi((a cm b) cm c) = phi(a) + phi(b) + phi(c) = phi(a cm (b cm c))$, by associativity of real addition.
+  + Since $phi$ is injective, $(a cm b) cm c = a cm (b cm c)$.
+]
 
 We shall call $phi$ the _reading_ of the two rays as a real line; it is used repeatedly below. With three rays the answer depends on the magnitudes, and the following criterion was found with the Onze-Hong method @ellie.
 
@@ -385,25 +416,38 @@ We shall call $phi$ the _reading_ of the two rays as a real line; it is used rep
 In words: the brackets do not matter exactly when the middle term outweighs the other two together.
 
 #proof[
-  Write $sg_a, sg_b, sg_c$ for the three (distinct) signs, and put $L = (a cm b) cm c$ and $R = a cm (b cm c)$. Each step below combines two numbers on at most two rays, so it can be computed with the reading of @lem-two-rays. We compare $B$ with $A$ and with $C$; the five cases below cover all possibilities.
+  Write $sg_a, sg_b, sg_c$ for the three distinct signs, and put $L = (a cm b) cm c$ and $R = a cm (b cm c)$. Each combination below involves at most two rays, so it can be computed with the reading $phi$ of @lem-two-rays. If $B$ is at least both $A$ and $C$, Case 1 or Case 2 applies; if it is less than both, Case 3; otherwise Case 4 or Case 5.
 
-  #case[Case 1: $B >= A + C$][Then $B > A$ and $B > C$, so $a cm b = (sg_b, B - A)$ and $b cm c = (sg_b, B - C)$. Next, $B - A >= C$, so
-  $ L = (sg_b, B - A) cm (sg_c, C) = (sg_b, B - A - C), $
-  read as $0$ if $B = A + C$. Likewise $B - C >= A$, so $R = (sg_a, A) cm (sg_b, B - C) = (sg_b, B - A - C)$. Hence $L = R$.]
-
-  #case[Case 2: $max(A, C) <= B < A + C$][Then $a cm b$ is $(sg_b, B - A)$, or $0$ if $B = A$. In either case its magnitude $B - A$ is less than $C$, so $L$ lies on the ray of $c$:
-  $ L = (sg_c, C - (B - A)) = (sg_c, A + C - B). $
-  Symmetrically $b cm c$ has magnitude $B - C < A$, so $R = (sg_a, A + C - B)$. Both are nonzero and lie on different rays, so $L eq.not R$.]
-
-  #case[Case 3: $B < A$ and $B < C$][Then $a cm b = (sg_a, A - B)$ and $b cm c = (sg_c, C - B)$, so both $L$ and $R$ are combinations of numbers on the rays of $a$ and $c$. Reading this pair of rays as a real line with the ray of $a$ positive,
-  $ phi(L) = (A - B) - C, quad phi(R) = A - (C - B). $
-  These differ by $2B > 0$, so $L eq.not R$.]
-
-  #case[Case 4: $A <= B < C$][Here $a cm b$ is $(sg_b, B - A)$ or $0$, of magnitude $B - A < C$, so $L = (sg_c, C - B + A)$. On the other side, $b cm c = (sg_c, C - B)$, and $R = (sg_a, A) cm (sg_c, C - B)$. Reading the rays of $c$ and $a$ as a real line with the ray of $c$ positive, $phi(L) = C - B + A$ and $phi(R) = C - B - A$, which differ by $2A > 0$.]
-
-  #case[Case 5: $C <= B < A$][This is Case 4 with the roles of $a$ and $c$ exchanged: $R = (sg_a, A - B + C)$, while $phi(L) = A - B - C$ with the ray of $a$ positive. They differ by $2C > 0$.]
-
-  If $B$ is at least both $A$ and $C$, Case 1 or Case 2 applies; if it is less than both, Case 3; otherwise Case 4 or Case 5. Only Case 1 gives $L = R$.
+  #case[Case 1: $B >= A + C$][
+    + $B > A$ and $B > C$, so $a cm b = (sg_b, B - A)$ and $b cm c = (sg_b, B - C)$.
+    + $B - A >= C$, so $L = (sg_b, B - A) cm (sg_c, C) = (sg_b, B - A - C)$, read as $0$ if $B = A + C$.
+    + $B - C >= A$, so $R = (sg_a, A) cm (sg_b, B - C) = (sg_b, B - A - C)$.
+    + Hence $L = R$.
+  ]
+  #case[Case 2: $max(A, C) <= B < A + C$][
+    + $a cm b$ is $(sg_b, B - A)$, or $0$ if $B = A$. Its magnitude $B - A$ is less than $C$.
+    + So $c$ prevails, and $L = (sg_c, C - (B - A)) = (sg_c, A + C - B)$.
+    + Symmetrically, $b cm c$ has magnitude $B - C < A$, so $R = (sg_a, A + C - B)$.
+    + $L$ and $R$ are nonzero and lie on different rays, so $L eq.not R$.
+  ]
+  #case[Case 3: $B < A$ and $B < C$][
+    + $a cm b = (sg_a, A - B)$ and $b cm c = (sg_c, C - B)$.
+    + So $L$ and $R$ are both combinations of numbers on the rays of $a$ and $c$.
+    + Reading these two rays as a real line with the ray of $a$ positive, $phi(L) = (A - B) - C$ and $phi(R) = A - (C - B)$.
+    + These differ by $2B > 0$, so $L eq.not R$.
+  ]
+  #case[Case 4: $A <= B < C$][
+    + $a cm b$ is $(sg_b, B - A)$ or $0$, of magnitude $B - A < C$, so $L = (sg_c, C - B + A)$.
+    + $b cm c = (sg_c, C - B)$, so $R = (sg_a, A) cm (sg_c, C - B)$.
+    + Reading the rays of $c$ and $a$ as a real line with the ray of $c$ positive, $phi(L) = C - B + A$ and $phi(R) = C - B - A$.
+    + These differ by $2A > 0$, so $L eq.not R$.
+  ]
+  #case[Case 5: $C <= B < A$][
+    + This is Case 4 with $a$ and $c$ exchanged: $R = (sg_a, A - B + C)$.
+    + With the ray of $a$ positive, $phi(L) = A - B - C$ and $phi(R) = A - B + C$.
+    + These differ by $2C > 0$, so $L eq.not R$.
+  ]
+  Only Case 1 gives $L = R$, which proves the criterion.
 ]
 
 The two bracketings are never far apart. It was found numerically with the Onze-Hong method @ellie that $d(L, R) = 2 max(0, min(A, B, C, A + C - B))$, and @thm-gap below gives the corresponding exact statement for the flat sum.
@@ -423,7 +467,13 @@ Subtracting the smallest total $t_3$ from all three totals does not change the r
 
 #proposition[The flat sum does not depend on the order of its terms and ignores terms equal to $0$. On two terms it agrees with combination: $flatsum(x, y) = x cm y$. If all terms lie on at most two rays, it agrees with every bracketing of their combination.] <prop-flat>
 
-#proof[The ray totals depend only on the multiset of nonzero terms. For two terms on different rays the totals are $m_x$, $m_y$ and $0$, and for two terms on the same ray they are $m_x + m_y$, $0$ and $0$; in both cases @def-flat reduces to @def-cm. If all terms lie on two rays, the flat sum and every bracketing are the image, under the inverse of the reading $phi$ of @lem-two-rays, of the real sum $phi(x_1) + dots.c + phi(x_n)$.]
+#proof[
+  + The ray totals of @def-flat depend only on the multiset of nonzero terms. So the flat sum does not depend on the order of the terms and ignores terms equal to $0$.
+  + For two terms on different rays the totals are $m_x$, $m_y$ and $0$. The flat sum is the difference of the two magnitudes, on the ray of the larger, or $0$ if they are equal; this is @def-cm.
+  + For two terms on the same ray the totals are $m_x + m_y$, $0$ and $0$, and the flat sum is $(sg_x, m_x + m_y) = x cm y$.
+  + Suppose that all terms lie on the rays of $sg$ and $tau$, and use the reading $phi$ of @lem-two-rays. The third total is $0$, so the flat sum is $phi^(-1)(t_sg - t_tau) = phi^(-1)(phi(x_1) + dots.c + phi(x_n))$.
+  + By @lem-two-rays and its proof, every bracketing of the combination of $x_1, dots, x_n$ is also $phi^(-1)(phi(x_1) + dots.c + phi(x_n))$. So the flat sum agrees with every bracketing.
+]
 
 On three rays the flat sum can differ from both bracketings. For the terms $+3$, $|5$, $-4$,
 $
@@ -436,13 +486,25 @@ one answer on each ray. Olivia Maxwell found that the bracketings never stray fa
 ] <thm-gap>
 
 #proof[
-  Relabel the three numbers so that their magnitudes are $A >= B >= C$, on the rays of $sg_a$, $sg_b$, $sg_c$. The ray totals are $A$, $B$, $C$, so the flat sum is $f = (sg_a, A - B)$, or $0$ if $A = B$. A bracketing of three terms in some order first combines two of them and then combines the result with the third. By commutativity it is enough to consider which pair is combined first.
+  + Relabel the three numbers so that their magnitudes are $A >= B >= C$, on the rays of $sg_a$, $sg_b$, $sg_c$.
+  + The ray totals are $A$, $B$, $C$, so the flat sum is $f = (sg_a, A - B)$, or $0$ if $A = B$.
+  + A bracketing of three terms in some order combines two of them first and then combines the result with the third. By commutativity it is enough to consider which pair is combined first.
 
-  #case[Case 1: $a$ and $b$ first][Here $a cm b = f$, and the result is $f cm (sg_c, C)$. If $A - B >= C$ this is $(sg_a, A - B - C)$, at distance $C$ from $f$ along the ray of $a$. If $A - B < C$ it is $(sg_c, C - A + B)$, and the path from $f$ to it runs through $0$, with length $(A - B) + (C - A + B) = C$.]
-
-  #case[Case 2: $b$ and $c$ first][Here $b cm c$ is $(sg_b, B - C)$, or $0$ if $B = C$. Since $A >= B > B - C$, combining with $a$ gives $(sg_a, A - B + C)$ in both cases. This lies on the ray of $a$, and its distance from $f$ is $C$, whether $f$ lies on that ray or is $0$.]
-
-  #case[Case 3: $a$ and $c$ first][Here $a cm c$ is $(sg_a, A - C)$ or $0$, and combining with $(sg_b, B)$ gives either $(sg_a, A - C - B)$, at distance $C$ from $f$ along the ray of $a$, or a number on the ray of $b$ of magnitude $B - A + C$; in the second case the path from $f$ runs through $0$ and has length $(A - B) + (B - A + C) = C$.]
+  #case[Case 1: $a$ and $b$ first][
+    + $a cm b = f$, and the result is $f cm (sg_c, C)$.
+    + If $A - B >= C$, this is $(sg_a, A - B - C)$, at distance $C$ from $f$ along the ray of $a$.
+    + If $A - B < C$, it is $(sg_c, C - A + B)$. The path from $f$ to it runs through $0$ and has length $(A - B) + (C - A + B) = C$.
+  ]
+  #case[Case 2: $b$ and $c$ first][
+    + $b cm c$ is $(sg_b, B - C)$, or $0$ if $B = C$.
+    + Since $A >= B > B - C$, combining with $a$ gives $(sg_a, A - B + C)$ in both cases.
+    + This lies on the ray of $a$, at distance $(A - B + C) - (A - B) = C$ from $f$, whether $f$ lies on that ray or is $0$.
+  ]
+  #case[Case 3: $a$ and $c$ first][
+    + $a cm c$ is $(sg_a, A - C)$, or $0$ if $A = C$.
+    + If $A - C >= B$, combining with $(sg_b, B)$ gives $(sg_a, A - C - B)$, at distance $C$ from $f$ along the ray of $a$.
+    + If $A - C < B$, it gives $(sg_b, B - A + C)$. The path from $f$ runs through $0$ and has length $(A - B) + (B - A + C) = C$.
+  ]
 ]
 
 It follows that two bracketings are at most $2C$ apart, in agreement with the formula above. The flat sum is not, however, a consensus of the bracketings: for the four terms $+1$, $-1$, $+1$, $|1$, all five bracketings give $0$, whereas $flatsum(+1, -1, +1, |1) = +1$ (by enumeration).
@@ -474,7 +536,13 @@ Why prefer the flat sum to a fixed bracketing? Claud drew the combination of thr
 
 #proposition(name: [The last term prevails])[Let $A$, $B$, $C$ be independent and uniformly distributed in $(0, 1)$, and let $a$, $b$, $c$ be numbers with these magnitudes on three different rays. Then $(a cm b) cm c$ lies on the ray of $c$ with probability $2 slash 3$, and $(a cm b) cm c = a cm (b cm c)$ with probability $1 slash 6$.] <prop-last>
 
-#proof[The result lies on the ray of $c$ exactly when $C > abs(A - B)$. The variable $abs(A - B)$ has density $2(1 - t)$ on $(0, 1)$, so this event has probability $integral_0^1 2(1 - t)(1 - t) dif t = 2 slash 3$. By @thm-middle, the two bracketings agree exactly when $B >= A + C$, an event of probability $integral_0^1 integral_0^b (b - a) dif a dif b = 1 slash 6$.]
+#proof[
+  + $a cm b$ has magnitude $abs(A - B)$, and lies on the ray of $a$ or of $b$, or is $0$. So $(a cm b) cm c$ lies on the ray of $c$ exactly when $C > abs(A - B)$.
+  + For independent uniform $A$ and $B$, the variable $abs(A - B)$ has density $2(1 - t)$ on $(0, 1)$.
+  + Since $C$ is uniform and independent of both, $P(C > abs(A - B)) = integral_0^1 2(1 - t)(1 - t) dif t = 2 slash 3$.
+  + By @thm-middle, the two bracketings agree exactly when $B >= A + C$.
+  + For fixed $B = b$, the pairs $(A, C)$ with $A + C <= b$ form a triangle of area $b^2 slash 2$. So the probability is $integral_0^1 b^2 slash 2 dif b = 1 slash 6$.
+]
 
 Both values agree with a simulation of 200,000 random triples. When many numbers on three rays are combined two at a time, the order of combination thus biases the result systematically. The flat sum avoids this bias.
 
@@ -630,26 +698,53 @@ The definition is well posed: if $a$ and $b$ are nonzero, then $sg_a + sg_b in Z
 #proof[
   We follow the Onze-Hong method, which proves existence and uniqueness separately.
 
-  #case[$+1$ is an identity][If $a = 0$, then $a fu +1 = +1 fu a = 0 = a$ by the first case of @def-fu. If $a eq.not 0$, then $a fu +1 = (sg_a + 0, m_a dot 1) = (sg_a, m_a) = a$, and likewise $+1 fu a = (0 + sg_a, 1 dot m_a) = a$.]
-  #case[No other element is an identity][Suppose $e in T$ satisfies $a fu e = a$ for every $a$. Then $e eq.not 0$, since $+1 fu 0 = 0 eq.not +1$. Take $a = +1$: the equation $+1 fu e = +1$ reads $(0 + sg_e, 1 dot m_e) = (0, 1)$, so by @lem-eq, $sg_e = 0$ and $m_e = 1$. Hence $e = (0, 1) = +1$.]
+  #case[$+1$ is an identity][
+    + If $a = 0$, then $a fu +1 = +1 fu a = 0 = a$, by the first case of @def-fu.
+    + If $a eq.not 0$, then $a fu +1 = (sg_a + 0, m_a dot 1) = (sg_a, m_a) = a$.
+    + Likewise $+1 fu a = (0 + sg_a, 1 dot m_a) = a$.
+  ]
+  #case[No other element is an identity][
+    + Suppose that $e in T$ satisfies $a fu e = a$ for every $a$.
+    + Then $e eq.not 0$, since $+1 fu 0 = 0 eq.not +1$.
+    + Take $a = +1$. The equation $+1 fu e = +1$ reads $(0 + sg_e, 1 dot m_e) = (0, 1)$.
+    + By @lem-eq, $sg_e = 0$ and $m_e = 1$. Hence $e = (0, 1) = +1$.
+  ]
 ]
 
 #proposition(name: [Fusion is a commutative monoid])[For all $a, b, c in T$, $a fu b = b fu a$ and $(a fu b) fu c = a fu (b fu c)$. Moreover $0 fu a = 0$ for every $a$, and $a fu b = 0$ only if $a = 0$ or $b = 0$.] <prop-fu-monoid>
 #leanfor("fu_comm", "fu_assoc")
 
 #proof[
-  #case[Commutativity][If $a$ or $b$ is $0$, both sides are $0$. Otherwise both sides are nonzero, and their signs $sg_a + sg_b$ and $sg_b + sg_a$ agree because addition in $ZZ_3$ is commutative, as do their magnitudes $m_a m_b$ and $m_b m_a$.]
-  #case[Associativity][If any of $a, b, c$ is $0$, both sides are $0$, since $0$ is absorbing. Otherwise both sides are nonzero, with sign $(sg_a + sg_b) + sg_c = sg_a + (sg_b + sg_c)$ and magnitude $(m_a m_b) m_c = m_a (m_b m_c)$, by associativity in $ZZ_3$ and in $RR$.]
-  #case[No zero divisors][If $a$ and $b$ are nonzero, then $m_a m_b > 0$, so $a fu b eq.not 0$.]
+  #case[Commutativity][
+    + If $a$ or $b$ is $0$, both sides are $0$.
+    + Otherwise both sides are nonzero. Their signs $sg_a + sg_b$ and $sg_b + sg_a$ agree, because addition in $ZZ_3$ is commutative, and their magnitudes $m_a m_b$ and $m_b m_a$ agree. By @lem-eq the two sides are equal.
+  ]
+  #case[Associativity][
+    + If any of $a$, $b$, $c$ is $0$, both sides are $0$, since $0$ is absorbing.
+    + Otherwise both sides are nonzero, with signs $(sg_a + sg_b) + sg_c = sg_a + (sg_b + sg_c)$ and magnitudes $(m_a m_b) m_c = m_a (m_b m_c)$, by associativity in $ZZ_3$ and in $RR$. By @lem-eq the two sides are equal.
+  ]
+  #case[The zero][
+    + $0 fu a = 0$ is the first case of @def-fu.
+    + If $a$ and $b$ are nonzero, then $m_a m_b > 0$, so $a fu b eq.not 0$.
+  ]
 ]
 
 #proposition(name: [Inverses])[Every nonzero $a = (sg, m)$ has exactly one inverse for fusion, namely $a^(-1) = (-sg, 1 slash m)$: that is, $a fu a^(-1) = a^(-1) fu a = +1$, and no other $x$ satisfies $a fu x = +1$. The number $0$ has no inverse.] <prop-fu-group>
 #leanfor("inv", "fu_inv", "inv_unique")
 
 #proof[
-  #case[Existence][$a fu a^(-1) = (sg - sg, m dot 1 slash m) = (0, 1) = +1$, and the other order follows by commutativity.]
-  #case[Uniqueness][If $a fu x = +1$, then $x eq.not 0$, and by @lem-eq, $sg + sg_x = 0$ and $m m_x = 1$, so $x = (-sg, 1 slash m)$.]
-  #case[Zero][$0 fu x = 0 eq.not +1$ for every $x$.]
+  #case[Existence][
+    + $a fu a^(-1) = (sg - sg, m dot 1 slash m) = (0, 1) = +1$.
+    + $a^(-1) fu a = +1$ by commutativity (@prop-fu-monoid).
+  ]
+  #case[Uniqueness][
+    + Suppose that $a fu x = +1$. Then $x eq.not 0$, since $a fu 0 = 0$.
+    + By @def-fu and @lem-eq, $sg + sg_x = 0$ and $m m_x = 1$.
+    + So $sg_x = -sg$ and $m_x = 1 slash m$, that is, $x = a^(-1)$.
+  ]
+  #case[The zero][
+    + $0 fu x = 0 eq.not +1$ for every $x$, so $0$ has no inverse.
+  ]
 ]
 
 Together, these say that the nonzero numbers form an abelian group under fusion, and that $0$ is an absorbing element (@structure). Division is now defined as separation was: by solving an equation.
@@ -671,9 +766,20 @@ Together, these say that the nonzero numbers form an abelian group under fusion,
 #proof[
   Let $b eq.not 0$.
 
-  #case[Existence][$x = a fu b^(-1)$ works: $b fu (a fu b^(-1)) = a fu (b fu b^(-1)) = a fu +1 = a$, by @prop-fu-monoid, @prop-fu-group and @prop-fu-id. Writing it out with @def-fu gives the two cases of the table.]
-  #case[Uniqueness][If $b fu x = b fu y$, fuse both sides with $b^(-1)$ and use associativity: $x = y$.]
-  #case[Division by zero][Since $0 fu x = 0$ for every $x$, the equation $0 fu x = a$ has no solution if $a eq.not 0$ and every $x$ as a solution if $a = 0$.]
+  #case[Existence][
+    + Put $x = a fu b^(-1)$.
+    + Then $b fu x = b fu (a fu b^(-1)) = a fu (b fu b^(-1)) = a fu +1 = a$, by @prop-fu-monoid, @prop-fu-group and @prop-fu-id.
+    + Writing $x$ out with @def-fu gives the two cases of the table.
+  ]
+  #case[Uniqueness][
+    + Suppose that $b fu x = b fu y$.
+    + Fusing both sides with $b^(-1)$ and using associativity gives $(b^(-1) fu b) fu x = (b^(-1) fu b) fu y$, that is, $+1 fu x = +1 fu y$.
+    + Hence $x = y$.
+  ]
+  #case[Division by zero][
+    + $0 fu x = 0$ for every $x$.
+    + So $0 fu x = a$ has no solution if $a eq.not 0$, and every $x$ is a solution if $a = 0$.
+  ]
 ]
 
 Thus $-1 fu -1 = (1 + 1, 1) = |1$, not $+1$. #lean("mOne_sq") The rule that signs add in $ZZ_3$ forces this, and we shall see that no reasonable alternative exists. The sign tables of fusion and diffusion are shown below; in this table and in every later sign table, the column gives the sign of $a$ and the row the sign of $b$.
@@ -711,17 +817,32 @@ The idea of the proof is geometric. Fusion by a nonzero $a$ turns the whole trip
 ) <fig-turn>
 
 #proof[
-  By commutativity of both operations, the second identity follows from the first. If $a$, $b$ or $c$ is $0$, both sides of the first identity reduce to the same expression, so let all three be nonzero.
+  + By commutativity of both operations, the second identity follows from the first.
+  + If $a = 0$, both sides of the first identity are $0$. If $b = 0$, both sides are $a fu c$, and if $c = 0$, both are $a fu b$. So let $a$, $b$, $c$ be nonzero.
 
-  #case[Case 1: $sg_b = sg_c$][Then $b cm c = (sg_b, m_b + m_c)$, so $a fu (b cm c) = (sg_a + sg_b, m_a (m_b + m_c))$. The numbers $a fu b = (sg_a + sg_b, m_a m_b)$ and $a fu c = (sg_a + sg_c, m_a m_c)$ have the same sign, so their combination is $(sg_a + sg_b, m_a m_b + m_a m_c)$, the same number.]
-
-  #case[Case 2: $sg_b eq.not sg_c$ and $m_b > m_c$][Then $b cm c = (sg_b, m_b - m_c)$ and $a fu (b cm c) = (sg_a + sg_b, m_a (m_b - m_c))$. The signs $sg_a + sg_b$ and $sg_a + sg_c$ are different, and $m_a m_b > m_a m_c$, so $(a fu b) cm (a fu c) = (sg_a + sg_b, m_a m_b - m_a m_c)$.]
-
-  #case[Case 3: $sg_b eq.not sg_c$ and $m_b < m_c$][This is Case 2 with $b$ and $c$ exchanged; both sides equal $(sg_a + sg_c, m_a (m_c - m_b))$.]
-
-  #case[Case 4: $sg_b eq.not sg_c$ and $m_b = m_c$][Then $b cm c = 0$, and $a fu b$ and $a fu c$ have different signs and equal magnitudes, so both sides are $0$.]
-
-  For separation, let $a eq.not 0$. If $x in b se c$, then $c cm x = b$, and the first identity gives $(a fu c) cm (a fu x) = a fu b$, so $a fu x in (a fu b) se (a fu c)$. Applying the same argument with $a^(-1)$ gives the reverse inclusion. The statement for diffusion follows because $x fi c = x fu c^(-1)$.
+  #case[Case 1: $sg_b = sg_c$][
+    + $b cm c = (sg_b, m_b + m_c)$, so $a fu (b cm c) = (sg_a + sg_b, m_a (m_b + m_c))$.
+    + $a fu b = (sg_a + sg_b, m_a m_b)$ and $a fu c = (sg_a + sg_c, m_a m_c)$ have the same sign.
+    + So $(a fu b) cm (a fu c) = (sg_a + sg_b, m_a m_b + m_a m_c)$, the same number.
+  ]
+  #case[Case 2: $sg_b eq.not sg_c$ and $m_b > m_c$][
+    + $b cm c = (sg_b, m_b - m_c)$, so $a fu (b cm c) = (sg_a + sg_b, m_a (m_b - m_c))$.
+    + The signs $sg_a + sg_b$ and $sg_a + sg_c$ are different, and $m_a m_b > m_a m_c$.
+    + So $(a fu b) cm (a fu c) = (sg_a + sg_b, m_a m_b - m_a m_c)$, the same number.
+  ]
+  #case[Case 3: $sg_b eq.not sg_c$ and $m_b < m_c$][
+    + This is Case 2 with $b$ and $c$ exchanged. Both sides equal $(sg_a + sg_c, m_a (m_c - m_b))$.
+  ]
+  #case[Case 4: $sg_b eq.not sg_c$ and $m_b = m_c$][
+    + $b cm c = 0$, so $a fu (b cm c) = 0$.
+    + $a fu b$ and $a fu c$ have different signs and equal magnitudes, so their combination is $0$ as well.
+  ]
+  #case[Separation and diffusion][
+    + Let $a eq.not 0$ and $x in b se c$, so that $c cm x = b$.
+    + By the first identity, $(a fu c) cm (a fu x) = a fu b$, so $a fu x in (a fu b) se (a fu c)$.
+    + The same argument with $a^(-1)$ in place of $a$ gives the reverse inclusion.
+    + The statement for diffusion follows, because $x fi c = x fu c^(-1)$.
+  ]
 ]
 
 Diffusion does not distribute on the left: $+1 fi (+1 cm +1) = +1 slash 2$, whereas $(+1 fi +1) cm (+1 fi +1) = +2$. #lean("fi_not_left_distrib")
@@ -736,14 +857,20 @@ The symmetries of the structure, by contrast, can be determined completely. An _
 #leanfor("mirror_cm", "mirror_fu")
 
 #proof[
-  _The mirror is an automorphism._ It is a bijection, since it is its own inverse. It negates signs in $ZZ_3$, which respects the addition of signs, and so it respects fusion. It preserves magnitudes and whether two numbers lie on the same ray, which is all that combination depends on, and so it respects combination.
-
-  _There are no others._ Let $f$ be an automorphism.
-
-  #case[Step 1][Since $f$ is a bijection that preserves fusion, it maps the identity $+1$ to itself and the absorbing element $0$ to itself.]
-  #case[Step 2][The cubes are exactly the numbers on the ray of $+$, together with $0$: for $(sg, m) eq.not 0$ we have $(sg, m)^3 = (3 sg, m^3) = (0, m^3)$, and every $(0, m)$ is the cube of $(0, m^(1 slash 3))$. Since $f$ preserves fusion it preserves cubes, so $f$ maps the ray of $+$ onto itself.]
-  #case[Step 3][On the ray of $+$, combination is addition of magnitudes and fusion is multiplication. So $f$ induces a bijection $g$ of the positive reals with $g(r + s) = g(r) + g(s)$ and $g(r s) = g(r) g(s)$. Since $g(r + s) > g(r)$, the map $g$ is increasing; an increasing additive map is of the form $g(r) = c r$; and multiplicativity gives $c = 1$. So $f$ fixes the ray of $+$ pointwise.]
-  #case[Step 4][We have $f(-1)^3 = f((-1)^3) = f(+1) = +1$, so $f(-1)$ is one of the cube roots $+1$, $-1$, $|1$ of $+1$ (@prop-zpow). It is not $+1$, since $f$ is injective. Every nonzero number is $(sg, 1) fu (+m)$, and $(sg, 1)$ is a power of $-1$, so $f$ is determined by $f(-1)$: it is the identity if $f(-1) = -1$ and the mirror if $f(-1) = |1$.]
+  #case[The mirror is an automorphism][
+    + The mirror is a bijection, since it is its own inverse.
+    + It negates signs in $ZZ_3$, and negation respects the addition of signs, so it respects fusion.
+    + It preserves magnitudes and whether two numbers lie on the same ray, which is all that combination depends on (@def-cm), so it respects combination.
+  ]
+  #case[There are no others][
+    + Let $f$ be an automorphism. Since $f$ is a bijection that preserves fusion, it maps the identity $+1$ to itself and the absorbing element $0$ to itself.
+    + The cubes are exactly the numbers on the ray of $+$, together with $0$: for $(sg, m) eq.not 0$ we have $(sg, m)^3 = (3 sg, m^3) = (0, m^3)$, and every $(0, m)$ is the cube of $(0, m^(1 slash 3))$.
+    + Since $f$ preserves fusion and is a bijection, it maps the cubes onto the cubes, so it maps the ray of $+$ onto itself.
+    + On the ray of $+$, combination adds magnitudes and fusion multiplies them. So $f$ induces a bijection $g$ of the positive reals with $g(r + s) = g(r) + g(s)$ and $g(r s) = g(r) g(s)$.
+    + Since $g(r + s) = g(r) + g(s) > g(r)$, the map $g$ is increasing. An increasing additive map is $g(r) = c r$ for a constant $c > 0$, and multiplicativity gives $c^2 = c$, so $c = 1$. Hence $f$ fixes the ray of $+$ pointwise.
+    + $f(-1)^3 = f((-1)^3) = f(+1) = +1$, so $f(-1)$ is one of the cube roots $+1$, $-1$, $|1$ of $+1$ (@prop-roots). It is not $+1$, since $f$ is injective.
+    + Every nonzero number is $(sg, 1) fu (+m)$, and $(sg, 1)$ is a power of $-1$. So $f$ is determined by $f(-1)$: it is the identity if $f(-1) = -1$, and the mirror if $f(-1) = |1$.
+  ]
 ]
 
 The Lean file proves that the mirror is an automorphism. That there are no others is proved, for any number of rays, in the companion file `lean/Hedgehog.lean` (`isAut_iff`, `card_three`; see @sec-galois).
@@ -777,7 +904,12 @@ Weak forms of associativity do hold. Every bracketing of terms lying on at most 
 ] <prop-fu-structure>
 #leanfor("fu_comm", "fu_assoc", "pOne_isIdentity", "fu_inv", "lg_fu", "lg_inj", "lg_surj")
 
-#proof[The monoid structure and the inverses of nonzero numbers are @prop-fu-group, and $0 fu x = 0$ by definition. On nonzero numbers, fusion adds signs in $ZZ_3$ and multiplies magnitudes in $RR_(>0)$, which is the group operation of $ZZ_3 times RR_(>0)$, and the natural logarithm is an isomorphism from $(RR_(>0), dot)$ to $(RR, +)$.]
+#proof[
+  + $(T, fu)$ is a commutative monoid with identity $+1$ in which $0$ is absorbing, by @prop-fu-monoid and @prop-fu-id.
+  + Every nonzero number has an inverse, by @prop-fu-group, and the product of nonzero numbers is nonzero, so $T^times$ is an abelian group.
+  + On nonzero numbers, fusion adds signs in $ZZ_3$ and multiplies magnitudes in $RR_(>0)$. This is the group operation of $ZZ_3 times RR_(>0)$, which gives the first isomorphism.
+  + The natural logarithm is an isomorphism from $(RR_(>0), dot)$ to $(RR, +)$, which gives the second.
+]
 
 Neither operation, then, makes the whole of $T$ a group. Taken together, $(T, cm, fu)$ satisfies every axiom of a field except two: combination is not associative, and additive inverses are not unique. The table summarises the comparison with the real numbers.
 
@@ -804,7 +936,12 @@ Leon observed that the sign of a triaxial number plays the part of a direction a
   + $F(t + s (e_+ + e_- + e_|)) = F(t)$ for every vector $t$ and every real $s$.
 ] <prop-vectors>
 
-#proof[(1) For $x$ and $y$ on the same ray the difference $iota(x) - iota(y)$ has one nonzero coordinate, $m_x - m_y$; on different rays it has two, $m_x$ and $-m_y$. This is @def-metric. (2) The coordinates of the sum are the ray totals, and $F$ is @def-flat; for two terms use @prop-flat. (3) Fusion with $(tau, c)$ adds $tau$ to the sign and multiplies the magnitude by $c$. (4) Adding the same number to every coordinate changes neither their order nor their differences.]
+#proof[
+  + _Distance._ For $x$ and $y$ on the same ray, $iota(x) - iota(y)$ has one nonzero coordinate, $m_x - m_y$, and norm $abs(m_x - m_y)$. On different rays it has two, $m_x$ and $-m_y$, and norm $m_x + m_y$. Both agree with @def-metric.
+  + _Flat sum._ The coordinates of $iota(x_1) + dots.c + iota(x_n)$ are the ray totals, and applying $F$ to them is @def-flat. For two terms the flat sum is $x cm y$, by @prop-flat.
+  + _Fusion._ Fusion with $(tau, c)$ adds $tau$ to the sign and multiplies the magnitude by $c$. So $m e_sg$ becomes $c m e_(sg + tau) = c P^tau (m e_sg)$.
+  + _The diagonal._ Adding $s$ to every coordinate changes neither their order nor their differences, so $F$ does not change.
+]
 
 This description also explains why the rest of the paper does not use vector notation. The triaxial numbers do not form a vector space: the vector sum of two numbers on different rays lies on neither half-axis, so combination cannot be the vector sum. Each operation is a vector operation, followed in the case of combination by one nonlinear step. Fusion with a fixed number is linear: it permutes the axes cyclically and scales. Combination adds the two vectors and applies $F$, which returns the sum, generally lying off the axes, to one of them. The flat sum adds all its terms first and applies $F$ once; a bracketing applies $F$ after every step, and since $F$ is not additive, the results differ (@thm-gap). Because $F$ commutes with the permutations of the axes and with multiplication by positive numbers, fusion distributes over combination (@thm-distrib). The three-dimensional pictures of combination by Claud @claud are drawn in this space.
 
@@ -829,7 +966,12 @@ Powers are defined by repeated fusion @otoor: $a^0 = +1$, $a^(n + 1) = a^n fu a$
 ] <prop-zpow>
 #leanfor("zpow", "zpow_succ", "zpow_one", "zpow_zero", "zpow_add", "zpow_neg", "zpow_mul", "fu_zpow", "zpow_sign_add_three")
 
-#proof[By induction on $n$, using @prop-fu-group; the laws hold separately for the sign in $ZZ_3$ and for the magnitude in the positive reals.]
+#proof[
+  + For $n = 0$ and $n = 1$ the formula reads $a^0 = (0, 1) = +1$ and $a^1 = a$.
+  + If $a^n = (n sg, m^n)$ for some $n >= 0$, then $a^(n + 1) = a^n fu a = (n sg + sg, m^n m) = ((n + 1) sg, m^(n + 1))$, by @def-fu. By induction the formula holds for all $n >= 0$.
+  + For $n > 0$, $a^(-n) = (a^(-1))^n = (n (-sg), (1 slash m)^n) = (-n sg, m^(-n))$, using @prop-fu-group.
+  + By the formula, each law is a statement about signs in $ZZ_3$ together with a statement about positive reals: $(p + q) sg = p sg + q sg$ and $m^(p + q) = m^p m^q$; $(p q) sg = q (p sg)$ and $m^(p q) = (m^p)^q$; $n (sg_a + sg_b) = n sg_a + n sg_b$ and $(m_a m_b)^n = m_a^n m_b^n$. All of these hold.
+]
 
 #example[The power $(-2)^5$ has sign $5 dot 1 = 2$, that is $|$, and magnitude $32$, so $(-2)^5 = |32$. Repeated fusion gives the same: $-2$, $|4$, $+8$, $-16$, $|32$.]
 
@@ -848,6 +990,52 @@ The powers of $+2$, $-2$ and $|2$ for $n = -2, dots, 8$ are as follows.
 }
 
 Two facts about $ZZ_3$ explain the pattern. Since $3 = 0$, every cube lies on the ray of $+$. #lean("cube_sign") Since $2 = -1$, squaring exchanges $-$ and $|$: the square of $a$ has the sign of the mirror $overline(a)$, which is also the sign of $a^(-1)$. #lean("zpow_two_sign") The first fact is the triaxial counterpart of the real fact that every square is positive, and it will lead to new numbers in @eta.
+
+== Roots <roots>
+
+An $n$-th root of $c$ is a solution of $x^n = c$. On the real line a positive number has two square roots and one cube root, and a negative number has no square root and one cube root. On the tripod the answer depends on a single question: whether the prime $3$ divides $n$.
+
+#proposition(name: [Roots])[
+  Let $n >= 1$ and $c = (tau, a) eq.not 0$. The $n$-th roots of $c$ are the numbers $(sg, a^(1 slash n))$ with $n sg = tau$ in $ZZ_3$. Hence:
+  + if $3 divides.not n$, then $c$ has exactly one $n$-th root, and its sign is $n tau$, the sign of $c^n$;
+  + if $3 divides n$ and $c$ lies on the ray of $+$, then $c$ has exactly three $n$-th roots, one on each ray;
+  + if $3 divides n$ and $c$ lies on another ray, then $c$ has no $n$-th root.
+  The only $n$-th root of $0$ is $0$.
+] <prop-roots>
+
+#proof[
+  + A root of $c eq.not 0$ is nonzero, since $0^n = 0$. Write $x = (sg, m)$.
+  + By @prop-zpow, $x^n = (n sg, m^n)$. By @lem-eq, $x^n = c$ exactly when $n sg = tau$ and $m^n = a$.
+  + The equation $m^n = a$ has the single positive solution $m = a^(1 slash n)$.
+  + If $3 divides.not n$, then $n equiv 1$ or $n equiv 2$ modulo $3$. In both cases $n^2 equiv 1$, so $n$ is its own inverse in $ZZ_3$, and $n sg = tau$ has exactly one solution, $sg = n tau$.
+  + If $3 divides n$, then $n sg = 0$ for every $sg$. So $n sg = tau$ holds for all three signs when $tau = 0$, and for none when $tau eq.not 0$.
+  + Finally, $x^n = 0$ forces $x = 0$, since the powers of a nonzero number are nonzero.
+]
+
+The cases $n = 2$ and $n = 3$ are formalised: the square root is unique, and $-1$ has no cube root. #lean("sqrt_unique", "no_cube_root") The table gives the $n$-th roots of $+a$, $-a$ and $|a$ for $a > 0$; each root has magnitude $a^(1 slash n)$, and only its sign is shown. It is the inverse of the table of powers above.
+
+#{
+  let ns = range(1, 10)
+  set text(size: 0.85em)
+  align(center, table(
+    columns: (auto,) + (27pt,) * ns.len(), align: center + horizon, inset: (x: 2pt, y: 5pt),
+    [$n$], ..ns.map(n => [$#n$]),
+    ..range(3).map(t => ([roots of $#signs.at(t) a$],) + ns.map(n => {
+      if calc.rem(n, 3) != 0 {
+        let sg = mod3(n * t)
+        table.cell(fill: tint.at(sg))[#signs.at(sg)]
+      } else if t == 0 {
+        table.cell(fill: luma(244))[#text(size: 0.9em)[$+ thin - thin |$]]
+      } else {
+        text(size: 0.8em, fill: luma(140))[none]
+      }
+    })).flatten(),
+  ))
+}
+
+For example, $+3$ has the three cube roots $+root(3, 3)$, $-root(3, 3)$ and $|root(3, 3)$, while $-3$ and $|3$ have none. On the other hand $+3$ has only one square root, $+sqrt(3)$, because $(-sqrt(3))^2 = |3$. The real line has the opposite pattern: two square roots and one cube root. Both patterns come from the same source. A power $x |-> x^n$ multiplies signs by $n$. If $n$ is prime to the number of signs, this permutes the signs, and roots exist and are unique. If $n$ shares a prime factor with the number of signs, signs are lost, and roots either fail to exist or come in groups. On the real line that prime is $2$; on the tripod it is $3$.
+
+So among the exponents $n = 2, 3, 4, dots$, only the factors of $3$ cause any difficulty. Writing $n = 3^v w$ with $3 divides.not w$, the power $x |-> x^w$ only relabels the signs, while $x |-> x^(3^v)$ sends every number to the ray of $+$. The primes other than $3$ return in @sec-primes, where each of them names a symmetry; the prime $3$ is the one that the tower of signs (@eta) is built to repair.
 
 == Logarithms
 
@@ -946,12 +1134,12 @@ On the real line, the exponential function turns addition into multiplication. O
 #leanfor("cm_hom_trivial")
 
 #proof[
-  Let $e$ be the identity of $G$.
-
-  #case[Step 1][$f(0) = f(0 cm 0) = f(0)^2$, so $f(0) = e$.]
-  #case[Step 2][Fix $m > 0$. Any two of $+m$, $-m$, $|m$ combine to $0$, so $f(+m) f(-m) = f(+m) f(|m) = f(-m) f(|m) = e$.]
-  #case[Step 3][The first two equations show that $f(-m)$ and $f(|m)$ are both inverse to $f(+m)$, so they are equal. The third equation then gives $f(-m)^2 = e$. By the symmetry of the argument, every value of $f$ squares to $e$.]
-  #case[Step 4][Every number is a combination of a number with itself: $(sg, m) = (sg, m slash 2) cm (sg, m slash 2)$. Hence $f(sg, m) = f(sg, m slash 2)^2 = e$.]
+  + Let $e$ be the identity of $G$. Then $f(0) = f(0 cm 0) = f(0)^2$, so $f(0) = e$.
+  + Fix $m > 0$. Any two of $+m$, $-m$, $|m$ combine to $0$, so $f(+m) f(-m) = f(+m) f(|m) = f(-m) f(|m) = e$.
+  + The first two equations show that $f(-m)$ and $f(|m)$ are both inverse to $f(+m)$, so they are equal.
+  + The third equation then gives $f(-m)^2 = e$. By the symmetry of the argument among the three signs, every value of $f$ squares to $e$.
+  + Every number is a combination of a number with itself: $(sg, m) = (sg, m slash 2) cm (sg, m slash 2)$.
+  + Hence $f(sg, m) = f(sg, m slash 2)^2 = e$, by step 4.
 ]
 
 In particular, the only map turning combination into fusion is the constant map with value $+1$. #lean("no_exponential") In algebraic terms, the group completion of $(T, cm)$ is trivial. Exponents must therefore come from a group, and the natural one is $ZZ_3 times RR$, the group of exponent pairs. A series definition of the exponential nevertheless survives in a modified form, using the flat sum (@flatexp).
@@ -1033,6 +1221,20 @@ The union of all levels is the _Prüfer $3$-group_ $ZZ(3^infinity)$ @prufer: the
 + The endomorphisms of $ZZ(3^infinity)$ are the multiplications by $3$-adic integers. In $ZZ(3^infinity)$, exponent pairs therefore become pairs consisting of a $3$-adic integer and a real number.
 + @thm-no-size-sign used a finite group of signs. In $ZZ(3^infinity)$ there is no such bound, and additive maps from $RR$ to $ZZ(3^infinity)$ do exist; but all of them require the axiom of choice, and every measurable one, in particular every continuous one, is zero. Powers of positive numbers therefore remain positive.
 
+The number of roots in the tower follows from these facts, and it shows again that only the prime $3$ matters.
+
+#proposition(name: [Roots in the tower])[
+  Let $n = 3^v w$ with $3 divides.not w$. When the signs are the whole tower $ZZ(3^infinity)$, every nonzero number has exactly $3^v$ $n$-th roots, all of the same magnitude.
+] <prop-tower-roots>
+
+#proof[
+  + As in @prop-roots, the $n$-th roots of $(tau, a)$ are the numbers $(sg, a^(1 slash n))$ with $n sg = tau$, now with $sg$ and $tau$ in $ZZ(3^infinity)$.
+  + Every sign lies in some level $ZZ_(3^j)$, and $w$ is a unit modulo $3^j$. So multiplication by $w$ is a bijection of each level, and hence of $ZZ(3^infinity)$.
+  + It therefore suffices to count the solutions of $3^v sg = tau'$, where $tau'$ is the unique sign with $w tau' = tau$.
+  + Since $ZZ(3^infinity)$ is divisible, there is a solution $sg_0$.
+  + The solutions are the signs $sg_0 + z$ with $3^v z = 0$. These $z$ are the fractions of a turn with denominator dividing $3^v$, the $3^v$ signs of level $v$.
+]
+
 #remark(name: [combination with nine rays])[The Onze-Hong description of combination as twice the midpoint (@prop-mid) makes sense for any number of rays. With nine rays it is given by @def-cm unchanged, fusion distributes over it, and the middle-weight criterion holds unchanged, since the proof of @thm-middle never uses the number of rays (this was also checked on 100,000 random triples). The cost is that $eta$ cancels $+1$ although their rays are only $40 degree$ apart. In the same way $eta cm mu = 0$, since both have magnitude $1$ and lie on different rays, whereas $eta fu mu = eta^3 = -1$. Combination never produces a new sign: its result lies on the ray of one of its arguments or is $0$. Signs add only under fusion. The alternative, numbers $a + b eta + c eta^2$ off the rays, is planar. A third possibility is the cone of Elisia V. @elisia: three Euclidean half-planes glued along their edges into a cone of total angle $3 pi$, so that any two of the original rays meet at a straight angle. Combination is again twice the midpoint of the shortest path, so it agrees with @def-cm on the tripod, but every direction in between is available. The nine signs become nine directions a sixth of a straight angle apart, and $eta$ no longer cancels $+1$: their combination is a vector sum within one half-plane. In Elisia's notation the letter $mu$ denotes a cube root of $-1$, the number called $eta$ here.]
 
 == Symmetries of the tower of signs <sec-galois>
@@ -1048,15 +1250,26 @@ Throughout, $T_N$ denotes the hedgehog with $N >= 2$ rays: $0$, or a sign in $ZZ
 ] <thm-hedgehog-aut>
 
 #proof[
-  _Units give automorphisms._ Multiplying signs by $u$ respects fusion, since $u (sg + tau) = u sg + u tau$. Combination depends only on the magnitudes and on whether the two signs are equal (@def-cm), and multiplication by a unit is injective, so $u sg = u tau$ exactly when $sg = tau$. The map is a bijection, with inverse given by $u^(-1)$.
-
-  _There are no others._ Let $f$ be an automorphism. We follow the proof of @prop-aut.
-  #case[Step 1][As before, $f(+1) = +1$ and $f(0) = 0$.]
-  #case[Step 2][The $N$-th powers are exactly the numbers on the ray of $+$, together with $0$, since $(sg, m)^N = (N sg, m^N) = (0, m^N)$. So $f$ maps the ray of $+$ onto itself.]
-  #case[Step 3][As before, $f$ fixes the ray of $+$ pointwise. Only the ray of $+$ was used.]
-  #case[Step 4][Since $f((sg, 1))^N = f(+1) = +1$, the number $f((sg, 1))$ has magnitude $1$; write it $(sigma(sg), 1)$. Because $f$ respects fusion, $sigma$ is additive, so $sigma(sg) = u sg$ with $u = sigma(1)$; because $f$ is injective, so is $sigma$. An injective map of the finite set $ZZ_N$ is onto, so $u v = 1$ for some $v$, and $u$ is a unit. Finally $f((sg, m)) = f((sg, 1) fu (+m)) = (u sg, 1) fu (+m) = (u sg, m)$.]
-
-  _Power maps._ If $a |-> a^((k, x))$ respects combination, then $+1 cm +1 = +2$ gives $2^x = 2$, so $x = 1$. If $k$ is not a unit, multiplication by $k$ is not injective on the finite set $ZZ_N$, so $k sg = k tau$ for some signs $sg eq.not tau$. Then $(sg, 1) cm (tau, 1) = 0$, but the images of $(sg, 1)$ and $(tau, 1)$ are equal, and their combination is $(k sg, 2) eq.not 0$.
+  #case[Units give automorphisms][
+    + Multiplying signs by $u$ respects fusion, since $u (sg + tau) = u sg + u tau$.
+    + Combination depends only on the magnitudes and on whether the two signs are equal (@def-cm). Multiplication by a unit is injective, so $u sg = u tau$ exactly when $sg = tau$, and the map respects combination.
+    + The map is a bijection, with inverse given by $u^(-1)$.
+  ]
+  #case[There are no others][
+    + Let $f$ be an automorphism. As in @prop-aut, $f(+1) = +1$ and $f(0) = 0$.
+    + The $N$-th powers are exactly the numbers on the ray of $+$, together with $0$, since $(sg, m)^N = (N sg, m^N) = (0, m^N)$. So $f$ maps the ray of $+$ onto itself.
+    + As in @prop-aut, $f$ fixes the ray of $+$ pointwise; that argument used only the ray of $+$.
+    + $f((sg, 1))^N = f((sg, 1)^N) = f(+1) = +1$, so $f((sg, 1))$ has magnitude $1$. Write it $(sigma(sg), 1)$.
+    + Because $f$ respects fusion, $sigma$ is additive, so $sigma(sg) = u sg$ with $u = sigma(1)$. Because $f$ is injective, so is $sigma$.
+    + An injective map of the finite set $ZZ_N$ is onto, so $u v = 1$ for some $v$, and $u$ is a unit.
+    + Finally $f((sg, m)) = f((sg, 1) fu (+m)) = (u sg, 1) fu (+m) = (u sg, m)$.
+  ]
+  #case[Power maps][
+    + Suppose that $a |-> a^((k, x))$ respects combination. From $+1 cm +1 = +2$ we get $2^x = 2$, so $x = 1$.
+    + If $k$ is not a unit, multiplication by $k$ is not injective on the finite set $ZZ_N$, so $k sg = k tau$ for some signs $sg eq.not tau$.
+    + Then $(sg, 1) cm (tau, 1) = 0$, whose image is $0$. But the images of $(sg, 1)$ and $(tau, 1)$ are equal, and their combination is $(k sg, 2) eq.not 0$. So $k$ is a unit.
+    + Conversely, for a unit $k$ and $x = 1$ the map is one of the automorphisms above.
+  ]
 ]
 
 The theorem, including the power-map criterion, and the corollary below are proved for every $N$ in the companion file `lean/Hedgehog.lean` (`isAut_iff`, `autEquivUnits`, `epow_cm_iff`, `eta_conjugate`, `orbits_nine`); see @cert. The number of units of $ZZ_(3^n)$ is $2 dot 3^(n - 1)$, which gives the following counts (`card_three`, `card_tower`):
@@ -1073,7 +1286,11 @@ For three rays the units of $ZZ_3$ are $1$ and $2 = -1$, the identity and the mi
   On nine rays, $a |-> a^((4, 1))$ is an automorphism that fixes every number on the three original rays and sends $eta |-> -eta |-> |eta |-> eta$. Under the six automorphisms the nine signs fall into three classes: $+$ alone; $-$ and $|$; and the six new signs.
 ] <cor-eta>
 
-#proof[The unit $4$ of $ZZ_9$ fixes the multiples of $3$, and $4 dot 1 = 4$, $4 dot 4 = 16 = 7$, $4 dot 7 = 28 = 1$ modulo $9$, which are the signs of $eta$, $-eta$, $|eta$. For the classes, the products $u sg$ with $u$ a unit are $0$ for $sg = 0$, the signs $3$ and $6$ for $sg = 3$, and all six signs prime to $3$ for $sg = 1$.]
+#proof[
+  + The unit $4$ of $ZZ_9$ fixes the multiples of $3$: $4 dot 3 = 12 equiv 3$ and $4 dot 6 = 24 equiv 6$ modulo $9$. So $a |-> a^((4, 1))$ fixes every number on the original rays.
+  + $4 dot 1 = 4$, $4 dot 4 = 16 equiv 7$ and $4 dot 7 = 28 equiv 1$ modulo $9$. These are the signs of $eta$, $-eta$, $|eta$, so $eta |-> -eta |-> |eta |-> eta$.
+  + For the classes, multiply each sign by the six units $1, 2, 4, 5, 7, 8$. The sign $0$ gives only $0$; the sign $3$ gives the signs $3$ and $6$; and the sign $1$ gives all six signs prime to $3$.
+]
 
 So any statement about combination and fusion that is true of $eta$, and otherwise mentions only numbers on the original rays, is also true of $-eta$ and $|eta$. The same holds at every level: in a cyclic group, the units act transitively on the elements of each order @fuchs, so two signs of $ZZ(3^infinity)$ are exchanged by some symmetry exactly when they first appear at the same level. The level at which a sign appears is the only thing the arithmetic can see about it.
 
@@ -1150,7 +1367,12 @@ Each prime $p eq.not 3$ names a symmetry of every level of the tower of signs, m
   For a prime $p$ and $N >= 2$ the power map $a |-> a^p$ of $T_N$, followed by the $p$-th root on magnitudes, is a symmetry exactly when $p$ does not divide $N$, and then it is the symmetry named by $p$. On the levels $N = 3^n$ of the tower of signs, this holds for every prime except $3$, and cubing maps each level onto the level below.
 ] <prop-ramified>
 
-#proof[The map is $(sg, m) |-> (p sg, m)$, which by @thm-hedgehog-aut is a symmetry exactly when $p$ is a unit modulo $N$, that is, when $p divides.not N$. Cubing multiplies signs by $3$, which sends the $3^n$ signs of level $n$ onto the $3^(n - 1)$ signs of level $n - 1$.]
+#proof[
+  + Following $a |-> a^p$ by the $p$-th root on magnitudes gives the map $(sg, m) |-> (p sg, m)$, the power map with exponent pair $(p, 1)$.
+  + By @thm-hedgehog-aut, it is a symmetry exactly when $p$ is a unit modulo $N$. For a prime $p$ this means $p divides.not N$, and the symmetry is the one named by $p$.
+  + For $N = 3^n$, every prime other than $3$ is a unit modulo $N$.
+  + Cubing multiplies signs by $3$, which sends the $3^n$ signs of level $n$ onto the $3^(n - 1)$ multiples of $3$, the signs of level $n - 1$.
+]
 
 In the field $QQ(zeta_N)$ the primes dividing $N$ are exactly the _ramified_ primes, the ones whose factorisation has a repeated factor @washington, as $3 = -theta^2$ has in the planar integers; at every level of the tower the only one is $3$, since $3$ is a unit times $(1 - zeta_(3^n))^(2 dot 3^(n - 1))$. So a prime ramifies in the tower exactly when its power map is not a symmetry. This is the arithmetic behind two facts of @powers: every cube lies on the ray of $+$, and an integer is invertible as an exponent exactly when $3$ does not divide it.
 
@@ -1249,7 +1471,12 @@ $
 $] <thm-balanced>
 #leanfor("cfib_balanced")
 
-#proof[Since $1 - 1 slash phi = 1 slash phi^2$, and more generally $phi^(-n) - phi^(-n - 1) = phi^(-n - 2)$, each new term has as its magnitude the difference of the previous two magnitudes, which is the next power of $1 slash phi$, and it lies on the ray of the larger of the two.]
+#proof[
+  + Dividing $phi^2 = phi + 1$ by $phi^(n + 2)$ gives $phi^(-n) = phi^(-n - 1) + phi^(-n - 2)$ for every $n$.
+  + Suppose that $x_n$ and $x_(n + 1)$ lie on different rays, with magnitudes $phi^(-n) > phi^(-n - 1)$. Then $x_(n + 2) = x_(n + 1) cm x_n$ lies on the ray of $x_n$, the larger, with magnitude $phi^(-n) - phi^(-n - 1) = phi^(-n - 2)$, by step 1.
+  + So $x_(n + 1)$ and $x_(n + 2)$ again lie on different rays, with magnitudes $phi^(-n - 1) > phi^(-n - 2)$.
+  + The seeds $x_0 = +1$ and $x_1 = -1 slash phi$ satisfy the assumption of step 2 with $n = 0$. By induction, the terms alternate between the two rays and $m_(x_n) = phi^(-n)$.
+]
 
 For any other second starting value on the ray of $-$ the balance tips: below $1 slash phi$ the ray of $+$ prevails, above it the ray of $-$ (computed; @fig-seeds).
 
@@ -1343,15 +1570,20 @@ The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5$ (A060006, A0
   For $4 <= N <= 12$, let $f$ be the minimal polynomial of the root of $x^N = x cm +1$ on the ray of $+$, or on another ray, and let $n$ be its degree. The Galois group of $f$ is the full symmetric group $S_n$. So for $5 <= N <= 12$ neither root can be written with radicals, except the root $1 slash rho$ on the other rays for $N = 5$, which has degree $3$. For the ray of $+$ the same holds for every $N$, by a theorem of Osada @osada.
 ] <prop-sn>
 
-#proof[We use Dedekind's theorem: if a prime $p$ does not divide the discriminant of $f$, and $f$ factors modulo $p$ into irreducible factors of degrees $d_1, dots, d_k$, then the Galois group contains a permutation of the roots with cycles of lengths $d_1, dots, d_k$ @chebotarev. For each $f$ we find three primes. One where $f$ stays irreducible gives an $n$-cycle, so the group is transitive. One where $f$ factors as degrees $1$ and $n - 1$ gives an $(n - 1)$-cycle fixing a root, so the group is doubly transitive and hence primitive. One where the degrees are a single $2$ and distinct odd numbers gives a permutation whose suitable odd power is a transposition. A primitive permutation group that contains a transposition is the whole symmetric group. For nine rays:
+#proof[
+  + We use Dedekind's theorem: if a prime $p$ does not divide the discriminant of $f$, and $f$ factors modulo $p$ into irreducible factors of degrees $d_1, dots, d_k$, then the Galois group contains a permutation of the roots with cycles of lengths $d_1, dots, d_k$ @chebotarev.
+  + For each $f$ we find three such primes. At the first, $f$ stays irreducible. This gives an $n$-cycle, so the group is transitive.
+  + At the second, $f$ factors with degrees $1$ and $n - 1$. This gives an $(n - 1)$-cycle fixing one root, so the group is doubly transitive, and hence primitive.
+  + At the third, the degrees are a single $2$ and otherwise odd numbers. A suitable odd power of the corresponding permutation is a transposition.
+  + A primitive permutation group that contains a transposition is the whole symmetric group. So the Galois group is $S_n$.
+  + For nine rays the three primes are as follows; those for the other $N$ were found the same way (`notes/primes/galois_sn.py`).
 
 #align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: center,
   table.header([*root*], [*irreducible mod*], [*degrees $1, 8$ mod*], [*transposition from*]),
   [ray of $+$: $x^9 - x - 1$], [$2$], [$23$], [$1, 1, 2, 5$ mod $41$],
   [other rays: $x^9 + x - 1$], [$2$], [$17$], [$2, 7$ mod $13$],
 )))
-
-The primes for the other $N$ were found the same way (`notes/primes/galois_sn.py`).]
+]
 
 So the nine-ray root $0.824301$ is an algebraic number of degree $9$ that cannot be built from whole numbers by arithmetic and radicals, and the same is true on every ray from five rays to twelve, apart from $1 slash rho$. With four rays the group is $S_4$, which is solvable, and both roots can be written with radicals.
 
@@ -1365,33 +1597,78 @@ For $N = 2, 3, 5, 9$ this predicts $0.5$, $0.667$, $0.633$ and $0.632$; the prim
 
 == Changing the constant <sec-constant>
 
-Otoor asked on the server what the plastic numbers can tell us about $eta$ and $mu$. The connection appears when the constant $+1$ in the golden and plastic equations is replaced by another number of magnitude $1$. Over the reals, $x^2 = x + 1$ has the two roots $phi$ and $psi$, but, as Otoor pointed out, $x^2 = x - 1$ has no real root: its discriminant is $-3$. On the tripod, $x^3 = x cm +1$ has a root on every ray (@thm-plastic), but $x^3 = x cm -1$ has none. The theorem below explains both facts, and shows what happens when more signs are available.
+Otoor asked on the server what the plastic numbers can tell us about $eta$ and $mu$. The connection appears when the constant $+1$ in the golden and plastic equations is replaced by another number. Over the reals, $x^2 = x + 1$ has the two roots $phi$ and $psi$, but, as Otoor pointed out, $x^2 = x - 1$ has no real root: its discriminant is $-3$. On the tripod, $x^3 = x cm +1$ has a root on every ray (@thm-plastic), but $x^3 = x cm -1$ has none. This section explains both facts, finds the solutions for every constant, and shows what happens when more signs are available. The key is to look at a single step of combination.
 
-Let $N >= 2$ and $k >= 2$, and work in $T_N$, the hedgehog with $N$ rays of @sec-galois. A _unit_ is a number of magnitude $1$, and a _$k$-th root_ of a unit $c$ is a unit $u$ with $u^k = c$. For a unit $u$ and a magnitude $m > 0$, write $m u$ for the number of magnitude $m$ on the ray of $u$. Let $r_k > 1$ and $kappa_k in (0, 1)$ be the positive roots of
-$
-r^k = r + 1 quad "and" quad kappa^k = 1 - kappa.
-$
-For $k = 2$ these are $phi$ and $1 slash phi$; for $k = 3$ they are $rho$ and $kappa$.
+Throughout, $N >= 2$ and $k >= 2$, and we work in $T_N$, the hedgehog with $N$ rays of @sec-galois; for $N = 3$ this is $T$. Powers on $T_N$ are computed as in @prop-zpow: $(sg, m)^k = (k sg, m^k)$.
+
+=== One step of combination
+
+#lemma(name: [One step])[
+  Let $c = (sg_c, a)$ with $a > 0$, and let $x in T_N$. Then $x cm c$ is obtained from $x$ in one of three ways:
+  + _outward:_ if $x = 0$ or $sg_x = sg_c$, then $x cm c = (sg_c, m_x + a)$;
+  + _inward:_ if $sg_x eq.not sg_c$ and $m_x > a$, then $x cm c = (sg_x, m_x - a)$;
+  + _through $0$:_ if $sg_x eq.not sg_c$ and $m_x <= a$, then $x cm c = (sg_c, a - m_x)$, read as $0$ if $m_x = a$.
+  In each case $d(x, x cm c) = a$.
+] <lem-one-step>
+
+#proof[
+  + The three formulas are @def-cm, sorted by the position of $x$ relative to $c$.
+  + _Outward:_ $x$ and $x cm c$ lie on the ray of $c$ (or $x = 0$), with magnitudes $m_x$ and $m_x + a$, so their distance is $a$.
+  + _Inward:_ both lie on the ray of $x$, with magnitudes $m_x$ and $m_x - a$, so their distance is $a$.
+  + _Through $0$:_ the path from $x$ to $x cm c$ runs to $0$ and on along the ray of $c$, and its length is $m_x + (a - m_x) = a$.
+]
+
+So combining with $c$ moves every number a distance $m_c$, as in @prop-se-dist. Only the outward step moves away from $0$ along the ray of $x$, and it happens exactly when $x$ already lies on the ray of $c$. An equation $x^k = x cm c$ therefore asks for a number whose $k$-th power is one step away from it, and the three kinds of step lead to three kinds of solution. Their magnitudes are governed by the following lemma.
+
+#lemma(name: [The three magnitude equations])[
+  Let $k >= 2$ and $a > 0$.
+  + The equation $r^k = r + a$ has exactly one positive solution, and it exceeds $1$.
+  + The equation $m^k + m = a$ has exactly one positive solution, and it is less than $a$.
+  + Let $m_* = k^(-1 slash (k - 1))$ and $a_* = m_* (1 - 1 slash k)$. The equation $m^k = m - a$ has two positive solutions if $a < a_*$, one if $a = a_*$ and none if $a > a_*$. All of them lie in $(a, 1)$. For $k = 3$, $m_* = 1 slash sqrt(3)$ and $a_* = 2 slash (3 sqrt(3)) approx 0.385$.
+] <lem-magnitudes>
+
+#proof[
+  + Let $h(r) = r^k - r - a$. For $0 < r <= 1$ we have $r^k <= r$, so $h(r) < 0$. On $[1, infinity)$, $h'(r) = k r^(k - 1) - 1 > 0$, so $h$ is increasing there, and it is unbounded. Hence $h$ has exactly one positive zero, and it exceeds $1$.
+  + The function $m^k + m$ increases from $0$ to $infinity$ on $(0, infinity)$, so it takes the value $a$ exactly once. At that point $m = a - m^k < a$.
+  + Write the third equation as $g(m) = a$ with $g(m) = m - m^k$. A positive solution has $m - a = m^k > 0$ and $m^k < m$, so it lies in $(a, 1)$.
+  + On $(0, 1)$, $g'(m) = 1 - k m^(k - 1)$ vanishes only at $m_*$. So $g$ increases from $g(0) = 0$ to $g(m_*)$ and then decreases to $g(1) = 0$.
+  + Since $m_*^(k - 1) = 1 slash k$, the maximum is $g(m_*) = m_* - m_* slash k = a_*$.
+  + Hence $g$ takes each value in $(0, a_*)$ exactly twice, the value $a_*$ once, and no larger value.
+]
+
+=== The solutions
 
 #theorem(name: [The golden equation with any constant])[
-  Let $c$ be a unit of $T_N$. The solutions of $x^k = x cm c$ are
-  - the number $r_k c$, if $c$ is a $k$-th root of itself, that is, if $(k - 1) sg_c = 0$; and
-  - the numbers $kappa_k u$, one for each $k$-th root $u$ of $c$ other than $c$.
-  There are no others. In particular, the equation has a solution if and only if $c$ has a $k$-th root.
+  Let $c = (sg_c, a)$ with $a > 0$. The solutions of $x^k = x cm c$ in $T_N$ are:
+  + _outward:_ the number $(sg_c, r)$ with $r^k = r + a$, if $(k - 1) sg_c = 0$;
+  + _through $0$:_ the numbers $(s, m)$ with $m^k + m = a$, one for each sign $s eq.not sg_c$ with $k s = sg_c$;
+  + _inward:_ the numbers $(s, m)$ with $m^k = m - a$, for each sign $s eq.not sg_c$ with $(k - 1) s = 0$.
+  There are no others.
 ] <thm-any-constant>
 
 #proof[
-  + $x eq.not 0$, since $0^k = 0$ but $0 cm c = c$.
-  + Write $x = (s, m)$. Then $x^k = (k s, m^k)$.
-  + _Case $s = sg_c$._ Here $x cm c = (sg_c, m + 1)$. The equation holds exactly when $k sg_c = sg_c$ and $m^k = m + 1$, that is, when $c$ is its own $k$-th root and $m = r_k$. This gives the solution $r_k c$.
-  + _Case $s eq.not sg_c$, $m > 1$._ Here $x cm c = (s, m - 1)$. The magnitudes would have to satisfy $m^k = m - 1$, but $m^k > m > m - 1$. No solution.
-  + _Case $s eq.not sg_c$, $m = 1$._ Here $x cm c = 0 eq.not x^k$. No solution.
-  + _Case $s eq.not sg_c$, $m < 1$._ Here $c$ prevails: $x cm c = (sg_c, 1 - m)$. The equation holds exactly when $k s = sg_c$ and $m^k = 1 - m$, that is, when $u = (s, 1)$ is a $k$-th root of $c$ different from $c$ and $m = kappa_k$. This gives the solutions $kappa_k u$.
-  + The equations $m^k = m + 1$ and $m^k = 1 - m$ have exactly one positive solution each, by the argument of @prop-n-arms. So the solutions found are all the solutions.
-  + If $c$ is its own $k$-th root, it has a $k$-th root. Otherwise there are solutions exactly when $c$ has some $k$-th root. This proves the last sentence.
+  + $x eq.not 0$, since $0^k = 0$ but $0 cm c = c eq.not 0$. Write $x = (s, m)$, so that $x^k = (k s, m^k)$.
+  + By @lem-one-step, $x cm c$ is reached from $x$ by an outward step, an inward step or a step through $0$. We take the three in turn.
+  + _Outward:_ $s = sg_c$ and $x cm c = (sg_c, m + a)$. This equals $x^k$ exactly when $k sg_c = sg_c$ and $m^k = m + a$.
+  + _Inward:_ $s eq.not sg_c$, $m > a$ and $x cm c = (s, m - a)$. This equals $x^k$ exactly when $k s = s$ and $m^k = m - a$. The condition $m > a$ then holds automatically, since $m - a = m^k > 0$.
+  + _Through $0$:_ $s eq.not sg_c$, $m <= a$, and $x cm c$ is $(sg_c, a - m)$, or $0$ if $m = a$. Since $x^k eq.not 0$, we need $m < a$; then $x cm c = x^k$ exactly when $k s = sg_c$ and $m^k = a - m$, and the condition $m < a$ holds automatically.
+  + The conditions $k sg_c = sg_c$ and $k s = s$ are $(k - 1) sg_c = 0$ and $(k - 1) s = 0$. So the three cases give exactly the numbers listed, and every listed number satisfies the conditions of its case.
 ]
 
-The theorem includes @prop-gold (with $N = 3$, $k = 2$: the unit $+1$ has the single square root $+1$ on the tripod), @thm-plastic ($N = k = 3$) and @prop-n-arms ($k = N$, where every sign is an $N$-th root of $+1$). The following table lists the cases discussed on the server. On the hedgehog with four rays the signs are $+1$, $i$, $-1$, $-i$, the quarter turns, as in @fig-nine.
+For a constant of magnitude $1$ the third kind cannot occur, since $a_* < m_* < 1$. It is convenient to state this case separately. A _unit_ is a number of magnitude $1$, and a _$k$-th root_ of a unit $c$ is a unit $u$ with $u^k = c$. For a unit $u$ and $m > 0$, write $m u$ for the number of magnitude $m$ on the ray of $u$. Let $r_k > 1$ and $kappa_k in (0, 1)$ be the positive roots of $r^k = r + 1$ and $kappa^k = 1 - kappa$. For $k = 2$ these are $phi$ and $1 slash phi$; for $k = 3$ they are $rho$ and $kappa$.
+
+#corollary(name: [Unit constants])[
+  Let $c$ be a unit of $T_N$. The solutions of $x^k = x cm c$ are the number $r_k c$, if $c$ is its own $k$-th root, and the numbers $kappa_k u$, one for each $k$-th root $u$ of $c$ other than $c$. In particular, the equation has a solution if and only if $c$ has a $k$-th root.
+] <cor-unit-constant>
+
+#proof[
+  + With $a = 1$, the inward kind of @thm-any-constant does not occur, since $1 > a_*$ (@lem-magnitudes).
+  + The outward solution $(sg_c, r_k) = r_k c$ exists when $k sg_c = sg_c$, that is, when $c^k = c$.
+  + The solutions through $0$ are the numbers $kappa_k (s, 1)$ with $s eq.not sg_c$ and $k s = sg_c$, that is, $kappa_k u$ for the $k$-th roots $u eq.not c$ of $c$.
+  + If $c$ is its own $k$-th root, there is a solution. Otherwise every $k$-th root of $c$ differs from $c$, so there is a solution exactly when $c$ has a $k$-th root.
+]
+
+The corollary includes @prop-gold (with $N = 3$, $k = 2$: the unit $+1$ has the single square root $+1$ on the tripod), @thm-plastic ($N = k = 3$) and @prop-n-arms ($k = N$, where every sign is an $N$-th root of $+1$). The following table lists the cases discussed on the server. On the hedgehog with four rays the signs are $+1$, $i$, $-1$, $-i$, the quarter turns, as in @fig-nine.
 
 #align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: (center, center, center, left),
   table.header([*rays*], [*equation*], [*roots of the constant*], [*solutions*]),
@@ -1404,36 +1681,152 @@ The theorem includes @prop-gold (with $N = 3$, $k = 2$: the unit $+1$ has the si
   [$9$], [$x^3 = x cm |1$], [$mu, -mu, |mu$], [$kappa mu$, $kappa (-mu)$, $kappa (|mu)$],
 )))
 
-The theorem separates the two ingredients of a root. Its _direction_ is a $k$-th root of the constant. Its _magnitude_ is $r_k$ if that direction is the constant itself, and $kappa_k$ otherwise. The magnitudes depend only on $k$: the golden pair $phi$, $1 slash phi$ for squares and the plastic pair $rho$, $kappa$ for cubes, whatever the constant and whatever the number of rays. The signs enter only through the directions, and an equation fails to have a solution exactly when its constant has no $k$-th root among the available signs.
+The corollary separates the two ingredients of a root. Its _direction_ is a $k$-th root of the constant. Its _magnitude_ is $r_k$ if that direction is the constant itself, and $kappa_k$ otherwise. The magnitudes depend only on $k$: the golden pair $phi$, $1 slash phi$ for squares and the plastic pair $rho$, $kappa$ for cubes, whatever the constant and whatever the number of rays. The signs enter only through the directions, and an equation fails to have a solution exactly when its constant has no $k$-th root among the available signs.
 
-This is the obstruction already met in @eta: on the tripod, $-1$ and $|1$ have no cube roots. Adjoining $eta$ removes it, and the plastic equation with constant $-1$ then has three roots, all of magnitude $kappa$, on the rays of the three cube roots $eta$, $-eta$, $|eta$ of $-1$ (@fig-constant). In this sense $eta$ supplies the direction and $kappa$ the magnitude. Leon made this comparison on the server, pairing $kappa$ with the equation $x^3 = x - 1$. On the tripod that equation has no solution, and on nine rays its solutions are $kappa eta$, $kappa (-eta)$ and $kappa (|eta)$. The same pattern holds on the real line: $x^2 = x - 1$ has no real solution because $-1$ has no square root among the signs $plus.minus 1$, and on four rays it has the solutions $(1 slash phi) i$ and $(1 slash phi)(-i)$. In the complex plane the same equation has the roots $e^(plus.minus i pi slash 3)$, of magnitude $1$. The difference is that the four-ray hedgehog combines numbers by @def-cm, whereas the complex plane adds them as vectors.
+This is the obstruction already met in @eta: on the tripod, $-1$ and $|1$ have no cube roots (@prop-roots). Adjoining $eta$ removes it, and the plastic equation with constant $-1$ then has three roots, all of magnitude $kappa$, on the rays of the three cube roots $eta$, $-eta$, $|eta$ of $-1$ (@fig-constant). In this sense $eta$ supplies the direction and $kappa$ the magnitude. Leon made this comparison on the server, pairing $kappa$ with the equation $x^3 = x - 1$. On the tripod that equation has no solution, and on nine rays its solutions are $kappa eta$, $kappa (-eta)$ and $kappa (|eta)$. The same pattern holds on the real line: $x^2 = x - 1$ has no real solution because $-1$ has no square root among the signs $plus.minus 1$, and on four rays it has the solutions $(1 slash phi) i$ and $(1 slash phi)(-i)$. In the complex plane the same equation has the roots $e^(plus.minus i pi slash 3)$, of magnitude $1$. The difference is that the four-ray hedgehog combines numbers by @def-cm, whereas the complex plane adds them as vectors.
 
 #figure(
   {
-    let S = 280.0
-    let c = S / 2
-    let u = 64.0
-    let at(k, r) = ((c + r * u * calc.cos(30deg + k * 40deg)) * 1pt, (c - r * u * calc.sin(30deg + k * 40deg)) * 1pt)
-    box(width: S * 1pt, height: S * 1pt, {
-      place(top + left, dx: (c - u) * 1pt, dy: (c - u) * 1pt, circle(radius: u * 1pt, stroke: (paint: luma(185), thickness: 0.5pt, dash: "dashed")))
-      for k in range(9) {
-        place(top + left, line(start: at(k, 0), end: at(k, 1.72), stroke: (if calc.rem(k, 3) == 0 { 1.7pt } else { 0.8pt }) + ninecol(k)))
-        let (lx, ly) = at(k, 1.95)
-        place(top + left, dx: lx - 14pt, dy: ly - 6pt, box(width: 28pt, align(center, text(size: 8.5pt, fill: ninecol(k), ninename.at(k)))))
-      }
-      for (k, r, col) in ((0, RHO, COL.at(0)), (3, KAP, COL.at(0)), (6, KAP, COL.at(0)),
-                          (1, KAP, COL.at(1)), (4, KAP, COL.at(1)), (7, KAP, COL.at(1)),
-                          (2, KAP, COL.at(2)), (5, KAP, COL.at(2)), (8, KAP, COL.at(2))) {
-        let (x, y) = at(k, r)
-        place(top + left, dx: x - 3.8pt, dy: y - 3.8pt, circle(radius: 3.8pt, fill: col, stroke: 0.6pt + white))
-      }
-      place(top + left, dx: c * 1pt - 2.4pt, dy: c * 1pt - 2.4pt, circle(radius: 2.4pt, fill: black))
-    })
+    let K = KAP
+    let KC = 1 - KAP
+    nine-steps(
+      circles: ((KC, 250deg, $kappa^3$), (K, 250deg, $kappa$), (1.0, 250deg, $1$)),
+      paths: ((3, K, 0, KC, COL.at(0)), (6, K, 0, KC, COL.at(0)),
+              (1, K, 3, KC, COL.at(1)), (4, K, 3, KC, COL.at(1)), (7, K, 3, KC, COL.at(1)),
+              (2, K, 6, KC, COL.at(2)), (5, K, 6, KC, COL.at(2)), (8, K, 6, KC, COL.at(2))),
+      outward: ((0, RHO, RHO + 1, COL.at(0), $1$),),
+      rings: ((0, KC, COL.at(0), 3.6), (3, KC, COL.at(1), 3.6), (6, KC, COL.at(2), 3.6), (0, RHO + 1, COL.at(0), 3.6)),
+      roots: ((0, RHO, COL.at(0), 3.6), (3, K, COL.at(0), 3.6), (6, K, COL.at(0), 3.6),
+              (1, K, COL.at(1), 3.6), (4, K, COL.at(1), 3.6), (7, K, COL.at(1), 3.6),
+              (2, K, COL.at(2), 3.6), (5, K, COL.at(2), 3.6), (8, K, COL.at(2), 3.6)),
+      labels: ((0, RHO, -60deg, 13, $rho$, COL.at(0)), (0, RHO + 1, -25deg, 42, $rho^3 = rho + 1$, COL.at(0)),
+               (3, K, 60deg, 13, $-kappa$, COL.at(0)), (6, K, 0deg, 15, $|kappa$, COL.at(0)),
+               (1, K, -20deg, 16, $kappa eta$, COL.at(1)), (4, K, 100deg, 13, $kappa (-eta)$, COL.at(1)), (7, K, 40deg, 19, $kappa (|eta)$, COL.at(1)),
+               (2, K, 20deg, 15, $kappa mu$, COL.at(2)), (5, K, 140deg, 17, $kappa (-mu)$, COL.at(2)), (8, K, -80deg, 13, $kappa (|mu)$, COL.at(2)),
+               (0, KC, -65deg, 15, $+kappa^3$, COL.at(0)), (3, KC, 100deg, 13, $-kappa^3$, COL.at(1)), (6, KC, 0deg, 20, $|kappa^3$, COL.at(2))),
+    )
+    v(4pt)
+    align(center, block(stroke: 0.5pt + luma(190), inset: 8pt, radius: 2pt, text(size: 8.5pt, grid(columns: 2, column-gutter: 24pt,
+      grid(columns: 2, column-gutter: 6pt, row-gutter: 5pt, align: (center + horizon, left + horizon),
+        grid.cell(colspan: 2)[*Symbols*],
+        key-root(), [a solution $x$],
+        key-ring(), [the value $x cm c = x^3$],
+        key-arrow(), [the step from $x$ to $x cm c$, of length $1$],
+        key-line(1.6pt, luma(170)), [a sign of the tripod],
+        key-line(0.6pt, luma(195)), [a sign added with $eta$],
+        key-line(0.5pt, luma(175), dash: "dashed"), [circles of radius $kappa^3$, $kappa$, $1$],
+      ),
+      grid(columns: 2, column-gutter: 6pt, row-gutter: 5pt, align: (center + horizon, left + horizon),
+        grid.cell(colspan: 2)[*Colour: the constant $c$*],
+        key-swatch(COL.at(0)), [$c = +1$: #h(3pt) $rho$, $-kappa$, $|kappa$],
+        key-swatch(COL.at(1)), [$c = -1$: #h(3pt) $kappa eta$, $kappa (-eta)$, $kappa (|eta)$],
+        key-swatch(COL.at(2)), [$c = |1$: #h(3pt) $kappa mu$, $kappa (-mu)$, $kappa (|mu)$],
+        grid.cell(colspan: 2)[*Two kinds of step*],
+        [outward], [$rho^3 - rho = 1$, #h(2pt) $rho approx 1.3247$],
+        [through $0$], [$kappa + kappa^3 = 1$, #h(2pt) $kappa approx 0.6823$],
+      ),
+    ))))
   },
-  caption: [The solutions of $x^3 = x cm c$ on nine rays, coloured by the constant: red for $c = +1$, blue for $c = -1$, green for $c = |1$. The dashed circle has radius $1$. For $c = +1$ the solutions are $rho$ and the points of magnitude $kappa$ on the rays of $-1$ and $|1$; for $c = -1$ they are the points of magnitude $kappa$ on the rays of $eta$, $-eta$, $|eta$; for $c = |1$ those on the rays of $mu$, $-mu$, $|mu$. Each group sits on the rays of the three cube roots of its constant. Only the red group exists on the tripod.],
+  caption: [All solutions of $x^3 = x cm c$ on nine rays, for the three constants $+1$, $-1$, $|1$. Every solution lies one step of length $1$ from its cube. The root $rho$ steps outward along its own ray; every other root has magnitude $kappa$ and steps through $0$, landing at $kappa^3$ on the ray of its constant. Each group sits on the rays of the three cube roots of its constant. On the tripod only the thick rays exist, so only the red group survives; the blue and green groups need $eta$ and $mu$. Every ray except that of $+1$ carries exactly one root of magnitude $kappa$.],
 ) <fig-constant>
 
-These statements were also checked numerically on hedgehogs with $3$, $5$, $7$, $9$, $15$ and $27$ rays for cubes, and with four rays for squares, for every unit $c$ (`notes/eta/cube_equations.py`).
+*Counting solutions.* For a unit constant, the number of solutions equals the number of $k$-th roots of the constant. On the tripod this is $1$ when $3 divides.not k$, and $3$ or $0$ when $3 divides k$ (@prop-roots). In the tower of signs it is $3^v$, where $3^v$ is the largest power of $3$ dividing $k$ (@prop-tower-roots). If every rational fraction of a turn were a sign, every unit would have exactly $k$ $k$-th roots, and the equation would have exactly $k$ solutions, as many as its degree. In this one family, the count behaves like the fundamental theorem of algebra; @equations discusses how far this goes.
+
+*Other magnitudes.* Two magnitudes of the constant are worth singling out.
+
+- _Magnitude $2$._ The equation for the step through $0$ is $m^3 + m = 2$, which factors as $(m - 1)(m^2 + m + 2) = 0$, so $m = 1$, and the roots of the second kind are units. On the tripod, $x^3 = x cm +2$ is solved by $-1$ and $|1$, besides the outward root $r approx 1.5214$ with $r^3 = r + 2$. On nine rays, $x^3 = x cm -2$ is solved by $eta$, $-eta$ and $|eta$ themselves: $eta^3 = -1$, and $eta cm -2 = -1$ because $-2$ prevails (@fig-constant-two). The real analogue is $x^2 = x + 2 = (x - 2)(x + 1)$, whose negative root is $-1$, for the same reason: $1 + 1 = 2$.
+- _Small magnitudes._ By @lem-magnitudes, inward roots appear exactly when $a <= a_*$, which is $2 slash (3 sqrt(3)) approx 0.385$ for cubes. On the tripod an inward root needs $(k - 1) s = 0$; for $k = 3$ this means $2 s = 0$, so $s = 0$. Inward roots therefore lie on the ray of $+$, and the constant lies on another ray. For example, $x^3 = x cm -0.2$ has exactly two solutions, $+0.2091$ and $+0.8789$, and each steps $0.2$ towards $0$ (@fig-inward).
+
+#figure(
+  {
+    let R2 = 1.5213797
+    nine-steps(u: 64.0, W: 400.0, H: 285.0, cx: 135.0, cy: 150.0, plus-len: 3.85, len: 1.6,
+      circles: ((1.0, 250deg, $1$),),
+      paths: ((3, 1.0, 0, 1.0, COL.at(0)), (6, 1.0, 0, 1.0, COL.at(0)),
+              (1, 1.0, 3, 1.0, COL.at(1)), (4, 1.0, 3, 1.0, COL.at(1)), (7, 1.0, 3, 1.0, COL.at(1)),
+              (2, 1.0, 6, 1.0, COL.at(2)), (5, 1.0, 6, 1.0, COL.at(2)), (8, 1.0, 6, 1.0, COL.at(2))),
+      outward: ((0, R2, R2 + 2, COL.at(0), $2$),),
+      rings: ((0, 1.0, COL.at(0), 4.0), (3, 1.0, COL.at(1), 5.6), (6, 1.0, COL.at(2), 5.6), (0, R2 + 2, COL.at(0), 3.6)),
+      roots: ((0, R2, COL.at(0), 3.6), (3, 1.0, COL.at(0), 3.0), (6, 1.0, COL.at(0), 3.0),
+              (1, 1.0, COL.at(1), 3.6), (4, 1.0, COL.at(1), 3.6), (7, 1.0, COL.at(1), 3.6),
+              (2, 1.0, COL.at(2), 3.6), (5, 1.0, COL.at(2), 3.6), (8, 1.0, COL.at(2), 3.6)),
+      labels: ((0, R2, -60deg, 15, $r approx 1.5214$, COL.at(0)), (0, R2 + 2, -25deg, 40, $r^3 = r + 2$, COL.at(0)),
+               (0, 1.0, -70deg, 13, $+1$, COL.at(0)),
+               (3, 1.0, 75deg, 15, $-1$, COL.at(0)), (6, 1.0, 0deg, 17, $|1$, COL.at(0)),
+               (1, 1.0, -20deg, 14, $eta$, COL.at(1)), (4, 1.0, 100deg, 12, $-eta$, COL.at(1)), (7, 1.0, 40deg, 15, $|eta$, COL.at(1)),
+               (2, 1.0, 20deg, 14, $mu$, COL.at(2)), (5, 1.0, 140deg, 14, $-mu$, COL.at(2)), (8, 1.0, -80deg, 12, $|mu$, COL.at(2))),
+    )
+    v(4pt)
+    align(center, block(stroke: 0.5pt + luma(190), inset: 8pt, radius: 2pt, text(size: 8.5pt,
+      grid(columns: 6, column-gutter: 6pt, align: center + horizon,
+        key-root(), [a solution],
+        key-ring(), [a value $x cm c$],
+        key-both(), [a solution of one equation and a value of another],
+      ))))
+  },
+  caption: [The solutions of $x^3 = x cm c$ on nine rays for $c = +2$ (red), $c = -2$ (blue) and $c = |2$ (green). Every step now has length $2$. Every root of the second kind is a unit, so all eight lie on the unit circle, and each step through $0$ runs from one unit to another. The point $-1$ is a solution for $c = +2$ and the value $eta cm -2$; the point $|1$ is likewise a solution for $c = +2$ and the value $mu cm |2$.],
+) <fig-constant-two>
+
+#figure(
+  {
+    let W = 380.0
+    let H = 250.0
+    let x0 = 40.0
+    let xs = 300.0
+    let y0 = 150.0
+    let ys = 130.0
+    let X(m) = x0 + m * xs
+    let Y(v) = y0 - v * ys
+    let P(m, v) = (X(m) * 1pt, Y(v) * 1pt)
+    let a = 0.2
+    let lo = 0.2091488
+    let hi = 0.8788850
+    let line-y = 225.0
+    box(width: W * 1pt, height: H * 1pt, {
+      arrow-seg((X(0), Y(0)), (X(1.12), Y(0)), luma(150), thickness: 0.5pt, head: 5.0)
+      arrow-seg((X(0), Y(-0.22)), (X(0), Y(1.0)), luma(150), thickness: 0.5pt, head: 5.0)
+      place(top + left, dx: X(1.13) * 1pt, dy: Y(0) * 1pt - 5pt, text(size: 8pt)[$m$])
+      for t in (0.2, 0.4, 0.6, 0.8, 1.0) {
+        place(top + left, line(start: P(t, 0), end: (X(t) * 1pt, (Y(0) + 3) * 1pt), stroke: 0.5pt + luma(150)))
+        place(top + left, dx: X(t) * 1pt - 8pt, dy: (Y(0) + 4) * 1pt, box(width: 16pt, align(center, text(size: 6.5pt, fill: luma(110), str(t)))))
+      }
+      let pts(f, m0, m1) = range(81).map(i => { let m = m0 + (m1 - m0) * i / 80; P(m, f(m)) })
+      let cubic = pts(m => m * m * m, 0.0, 1.0)
+      place(top + left, curve(stroke: 1.1pt + black.lighten(20%), curve.move(cubic.at(0)), ..cubic.slice(1).map(q => curve.line(q))))
+      place(top + left, line(start: P(0, -a), end: P(1.08, 1.08 - a), stroke: 1.1pt + COL.at(1)))
+      let t = 2 / (3 * calc.sqrt(3))
+      place(top + left, line(start: P(0.17, 0.17 - t), end: P(1.08, 1.08 - t), stroke: (paint: luma(140), thickness: 0.6pt, dash: "dashed")))
+      place(top + left, dx: X(0.96) * 1pt, dy: Y(0.97) * 1pt - 12pt, text(size: 8pt)[$m^3$])
+      place(top + left, dx: X(1.09) * 1pt, dy: Y(0.88) * 1pt - 5pt, text(size: 8pt, fill: COL.at(1))[$m - 0.2$])
+      place(top + left, dx: X(1.09) * 1pt, dy: Y(1.08 - t) * 1pt - 5pt, text(size: 8pt, fill: luma(110))[$m - 0.385$])
+      let tm = 1 / calc.sqrt(3)
+      place(top + left, dx: X(tm) * 1pt - 2pt, dy: Y(tm * tm * tm) * 1pt - 2pt, circle(radius: 2pt, fill: luma(120)))
+      place(top + left, dx: X(tm) * 1pt + 4pt, dy: Y(tm * tm * tm) * 1pt + 2pt, text(size: 7pt, fill: luma(110))[touches at $m = 1 slash sqrt(3)$])
+      for m in (lo, hi) {
+        place(top + left, dx: X(m) * 1pt - 2.6pt, dy: Y(m * m * m) * 1pt - 2.6pt, circle(radius: 2.6pt, fill: COL.at(1)))
+        place(top + left, line(start: P(m, m * m * m), end: (X(m) * 1pt, (line-y - 4) * 1pt), stroke: (paint: COL.at(1).lighten(40%), thickness: 0.5pt, dash: "dashed")))
+      }
+      place(top + left, line(start: (X(0) * 1pt, line-y * 1pt), end: (X(1.1) * 1pt, line-y * 1pt), stroke: 1.6pt + luma(170)))
+      place(top + left, dx: X(1.12) * 1pt, dy: line-y * 1pt - 6pt, text(size: 9.5pt, fill: COL.at(0))[$+$])
+      place(top + left, dx: X(0) * 1pt - 1.8pt, dy: line-y * 1pt - 1.8pt, circle(radius: 1.8pt, fill: black))
+      place(top + left, dx: X(0) * 1pt - 3pt, dy: (line-y + 5) * 1pt, text(size: 7.5pt)[$0$])
+      for (m, lab) in ((lo, "0.2091"), (hi, "0.8789")) {
+        let v = m - a
+        let arcpts = range(25).map(i => { let q = i / 24; ((X(m) + (X(v) - X(m)) * q) * 1pt, (line-y - 4 - 16 * calc.sin(q * 180deg)) * 1pt) })
+        place(top + left, curve(stroke: 1.2pt + COL.at(1), curve.move(arcpts.at(0)), ..arcpts.slice(1, 22).map(q => curve.line(q))))
+        let p21 = arcpts.at(21)
+        arrow-seg((p21.at(0) / 1pt, p21.at(1) / 1pt), (X(v) + 1.0, line-y - 4.5), COL.at(1), thickness: 1.2pt, head: 5.5)
+        place(top + left, dx: ((X(m) + X(v)) / 2) * 1pt - 8pt, dy: (line-y - 31) * 1pt, box(width: 16pt, align(center, text(size: 7.5pt, fill: COL.at(1))[$0.2$])))
+        place(top + left, dx: X(v) * 1pt - 3.4pt, dy: line-y * 1pt - 3.4pt, circle(radius: 3.4pt, fill: white, stroke: 1.1pt + COL.at(1)))
+        place(top + left, dx: X(m) * 1pt - 3.4pt, dy: line-y * 1pt - 3.4pt, circle(radius: 3.4pt, fill: COL.at(1)))
+        place(top + left, dx: X(m) * 1pt - 15pt, dy: (line-y + 6) * 1pt, box(width: 30pt, align(center, text(size: 7.5pt, fill: COL.at(1), lab))))
+      }
+    })
+  },
+  caption: [Inward steps: $x^3 = x cm -0.2$ on the tripod. Above, the curve $m^3$ and the line $m - 0.2$ cross twice, at the magnitudes of the two solutions. Below, the ray of $+$ with the two solutions (filled) and their values $x cm -0.2$ (hollow): each solution steps $0.2$ towards $0$ along its own ray. The dashed line $m - 0.385$ touches the curve; for constants of larger magnitude there are no inward solutions.],
+) <fig-inward>
+
+These statements were checked numerically by a direct scan of every ray: for unit constants on hedgehogs with $3$, $5$, $7$, $9$, $15$ and $27$ rays for cubes and with four rays for squares (`notes/eta/cube_equations.py`), and for constants of magnitudes between $0.05$ and $3$ on $3$, $4$, $5$ and $9$ rays for squares and cubes (`notes/eta/any_constant.py`).
 
 == $k$-nacci numbers <sec-nacci>
 
@@ -1450,11 +1843,27 @@ For $k = 2$ this is the golden equation of @prop-gold. The flat sum makes sense 
   $
 ] <prop-nacci>
 
-#proof[On the ray of $+$ all terms lie on one ray and the flat sum is the ordinary sum. Now let $x = (sg, m)$ with $sg$ of order $M >= 2$. The power $x^j$ lies on the ray of $j sg$, so the ray totals are $T_i = sum_(j equiv i space (mod M)) m^j$ for $i = 0, dots, M - 1$, the total $T_i$ belonging to the ray of $i sg$, and $x^k$ lies on the ray of $k sg$.
+#proof[
+  + On the ray of $+$ all terms lie on one ray, and the flat sum is the ordinary sum. The equation reads $r^k = r^(k - 1) + dots.c + r + 1$, whose positive solution is the $k$-nacci constant.
+  + Now let $x = (sg, m)$ with $sg$ of order $M >= 2$. The power $x^j$ lies on the ray of $j sg$.
+  + So the ray totals are $T_i = sum m^j$, summed over $0 <= j <= k - 1$ with $j equiv i space (mod M)$, for $i = 0, dots, M - 1$; the total $T_i$ belongs to the ray of $i sg$. The left side $x^k$ lies on the ray of $k sg$.
 
-  #case[$m > 1$][Compare $T_(k - 1)$ with $T_k$, indices modulo $M$: the terms $m^(k - 1), m^(k - 1 - M), dots$ of the first are larger than the terms $m^(k - M), m^(k - 2M), dots$ of the second, and there are at least as many of them. So the ray of $k sg$ is not the top ray, and there is no solution.]
-  #case[$m = 1$][The totals count the residues of $0, dots, k - 1$ modulo $M$. If $M$ divides $k$ they are equal and the flat sum is $0 eq.not x^k$. Otherwise the class of $k$ has fewer elements than the class of $0$, so it is not the top ray.]
-  #case[$m < 1$][Termwise, $T_0 = 1 + m^M + dots$ exceeds every other total, so the flat sum lies on the ray of $+$, and a solution requires $k sg = 0$, that is, $M | k$. Then the second total is $T_1$, and the flat sum is $T_0 - T_1 = (1 - m)(1 - m^k) slash (1 - m^M)$. Setting this equal to $m^k$ and dividing by $1 - m$ gives the displayed equation, whose left side increases from $0$ to $M + 1$ on $(0, 1)$.]
+  #case[Case $m > 1$][
+    + Compare $T_(k - 1)$ with $T_k$, indices modulo $M$.
+    + The terms $m^(k - 1), m^(k - 1 - M), dots$ of the first are larger than the terms $m^(k - M), m^(k - 2M), dots$ of the second, and there are at least as many of them. So $T_(k - 1) > T_k$.
+    + Hence the ray of $k sg$ is not the top ray, the flat sum does not lie on it, and there is no solution.
+  ]
+  #case[Case $m = 1$][
+    + The totals count the residues of $0, dots, k - 1$ modulo $M$.
+    + If $M$ divides $k$, all totals are equal, and the flat sum is $0 eq.not x^k$.
+    + Otherwise the class of $k$ has fewer elements than the class of $0$, so the ray of $k sg$ is not the top ray, and there is no solution.
+  ]
+  #case[Case $m < 1$][
+    + Termwise, $T_0 = 1 + m^M + m^(2M) + dots$ exceeds every other total, so the flat sum lies on the ray of $+$. A solution therefore requires $k sg = 0$, that is, $M | k$.
+    + Then $T_1$ is the second largest total, and the flat sum is $T_0 - T_1 = (1 - m)(1 + m^M + dots.c + m^(k - M)) = (1 - m)(1 - m^k) slash (1 - m^M)$.
+    + Setting this equal to $m^k$ and using $(1 - m^M) slash (1 - m) = 1 + m + dots.c + m^(M - 1)$ gives $1 - m^k = m^k (1 + m + dots.c + m^(M - 1))$, which is the displayed equation.
+    + Its left side increases from $0$ to $M + 1$ on $(0, 1)$, so it has exactly one solution there.
+  ]
 ]
 
 With two rays this recovers a classical fact: the real polynomial $x^k - x^(k - 1) - dots.c - 1$ has a negative root, in $(-1, 0)$, exactly when $k$ is even. On the tripod the other rays carry a $k$-nacci root exactly when $3$ divides $k$:
@@ -1540,9 +1949,13 @@ On the ray of $+$ every term is positive and $E(+r) = +e^r$. On the other rays t
 ] <thm-wave>
 
 #proof[
-  The term $(|r)^n slash n!$ has sign $2n$ modulo $3$. So the terms with $n equiv 0, 1, 2 space (mod 3)$ lie on the rays of $+$, $|$, $-$ respectively, and the ray totals are the three sums $sum_(n equiv k) r^n slash n!$. These are given by the standard multisection of the exponential series with the cube roots of unity, which yields the formula for $c_k (r)$.
-
-  The common term $e^r slash 3$ is cancelled in the flat sum, which therefore depends only on the three numbers $u_k = cos(theta - 2 pi k slash 3)$, scaled by $2 e^(-r slash 2) slash 3$: the result lies on the ray with the largest $u_k$, with magnitude equal to its lead over the middle one. Two of the three values tie for the largest exactly when $theta$ is an odd multiple of $pi slash 3$, which gives the zeros $r_m$. Finally, for three cosines at angles spaced by $2 pi slash 3$, the lead of the largest over the middle is at most $3 slash 2$, attained when the largest is $1$ and the other two are $-1 slash 2$. So the magnitude is at most $(2 slash 3) dot (3 slash 2) dot e^(-r slash 2) = e^(-r slash 2)$.
+  + The term $(|r)^n slash n!$ has sign $2n$ modulo $3$. So the terms with $n equiv 0, 1, 2 space (mod 3)$ lie on the rays of $+$, $|$, $-$ respectively.
+  + The ray totals are therefore the three sums $sum_(n equiv k) r^n slash n!$. The standard multisection of the exponential series with the cube roots of unity gives the formula for $c_k (r)$.
+  + Adding the same amount to all three totals does not change the flat sum. So the common term $e^r slash 3$ can be dropped, and the flat sum depends only on the three numbers $u_k = cos(theta - 2 pi k slash 3)$, scaled by $2 e^(-r slash 2) slash 3$.
+  + The result lies on the ray with the largest $u_k$, and its magnitude is the lead of the largest over the middle one, scaled in the same way.
+  + Two of the three values tie for the largest exactly when $theta$ is an odd multiple of $pi slash 3$. This gives the zeros $r_m$. Between consecutive zeros the largest value belongs to a single $k$, and as $theta$ grows it passes from $k = 0$ to $k = 1$ to $k = 2$, that is, through the rays $+$, $|$, $-$.
+  + For three cosines at angles spaced by $2 pi slash 3$, the lead of the largest over the middle is at most $3 slash 2$, attained when the largest is $1$ and the other two are $-1 slash 2$.
+  + So the magnitude is at most $(2 slash 3) dot (3 slash 2) dot e^(-r slash 2) = e^(-r slash 2)$.
 ]
 
 #figure(
@@ -1700,6 +2113,53 @@ Dividing the exponent instead takes roots. For $3 divides.not n$, every sign has
   labelled([powers $a^n$: the $54$ rows with $3 divides.not n$], tfig("powers-81-units.png", w: 140pt)),
   labelled([roots $a^(1 slash n)$: the same rows], tfig("roots-81.png", w: 140pt)),
 ))
+
+// =====================================================================================================
+// =====================================================================================================
+= Equations over $T$: what is known <equations>
+
+Many of the questions raised on the server are questions about equations: which have solutions, how many, and where. This section collects the answers found in this paper, and lists what is not known. It is meant as a map for further work.
+
+== The structure in brief
+
+#align(center, text(size: 0.9em, table(columns: 3, inset: 5pt, align: (left, left, center), stroke: 0.5pt + luma(180),
+  table.header([*object*], [*what is known*], [*where*]),
+  [$(T, cm)$], [commutative, identity $0$, two opposites for each $x eq.not 0$; not associative, and no continuous associative addition on three rays exists], [@prop-basic, @thm-mirabelle],
+  [brackets], [agree on two rays; on three rays exactly when the middle term outweighs the others], [@lem-two-rays, @thm-middle],
+  [$(T, fu)$], [a group with a zero adjoined, $T^times tilde.equiv ZZ_3 times RR$], [@prop-fu-structure],
+  [both], [fusion distributes over combination; the only symmetries are the identity and the mirror], [@thm-distrib, @prop-aut],
+  [geometry], [the hedgehog metric, in which combination is twice the midpoint], [@prop-mid, @prop-vectors],
+  [maps], [no exponential function; the continuous power maps are the exponent pairs], [@thm-no-hom, @thm-no-size-sign],
+  [signs], [the tower $ZZ(3^infinity)$ removes every obstruction to roots; its symmetries are named by primes], [@prop-tower-roots, @sec-primes],
+)))
+
+== Equations that are solved
+
+#align(center, text(size: 0.9em, table(columns: 3, inset: 5pt, align: (left, left, center), stroke: 0.5pt + luma(180),
+  table.header([*equation*], [*solutions*], [*where*]),
+  [$b cm x = a$], [one or two; two exactly in the cases of @thm-se, and then they are the two opposites of one number], [@thm-se, @prop-se-rules],
+  [$b fu x = a$], [exactly one if $b eq.not 0$], [@thm-fi],
+  [$x^n = c$], [on the tripod $1$ if $3 divides.not n$, otherwise $3$ or $0$; in the tower $3^v$, where $3^v$ is the power of $3$ in $n$], [@prop-roots, @prop-tower-roots],
+  [$x^k = x cm c$], [outward, through $0$ and inward solutions, for every constant and every number of rays], [@thm-any-constant],
+  [$x^k = flatsum(x^(k - 1), dots, x, +1)$], [the $k$-nacci constant, and one root on each ray whose sign has order dividing $k$], [@prop-nacci],
+  [$E(|r) = 0$], [$r = 2 pi (2m + 1) slash (3 sqrt(3))$], [@thm-wave],
+)))
+
+Three features are common to all of these. First, each solution splits into a _sign condition_, a congruence for the sign in $ZZ_N$, and a _magnitude condition_, an equation for a positive real number. Second, the sign conditions are where primes enter: they are linear congruences, and they can fail only through a prime factor shared by the exponent and the number of signs. Third, the magnitude conditions are real polynomial equations, one for each way in which the terms can be arranged on the rays, as in the outward, inward and through-$0$ steps of @lem-one-step.
+
+== What makes equations hard
+
++ _Brackets._ An expression such as $a_0 cm a_1 x cm a_2 x^2$ has no meaning until brackets are chosen, and different bracketings are different functions (@thm-middle). The flat sum is one canonical choice, used for the $k$-nacci equations, but there is as yet no general theory of polynomials built from it.
++ _No cancellation._ Combining both sides of an equation with the same number can create or destroy solutions (@se-rules). Equations are solved by separation instead, which can branch into two cases at each step.
++ _No relation between roots and coefficients._ The roots $rho$, $-kappa$, $|kappa$ of $x^3 = x cm +1$ satisfy no analogue of Vieta's formulas; for instance $kappa eq.not 1 slash rho$ (@thm-plastic).
++ _The number of solutions is not the degree._ For unit constants, $x^k = x cm c$ has as many solutions as $c$ has $k$-th roots, which equals $k$ if every rational fraction of a turn is a sign (@sec-constant). For small constants this fails: with $18$ rays, for instance, $x^3 = x cm c$ with $c$ of sign $6$ (a third of a turn) and magnitude $0.2$ has seven solutions, three through $0$ and four inward ones, two on each of the rays of $+$ and of half a turn. This was checked by a direct scan (`notes/eta/any_constant.py`).
+
+== Open problems
+
++ Find a class of polynomial functions on $T$ whose definition does not depend on a choice of brackets, for example _flat polynomials_ $x |-> flatsum(a_0, a_1 x, dots, a_n x^n)$, and describe their zero sets. Is every flat polynomial equation solvable once enough signs are adjoined, and which groups of signs are enough?
++ Is there a bound on the number of solutions of a flat polynomial equation in terms of its degree and the number of rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
++ The sign conditions in every solved case are linear congruences governed by primes. Is this always so, and does the prime $3$ (or, on $N$ rays, the primes dividing $N$) control solvability in general, as it does for roots?
++ Does separation extend to an inverse of the flat sum: given $a$ and $b_1, dots, b_n$, describe all $x$ with $flatsum(b_1, dots, b_n, x) = a$? The ray-pool method of Olivia Maxwell (@separation) answers this for small cases.
 
 // =====================================================================================================
 #part("III", [Other magnitudes], [Dyadic and surreal magnitudes, and three-player games.])
@@ -1885,7 +2345,7 @@ This paper is a community effort, and most of its results were found in conversa
   c[Leppy][the rule that reduces the largest term by the sum of the others (@flat).]
   c[Choco][the description of separation as a set-valued function, and the reduction of $x^3 cm +1 = 0$ to $x^3 in 0 se +1$ (@se-rules).]
   c[Elisia V.][the cone of total angle $3 pi$ on which combination extends to all directions @elisia.]
-  c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; the pairing of $kappa$ with $eta$ (@sec-constant); the reading of triaxial numbers as vectors (@vectors); editing this paper.]
+  c[Leon][sign tables and table equations @leontables; the comparison with surreal numbers; the pairing of $kappa$ with $eta$ and the questions about roots and other constants (@roots, @sec-constant); the reading of triaxial numbers as vectors (@vectors); editing this paper.]
 }
 
 The Lean formalisation (Appendix A), the computations in Appendix B and much of the drafting were done by Leon with Claude (Anthropic). Errors are the editor's; corrections are welcome on the server or as issues on the repository.

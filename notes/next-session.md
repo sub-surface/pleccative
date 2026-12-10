@@ -189,5 +189,8 @@ git history; it is superseded by the triaxial-first plan.
 15. Separation and the constant theorem (Dec 10): new §4.1 "Working with separation" (Prop. rules, three worked equations incl. Choco's x³ ⊕ +1 = 0); new §9.5 "Changing the constant" (Thm: solutions of x^k = x ⊕ c are r_k·c and κ_k·u for k-th roots u ≠ c; checked by notes/eta/cube_equations.py). Proofs converted to numbered steps.
     - **Open:** extend the theorem to non-unit constants (scaling by |c|^(1/(k-1))?) and to flat sums x^k = [x^(k-1), …, c].
     - Elisia's cone (bib elisia) cited in the nine-signs remark; a fuller comparison could go in planar related work.
-16. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+16. Roots and equations pass (Dec 10): §6.2 Roots with root table (only the prime 3 obstructs; n = 3^v w); Prop. roots in the tower (3^v roots); §9.5 rebuilt on the one-step lemma: three kinds of step (outward, through 0, inward), Lemma on the magnitude equations (threshold a* = 2/(3√3) for cubes), Cor. for unit constants; figures fig-constant (with key), fig-constant-two (magnitude 2: η solves x³ = x ⊕ −2), fig-inward; new §12 "Equations over T: what is known" with open problems. All prose proofs now numbered steps.
+    - **Idea (Leon):** give the primes a more central role. Thread: power maps by primes ≠ 3 are symmetries, 3 is the only obstruction to roots, sign conditions of every solved equation are linear congruences. Possible restructure: a short chapter "Primes" joining §6.2, §8.5 and §12.
+    - Lib: arrow-seg, nine-steps, key-* helpers in triaxial-lib.typ.
+17. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).
