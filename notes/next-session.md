@@ -174,5 +174,17 @@ git history; it is superseded by the triaxial-first plan.
      - The 84 = Λ³(9).
      - Lean versions of Prop. 9.6.
      - The k = 6, 9, 12 constants are not in the OEIS.
-14. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
+14. **Vectors and the fold (2026-12-10).**
+    - triaxial §5 "Numbers as vectors", Prop. vectors: ι(σ, m) = m e_σ in R³ with an orthonormal basis.
+      - The metric is the ℓ¹ distance.
+      - The flat sum is F(Σ ι x_i), where F(t) = (top coordinate's axis, t1 − t2).
+      - Fusion is a cyclic permutation times a scalar.
+      - F is invariant under adding the diagonal (1, 1, 1).
+    - With two signs, F is linear, so addition is associative. With three, R³/diag is the plane and F is the fold onto the tripod.
+    - Figures:
+      - the fold, in both papers;
+      - Leppy vs the flat sum vs the Case 2 bracketing, on one ray;
+      - the square and hexagonal lattices (planar Prop. 5.1: lattices closed under ω are hexagonal).
+    - **Idea:** is the fold the nearest-point projection for some metric? It is not the Euclidean one. Its level sets are chevrons parallel to the sector walls.
+15. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).

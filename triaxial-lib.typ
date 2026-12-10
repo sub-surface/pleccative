@@ -186,3 +186,94 @@
   ..items.pos().map(it => if type(it) == array { labelled(text(size: 11pt, it.at(1)), it.at(0)) } else { text(size: 22pt, it) })))
 // a 3x3 sign table shown with numbers 0, 1, 2 (Leon's style), coloured by sign
 #let ntab(f, cs: 24pt) = grid3(f, cell: numcell, cs: cs)
+
+// The fold: the plane R^3 / (1, 1, 1), with the point t = (t_+, t_-, t_|) drawn at t_+ + t_- w + t_| w^2,
+// is folded onto the tripod by F(t) = (ray of the largest coordinate, largest - second largest).
+// Each ray owns the 120-degree sector around it; the level sets of F are chevrons parallel to the sector walls.
+// `sums`: list of (summands as ((k, m), ...), label of the result) drawn as vector sum + fold.
+#let fold-figure(unit: 13.0, reach: 8.0, sums: ()) = {
+  let R = reach * unit
+  let S = 2 * R + 40
+  let c = S / 2
+  let dirv(a) = (calc.cos(a), calc.sin(a))
+  let P(x, y) = ((c + x * unit) * 1pt, (c - y * unit) * 1pt)
+  let clipr = reach                                   // keep everything inside the disc of radius reach
+  box(width: S * 1pt, height: S * 1pt, {
+    for k in range(3) {
+      let a = ANG.at(k)
+      let (lo, hi) = (a - 60deg, a + 60deg)
+      // sector fill: fan of thin triangles approximating the disc sector
+      let pts = ((c * 1pt, c * 1pt),) + range(13).map(i => { let t = lo + (hi - lo) * i / 12; P(clipr * calc.cos(t), clipr * calc.sin(t)) })
+      place(top + left, polygon(fill: COL.at(k).lighten(88%), stroke: none, ..pts))
+      // chevrons: level m, arms parallel to the two walls, going outwards
+      for m in range(1, int(reach)) {
+        let v = dirv(a)
+        for w in (lo, hi) {
+          let d = dirv(w)
+          // walk from m*v along d until leaving the disc
+          let s = 0.0
+          let (px, py) = (m * v.at(0), m * v.at(1))
+          // solve |p + s d| = clipr
+          let b = px * d.at(0) + py * d.at(1)
+          let cc = px * px + py * py - clipr * clipr
+          let s1 = -b + calc.sqrt(b * b - cc)
+          place(top + left, line(start: P(px, py), end: P(px + s1 * d.at(0), py + s1 * d.at(1)), stroke: 0.5pt + COL.at(k).lighten(45%)))
+        }
+      }
+      // the ray, and the wall (opposite ray) dashed
+      let v = dirv(a)
+      place(top + left, line(start: P(0, 0), end: P(clipr * v.at(0), clipr * v.at(1)), stroke: 1.8pt + COL.at(k)))
+      place(top + left, line(start: P(0, 0), end: P(-clipr * v.at(0), -clipr * v.at(1)), stroke: (paint: luma(110), thickness: 0.7pt, dash: "dashed")))
+      let q = P((clipr + 1.0) * v.at(0), (clipr + 1.0) * v.at(1))
+      place(top + left, dx: q.at(0) - 6pt, dy: q.at(1) - 9pt, text(fill: COL.at(k), size: 13pt, signs.at(k)))
+    }
+    for (terms, lab, off) in sums {
+      let (x, y) = (0.0, 0.0)
+      let path = ((0.0, 0.0),)
+      for (k, m) in terms {
+        let v = dirv(ANG.at(k))
+        x += m * v.at(0); y += m * v.at(1)
+        path.push((x, y))
+      }
+      for i in range(path.len() - 1) {
+        let (a, b) = (path.at(i), path.at(i + 1))
+        place(top + left, line(start: P(..a), end: P(..b), stroke: 1.1pt + black))
+      }
+      // fold: ray of largest total, largest - second
+      let T = (0.0, 0.0, 0.0)
+      for (k, m) in terms { T.at(k) += m }
+      let order = range(3).sorted(key: i => -T.at(i))
+      let (wk, mag) = (order.at(0), T.at(order.at(0)) - T.at(order.at(1)))
+      let v = dirv(ANG.at(wk))
+      place(top + left, line(start: P(x, y), end: P(mag * v.at(0), mag * v.at(1)), stroke: (paint: black, thickness: 1.1pt, dash: "densely-dotted")))
+      let q = P(x, y)
+      place(top + left, dx: q.at(0) - 2.8pt, dy: q.at(1) - 2.8pt, circle(radius: 2.8pt, fill: white, stroke: 1pt + black))
+      let r = P(mag * v.at(0), mag * v.at(1))
+      place(top + left, dx: r.at(0) - 3.4pt, dy: r.at(1) - 3.4pt, circle(radius: 3.4pt, fill: COL.at(wk)))
+      place(top + left, dx: r.at(0) + off.at(0) * 1pt, dy: r.at(1) + off.at(1) * 1pt, box(fill: white, inset: 1pt, text(size: 9.5pt, fill: COL.at(wk), lab)))
+    }
+    place(top + left, dx: c * 1pt - 2.5pt, dy: c * 1pt - 2.5pt, circle(radius: 2.5pt, fill: black))
+  })
+}
+
+// A lattice drawn as dots with its unit vectors: `basis` = two vectors (x, y), `units` = list of (vector, colour).
+#let lattice-figure(basis, units: (), size: 150.0, unit: 22.0, title: []) = {
+  let c = size / 2
+  let P(x, y) = ((c + x * unit) * 1pt, (c - y * unit) * 1pt)
+  let (b1, b2) = basis
+  box(width: size * 1pt, height: (size + 16) * 1pt, {
+    for i in range(-8, 9) { for j in range(-8, 9) {
+      let (x, y) = (i * b1.at(0) + j * b2.at(0), i * b1.at(1) + j * b2.at(1))
+      if x * x + y * y <= calc.pow(c / unit - 0.3, 2) {
+        let q = P(x, y)
+        place(top + left, dx: q.at(0) - 2.2pt, dy: q.at(1) - 2.2pt, circle(radius: 2.2pt, fill: luma(120)))
+      }
+    } }
+    for (v, col) in units {
+      place(top + left, line(start: P(0, 0), end: P(v.at(0), v.at(1)), stroke: 1.6pt + col))
+      let q = P(v.at(0), v.at(1))
+      place(top + left, dx: q.at(0) - 3pt, dy: q.at(1) - 3pt, circle(radius: 3pt, fill: col))
+    }
+    place(top + left, dx: 0pt, dy: size * 1pt, box(width: size * 1pt, align(center, text(size: 9pt, title))))
+  })
+}

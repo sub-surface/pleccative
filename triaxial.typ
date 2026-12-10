@@ -429,6 +429,25 @@ It follows that two bracketings are at most $2C$ apart, in agreement with the fo
 
 #remark(name: [the largest against the rest])[Leppy proposed another rule for three terms on three rays: the largest magnitude is reduced by the sum of the other two. For example, $+3$, $-2$, $|1$ give $0$, and $+9$, $-1$, $|1$ give $+7$. With ray totals in place of magnitudes the rule applies to any number of terms. It gives $(sg, t_1 - t_2 - t_3)$, or $0$ if $t_1 = t_2 + t_3$, and agrees with combination on two terms. In the notation of the proof above, whenever $A >= B + C$ it equals the bracketings of Cases 1 and 3, which combine the largest term first. Case 2, which combines the two smaller terms first, gives $A - B + C$. The three rules for three terms therefore differ only in how they treat the smallest term. Leppy's rule counts it on the side of the middle term, the bracketing of Case 2 counts it against the middle term, and the flat sum $A - B$ ignores it. The flat sum is the midpoint of the other two.
 
+  #align(center, {
+    let u = 26.0
+    let (A, B, C) = (7.0, 3.0, 1.5)
+    let X(v) = (10 + v * u) * 1pt
+    box(width: X(A + 1.2), height: 52pt, {
+      place(top + left, line(start: (X(0), 22pt), end: (X(A + 0.8), 22pt), stroke: 1.6pt + COL.at(0)))
+      place(top + left, dx: X(0) - 2.5pt, dy: 19.5pt, circle(radius: 2.5pt, fill: black))
+      place(top + left, dx: X(0) - 3pt, dy: 28pt, text(size: 8.5pt)[$0$])
+      for (v, lab, col, dy) in ((A - B - C, [Leppy], luma(60), -16), (A - B, [flat sum], COL.at(0), -16), (A - B + C, [Case 2], luma(60), -16)) {
+        place(top + left, dx: X(v) - 3.4pt, dy: 18.6pt, circle(radius: 3.4pt, fill: col))
+        place(top + left, dx: X(v) - 22pt, dy: (22 + dy) * 1pt - 4pt, box(width: 44pt, align(center, text(size: 8pt, lab))))
+      }
+      for (v, lab) in ((A - B - C, $A - B - C$), (A - B, $A - B$), (A - B + C, $A - B + C$)) {
+        place(top + left, dx: X(v) - 25pt, dy: 30pt, box(width: 50pt, align(center, text(size: 8pt, lab))))
+      }
+      place(top + left, dx: X(A + 0.85), dy: 15pt, text(fill: COL.at(0), size: 12pt, $+$))
+    })
+  })
+
   The rule is not defined when $t_1 < t_2 + t_3$, as for $+1$, $-1$, $|1$ or $+3$, $-2$, $|2$. The result would then be a negative real number, which corresponds to no ray. For three independent magnitudes uniform in $(0, 1)$ this happens with probability $1 slash 2$. Where it is defined, the rule depends only on $t_1$ and $t_2 + t_3$. It reads the leading ray as positive and the other two as negative, so it is the real sum in a reading that depends on the terms, as Bivec2860 remarked. These statements were checked on 200,000 random triples (`notes/leppy/top_against_rest.py`).]
 
 Why prefer the flat sum to a fixed bracketing? Claud drew the combination of three numbers on three rays as a picture in three dimensions, colouring each point by the ray of the answer, and observed that the picture is lopsided @claud. The reason is that combining two numbers first leaves only their difference, which tends to be small, so that the number combined last tends to prevail.
@@ -684,6 +703,31 @@ Neither operation, then, makes the whole of $T$ a group. Taken together, $(T, cm
   [cancellative], [yes], [no], [yes, for nonzero elements],
   [type], [abelian group], [commutative unital magma], [abelian group with zero],
 )))
+
+== Numbers as vectors <vectors>
+
+Leon observed that the sign of a triaxial number plays the part of a direction and its magnitude the part of a length, so that triaxial numbers can be read as vectors. The reading is exact once the right space is chosen. Let $e_+$, $e_-$, $e_|$ be an orthonormal basis of $RR^3$, one axis for each sign, and send the number $x = (sg, m)$ to the vector $iota(x) = m e_sg$, and $0$ to $0$. The triaxial numbers become the vectors on the three positive half-axes, that is, the vectors with nonnegative coordinates of which at most one is nonzero. The ray totals of @def-flat are the coordinates of a sum of such vectors.
+
+#proposition(name: [Triaxial numbers as vectors])[
+  Let $F : RR^3 -> T$ send a vector $t$ to $(sg, t_1 - t_2)$, where $t_1 >= t_2 >= t_3$ are its coordinates in decreasing order and $t_1$ is the coordinate along $e_sg$, or to $0$ if $t_1 = t_2$. Then for all $x, y, x_1, dots, x_n in T$:
+  + $d(x, y) = norm(iota(x) - iota(y))_1$, the sum of the absolute values of the coordinates;
+  + $flatsum(x_1, dots, x_n) = F(iota(x_1) + dots.c + iota(x_n))$, and in particular $x cm y = F(iota(x) + iota(y))$;
+  + $iota(x fu (tau, c)) = c P^tau iota(x)$, where $P$ is the cyclic permutation $e_+ -> e_- -> e_| -> e_+$ of the axes;
+  + $F(t + s (e_+ + e_- + e_|)) = F(t)$ for every vector $t$ and every real $s$.
+] <prop-vectors>
+
+#proof[(1) For $x$ and $y$ on the same ray the difference $iota(x) - iota(y)$ has one nonzero coordinate, $m_x - m_y$; on different rays it has two, $m_x$ and $-m_y$. This is @def-metric. (2) The coordinates of the sum are the ray totals, and $F$ is @def-flat; for two terms use @prop-flat. (3) Fusion with $(tau, c)$ adds $tau$ to the sign and multiplies the magnitude by $c$. (4) Adding the same number to every coordinate changes neither their order nor their differences.]
+
+So each operation is a vector operation, followed in the case of combination by one nonlinear step. Fusion with a fixed number is linear: it permutes the axes cyclically and scales. Combination adds the two vectors and applies $F$, which returns the sum, generally lying off the axes, to one of them. The flat sum adds all its terms first and applies $F$ once; a bracketing applies $F$ after every step, and since $F$ is not additive, the results differ (@thm-gap). Because $F$ commutes with the permutations of the axes and with multiplication by positive numbers, fusion distributes over combination (@thm-distrib). The three-dimensional pictures of combination by Claud @claud are drawn in this space.
+
+The same construction with two signs uses $RR^2$, with axes $e_+$ and $e_-$. By property (4), $F$ depends only on $t_+ - t_-$, and as $t$ runs over the plane, $t_+ - t_-$ runs over the whole real line, which the two half-axes fill. So with two signs $F$ is the linear map $t |-> t_+ - t_-$, nothing is lost, and the real sum is associative. With three signs, property (4) says that $F$ depends only on the image of $t$ in the plane $RR^3 slash RR(1, 1, 1)$, and the three half-axes fill only a tripod inside that plane. The extra dimension is what combination folds away.
+
+That plane is the plane of the planar companion. Sending $t$ to $t_+ + t_- omega + t_| omega^2$ identifies $RR^3 slash RR(1, 1, 1)$ with $CC$, because $1 + omega + omega^2 = 0$, and turns the three half-axes into the three rays at angles of $120 degree$. In the plane, $F$ becomes the _fold_ of @fig-fold. Each ray owns the sector of $120 degree$ around it, bounded by the continuations of the other two rays through $0$. A point in the sector of $sg$ folds to the point of that ray whose magnitude is $x - abs(y) slash sqrt(3)$, in coordinates in which the ray is the positive $x$-axis, and points on the boundaries fold to $0$. The planar companion keeps vector addition and drops the fold. The tripod keeps the rays and pays for them with the fold.
+
+#figure(
+  fold-figure(sums: ((((0, 5), (2, 7)), $|2$, (7, -6)), (((0, 3), (1, 2)), $+1$, (7, 0)))),
+  caption: [Combination as vector addition followed by the fold. Each ray owns the shaded sector of $120 degree$ around it; the dashed lines are the rays continued through $0$. All points on one chevron fold to the point where the chevron meets the ray, and points on the dashed lines fold to $0$. Two examples: the vector sum of $+5$ and $|7$ (hollow dot, lower right) lies on the chevron of $|2$, so $+5 cm |7 = |2$; the vector sum of $+3$ and $-2$ (upper right) folds to $+1$.],
+) <fig-fold>
 
 // =====================================================================================================
 = Powers, roots and logarithms <powers>
