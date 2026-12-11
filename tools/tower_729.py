@@ -1,4 +1,8 @@
-"""Pictures of the 729 signs of level 6 of the tower of signs.
+"""Figure 9 of triaxial.typ: the 729 signs of level 6 of the tower of signs, and power maps on them.
+
+Panels: (a) the signs by level; (b)-(d) chords s -> n s for n = 2, 3, 7 (envelopes: cardioid, nephroid,
+six-cusped epicycloid); (e) n = -2: the chords extend to the tangents of a deltoid circumscribing the circle,
+each cut by it in a segment of length 4 (Kakeya's needle); (f) n = -1: parallel chords (the mirror).
 
     python tools/tower_729.py      ->  figures/tower/*.png
 
@@ -52,10 +56,10 @@ def tower(ax):
         ax.plot([0, r * math.cos(ang(s))], [0, r * math.sin(ang(s))], color=col_of(s), lw=lw, solid_capstyle="round", zorder=7 - L)
     for k, lab in enumerate(["+1", "−1", "|1"]):
         a = ang(243 * k)
-        ax.text(1.12 * math.cos(a), 1.12 * math.sin(a), lab, ha="center", va="center", fontsize=13, color=old_col(243 * k))
+        ax.text(1.12 * math.cos(a), 1.12 * math.sin(a), lab, ha="center", va="center", fontsize=18, color=old_col(243 * k))
     for s, lab in ((81, "η"), (162, "μ")):
         a = ang(s)
-        ax.text(0.99 * math.cos(a), 0.99 * math.sin(a), lab, ha="center", va="center", fontsize=13, color=LEVEL_COL[2])
+        ax.text(0.99 * math.cos(a), 0.99 * math.sin(a), lab, ha="center", va="center", fontsize=18, color=LEVEL_COL[2])
 
 def chords(ax, k, title):
     """Chords from each sign s to k s: the power map x -> x^k on the signs."""
@@ -144,7 +148,7 @@ def figure():
         else: f(ax, k, title)
         lim = 3.25 if f is deltoid_panel else 1.22
         ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-        ax.set_title(title, fontsize=15, y=-0.04)
+        ax.set_title(title, fontsize=19, y=-0.05)
     fig.subplots_adjust(wspace=0.02, hspace=0.08, left=0.01, right=0.99, top=0.99, bottom=0.03)
     fig.savefig(os.path.join(OUT, "tower-729.png"), bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)

@@ -30,7 +30,7 @@ and its certificate is printed at the end. [`community/pinned.md`](community/pin
 |---|---|
 | [`triaxial.typ`](triaxial.typ), [`triaxial.bib`](triaxial.bib) | **The main paper**: the triaxial numbers, from the definitions to η, the Prüfer group, sign tables and surreal magnitudes, with proofs and references. `typst compile triaxial.typ` |
 | [`planar.typ`](planar.typ) | A sketch of the planar companion (three arms in a plane: π, Euler, 2^\|1). Under construction. |
-| [`triaxial-lib.typ`](triaxial-lib.typ), [`figures/`](figures/) | The documents' shared Typst helpers, and their pictures (drawn by `tools/sign_tables.py`). |
+| [`triaxial-lib.typ`](triaxial-lib.typ), [`figures/`](figures/) | The documents' shared Typst helpers, and their pictures (sign tables drawn by `tools/sign_tables.py`, the 729-sign figure by `tools/tower_729.py`). |
 | [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib). `Triaxial.lean` backs `triaxial.typ` result by result. |
 | [`community/`](community/) | The pinned summary, work by people on the server, open problems, credits, glossary. |
 | [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film, and experiments on "pleccative surreals". |
