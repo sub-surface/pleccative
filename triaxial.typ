@@ -46,7 +46,8 @@
 
 // ---------------------------------------------------------------------- theorem-like environments
 // One counter for theorems, lemmas, propositions, corollaries and definitions, numbered by section.
-#let thm-numbering(n) = context numbering("1.1", counter(heading).get().first(), n)
+#let in-appendix = state("in-appendix", false)
+#let thm-numbering(n) = context numbering(if in-appendix.get() { "A.1" } else { "1.1" }, counter(heading).get().first(), n)
 #let formalised(fig) = {
   // the first #leanfor after this statement and before the next one marks it as checked in Lean
   let me = fig.location()
@@ -70,7 +71,7 @@
     let loc = el.location()
     let sec = counter(heading).at(loc).first()
     let n = counter(figure.where(kind: el.kind)).at(loc).first()
-    link(loc, [#el.supplement #numbering("1.1", sec, n)])
+    link(loc, [#el.supplement #numbering(if in-appendix.at(loc) { "A.1" } else { "1.1" }, sec, n)])
   } else { it }
 }
 #let env(kind, body, name: none, upright: false) = figure(kind: "thm", supplement: kind, numbering: thm-numbering,
@@ -1595,11 +1596,7 @@ This parallels the real case, where $phi^2 = phi + 1$ on the positive side and $
   + _$sg eq.not 0$ and $m < 1$._ Then $+1$ prevails and $x cm +1 = (0, 1 - m)$. The equation reads $m^3 = 1 - m$, that is, $m^3 + m - 1 = 0$.
   + The function $m^3 + m - 1$ is increasing, since its derivative $3 m^2 + 1$ is positive, and it takes the values $-1$ at $0$ and $1$ at $1$. So it has exactly one root in $(0, 1)$, and Cardano's formula gives it: $ kappa = root(3, 1/2 + sqrt(31/108)) + root(3, 1/2 - sqrt(31/108)) approx #num(KAP). $
   + Step 5 holds for both signs $sg = 1$ and $sg = 2$, so the solutions are $+rho$, $-kappa$ and $|kappa$.
-  For comparison, the same formula gives $rho = root(3, 1/2 + sqrt(23/108)) + root(3, 1/2 - sqrt(23/108))$; a computer algebra system returns this number in an equivalent form involving $sqrt(69)$.
-
-  A computer algebra system asked to solve $x^3 = x + 1$ also returns two complex roots, and they are not $kappa$. Since the product of the three roots is $1$, the complex pair $z$, $overline(z)$ satisfies $rho abs(z)^2 = 1$, so $abs(z) = 1 slash sqrt(rho) approx 0.8688$, and $z$ lies at an angle of about $plus.minus 139.67 degree$, not on the rays at $plus.minus 120 degree$. A computer algebra system gives this modulus as
-  $ abs(z) = sqrt(-2^(2 slash 3) root(3, 3) + (9 - sqrt(69))^(2 slash 3) + (9 + sqrt(69))^(2 slash 3)) / (root(3, 2) dot 3^(2 slash 3)), $
-  where $-2^(2 slash 3)$ means $-(2^(2 slash 3)) = -root(3, 4)$, not $(-2)^(2 slash 3)$. To simplify it, put $A = root(3, 9 + sqrt(69))$ and $B = root(3, 9 - sqrt(69))$. Then $A^3 + B^3 = 18$ and $A B = root(3, 81 - 69) = root(3, 12) = 2^(2 slash 3) root(3, 3)$, and Cardano's formula reads $rho = (A + B) slash root(3, 18)$. The expression under the root is $A^2 - A B + B^2 = (A^3 + B^3) slash (A + B) = 18 slash (A + B)$, and the denominator is $root(3, 18)$. So $abs(z)^2 = 18 slash ((A + B) root(3, 18)^2) = 18 slash (rho root(3, 18)^3) = 1 slash rho$, as Vieta's formula says. The roots $-kappa$ and $|kappa$ come instead from a second real cubic, $m^3 + m - 1 = 0$, produced by step 5, where the larger magnitude decides the sign. On the real line the two descriptions agree: the second real root of $x^2 = x + 1$ is $psi = -1 slash phi$, and $abs(psi)$ solves $m^2 = 1 - m$. On the tripod they do not, because the complex roots do not lie on the rays.
+  A computer algebra system asked to solve $x^3 = x + 1$ returns $rho$ and two complex roots $z$, $overline(z)$. These are not $-kappa$ and $|kappa$: the product of the three roots is $1$, so $rho abs(z)^2 = 1$ and $abs(z) = 1 slash sqrt(rho) approx 0.8688$, and $z$ lies at an angle of about $plus.minus 139.67 degree$, not on the rays at $plus.minus 120 degree$. The roots $-kappa$ and $|kappa$ come from a second real cubic, $m^3 + m - 1 = 0$, produced by step 5, where the larger magnitude decides the sign. The closed forms of all these numbers, and the simplification of the expressions a computer algebra system returns, are collected in @closed-forms.
 
   Substituting $m = 1 slash y$ in $m^3 + m - 1 = 0$ gives $y^3 = y^2 + 1$. So $1 slash kappa approx #num(1 / KAP)$ is the real root of $y^3 = y^2 + 1$, known as the supergolden ratio, the growth rate of Narayana's sequence $1, 1, 1, 2, 3, 4, 6, 9, 13, dots$ with $y_(n + 3) = y_(n + 2) + y_n$.
 ]
@@ -2444,6 +2441,7 @@ A theory of three-player partizan games, with numbers of the form ${L | C | R}$,
 
 #counter(heading).update(0)
 #set heading(numbering: "A.1")
+#in-appendix.update(true)
 
 = The Lean certificate <cert>
 
@@ -2541,6 +2539,61 @@ Constants used in the text, with their OEIS entries where they exist:
   [root of $k^(10) = 1 - k$], [$0.8350790427$], [not found],
   [roots of $r^N = r + 1$ for $N = 6, dots, 10$], [$1.1347241384, dots, 1.0757660661$], [A230159 to A230163],
 )))
+
+= Closed forms of the plastic roots <closed-forms>
+
+This appendix gives the radical expressions for $rho$, $kappa$ and the complex roots of $x^3 = x + 1$, and shows how the forms returned by a computer algebra system reduce to them. Throughout, put
+$ a = root(3, 1/2 + sqrt(69)/18), quad b = root(3, 1/2 - sqrt(69)/18). $
+Then $a^3 + b^3 = 1$ and $a b = root(3, 1/4 - 69/324) = root(3, 1/27) = 1/3$. (Note $sqrt(23 slash 108) = sqrt(69) slash 18$, so $a$ and $b$ are the two terms of Cardano's formula in @constants.)
+
+== The roots of $x^3 = x + 1$
+
+#proposition[The real root of $x^3 = x + 1$ is $rho = a + b$. The other two roots are
+$ z, overline(z) = -(a + b)/2 plus.minus i sqrt(3)/2 (a - b), $
+and $abs(z)^2 = a^2 - a b + b^2 = 1 slash rho$.] <prop-cardano-rho>
+
+#proof[
+  + $(a + b)^3 = a^3 + b^3 + 3 a b (a + b) = 1 + (a + b)$, so $a + b$ is a real root. The discriminant of $x^3 - x - 1$ is $-23 < 0$, so there is only one real root, and $a + b = rho$.
+  + Let $omega = e^(2 pi i slash 3)$. The numbers $omega a$ and $omega^2 b$ have the same cubes as $a$ and $b$, and the same product $a b$, so step 1 applies to $omega a + omega^2 b$ as well. The same holds for $omega^2 a + omega b$. These are the two complex roots.
+  + Since $omega = -1/2 + i sqrt(3)/2$, the root $omega a + omega^2 b$ has real part $-(a + b) slash 2$ and imaginary part $sqrt(3) (a - b) slash 2$.
+  + So $abs(z)^2 = (a + b)^2 slash 4 + 3 (a - b)^2 slash 4 = a^2 - a b + b^2$.
+  + $a^3 + b^3 = (a + b)(a^2 - a b + b^2)$, and the left side is $1$. Hence $a^2 - a b + b^2 = 1 slash (a + b) = 1 slash rho$.
+]
+
+== The forms returned by a computer algebra system
+
+A computer algebra system writes the same numbers with $A = root(3, 9 + sqrt(69))$ and $B = root(3, 9 - sqrt(69))$. Since $(9 plus.minus sqrt(69)) slash 18 = 1/2 plus.minus sqrt(69) slash 18$, we have $a = A slash root(3, 18)$ and $b = B slash root(3, 18)$, and $A B = root(3, 81 - 69) = root(3, 12) = 2^(2 slash 3) root(3, 3)$. Its expression for the modulus is
+$ abs(z) = sqrt(-2^(2 slash 3) root(3, 3) + (9 - sqrt(69))^(2 slash 3) + (9 + sqrt(69))^(2 slash 3)) / (root(3, 2) dot 3^(2 slash 3)) = sqrt(A^2 - A B + B^2) / root(3, 18) = sqrt(a^2 - a b + b^2), $
+which is $1 slash sqrt(rho)$ by @prop-cardano-rho. Here $-2^(2 slash 3)$ means $-(2^(2 slash 3)) = -root(3, 4)$, which equals $root(3, -4)$. It is not $(-2)^(2 slash 3) = root(3, (-2)^2) = root(3, 4)$, which has the opposite sign.
+
+Otoor also obtained the expression
+$ v = root(3, 12) / 6 sqrt(root(3, 12) + root(3, 6 (25 - 3 sqrt(69))) + root(3, 6 (25 + 3 sqrt(69)))) approx 1.1923. $
+It is not $kappa approx 0.6823$ or $abs(z) approx 0.8688$, but a different number built from $a$ and $b$:
+
+#proposition[$v^2 = a^2 + a b + b^2 = rho^2 - 1/3$, and $v = abs(rho - z) slash sqrt(3)$.]
+
+#proof[
+  + $root(3, 12)^2 slash 36 dot root(3, 12) = 12 slash 36 = 1/3 = a b$.
+  + $root(3, 12)^2 slash 36 dot root(3, 6 (25 plus.minus 3 sqrt(69))) = root(3, 144 dot 6 (25 plus.minus 3 sqrt(69)) slash 36^3) = root(3, (25 plus.minus 3 sqrt(69)) slash 54)$.
+  + $a^2 = root(3, (1/2 + sqrt(69)/18)^2) = root(3, 1/4 + 69/324 + sqrt(69)/18) = root(3, (25 + 3 sqrt(69)) slash 54)$, and likewise $b^2 = root(3, (25 - 3 sqrt(69)) slash 54)$.
+  + By steps 1 to 3, $v^2 = a b + b^2 + a^2$.
+  + $a^2 + a b + b^2 = (a + b)^2 - a b = rho^2 - 1/3$.
+  + By step 3 of the previous proof, $rho - z = 3 (a + b) slash 2 - i sqrt(3) (a - b) slash 2$, so $abs(rho - z)^2 = 9 (a + b)^2 slash 4 + 3 (a - b)^2 slash 4 = 3 (a^2 + a b + b^2) = 3 v^2$.
+]
+
+So $v$ differs from $abs(z)$ only in the sign of the term $a b$. Geometrically, $sqrt(3) v$ is the distance from $rho$ to either complex root.
+
+== The root $kappa$
+
+The same method applies to $m^3 + m - 1 = 0$. Put $c = root(3, 1/2 + sqrt(93)/18)$ and $d = root(3, 1/2 - sqrt(93)/18)$, so that $c^3 + d^3 = 1$ and $c d = root(3, 1/4 - 93/324) = -1/3$.
+
+#proposition[$kappa = c + d$, and the complex roots of $m^3 + m - 1$ have modulus $1 slash sqrt(kappa)$.]
+
+#proof[
+  + $(c + d)^3 = c^3 + d^3 + 3 c d (c + d) = 1 - (c + d)$, so $c + d$ is a real root of $m^3 + m - 1$.
+  + The derivative $3 m^2 + 1$ is positive, so this is the only real root, and $kappa = c + d$. This is the formula of @constants, since $sqrt(31 slash 108) = sqrt(93) slash 18$.
+  + The product of the three roots of $m^3 + m - 1$ is $1$, so its complex roots have modulus $1 slash sqrt(kappa) approx 1.2106$. They play no role on the tripod.
+]
 
 #heading(numbering: none)[Contributions] <contrib>
 
