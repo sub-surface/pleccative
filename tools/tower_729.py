@@ -1,10 +1,10 @@
-"""Figure 9 of triaxial.typ: the 729 signs of level 6 of the tower of signs, and power maps on them.
+"""Figure 9 of paper/triaxial.typ: the 729 signs of level 6 of the tower of signs, and power maps on them.
 
 Panels: (a) the signs by level; (b)-(d) chords s -> n s for n = 2, 3, 7 (envelopes: cardioid, nephroid,
 six-cusped epicycloid); (e) n = -2: the chords extend to the tangents of a deltoid circumscribing the circle,
 each cut by it in a segment of length 4 (Kakeya's needle); (f) n = -1: parallel chords (the mirror).
 
-    python tools/tower_729.py      ->  figures/tower/*.png
+    python tools/tower_729.py      ->  paper/figures/tower/*.png
 
 Sign s (0 <= s < 729) is the fraction s/729 of a full turn, drawn at angle 30° + 360° s/729, so that
 +, -, | sit where they do on the tripod.  The level of s is the first level of the tower containing it:
@@ -22,7 +22,7 @@ from matplotlib.collections import LineCollection
 
 N = 729
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "figures", "tower")
+OUT = os.path.join(HERE, "..", "paper", "figures", "tower")
 os.makedirs(OUT, exist_ok=True)
 RED, BLUE, GREEN = "#E5262D", "#1F5FFF", "#12A150"
 

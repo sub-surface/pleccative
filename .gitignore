@@ -20,7 +20,7 @@ site/.astro/
 # manim render cache (the finished films are kept)
 hackenbush/film/media/
 
-# copies made by site/scripts/sync.mjs at build time (the sources: triaxial.typ, lean/, archive/v4/figs/, hackenbush/film/)
+# copies made by site/scripts/sync.mjs at build time (the sources: paper/triaxial.typ, paper/cert/, archive/v4/figs/, hackenbush/film/)
 /site/public/triaxial.pdf
 /site/public/lean/
 /site/public/figs/mandel-classic.png
@@ -43,7 +43,8 @@ hackenbush/film/media/
 /site/public/figs/fig_plate.png
 /site/public/figs/hackenbush-film.mp4
 /site/public/figs/hackenbush-replay.mp4
+# PDF exports: the main paper at the root, the supplements in paper/
 triaxial.pdf
-planar.pdf
+paper/*.pdf
 # card pictures rastered by games/deck/raster.py (the site keeps WebP copies in site/public/cards/)
 /games/deck/png/

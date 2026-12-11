@@ -1,6 +1,6 @@
 // triaxial-paper.typ -- page style, theorem-like environments, Lean citations and parts, shared by
 // triaxial.typ and its supplements. A supplement starts with
-//   #import "triaxial-paper.typ": *
+//   #import "lib/triaxial-paper.typ": *
 //   #show: paper.with(title: "...")
 // Lean daggers link to the index of formalised statements when the document has one (<lean-index>).
 #import "triaxial-lib.typ": *

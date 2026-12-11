@@ -10,11 +10,11 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 - [`identities.typ`](identities.typ): identities, inverses, anticombination, negation, injectivity and the maps
   that respect the operations, on the axes and in the Plane. From the voice chats; checks in
   `code/identities_check.py` (I1–I16).
-- [`../triaxial.typ`](../triaxial.typ): *Triaxial arithmetic*, the community's write-up of the axial system in
+- [`../paper/triaxial.typ`](../paper/triaxial.typ): *Triaxial arithmetic*, the community's write-up of the axial system in
   Otoor's notation (⊕ combination = ◎, ⊗ fusion = ×), grown from Otoor's draft with Elisia's tripod geometry (the Onze-Hong method),
   Bravodius's η and μ, k's assimilation and Leon's tables. Every Lean tag is checked against
   `lean/Triaxial.lean` (`python tools/triaxial_cert.py`). Its planar companion is
-  [`../planar.typ`](../planar.typ).
+  [`../paper/planar.typ`](../paper/planar.typ).
 
 ## Index
 

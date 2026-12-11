@@ -11,7 +11,7 @@
 //  Compile:  typst compile planar.typ
 // =====================================================================================================
 
-#import "triaxial-lib.typ": *
+#import "lib/triaxial-lib.typ": *
 
 // ---------------------------------------------------------------------------------------------- page
 #set document(title: "Triaxial numbers in the plane", author: "The |Pleccation Hub community")

@@ -20,4 +20,4 @@ Python (3.11+, numpy). Run from anywhere: paths are relative to each script.
 | `identities_check.py` | `community/identities.typ` (I1–I16): inverses, separation, negation, laws, maps. |
 
 The book's figure scripts, the colour race and its data, and the ledgers for archived documents (including the book's main ledger, `verify.py`) are frozen in
-`archive/v4/code/`. The pictures for `triaxial.typ` are drawn by `tools/sign_tables.py` and `tools/triaxial_map.py`.
+`archive/v4/code/`. The pictures for `paper/triaxial.typ` are drawn by `tools/sign_tables.py` and `tools/triaxial_map.py`.

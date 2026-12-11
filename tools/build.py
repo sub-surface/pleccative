@@ -1,12 +1,13 @@
 """build.py -- build things in the right order.
 
     python tools/build.py gen               regenerate files from data/*.toml (and the site's test vectors)
-    python tools/build.py docs              compile triaxial.typ and planar.typ to PDF (needs typst)
+    python tools/build.py docs              compile the papers in paper/ (needs typst): triaxial.pdf at the root,
+                                            the supplements next to their sources in paper/
     python tools/build.py site              gen, then the site (npm run build; copies the PDFs in)
     python tools/build.py lean              compile lean/*.lean in WSL (needs the Mathlib project, see lean/README.md)
     python tools/build.py all               gen, docs, site
 
-Figures are not rebuilt here: run tools/sign_tables.py (and tools/triaxial_cert.py for the Lean map) by hand.
+Figures (paper/figures/) are not rebuilt here: run tools/sign_tables.py (and tools/triaxial_cert.py for the Lean map) by hand.
 The LaTeX book and its companions are frozen in archive/v4 and are no longer built.
 Deploying stays manual: `npx wrangler deploy` from the repo root.
 """
@@ -14,7 +15,7 @@ import os, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PY = sys.executable
-DOCS = ["triaxial.typ", "constants.typ", "planar.typ"]
+DOCS = [("paper/triaxial.typ", "triaxial.pdf"), ("paper/constants.typ", "paper/constants.pdf"), ("paper/planar.typ", "paper/planar.pdf")]
 LEAN = ["Plane.lean", "Axial.lean", "Exponent.lean", "Triaxial.lean", "Hedgehog.lean"]
 LEAN_PROJECT = os.environ.get("PLEC_LEAN_PROJECT", "~/rh/stage/landau")   # a Lake project with Mathlib (WSL)
 
@@ -32,8 +33,8 @@ def gen():
 
 
 def docs():
-    for d in DOCS:
-        sh(["typst", "compile", d])
+    for src, pdf in DOCS:
+        sh(["typst", "compile", src, pdf])
 
 
 def site():

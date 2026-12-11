@@ -1,4 +1,4 @@
-// The triaxial numbers (triaxial.typ, Part I), for the playground, the tables page, the API and the tests.
+// The triaxial numbers (paper/triaxial.typ, Part I), for the playground, the tables page, the API and the tests.
 //
 // A number is 0 or a sign and a positive magnitude: { s, m } with s = 0, 1, 2 for the rays +, |, − (red, green,
 // blue) and m > 0. Zero is { s: 0, m: 0 }. Fusion adds signs mod 3 with | as one third of a turn, so − ⊗ − = |;

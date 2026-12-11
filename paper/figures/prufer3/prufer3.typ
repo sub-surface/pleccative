@@ -2,7 +2,7 @@
 // Prüfer 2-group. The element g_n^k (3 ∤ k) is the sign k/3^n of a turn. e = +1 sits on the + ray, g_1 = −1 a third
 // of a turn on, g_1^2 = |1, g_2 = η (a cube root of −1), g_2^2 = μ, and so on. Paper orientation: + at 30°, − at
 // 150°, | at 270°. Colours run continuously red (+) → blue (−) → green (|).
-// Compile: typst compile prufer3.typ prufer3.png --ppi 200
+// Compile: typst compile paper/figures/prufer3/prufer3.typ --ppi 200   (writes prufer3.png next to it)
 #set page(width: 900pt, height: 900pt, margin: 0pt, fill: white)
 #set text(font: ("New Computer Modern", "Libertinus Serif"))
 

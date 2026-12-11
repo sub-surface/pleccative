@@ -1,6 +1,6 @@
 // Before each build, put generated files into public/. They are git-ignored (see the root .gitignore): edit the sources.
-//   triaxial.pdf          compiled from ../triaxial.typ with Typst, if typst is installed; otherwise ../triaxial.pdf is copied
-//   lean/Triaxial-map.png from ../lean/
+//   triaxial.pdf          compiled from ../paper/triaxial.typ with Typst, if typst is installed; otherwise ../triaxial.pdf is copied
+//   lean/Triaxial-map.png from ../paper/cert/
 //   figs/…                the planar corner's pictures from archive/v4/figs/, and the Hackenbush films from hackenbush/film/
 // A missing source keeps whatever copy is already in public/.
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -22,12 +22,12 @@ const copy = (src, dst, label) => {
 };
 
 // the paper
-const typst = spawnSync('typst', ['compile', join(root, 'triaxial.typ'), join(pub, 'triaxial.pdf')], { stdio: 'inherit', shell: process.platform === 'win32' });
+const typst = spawnSync('typst', ['compile', join(root, 'paper', 'triaxial.typ'), join(pub, 'triaxial.pdf')], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (typst.status === 0) console.log('sync: triaxial.pdf compiled with typst');
 else copy(join(root, 'triaxial.pdf'), join(pub, 'triaxial.pdf'), 'triaxial.pdf (typst unavailable; copying the last build)');
 
 // the Lean map
-copy(join(root, 'lean', 'Triaxial-map.png'), join(pub, 'lean', 'Triaxial-map.png'), 'lean/Triaxial-map.png');
+copy(join(root, 'paper', 'cert', 'Triaxial-map.png'), join(pub, 'lean', 'Triaxial-map.png'), 'paper/cert/Triaxial-map.png');
 
 // the planar corner's pictures
 const figs = ['mandel-classic.png', 'mandel-mirror.png', 'mandel-quartic.png', 'mandel-snap.png',

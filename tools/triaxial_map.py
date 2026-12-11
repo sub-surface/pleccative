@@ -1,11 +1,11 @@
 """triaxial_map.py -- draw the map of lean/Triaxial.lean as a picture.
 
-    python tools/triaxial_map.py        reads lean/Triaxial.cert.json, writes lean/Triaxial-map.png
+    python tools/triaxial_map.py        reads paper/cert/Triaxial.cert.json, writes paper/cert/Triaxial-map.png
 
 Every declaration sits on a circle, grouped by section in file order (clockwise from the top). A curve joins
 each declaration to the earlier ones its statement or proof uses: coloured when it uses a theorem, faint
 grey when it uses a definition (the two basic types, ANum and Sign, are used everywhere and left out).
-Dot size = how many later declarations use it. Filled dot = cited in triaxial.typ or planar.typ; hollow = helper;
+Dot size = how many later declarations use it. Filled dot = cited in paper/triaxial.typ or paper/planar.typ; hollow = helper;
 square = definition. Run tools/triaxial_cert.py first: it records what each declaration uses.
 """
 import json, math, os
@@ -16,8 +16,8 @@ from matplotlib.path import Path
 from matplotlib.patches import PathPatch, Wedge
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CERT = os.path.join(ROOT, "lean", "Triaxial.cert.json")
-OUT = os.path.join(ROOT, "lean", "Triaxial-map.png")
+CERT = os.path.join(ROOT, "paper", "cert", "Triaxial.cert.json")
+OUT = os.path.join(ROOT, "paper", "cert", "Triaxial-map.png")
 SKIP = {"ANum", "Sign"}
 PALETTE = ["#E5262D", "#1F5FFF", "#12A150", "#F28E2B", "#8E44AD", "#17A2B8", "#C2185B", "#8C6D46", "#D4A017"]
 GAP = 2.5          # empty slots between sections

@@ -1,5 +1,5 @@
 // tiling.typ -- "adding the 81-sign power table to itself three times gives the 27-sign table, tiled".
-// Compile:  typst compile figures/tables/tiling.typ figures/tables/tiling.png --ppi 200
+// Compile:  typst compile paper/figures/tables/tiling.typ paper/figures/tables/tiling.png --ppi 200
 // The pictures are drawn by tools/sign_tables.py.
 
 #set page(width: auto, height: auto, margin: 10pt, fill: white)

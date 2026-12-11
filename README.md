@@ -21,18 +21,16 @@ A triaxial number is **0**, or a **sign** and a **magnitude**: `+3`, `−2`, `|4
 Both operations are *forced*: no other addition or multiplication behaves this well on three arms. The price is
 that every number has two opposites, so brackets sometimes matter. Exactly when they do is a theorem.
 
-**Read:** [`triaxial.typ`](triaxial.typ). It is the main document, every claim tagged ✓ Lean is machine-checked,
+**Read:** [`triaxial.pdf`](triaxial.pdf) (the latest export, kept at the top; its source is [`paper/triaxial.typ`](paper/triaxial.typ)). It is the main document, every claim tagged ✓ Lean is machine-checked,
 and its certificate is printed at the end. [`community/pinned.md`](community/pinned.md) is the one-screen version.
 
 ## Map
 
 | Where | What |
 |---|---|
-| [`triaxial.typ`](triaxial.typ), [`triaxial.bib`](triaxial.bib) | **The main paper**: the triaxial numbers, from the definitions to η, the Prüfer group, sign tables and surreal magnitudes, with proofs and references. `typst compile triaxial.typ` |
-| [`constants.typ`](constants.typ) | Supplement: *Constants of the tripod* (the roots on N rays, Galois groups, nested radicals, closed forms, table of constants). Shares the page style `triaxial-paper.typ`. |
-| [`planar.typ`](planar.typ) | A sketch of the planar companion (three arms in a plane: π, Euler, 2^\|1). Under construction. |
-| [`triaxial-lib.typ`](triaxial-lib.typ), [`figures/`](figures/) | The documents' shared Typst helpers, and their pictures (sign tables drawn by `tools/sign_tables.py`, the 729-sign figure by `tools/tower_729.py`). |
-| [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib). `Triaxial.lean` backs `triaxial.typ` result by result. |
+| [`triaxial.pdf`](triaxial.pdf) | The latest export of the main paper. Not tracked by git: rebuild with `python tools/build.py docs`. |
+| [`paper/`](paper/) | **The papers** and everything they read: [`triaxial.typ`](paper/triaxial.typ) (the main paper), the supplement [`constants.typ`](paper/constants.typ) (*Constants of the tripod*), the planar companion [`planar.typ`](paper/planar.typ), the bibliography, the shared Typst style in `lib/`, the figures in `figures/`, and the Lean certificate and map in `cert/`. See [`paper/README.md`](paper/README.md). |
+| [`lean/`](lean/) | Machine-checked proofs (Lean 4 + Mathlib). `Triaxial.lean` backs `paper/triaxial.typ` result by result. |
 | [`community/`](community/) | The pinned summary, work by people on the server, open problems, credits, glossary. |
 | [`hackenbush/`](hackenbush/) | Three-player Hackenbush: the film, and experiments on "pleccative surreals". |
 | [`site/`](site/) | The website (Astro) and its Cloudflare Worker (API, Hackenbush rooms). Older work on the plane lives in its planar corner. |

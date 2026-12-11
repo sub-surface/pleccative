@@ -1,6 +1,6 @@
 // constants.typ -- Constants of the tripod: a supplement to triaxial.typ.
-//  Compile:  typst compile constants.typ
-#import "triaxial-paper.typ": *
+//  Compile:  typst compile paper/constants.typ   (from the repo root)
+#import "lib/triaxial-paper.typ": *
 
 #show: paper.with(title: "Constants of the tripod")
 

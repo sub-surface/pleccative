@@ -1,6 +1,6 @@
-"""prime_figures.py -- the prime races of the tower of signs, for triaxial.typ (Primes on the tower).
+"""prime_figures.py -- the prime races of the tower of signs, for paper/triaxial.typ (Primes on the tower).
 
-    python tools/prime_figures.py      writes figures/primes/race.png (needs numpy and matplotlib)
+    python tools/prime_figures.py      writes paper/figures/primes/race.png (needs numpy and matplotlib)
 
 Every prime p other than 3 names a symmetry of the tower: multiply every sign by p. At level 1 that is the
 identity (p = 1 mod 3) or the mirror (p = 2 mod 3); at level 2 one of the six symmetries u = p mod 9.
@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "figures", "primes")
+OUT = os.path.join(ROOT, "paper", "figures", "primes")
 X = 10**8
 COL = ["#E5262D", "#1F5FFF", "#12A150"]                  # +, -, |  (triaxial-lib.typ)
 
@@ -70,7 +70,7 @@ def main():
         ax.set_xlim(100, X)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "race.png"), dpi=200)
-    print("wrote figures/primes/race.png")
+    print("wrote paper/figures/primes/race.png")
 
 
 if __name__ == "__main__":

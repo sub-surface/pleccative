@@ -5,12 +5,12 @@
 
 ```sh
 npm ci
-npm run build          # runs scripts/sync.mjs first: compiles ../triaxial.typ (if typst is installed), copies figures and films
+npm run build          # runs scripts/sync.mjs first: compiles ../paper/triaxial.typ (if typst is installed), copies figures and films
 npx wrangler dev       # from the repo root: site + Worker + Durable Objects locally
 node --test test/      # engine tests (no dependencies)
 ```
 
-Files that `scripts/sync.mjs` writes into `public/` are git-ignored, so edit their sources (`triaxial.typ`, `lean/`, `archive/v4/figs/`,
+Files that `scripts/sync.mjs` writes into `public/` are git-ignored, so edit their sources (`paper/triaxial.typ`, `paper/cert/`, `archive/v4/figs/`,
 `hackenbush/film/`) instead. Deploy with `npx wrangler deploy` from the repo root, on a machine with `typst` so the paper is rebuilt.
 Stop any `astro preview` first, because it locks a native module and `npm ci` then fails with EPERM.
 

@@ -1,7 +1,7 @@
-"""sign_tables.py -- pictures of Leon's sign tables with many signs, for triaxial.typ (Leon's tables).
+"""sign_tables.py -- pictures of Leon's sign tables with many signs, for paper/triaxial.typ (Leon's tables).
 
-    python tools/sign_tables.py      writes figures/tables/*.png and figures/tables/power-tower.gif, and
-                                     compiles figures/tables/tiling.typ to tiling.png (if typst is installed)
+    python tools/sign_tables.py      writes paper/figures/tables/*.png and figures/tables/power-tower.gif, and
+                                     compiles paper/figures/tables/tiling.typ to tiling.png (if typst is installed)
 
 Colour is the direction of the turn: hue 0 (red) is +, a third (green) is -, two thirds (blue) is |.
 The power table: row n, column a, entry the sign of a^n, which is n*a turns out of N.
@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "figures", "tables")
+OUT = os.path.join(ROOT, "paper", "figures", "tables")
 SIZE = 486                                     # 2 * 3^5: every 3^k up to 243 scales by a whole number
 
 

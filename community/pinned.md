@@ -1,6 +1,6 @@
 **📌 Triaxial numbers (start here)**
 A number is **0**, or a **sign** and a **magnitude**: `+3`, `−2`, `|4`. Signs: **+** (red) = 0 · **−** (blue) = 1 · **|** (green) = 2, added mod 3.
-Full write-up: `triaxial.typ` (every Lean tag checked) · site: pleccative.subsurfaces.net
+Full write-up: `paper/triaxial.typ` (PDF: `triaxial.pdf`) (every Lean tag checked) · site: pleccative.subsurfaces.net
 
 **Combination ⊕** (the tug of war; older posts write ◎): same sign, magnitudes add; different signs, the bigger wins by the difference.
 `+5 ⊕ |7 = |2` · `|5 ⊕ −2 = |3` · `+3 ⊕ |3 = 0`. On the tripod it is *twice the midpoint* (the Onze-Hong method), and it is the only addition that never stretches distances.

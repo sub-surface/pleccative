@@ -7,10 +7,10 @@
 //  and pictures are computed from the definitions when the document compiles. References: triaxial.bib.
 //  The plane has its own sketch: planar.typ.
 //
-//  Compile:  typst compile triaxial.typ
+//  Compile:  typst compile paper/triaxial.typ triaxial.pdf   (from the repo root)
 // =====================================================================================================
 
-#import "triaxial-paper.typ": *
+#import "lib/triaxial-paper.typ": *
 #show: paper.with(title: "Triaxial arithmetic")
 
 // ---------------------------------------------------------------------------------------------- title
@@ -2297,7 +2297,7 @@ A theory of three-player partizan games, with numbers of the form ${L | C | R}$,
 
 = The Lean certificate <cert>
 
-#let cert = json("lean/Triaxial.cert.json")
+#let cert = json("cert/Triaxial.cert.json")
 
 Every statement marked with a dagger #super(sym.dagger), here or in `planar.typ`, is proved in `lean/Triaxial.lean`, and every declaration in that file is cited in one of the two documents or used in the proof of a cited one. The check was made by `python tools/triaxial_cert.py`.
 
@@ -2342,7 +2342,7 @@ Each row gives a statement or passage marked with a dagger, and the Lean declara
 == The structure of the Lean file
 
 #figure(
-  image("lean/Triaxial-map.png", width: 80%),
+  image("cert/Triaxial-map.png", width: 80%),
   caption: [The structure of the Lean file. Each declaration is a point on the circle, grouped by section. A curve joins each result to the earlier results (coloured) or definitions (grey) its proof uses. Drawn by `tools/triaxial_map.py`.],
 )
 

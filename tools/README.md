@@ -8,9 +8,9 @@ Repo housekeeping. Python 3.11+ (standard library only, except the ledgers `chec
 | `gen.py` | Writes the generated files from `data/*.toml`. `--check` only reports what is stale. |
 | `vectors.py` | Writes `site/test/vectors.json`: answers from the Python reference (`code/pleccative.py`) that the site's JavaScript engines are tested against. |
 | `build.py` | `gen`, `docs`, `site`, `lean`, `all`, in the right order. |
-| `triaxial_cert.py` | Checks that `triaxial.typ` / `planar.typ` and `lean/Triaxial.lean` cite each other, compiles the Lean, and writes the certificate the document prints (`lean/Triaxial.cert.json`, `.md`, and the map picture via `triaxial_map.py`). `--check` skips Lean. |
-| `prime_figures.py` | The prime races of the tower (`figures/primes/race.png`), for the section on primes in `triaxial.typ`. Needs numpy and matplotlib. |
-| `sign_tables.py` | The pictures of Leon's sign tables with many signs (`figures/tables/`), the GIF, and the Typst tiling figure. |
+| `triaxial_cert.py` | Checks that `paper/triaxial.typ` / `paper/planar.typ` and `lean/Triaxial.lean` cite each other, compiles the Lean, and writes the certificate the document prints (`paper/cert/Triaxial.cert.json`, `.md`, and the map picture via `triaxial_map.py`). `--check` skips Lean. |
+| `prime_figures.py` | The prime races of the tower (`paper/figures/primes/race.png`), for the section on primes in `paper/triaxial.typ`. Needs numpy and matplotlib. |
+| `sign_tables.py` | The pictures of Leon's sign tables with many signs (`paper/figures/tables/`), the GIF, and the Typst tiling figure. |
 
 ## One source of truth
 

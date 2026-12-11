@@ -41,7 +41,7 @@ const bibtex = `@misc{triaxial2026,
       <span class="eyebrow">Download</span>
       <span class="ttl">Triaxial arithmetic</span>
       <span class="sub">Numbers with three signs</span>
-      <span class="hint">PDF · built from <code>triaxial.typ</code></span>
+      <span class="hint">PDF · built from <code>paper/triaxial.typ</code></span>
     </a>
     <div class="abs">
       <p><b>Abstract.</b> A triaxial number is 0 or a pair consisting of a sign in ℤ<sub>3</sub> and a positive real magnitude. We study the arithmetic of
@@ -86,7 +86,7 @@ const bibtex = `@misc{triaxial2026,
           <tr><td>axioms</td><td>{cert.axioms_used.map((a: string) => <code>{a}</code>).reduce((acc: any[], x: any, i: number) => (i ? [...acc, ', ', x] : [x]), [])}{cert.nonstandard_axioms.length ? '' : ' (the standard three; nothing else)'}</td></tr>
         </tbody>
       </table>
-      <p class="hint">The certificate: <a href={blob('lean/Triaxial.cert.json')}><code>lean/Triaxial.cert.json</code></a>; a map of every result and the declarations it rests on:
+      <p class="hint">The certificate: <a href={blob('paper/cert/Triaxial.cert.json')}><code>paper/cert/Triaxial.cert.json</code></a>; a map of every result and the declarations it rests on:
         <a href={blob('lean/Triaxial.md')}><code>lean/Triaxial.md</code></a>. To check it yourself: <code>lake env lean lean/Triaxial.lean</code> in a Mathlib project.</p>
     </div>
   )}

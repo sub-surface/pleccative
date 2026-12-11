@@ -1,7 +1,7 @@
 # Plan: main paper, supplements, standalone papers (draft, Dec 11, 2026)
 
 Goal: keep `triaxial.typ` a coherent core paper on T, move tangents to shorter documents that can be read alone,
-and use those documents (not the main paper) to bridge to `planar.typ`. All share `triaxial-lib.typ` and
+and use those documents (not the main paper) to bridge to `planar.typ`. All live in `paper/` and share `lib/triaxial-lib.typ`, `lib/triaxial-paper.typ` and
 `triaxial.bib`; cross-references between documents by title and section, not by label.
 
 ## Core: `triaxial.typ` — "Triaxial numbers"
