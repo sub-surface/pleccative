@@ -4,7 +4,7 @@ Written 2026-12-08 at the end of a long session. The earlier version of this fil
 git history; it is superseded by the triaxial-first plan.
 
 ## State
-- `triaxial.typ` was rewritten as a serious paper. Daggers † mark Lean-checked statements and link to the index in
+- `paper/triaxial.typ` (moved there Dec 11) was rewritten as a serious paper. Daggers † mark Lean-checked statements and link to the index in
   Appendix A. Fusion and diffusion are now treated like separation (§5.1). Theorem numbers the site cites are in
   `site/src/pages/paper.astro`; recheck them after any edit to the paper.
 - Names: Elisia (her approach is called the **Onze-Hong method** everywhere except the author line), Bravodius,
@@ -193,5 +193,24 @@ git history; it is superseded by the triaxial-first plan.
     - **Idea (Leon):** give the primes a more central role. Thread: power maps by primes ≠ 3 are symmetries, 3 is the only obstruction to roots, sign conditions of every solved equation are linear congruences. Possible restructure: a short chapter "Primes" joining §6.2, §8.5 and §12.
     - Lib: arrow-seg, nine-steps, key-* helpers in triaxial-lib.typ.
 17. Flat sums and the tower picture (Dec 11): flat separation theorem (§4.2, ray-pool in general, notes/flat/flat_separation.py); zeros of flat polynomials ≤ 2n − 1 per ray (Descartes); exactly ≤ 4 in degree 2 (Prop. zeros in degree two); 2n attained for n ≤ 7 and never exceeded (60-digit checks); the per-ray 'zeros ≤ changes of ray' lemma is FALSE (6 zeros vs 5 changes, degree 7) — a proof of 2n must count rays together. Earlier counts used a counter with an absolute tie tolerance (fixed Dec 11) — **open: is 2n the maximum?**; nine-ray root table in §6.2; Figure 9 (tools/tower_729.py): 729 signs, chords for x^2, x^3, x^7, x^-2, x^-1. The x^-2 lines are tangent to a deltoid circumscribing the circle of signs (touching at +1, −1, |1), each cut in a segment of length 4: Kakeya's needle. Idea: Kakeya sets over Z/3^n — does the tower say anything?
+19. Layout, κ and the first supplement (Dec 11, late):
+   - **Repo layout.** The papers live in `paper/` (sources, bib, `lib/` style, `figures/`, `cert/` with the Lean
+     certificate and map); only the latest `triaxial.pdf` sits at the top. `python tools/build.py docs` builds all.
+     In the VS Code preview, open `paper/triaxial.typ`.
+   - **Split started.** `paper/lib/triaxial-paper.typ` holds the page style and environments
+     (`#show: paper.with(title: ...)`). `paper/constants.typ`, *Constants of the tripod*, took the arithmetic of the
+     N-ray roots, the closed forms (Otoor's expressions) and the table of constants. Next: S1 tower (most cross-refs);
+     decide whether k-nacci (§9.6) is core. Plan: `notes/split-plan.md`.
+   - **Nested radicals (new, in constants.typ).** sqrt(+1 (+) x) reaches phi from every start (proof); with -1: fixed
+     point |1/phi and a 2-cycle -a <-> |b, a^3 + 2a - 1 = 0 (proof); kappa = cbrt(1 - cbrt(1 - ...)) via cube roots
+     on the ray of - (proof). Open: prove that random starts reach only these (seen in notes/constants/nested_radicals.py),
+     and describe the k = 2 mod 3 cycles in general.
+   - **κ for Otoor.** Her CAS expression is sqrt(rho^2 - 1/3) = |rho - z|/sqrt 3 ≈ 1.1923, not kappa and not
+     |z| = 1/sqrt(rho); the cross term has the wrong sign. Wolfram Alpha: use "real root of x^3 + x - 1".
+   - **Pending ideas from Michael Penn's video** ("what if there was a third sign?", 2026-12-10): cite it; his
+     cancellation argument forcing fusion as motivation; his +4, −3, |2 example (three bracketings, flat sum +1) in
+     the flat-sum section; remark that 1 + g + ... + g^(N-1) is Φ_N only for prime N (his four-sign zero divisors).
+   - **Bivec's star S(G, R≥0) write-up**: worth a remark on general sign groups (S_3, circle) and functoriality,
+     credited to Bivec. Errors reported to Leon: fusion recursion needs (x ⊗ y) ⊕ ρ_k(x); A3/A4 quantifiers.
 18. Later: npm/Python package, a Discord bot, an OEIS submission (after publishing; check each constant first), the printable card sheet
    and then Printify (in memory).
