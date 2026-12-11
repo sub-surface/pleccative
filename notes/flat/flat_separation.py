@@ -2,11 +2,11 @@
 
 1. Flat separation: given ray totals t = (t0, t1, t2) of some terms and a target a, find all x with
    flatsum(terms, x) = a.  Compares a brute-force scan with the closed form of triaxial.typ.
-2. Zeros of flat polynomials p(x) = [a0, a1 x, ..., an x^n]: random search for the largest number
-   of zeros, against the Descartes bound 2n - 1 per ray.
+2. Zeros of flat polynomials p(x) = [a0, a1 x, ..., an x^n]: robust and 60-digit zero counts, polynomials
+   with 2n zeros for n <= 7, a ray with more zeros than changes of ray, and (with --search) the search.
     python notes/flat/flat_separation.py
 """
-import random, itertools
+import random, itertools, sys
 import numpy as np
 
 def F(v):
@@ -67,52 +67,100 @@ def check_sep(trials=3000):
                     if not same(F(v), a): return False, (t, a, p)
     return True, None
 
+def ray_zeros(T):
+    """Positive m at which the two largest of the polynomials T[0], T[1], T[2] (coefficient arrays,
+    nonnegative, lowest degree first) are equal. Roots of each difference are polished by Newton's
+    method, and the tie and ordering are tested with a relative tolerance."""
+    found = []
+    for r, q in itertools.combinations(range(3), 2):
+        d = T[r] - T[q]
+        if not d.any(): continue
+        P = np.polynomial.Polynomial(d); dP = P.deriv()
+        for z in P.roots():
+            if abs(z.imag) > 1e-6 * abs(z) or z.real <= 0: continue
+            m = z.real
+            for _ in range(30):
+                g = dP(m)
+                if g == 0: break
+                m2 = m - P(m) / g
+                if m2 <= 0 or abs(m2 - m) < 1e-15 * m: break
+                m = m2
+            v = [np.polynomial.Polynomial(T[t])(m) for t in range(3)]
+            top = max(v[r], v[q]); t = 3 - r - q
+            if abs(v[r] - v[q]) <= 1e-8 * top and v[t] <= top * (1 + 1e-8):
+                if not any(abs(m - f) <= 1e-7 * m for f in found):
+                    found.append(m)
+    return sorted(found)
+
 def zeros(coeffs):
-    """Nonzero zeros of p(x) = [a_i x^i] on the tripod; coeffs = [(sign, mag)] for i = 0..n."""
+    """Number of nonzero zeros of p(x) = [a_i x^i] on the tripod; coeffs = [(sign, mag)] for i = 0..n."""
     n = len(coeffs) - 1
     out = 0
     for s in range(3):
         T = [np.zeros(n + 1) for _ in range(3)]
         for i, (sg, al) in enumerate(coeffs):
             if al > 0: T[(sg + i * s) % 3][i] += al
-        cand = set()
+        out += len(ray_zeros(T))
+    return out
+
+RECORDS = {   # flat polynomials with 2n nonzero zeros; (sign, magnitude) of a_0, ..., a_n; signs 0 = +, 1 = -, 2 = |
+    1: [(0, 1.0), (0, 1.0)],
+    2: [(2, 0.003213), (2, 0.3722), (0, 5.693)],
+    3: [(1, 0.0002839), (1, 0.3109), (1, 182.4), (1, 5.918e-05)],
+    4: [(1, 0.394), (1, 1605.0), (1, 3349.0), (1, 817.5), (0, 1.369)],
+    5: [(0, 0.000176), (2, 0.2092), (0, 10.02), (0, 3.719), (0, 0.1998), (2, 0.001025)],
+    6: [(2, 6.521e-06), (1, 0.01978), (1, 2.325), (2, 8.656), (1, 0.3997), (0, 0.01205), (1, 1.423e-05)],
+    7: [(0, 0.0001642), (1, 0.3907), (2, 122.6), (0, 462.5), (1, 580.8), (1, 98.32), (0, 0.4017), (2, 8.284e-06)],
+}
+# one ray with more zeros than changes of ray (the remark after Prop. zeros in degree two)
+RAY_EXAMPLE = list(zip([0, 0, 2, 2, 1, 0, 1, 2], [3.7247, 238.7987, 76.5197, 104.4999, 68.7005, 21.2865, 0.4517, 0.0003]))
+
+def search(n, starts, steps, seed):
+    """Random coefficients improved by small changes; returns the most zeros found and the polynomial."""
+    rng = random.Random(seed); best, arg = 0, None
+    for _ in range(starts):
+        cs = [(rng.randrange(3), 10 ** rng.uniform(-3, 3)) for _ in range(n + 1)]; z = zeros(cs)
+        for _ in range(steps):
+            c2 = list(cs); i = rng.randrange(n + 1); sg, a = c2[i]
+            if rng.random() < 0.15: sg = rng.randrange(3)
+            else: a *= 10 ** rng.gauss(0, 0.35)
+            c2[i] = (sg, a); z2 = zeros(c2)
+            if z2 >= z: cs, z = c2, z2
+        if z > best: best, arg = z, cs
+    return best, arg
+
+def zeros_exact(coeffs, dps=60):
+    """The same count as zeros(), in 60-digit arithmetic with mpmath; for confirming examples."""
+    import mpmath as mp
+    mp.mp.dps = dps
+    n = len(coeffs) - 1
+    out = 0
+    for s in range(3):
+        T = [[mp.mpf(0)] * (n + 1) for _ in range(3)]
+        for i, (sg, al) in enumerate(coeffs):
+            if al > 0: T[(sg + i * s) % 3][i] += mp.mpf(al)
+        val = lambda t, m: sum(c * m ** i for i, c in enumerate(T[t]))
+        found = []
         for r, q in itertools.combinations(range(3), 2):
-            d = T[r] - T[q]
-            if not d.any(): continue
-            for z in np.roots(d[::-1]):
-                if abs(z.imag) < 1e-9 and z.real > 1e-9: cand.add(round(z.real, 7))
-        for m in cand:
-            v = [np.polyval(T[r][::-1], m) for r in range(3)]
-            if F(v) is None: out += 1
+            d = [a - b for a, b in zip(T[r], T[q])]
+            while d and d[-1] == 0: d.pop()
+            while d and d[0] == 0: d.pop(0)       # m = 0 is not a nonzero zero
+            if len(d) < 2: continue
+            for z in mp.polyroots(d[::-1], maxsteps=2000, extraprec=4 * dps):
+                if abs(mp.im(z)) > mp.mpf(10) ** (-dps // 2) * abs(z) or mp.re(z) <= 0: continue
+                m = mp.re(z); top = val(r, m)
+                if val(3 - r - q, m) <= top * (1 + mp.mpf(10) ** (-dps // 2)):
+                    if not any(abs(m - f) <= mp.mpf(10) ** (-dps // 3) * m for f in found):
+                        found.append(m)
+        out += len(found)
     return out
 
 if __name__ == "__main__":
     ok, bad = check_sep()
     print("flat separation closed form agrees with scan:", ok, bad if bad else "")
-    rng = random.Random(7)
-    for n in (1, 2, 3, 4):
-        best = 0; arg = None
-        for _ in range(20000):
-            cs = [(rng.randrange(3), rng.choice([0.0, rng.uniform(0.1, 5)]) if i not in (0, n) else rng.uniform(0.1, 5)) for i in range(n + 1)]
-            z = zeros(cs)
-            if z > best: best, arg = z, cs
-        print(f"degree {n}: most nonzero zeros found {best}; Descartes bound 3(2n-1) = {3 * (2 * n - 1)};",
-              "example", [(s, round(a, 2)) for s, a in arg])
-    # random starts with magnitudes over six orders, improved by local moves
-    rng = random.Random(3)
-    def rand_cs(n):
-        return [(rng.randrange(3), 10 ** rng.uniform(-3, 3) if (i in (0, n) or rng.random() < 0.8) else 0.0) for i in range(n + 1)]
-    def mutate(cs):
-        cs = list(cs); i = rng.randrange(len(cs)); s, a = cs[i]
-        if rng.random() < 0.3: s = rng.randrange(3)
-        else: a = (a if a > 0 else 1.0) * 10 ** rng.gauss(0, 0.5)
-        cs[i] = (s, a); return cs
-    for n in (1, 2, 3):
-        best, arg = 0, None
-        for _ in range(300):
-            cs = rand_cs(n); z = zeros(cs)
-            for _ in range(150):
-                c2 = mutate(cs); z2 = zeros(c2)
-                if z2 >= z: cs, z = c2, z2
-            if z > best: best, arg = z, cs
-        print(f"degree {n}, local search: most nonzero zeros {best}", [(s, round(a, 3)) for s, a in arg])
+    for n, cs in RECORDS.items():
+        print(f"degree {n}: {zeros_exact(cs)} nonzero zeros (2n = {2 * n}), 60-digit count")
+    print("ray example: total", zeros_exact(RAY_EXAMPLE), "zeros; 6 on the ray of + with 5 changes of ray")
+    if "--search" in sys.argv:        # slow: a fresh search for each degree
+        for n in range(1, 8):
+            print(f"degree {n}: search finds at most", search(n, 30, 600, 100 + n)[0])

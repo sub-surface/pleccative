@@ -2230,12 +2230,51 @@ A _flat polynomial_ of degree $n$ is a map $p(x) = flatsum(a_0, a_1 x, dots, a_n
   + The zeros are roots of nonzero polynomials, so they are isolated. There are three rays.
 ]
 
-The bound is not sharp for degree $1$, where the answer is exactly $2$: the zeros of $flatsum(a_0, a_1 x)$ are the two numbers $x$ with $a_1 x$ opposite to $a_0$. For higher degrees, a computer search with random and locally improved coefficients found at most $4$ nonzero zeros for degree $2$ and at most $6$ for degree $3$ (`notes/flat/flat_separation.py`). Equations $p(x) = c$ with $c eq.not 0$ can have intervals of solutions, as in @thm-flat-se, so the proposition is special to zeros.
+The bound $6n - 3$ is far from the truth. For degree $1$ the answer is exactly $2$: the zeros of $flatsum(a_0, a_1 x)$ are the two numbers $x$ with $a_1 x$ opposite to $a_0$. For degree $2$ the following proposition gives the exact answer, $4$.
+
+#proposition(name: [Zeros in degree two])[
+  A flat polynomial of degree $2$ on the tripod has at most $4$ nonzero zeros, and $4$ is attained.
+] <prop-flat-two>
+
+#proof[
+  Write $p(x) = flatsum(a_0, a_1 x, a_2 x^2)$, and $sg_i$, $c_i$ for the sign and magnitude of $a_i$. As in @prop-flat-zeros, on the ray of $s$ the term $a_i x^i$ lies on the ray of $sg_i + i s$ with magnitude $c_i m^i$.
+  + Two nonzero terms $a_i x^i$ and $a_j x^j$ with $i < j$ lie on the same ray exactly when $(j - i) s = sg_i - sg_j$. Since $j - i$ is $1$ or $2$, a unit modulo $3$, this holds for exactly one of the three rays $s$.
+  + _At most two nonzero terms._ If $a_0 = 0$ or $a_1 = 0$, at most two terms remain. With one term there is no nonzero zero, since one total is positive and the other two are $0$. With two terms, on the ray where they coincide there is no zero, since one total is positive and the other two are $0$. On each of the two other rays the zero is the single $m$ at which the two magnitudes agree. So there are $2$ zeros.
+  + _Three nonzero terms._ By step 1 each of the three pairs of terms coincides on exactly one ray. If two pairs coincide on the same ray, all three terms lie on one ray there. So either all three coincidences happen on one ray (case A), or they happen on three different rays, one on each (case B).
+  + On a ray where all three terms lie on one ray, there is no zero, as in step 2.
+  + On a ray where the three terms lie on three different rays, write $m = e^t$. The logarithms of the totals are the lines $ln c_0$, $ln c_1 + t$ and $ln c_2 + 2t$, with slopes $0 < 1 < 2$. A zero is a point where the largest is attained twice. As $t$ increases, the line on top can only pass to a line of larger slope, so it changes at most twice, and the largest is attained twice only where it changes. So there are at most $2$ zeros.
+  + On a ray where exactly the terms $i$ and $j$ coincide and the term $k$ is alone, the third total is $0$, and the zeros are the positive roots of $c_i m^i + c_j m^j - c_k m^k$. By Descartes' rule of signs there are at most $2$ if $k = 1$ lies between $i = 0$ and $j = 2$, and at most $1$ otherwise.
+  + Case A gives at most $0 + 2 + 2 = 4$ zeros, by steps 4 and 5. Case B gives at most $2 + 1 + 1 = 4$, by step 6, since the pair $\{0, 2\}$ coincides on one ray and the pairs $\{0, 1\}$ and $\{1, 2\}$ on the two others.
+  + The second polynomial of the table below has $4$ zeros.
+]
+
+For higher degrees there is no proof, but a computer search finds the same pattern. With random coefficients improved by small changes, it finds flat polynomials with exactly $2n$ nonzero zeros for every degree $n <= 7$, and none with more. The following polynomials attain $2n$; the counts were confirmed in $60$-digit arithmetic (`notes/flat/flat_separation.py`).
+
+#{
+  set text(size: 0.8em)
+  align(center, table(
+    columns: (auto, auto, auto), align: (center, center, left), inset: (x: 5pt, y: 4pt),
+    [*degree*], [*zeros*], [*polynomial*],
+    [$1$], [$2$], [$flatsum(+1, +x)$],
+    [$2$], [$4$], [$flatsum(|0.003213, |0.3722 x, +5.693 x^2)$],
+    [$3$], [$6$], [$flatsum(-0.0002839, -0.3109 x, -182.4 x^2, -5.918 dot 10^(-5) x^3)$],
+    [$4$], [$8$], [$flatsum(-0.394, -1605 x, -3349 x^2, -817.5 x^3, +1.369 x^4)$],
+    [$5$], [$10$], [$flatsum(+0.000176, |0.2092 x, +10.02 x^2, +3.719 x^3, +0.1998 x^4, |0.001025 x^5)$],
+    [$6$], [$12$], [$flatsum(|6.521 dot 10^(-6), -0.01978 x, -2.325 x^2, |8.656 x^3, -0.3997 x^4, +0.01205 x^5, -1.423 dot 10^(-5) x^6)$],
+    [$7$], [$14$], [$flatsum(+0.0001642, -0.3907 x, |122.6 x^2, +462.5 x^3, -580.8 x^4, -98.32 x^5, +0.4017 x^6, |8.284 dot 10^(-6) x^7)$],
+  ))
+}
+
+#remark(name: [a ray-by-ray proof fails])[
+  On the ray of $s$, list the nonzero terms in order of degree and record the ray on which each lies. From one term to the next the ray changes by $sg_(i+1) - sg_i + s$, which is $0$ for exactly one of the three values of $s$. So, when all coefficients are nonzero, the number of changes of ray, summed over the three rays, is exactly $2n$; with some coefficients zero it is at most $2n$. The bound $2n$ would follow if no ray carried more zeros than changes, and when the terms of a ray lie on only two rays this is Descartes' rule of signs. But it fails in general. The polynomial
+  $ flatsum(+3.7247, +238.7987 x, |76.5197 x^2, |104.4999 x^3, -68.7005 x^4, +21.2865 x^5, -0.4517 x^6, |0.0003 x^7) $
+  has on the ray of $+$ the sequence of rays $+, +, |, |, -, +, -, |$ with $5$ changes, but $6$ zeros, at $m approx 1.492$, $1.937$, $2.099$, $3.002$, $43.64$ and $1505.8$. In total it has $13 <= 14$ zeros, so the surplus on one ray is paid for on the others, and a proof of the bound $2n$ must count all three rays together.
+]
 
 == Open problems
 
 + Find a class of polynomial functions on $T$ whose definition does not depend on a choice of brackets, for example _flat polynomials_ $x |-> flatsum(a_0, a_1 x, dots, a_n x^n)$, and describe their zero sets. Is every flat polynomial equation solvable once enough signs are adjoined, and which groups of signs are enough?
-+ Is $2n$ the largest number of nonzero zeros of a flat polynomial of degree $n$ on the tripod, as the computations for $n <= 3$ suggest (@prop-flat-zeros)? What is the answer on $N$ rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
++ Is $2n$ the largest number of nonzero zeros of a flat polynomial of degree $n$ on the tripod? It is for $n <= 2$ (@prop-flat-two), it is attained for $n <= 7$, and no example with more has been found; a proof must count the three rays together (@prop-flat-zeros and the remark after it). What is the answer on $N$ rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
 + The sign conditions in every solved case are linear congruences governed by primes. Is this always so, and does the prime $3$ (or, on $N$ rays, the primes dividing $N$) control solvability in general, as it does for roots?
 + @thm-flat-se inverts the flat sum in one unknown. Describe the solutions of $flatsum(b_1, dots, b_n, x, y) = a$ in two unknowns, and of systems of such equations.
 
