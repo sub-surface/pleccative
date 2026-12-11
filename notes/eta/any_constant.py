@@ -72,3 +72,24 @@ print("tripod, c = +2:", scan(3, 3, (0, 2.0)))
 print("nine rays, c = -2:", scan(9, 3, (3, 2.0)))
 print("tripod, c = -0.2:", scan(3, 3, (1, 0.2)))
 print("threshold 2/(3 sqrt 3) =", 2 / (3 * 3 ** 0.5))
+
+def corollary_count(N, k, sig, a):
+    """Cor. 'Number of solutions': exact count from g = gcd(k, N), h = gcd(k - 1, N) and e."""
+    from math import gcd
+    g, h = gcd(k, N), gcd(k - 1, N)
+    ms = k ** (-1 / (k - 1)); astar = ms * (1 - 1 / k)
+    e = 2 if a < astar - 1e-12 else (1 if abs(a - astar) <= 1e-12 else 0)
+    if ((k - 1) * sig) % N == 0:
+        return 1 + (g - 1) + e * (h - 1)
+    t = g if sig % g == 0 else 0
+    return t + e * h
+
+if __name__ == "__main__":
+    bad = 0; cases = 0
+    for N in (2, 3, 4, 5, 6, 9, 12, 18):
+        for k in (2, 3, 4):
+            for sig in range(N):
+                for a in (0.05, 0.2, 0.3, 1.0, 2.0):
+                    cases += 1
+                    if len(predict(N, k, (sig, a))) != corollary_count(N, k, sig, a): bad += 1; print("mismatch", N, k, sig, a)
+    print(f"corollary count agrees with the predicted solutions in {cases - bad}/{cases} cases")

@@ -21,15 +21,16 @@ mostly unreviewed); local atlas in `../math/openai-math-atlas` (open `index.html
 
 ## Conjectures about T itself (candidates for a paper section)
 
-1. **Zeros of flat polynomials.** A flat polynomial of degree n on the tripod has at most 2n nonzero zeros.
-   Proved n ≤ 2; attained, never exceeded, n ≤ 7 (60-digit checks). Ray-by-ray proof fails (remark in §12.4).
-2. **Primes control solvability.** Every sign condition in a solvable equation is a linear congruence whose
-   solvability depends only on the primes dividing N (and the exponents). Holds for every equation solved so far.
+1. **Zeros of flat polynomials** (now Conjecture 13.1). On N rays at most (N − 1)n nonzero zeros, attained.
+   N = 2: real polynomials (true). n = 1: exactly N − 1 (true). Tripod: proved n ≤ 2; attained n ≤ 7.
+   N = 4 (n ≤ 3), 5 (n = 2, 3), 6 (n = 2): attained, never exceeded. Ray-by-ray proof fails (remark in §12.4).
+2. **Primes control solvability.** PROVED for flat equations (Prop. sign conditions are congruences, §12.2):
+   the ray of s carries the same magnitude equation as s' when their congruence patterns agree. Open: which
+   patterns admit solutions (Question 13.1).
 3. **Separation in two unknowns.** [b_1, …, b_n, x, y] = a has a solution set that is a finite union of
    points, segments and 2-cells, described by ray totals (extending Thm. flat-se).
-4. **Counting with all fractions of a turn.** For x^k = x ⊕ c with c a unit, solutions = k when every rational
-   fraction of a turn is a sign; for general constants the count stays bounded by a function of k (18 rays,
-   k = 3, small c: 7).
+4. **Number of solutions of x^k = x ⊕ c.** PROVED (Cor. number of solutions, §9.5): exact count, at most
+   gcd(k, N) + 2 gcd(k − 1, N); sharp (18 rays, k = 3: 7).
 5. (to formulate) **Associativity defect.** The proportion of triples on N rays for which brackets matter tends
    to a limit as N → ∞ (computable from the middle-weight criterion).
 
@@ -39,3 +40,11 @@ golden φ and 1/φ (k = 2); plastic ρ and κ (k = 3, κ^3 = 1 − κ); k-nacci 
 a_* = 2/(3√3) for cubes (and m_* = k^(−1/(k−1)), a_* = m_*(1 − 1/k) in general); zeros of the flat exponential
 E(|r): r = 2π(2m+1)/(3√3); κ_k (positive root of r^k = 1 − r). Note: the first zero of E(|r) is r = 2π/(3√3) = π·a_*,
 so the inward threshold for cubes and the flat exponential share the number 2/(3√3) — coincidence or not?
+
+## Tangents to try
+
+- **Nested radicals.** φ = √(1 + √(1 + ⋯)) and ρ = ∛(1 + ∛(1 + ⋯)) are fixed points of x ↦ (1 + x)^{1/k}. On T,
+  iterate x ↦ (c ⊕ x)^{1/k} (roots unique when 3 ∤ k): which root of x^k = x ⊕ c does it reach, from which start?
+  Ramanujan-style identities with ⊕?
+- **Otoor's κ derivation** is now the remark "deriving κ" in §9.3, with the simplification |z| = 1/√ρ of the
+  complex roots of x³ = x + 1 (A = ∛(9 + √69), B = ∛(9 − √69), A³ + B³ = 18, AB = ∛12).

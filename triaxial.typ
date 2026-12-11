@@ -80,6 +80,7 @@
 #let lemma(name: none, body) = env([Lemma], body, name: name)
 #let proposition(name: none, body) = env([Proposition], body, name: name)
 #let corollary(name: none, body) = env([Corollary], body, name: name)
+#let conjecture(name: none, body) = env([Conjecture], body, name: name)
 #let definition(name: none, body) = env([Definition], body, name: name, upright: true)
 #let remark(body, name: none) = block(width: 100%, above: 1em, below: 1em)[_Remark#if name != none [ (#name)]._ #body]
 #let example(body) = block(width: 100%, above: 0.9em, below: 0.9em)[_Example._ #body]
@@ -1586,6 +1587,23 @@ This parallels the real case, where $phi^2 = phi + 1$ on the positive side and $
   caption: [Left: the golden equation has a root on each side of $0$. Middle: on the tripod it has only $phi$; the pale points are the two values of $+1 se phi$. Right: the cubic equation has exactly one root on every ray.],
 )
 
+#remark(name: [deriving $kappa$])[Otoor derived the solutions on the server case by case. Written out, with $x = (sg, m)$:
+  + The left side is $x^3 = (3 sg, m^3) = (0, m^3)$, a number on the ray of $+$.
+  + _$sg = 0$._ Then $x cm +1 = (0, m + 1)$, and the equation reads $m^3 = m + 1$. Its positive root is $m = rho$, so $x = +rho$.
+  + _$sg eq.not 0$ and $m > 1$._ Then $x$ prevails and $x cm +1 = (sg, m - 1)$ lies on another ray than $x^3$. There is no solution.
+  + _$sg eq.not 0$ and $m = 1$._ Then $x cm +1 = 0$, while $x^3 = +1$. There is no solution.
+  + _$sg eq.not 0$ and $m < 1$._ Then $+1$ prevails and $x cm +1 = (0, 1 - m)$. The equation reads $m^3 = 1 - m$, that is, $m^3 + m - 1 = 0$.
+  + The function $m^3 + m - 1$ is increasing, since its derivative $3 m^2 + 1$ is positive, and it takes the values $-1$ at $0$ and $1$ at $1$. So it has exactly one root in $(0, 1)$, and Cardano's formula gives it: $ kappa = root(3, 1/2 + sqrt(31/108)) + root(3, 1/2 - sqrt(31/108)) approx #num(KAP). $
+  + Step 5 holds for both signs $sg = 1$ and $sg = 2$, so the solutions are $+rho$, $-kappa$ and $|kappa$.
+  For comparison, the same formula gives $rho = root(3, 1/2 + sqrt(23/108)) + root(3, 1/2 - sqrt(23/108))$; a computer algebra system returns this number in an equivalent form involving $sqrt(69)$.
+
+  A computer algebra system asked to solve $x^3 = x + 1$ also returns two complex roots, and they are not $kappa$. Since the product of the three roots is $1$, the complex pair $z$, $overline(z)$ satisfies $rho abs(z)^2 = 1$, so $abs(z) = 1 slash sqrt(rho) approx 0.8688$, and $z$ lies at an angle of about $plus.minus 139.67 degree$, not on the rays at $plus.minus 120 degree$. A computer algebra system gives this modulus as
+  $ abs(z) = sqrt(-2^(2 slash 3) root(3, 3) + (9 - sqrt(69))^(2 slash 3) + (9 + sqrt(69))^(2 slash 3)) / (root(3, 2) dot 3^(2 slash 3)), $
+  where $-2^(2 slash 3)$ means $-(2^(2 slash 3)) = -root(3, 4)$, not $(-2)^(2 slash 3)$. To simplify it, put $A = root(3, 9 + sqrt(69))$ and $B = root(3, 9 - sqrt(69))$. Then $A^3 + B^3 = 18$ and $A B = root(3, 81 - 69) = root(3, 12) = 2^(2 slash 3) root(3, 3)$, and Cardano's formula reads $rho = (A + B) slash root(3, 18)$. The expression under the root is $A^2 - A B + B^2 = (A^3 + B^3) slash (A + B) = 18 slash (A + B)$, and the denominator is $root(3, 18)$. So $abs(z)^2 = 18 slash ((A + B) root(3, 18)^2) = 18 slash (rho root(3, 18)^3) = 1 slash rho$, as Vieta's formula says. The roots $-kappa$ and $|kappa$ come instead from a second real cubic, $m^3 + m - 1 = 0$, produced by step 5, where the larger magnitude decides the sign. On the real line the two descriptions agree: the second real root of $x^2 = x + 1$ is $psi = -1 slash phi$, and $abs(psi)$ solves $m^2 = 1 - m$. On the tripod they do not, because the complex roots do not lie on the rays.
+
+  Substituting $m = 1 slash y$ in $m^3 + m - 1 = 0$ gives $y^3 = y^2 + 1$. So $1 slash kappa approx #num(1 / KAP)$ is the real root of $y^3 = y^2 + 1$, known as the supergolden ratio, the growth rate of Narayana's sequence $1, 1, 1, 2, 3, 4, 6, 9, 13, dots$ with $y_(n + 3) = y_(n + 2) + y_n$.
+]
+
 The sequence belonging to $x^3 = x + 1$ is Padovan's, $x_(n + 3) = x_(n + 1) + x_n$, which runs $1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, dots$. On the tripod the powers of each of the three roots satisfy $x_(n + 3) = x_(n + 1) cm x_n$, by the same argument as for $phi$. #lean("geom_of_root") The powers of $-kappa$ visit $-$, $|$, $+$ in turn while shrinking: they are the triaxial counterpart of the powers of $psi$.
 
 #figure(
@@ -1795,6 +1813,25 @@ This is the obstruction already met in @eta: on the tripod, $-1$ and $|1$ have n
 ) <fig-constant>
 
 *Counting solutions.* For a unit constant, the number of solutions equals the number of $k$-th roots of the constant. On the tripod this is $1$ when $3 divides.not k$, and $3$ or $0$ when $3 divides k$ (@prop-roots). In the tower of signs it is $3^v$, where $3^v$ is the largest power of $3$ dividing $k$ (@prop-tower-roots). If every rational fraction of a turn were a sign, every unit would have exactly $k$ $k$-th roots, and the equation would have exactly $k$ solutions, as many as its degree. In this one family, the count behaves like the fundamental theorem of algebra; @equations discusses how far this goes.
+
+For constants of any magnitude the theorem gives an exact count, and a bound in terms of the number of rays.
+
+#corollary(name: [Number of solutions])[
+  On $N$ rays let $g = gcd(k, N)$ and $h = gcd(k - 1, N)$, and let $c = (sg_c, a)$ with $a > 0$. Let $e$ be the number of positive solutions of $m^k = m - a$: $2$ if $a < a_*$, $1$ if $a = a_*$, $0$ if $a > a_*$ (@lem-magnitudes).
+  + If $(k - 1) sg_c = 0$, the equation $x^k = x cm c$ has exactly $1 + (g - 1) + e (h - 1)$ solutions.
+  + Otherwise it has exactly $t + e h$ solutions, where $t = g$ if $g$ divides $sg_c$ and $t = 0$ if not.
+  In every case there are at most $g + 2h$ solutions.
+] <cor-count>
+
+#proof[
+  + The signs $s$ with $k s = sg_c$ in $ZZ_N$ form either the empty set or a coset of the $g$ solutions of $k s = 0$; they exist exactly when $g$ divides $sg_c$. The signs with $(k - 1) s = 0$ are $h$ in number.
+  + The sign $sg_c$ itself solves $k s = sg_c$ exactly when $(k - 1) sg_c = 0$, and it solves $(k - 1) s = 0$ under the same condition. So both exclusions $s eq.not sg_c$ in @thm-any-constant remove one sign exactly when the outward solution exists.
+  + _Case $(k - 1) sg_c = 0$._ Then $k sg_c = sg_c$, so $g$ divides $sg_c$. There is one outward solution, $g - 1$ solutions through $0$, and $e$ inward solutions on each of the $h - 1$ remaining rays.
+  + _Otherwise._ There is no outward solution, $t$ solutions through $0$, and $e$ inward solutions on each of the $h$ rays.
+  + In the first case the count is at most $g + 2h - 2$, and in the second at most $g + 2h$, since $e <= 2$.
+]
+
+On the tripod with $k = 3$, $g = 3$ and $h = 1$, so there are at most $5$ solutions; since $(k - 1) sg_c = 0$ only for $sg_c = 0$, there are $1 + 2 + 0 = 3$ solutions for constants on the ray of $+$, and $e <= 2$ inward ones, on the ray of $+$, for the others. On $18$ rays with $k = 3$ the bound is $g + 2h = 3 + 4 = 7$, and it is attained by a constant of sign $6$ and magnitude $0.2$: three solutions through $0$ and two inward ones on each of the rays of signs $0$ and $9$. So the bound is sharp, and it exceeds the degree.
 
 *Other magnitudes.* Two magnitudes of the constant are worth singling out.
 
@@ -2212,12 +2249,28 @@ Many of the questions raised on the server are questions about equations: which 
 
 Three features are common to all of these. First, each solution splits into a _sign condition_, a congruence for the sign in $ZZ_N$, and a _magnitude condition_, an equation for a positive real number. Second, the sign conditions are where primes enter: they are linear congruences, and they can fail only through a prime factor shared by the exponent and the number of signs. Third, the magnitude conditions are real polynomial equations, one for each way in which the terms can be arranged on the rays, as in the outward, inward and through-$0$ steps of @lem-one-step.
 
+For equations given by a flat sum, the first two features hold in general.
+
+#proposition(name: [Sign conditions are congruences])[
+  Let $p(x) = flatsum(a_0, a_1 x, dots, a_n x^n)$ on $N$ rays, let $sg_i$ be the sign of each nonzero $a_i$, and let $c in T_N$. For a sign $s$, the _pattern_ of $s$ consists of the pairs $i < j$ of nonzero terms with $(j - i) s = sg_i - sg_j$ and, if $c = (sg_c, alpha) eq.not 0$, the indices $i$ with $i s = sg_c - sg_i$. If two signs $s$ and $s'$ have the same pattern, the solutions of $p(x) = c$ on the rays of $s$ and of $s'$ have the same magnitudes.
+] <prop-sign-congruences>
+
+#proof[
+  + On the ray of $s$, write $x = (s, m)$. The term $a_i x^i$ lies on the ray of $sg_i + i s$ and has magnitude $m_(a_i) m^i$ (@prop-flat-zeros).
+  + Two nonzero terms $i < j$ lie on the same ray exactly when $sg_i + i s = sg_j + j s$, that is, $(j - i) s = sg_i - sg_j$. A term $i$ lies on the ray of $c$ exactly when $i s = sg_c - sg_i$.
+  + So the pattern of $s$ determines how the terms are grouped into ray totals $T_1 (m), dots, T_r (m)$, and which of them, if any, lies on the ray of $c$.
+  + $p(x) = c$ means that the total on the ray of $sg_c$ is the largest and exceeds every other by at least $alpha$, with equality for the second largest; for $c = 0$ it means that the largest total is attained at least twice (@def-flat). These conditions depend only on the totals and on which of them lies on the ray of $c$, not on the names of the other rays.
+  + Hence the same values of $m$ solve the equation on the rays of $s$ and of $s'$.
+]
+
+A congruence $d s = e$ in $ZZ_N$ has solutions exactly when $gcd(d, N)$ divides $e$, and then it has $gcd(d, N)$ of them. So the rays on which a flat equation can have solutions are cut out by congruences whose solvability depends only on the common factors of $N$ with the exponents $i$ and with their differences $j - i$. For a prime number of rays every nonzero $d < N$ is a unit, and every congruence has exactly one solution. The remaining question, which patterns admit solutions, concerns the magnitudes alone.
+
 == What makes equations hard
 
 + _Brackets._ An expression such as $a_0 cm a_1 x cm a_2 x^2$ has no meaning until brackets are chosen, and different bracketings are different functions (@thm-middle). The flat sum is one canonical choice, used for the $k$-nacci equations, but there is as yet no general theory of polynomials built from it.
 + _No cancellation._ Combining both sides of an equation with the same number can create or destroy solutions (@se-rules). Equations are solved by separation instead, which can branch into two cases at each step.
 + _No relation between roots and coefficients._ The roots $rho$, $-kappa$, $|kappa$ of $x^3 = x cm +1$ satisfy no analogue of Vieta's formulas; for instance $kappa eq.not 1 slash rho$ (@thm-plastic).
-+ _The number of solutions is not the degree._ For unit constants, $x^k = x cm c$ has as many solutions as $c$ has $k$-th roots, which equals $k$ if every rational fraction of a turn is a sign (@sec-constant). For small constants this fails: with $18$ rays, for instance, $x^3 = x cm c$ with $c$ of sign $6$ (a third of a turn) and magnitude $0.2$ has seven solutions, three through $0$ and four inward ones, two on each of the rays of $+$ and of half a turn. This was checked by a direct scan (`notes/eta/any_constant.py`).
++ _The number of solutions is not the degree._ For unit constants, $x^k = x cm c$ has as many solutions as $c$ has $k$-th roots, which equals $k$ if every rational fraction of a turn is a sign (@sec-constant). For small constants this fails: on $N$ rays there can be up to $gcd(k, N) + 2 gcd(k - 1, N)$ solutions (@cor-count). With $18$ rays, for instance, $x^3 = x cm c$ with $c$ of sign $6$ (a third of a turn) and magnitude $0.2$ has seven solutions, three through $0$ and four inward ones, two on each of the rays of $+$ and of half a turn. This was also checked by a direct scan (`notes/eta/any_constant.py`).
 
 == Zeros of flat polynomials
 
@@ -2281,9 +2334,54 @@ For higher degrees there is no proof, but a computer search finds the same patte
 == Open problems
 
 + Find a class of polynomial functions on $T$ whose definition does not depend on a choice of brackets, for example _flat polynomials_ $x |-> flatsum(a_0, a_1 x, dots, a_n x^n)$, and describe their zero sets. Is every flat polynomial equation solvable once enough signs are adjoined, and which groups of signs are enough?
-+ Is $2n$ the largest number of nonzero zeros of a flat polynomial of degree $n$ on the tripod? It is for $n <= 2$ (@prop-flat-two), it is attained for $n <= 7$, and no example with more has been found; a proof must count the three rays together (@prop-flat-zeros and the remark after it). What is the answer on $N$ rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
++ Is $2n$ the largest number of nonzero zeros of a flat polynomial of degree $n$ on the tripod, and $(N - 1) n$ on $N$ rays (@conj-flat-zeros)? What is the answer on $N$ rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
 + The sign conditions in every solved case are linear congruences governed by primes. Is this always so, and does the prime $3$ (or, on $N$ rays, the primes dividing $N$) control solvability in general, as it does for roots?
 + @thm-flat-se inverts the flat sum in one unknown. Describe the solutions of $flatsum(b_1, dots, b_n, x, y) = a$ in two unknowns, and of systems of such equations.
+
+= Conjectures about $T$ <conjectures>
+
+This section collects statements that the computations support but that are not proved, and conjectures from elsewhere in mathematics that bear on $T$. Each conjecture is followed by its evidence.
+
+== Zeros of flat polynomials
+
+On $N$ rays, list the nonzero terms of a flat polynomial in order of degree and record the ray of each term on the ray of $s$. From one term to the next the ray changes by $sg_(i + 1) - sg_i + s$, which is $0$ for exactly one of the $N$ signs $s$. So the changes of ray, summed over all $N$ rays, number $(N - 1) n$ when all coefficients are nonzero, and at most $(N - 1) n$ otherwise (remark after @prop-flat-two). This suggests the following bound.
+
+#conjecture(name: [Zeros of flat polynomials])[
+  A flat polynomial of degree $n >= 1$ on $N >= 2$ rays has at most $(N - 1) n$ nonzero zeros, and this number is attained.
+] <conj-flat-zeros>
+
+The evidence is as follows.
++ _Two rays._ On the real line the flat sum is ordinary addition, and the conjecture is the statement that a real polynomial of degree $n$ has at most $n$ nonzero real roots, attained by $(x - 1)(x - 2) dots (x - n)$.
++ _Degree $1$._ The zeros of $flatsum(a_0, a_1 x)$ are the numbers $x$ with $a_1 x$ of the magnitude of $a_0$ on another ray: exactly one on each of the $N - 1$ rays $s$ on which $a_1 x$ does not lie on the ray of $a_0$.
++ _The tripod._ The conjecture holds for $n = 2$ (@prop-flat-two), and $2n$ zeros are attained for every $n <= 7$.
++ _More rays._ A search with random, locally improved coefficients attains exactly $(N - 1) n$ for $N = 4$ and $n <= 3$, for $N = 5$ and $n = 2, 3$, and for $N = 6$ and $n = 2$, and never exceeds it; the examples are confirmed in $60$-digit arithmetic (`notes/flat/flat_separation.py`).
++ _What a proof needs._ The count of changes of ray cannot be applied ray by ray (remark after @prop-flat-two), so a proof must compare the rays with each other.
+
+== Equations and primes
+
+@prop-sign-congruences shows that, for equations given by a flat sum, the rays that can carry solutions are cut out by congruences, and @cor-count gives the exact number of solutions in one family. What remains open is the part played by the magnitudes.
+
+#question(name: [Solvable patterns])[Which patterns of @prop-sign-congruences admit solutions of $p(x) = c$, and is the number of solutions on a ray bounded by the number of changes of ray in its pattern plus a constant depending only on $n$?]
+
+== Conjectures from elsewhere
+
+The following conjectures and theorems from other parts of mathematics touch $T$ through the tower of signs, whose signs on level $n$ form $ZZ_(3^n)$, or through its constants. The status is as of December 2026. The OpenAI release of October 2026 @openaimath consists of 722 machine-produced manuscripts, most of them not yet reviewed; where it is cited below, its claims are unverified unless a formal proof is mentioned.
+
+#{
+  set text(size: 0.85em)
+  table(
+    columns: (1.25fr, 1.25fr, 1fr), align: (left, left, left), inset: 4.5pt,
+    [*statement*], [*connection with $T$*], [*status*],
+    [Kakeya sets in $(ZZ slash N ZZ)^d$ and $ZZ_p^d$ have full size, resp. dimension], [the signs of level $n$ are $ZZ_(3^n)$; the deltoid of @fig-tower-729], [proved @arsovski @dhar],
+    [Kakeya sets in $RR^3$ have dimension $3$], [@fig-tower-729, Kakeya's needle], [proof announced @wangzahl, under study],
+    [Artin: $2$ is a primitive root modulo infinitely many primes], [the symmetry named by $2$ (@sec-primes); that $2$ generates the units modulo every $3^n$ is proved], [open; true under GRH @hooley; one of $2, 3, 5$ works @heathbrown; a proof is claimed in @openaimath],
+    [Weber's problem for $3$: the real layers of the cyclotomic $ZZ_3$-tower have class number $1$], [the tower of signs is the tower of fields $QQ(zeta_(3^n))$ (@sec-galois)], [open @washington],
+    [Lehmer's problem on Mahler measures], [the plastic number $rho$ is the smallest Pisot number], [open],
+    [Kushnirenko's conjecture on real roots of sparse polynomials], [the analogue of @conj-flat-zeros for sums of few monomials], [false @haas],
+  )
+}
+
+The cubic residue symbol gives a further connection, developed separately. For a prime $pi$ of the Eisenstein integers of norm $p equiv 1$ modulo $3$, the symbol $(a slash pi)_3$ is one of the three cube roots of unity and is multiplicative in $a$. It therefore attaches to every integer prime to $pi$ one of three signs, and these signs fuse: a rule of signs with three signs for every such prime, with cubic reciprocity relating the rules of different primes.
 
 // =====================================================================================================
 #part("III", [Other magnitudes], [Dyadic and surreal magnitudes, and three-player games.])
