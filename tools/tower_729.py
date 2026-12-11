@@ -73,17 +73,77 @@ def chords(ax, k, title):
         a = ang(243 * j)
         ax.scatter([math.cos(a)], [math.sin(a)], s=40, color=old_col(243 * j), zorder=5)
 
+def envelope(k, n=4000):
+    """Envelope of the chords from angle t to angle k t, by intersecting neighbouring chords."""
+    pts = []
+    ts = np.linspace(0, 2 * np.pi, n, endpoint=False) + math.radians(30)
+    off = math.radians(30)
+    def line(t):
+        u = t - off
+        P = np.array([math.cos(t), math.sin(t)]); Q = np.array([math.cos(k * u + off), math.sin(k * u + off)])
+        return P, Q - P
+    for t in ts:
+        (P1, d1), (P2, d2) = line(t), line(t + 1e-4)
+        A = np.array([d1, -d2]).T
+        if abs(np.linalg.det(A)) < 1e-14: continue
+        lam = np.linalg.solve(A, P2 - P1)[0]
+        pts.append(P1 + lam * d1)
+    return np.array(pts)
+
+def needle(E, P, d):
+    """Endpoints of the part of the line P + l d inside the closed curve E (a polygon)."""
+    n = np.array([-d[1], d[0]])
+    h = (E - P) @ n
+    ls = []
+    for a in range(len(E)):
+        b = (a + 1) % len(E)
+        if h[a] == 0 or h[a] * h[b] < 0:
+            w = h[a] / (h[a] - h[b]) if h[a] != h[b] else 0
+            X = E[a] + w * (E[b] - E[a])
+            ls.append((X - P) @ d)
+    return P + min(ls) * d, P + max(ls) * d
+
+def line_of(s):
+    """The line through sign s and sign -2s on the unit circle."""
+    P = np.array([math.cos(ang(s)), math.sin(ang(s))])
+    Q = np.array([math.cos(ang(-2 * s)), math.sin(ang(-2 * s))])
+    if np.allclose(P, Q):          # a fixed point: the tangent line to the circle
+        d = np.array([-P[1], P[0]])
+    else:
+        d = (Q - P) / np.linalg.norm(Q - P)
+    return P, d
+
+def deltoid_panel(ax):
+    """Kakeya's needle: the lines through s and -2s are the tangents of a deltoid circumscribing the circle
+    of signs; inside the deltoid each is a segment of length 4, turning through every direction."""
+    E = envelope(-2)
+    segs, cols, lws = [], [], []
+    for s in range(N):
+        A, B = needle(E, *line_of(s))
+        segs.append([A, B]); L = level(s)
+        cols.append(col_of(s) if L >= 2 else old_col(s))
+        lws.append({0: 2.2, 1: 2.2, 2: 1.2, 3: 0.7, 4: 0.45, 5: 0.3, 6: 0.18}[L])
+    ax.add_collection(LineCollection(segs, colors=cols, linewidths=lws, alpha=0.55))
+    ax.plot(np.append(E[:, 0], E[0, 0]), np.append(E[:, 1], E[0, 1]), color="#222", lw=1.3, zorder=6)
+    ax.add_patch(plt.Circle((0, 0), 1, fill=False, lw=0.9, color="#555", zorder=6))
+    for j in range(3):
+        a = ang(243 * j)
+        ax.scatter([math.cos(a)], [math.sin(a)], s=22, color=old_col(243 * j), zorder=8)
+
 def figure():
-    fig, axs = plt.subplots(2, 2, figsize=(10, 10.6), dpi=200)
+    fig, axs = plt.subplots(2, 3, figsize=(15, 10.6), dpi=200)
     panels = [(tower, None, "(a) the 729 signs of level 6"),
               (chords, 2, r"(b) squaring, $x \mapsto x^2$"),
               (chords, 3, r"(c) cubing, $x \mapsto x^3$"),
-              (chords, 7, r"(d) the seventh power, $x \mapsto x^7$")]
+              (chords, 7, r"(d) the seventh power, $x \mapsto x^7$"),
+              (deltoid_panel, None, r"(e) $x \mapsto x^{-2}$: Kakeya's needle"),
+              (chords, -1, r"(f) the reciprocal, $x \mapsto x^{-1}$")]
     for ax, (f, k, title) in zip(axs.flat, panels):
         ax.set_aspect("equal"); ax.axis("off")
         if k is None: f(ax)
         else: f(ax, k, title)
-        ax.set_xlim(-1.22, 1.22); ax.set_ylim(-1.22, 1.22)
+        lim = 3.25 if f is deltoid_panel else 1.22
+        ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
         ax.set_title(title, fontsize=15, y=-0.04)
     fig.subplots_adjust(wspace=0.02, hspace=0.08, left=0.01, right=0.99, top=0.99, bottom=0.03)
     fig.savefig(os.path.join(OUT, "tower-729.png"), bbox_inches="tight", pad_inches=0.05)
