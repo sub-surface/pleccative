@@ -663,9 +663,37 @@ Three examples show how separation is used in practice.
 
 When an expression contains a separation, later operations apply to each element of the set. For instance $+3 fu (0 se +1) = {-3, |3}$, by statement 5 of @prop-se-rules or by direct computation.
 
+== Separation from a flat sum <flat-se>
+
+Separation inverts a combination of two numbers. The same question can be asked of a flat sum: given numbers $b_1, dots, b_n$ and a target $a$, find all $x$ with $flatsum(b_1, dots, b_n, x) = a$. Olivia Maxwell's _ray-pool method_ @olivia answers it by keeping the three ray totals of the $b_i$ and trying $x$ on each ray. The following theorem carries the method out in general. Write $t_sg$ for the ray total of the $b_i$ on the ray of $sg$. The number $x = 0$ is a solution exactly when $flatsum(b_1, dots, b_n) = a$; the theorem describes the nonzero solutions.
+
+#theorem(name: [Flat separation])[
+  Let $a = (sg, alpha) eq.not 0$, and let $tau$, $tau'$ be the two other signs. The nonzero solutions $x$ of $flatsum(b_1, dots, b_n, x) = a$ are:
+  + on the ray of $sg$: the number $(sg, alpha + max(t_tau, t_tau') - t_sg)$, if its magnitude is positive;
+  + on the ray of $tau$: if $t_sg - alpha > t_tau'$, the number $(tau, t_sg - alpha - t_tau)$, if its magnitude is positive; if $t_sg - alpha = t_tau' > t_tau$, every $(tau, m)$ with $0 < m <= t_tau' - t_tau$; otherwise none;
+  + on the ray of $tau'$: the same with $tau$ and $tau'$ exchanged.
+  For $a = 0$, let $u$ be the largest total. If it is attained on one ray only, the nonzero solutions are the numbers $(s, u - t_s)$ for the two other signs $s$. If it is attained on exactly two rays, they are the numbers $(s, m)$ with $0 < m <= u - t_s$, for the third sign $s$. If all three totals are equal, there are none.
+] <thm-flat-se>
+
+#proof[
+  + Adding $x = (s, m)$ to the terms adds $m$ to the total on the ray of $s$ and changes nothing else. So $x$ is a solution exactly when the totals $t + m e_s$ have flat sum $a$ (@def-flat).
+  + For $a = (sg, alpha)$ this means: the ray of $sg$ carries the largest total, and it exceeds the second largest by exactly $alpha$.
+  + _$x$ on the ray of $sg$._ The totals are $t_sg + m$, $t_tau$, $t_tau'$. The condition reads $t_sg + m - max(t_tau, t_tau') = alpha$, which has the single solution $m = alpha + max(t_tau, t_tau') - t_sg$, valid if it is positive.
+  + _$x$ on the ray of $tau$._ The totals are $t_sg$, $t_tau + m$, $t_tau'$. The condition reads $t_sg - max(t_tau + m, t_tau') = alpha$, that is, $max(t_tau + m, t_tau') = t_sg - alpha$.
+  + If $t_sg - alpha > t_tau'$, the maximum must be $t_tau + m$, so $m = t_sg - alpha - t_tau$, valid if positive.
+  + If $t_sg - alpha = t_tau'$, the condition holds exactly when $t_tau + m <= t_tau'$, that is, for $0 < m <= t_tau' - t_tau$; this range is nonempty exactly when $t_tau' > t_tau$.
+  + If $t_sg - alpha < t_tau'$, the maximum is at least $t_tau' > t_sg - alpha$, and there is no solution.
+  + _$a = 0$._ The condition is that the largest of the new totals is attained at least twice.
+  + If $u$ is attained on one ray only, adding to that ray keeps it alone at the top. Adding $m$ to another ray $s$ gives a tie at the top exactly when $t_s + m = u$.
+  + If $u$ is attained on exactly two rays, adding to one of them breaks the tie. Adding $m$ to the third ray $s$ keeps the tie exactly when $t_s + m <= u$.
+  + If all three totals are equal, adding $m > 0$ to any ray leaves that ray alone at the top.
+]
+
+For a single term $b$, the totals are $m_b$ on the ray of $b$ and $0$ elsewhere, and the theorem reduces to the separation table (@thm-se): for instance, when $sg_a = sg_b$ and $m_a < m_b$, step 5 applies on each of the two other rays and gives the two opposites of $(sg_b, m_b - m_a)$. With more terms, intervals of solutions appear exactly in the boundary case $t_sg - alpha = t_tau'$ of step 6. The example of the next remark, $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$, is such a case. The theorem was checked against a direct scan on $3000$ random examples (`notes/flat/flat_separation.py`).
+
 #remark(name: [two common errors])[
   + Separation is not combination with a negative. Since $+2$ has the two opposites $-2$ and $|2$, combining $-3$ with an opposite of $+2$ gives $-5$ or $-1$, but only $-5$ solves $+2 cm x = -3$. The Onze-Hong method shows that the two procedures agree except when $a$ and $b$ are nonzero and on different rays @ellie. Nor can one opposite be chosen consistently as _the_ negative. On the real line, taking the negative twice returns the original number. A rule that picks one opposite of each number and has this property would split the three numbers of magnitude $1$ into pairs, and three objects cannot be split into pairs.
-  + Simplifying a flat sum term by term loses solutions. In the equation $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.
+  + Simplifying a flat sum term by term loses solutions. In the equation $flatsum(+10, -2, x) = +5$, replacing $+10$ and $-2$ by $+8$ suggests $x = |3$, but $flatsum(+10, -2, |3) = +7$. The correct method, which Olivia Maxwell calls the _ray-pool method_ @olivia, keeps the three ray totals $(10, 2, 0)$ and tests $x$ on each ray, as in @thm-flat-se; the solutions are $x = -3$ and $x = |5$. Flat equations can even have intervals of solutions: $flatsum(+10, -5, |r) = +5$ for every $0 <= r <= 5$.
 ]
 
 #remark(name: [assimilation])[Since brackets matter, one may ask for an operation that moves them: an _assimilation_ $smash$ with $a cm (b cm c) = (a cm b) smash c$ for all $a, b, c$ (k @kassim; the name is due to Vandell). None exists, because $a cm b$ forgets too much: $+1 cm (-1 cm |1.5) = +0.5$ and $+2 cm (-2 cm |1.5) = +1.5$, although $+1 cm -1 = +2 cm -2 = 0$, so $0 smash |1.5$ would have to take both values. #lean("no_assimilation") k observed that separation does the job in one regime: if $a$, $b$, $c$ lie on three different rays with $m_a > m_b >= m_c$, then $(a cm b) se c$ has a single element, and it is $a cm (b cm c)$. #lean("k_case_one")]
@@ -1032,6 +1060,27 @@ The cases $n = 2$ and $n = 3$ are formalised: the square root is unique, and $-1
     })).flatten(),
   ))
 }
+
+The entries "none" are the places where the tower of signs helps. On nine rays, with the names of @fig-nine, the same question has the following answers. Each entry names the units on whose rays the roots lie; each root has magnitude $a^(1 slash n)$.
+
+#{
+  let ns = range(1, 10)
+  let inv9(n) = range(9).filter(k => calc.rem(n * k, 9) == 1).first()
+  set text(size: 0.8em)
+  align(center, table(
+    columns: (auto,) + (33pt,) * ns.len(), align: center + horizon, inset: (x: 1.5pt, y: 4.5pt),
+    [$n$], ..ns.map(n => [$#n$]),
+    ..(0, 3, 6).map(t => ([roots of #if t == 0 [$+a$] else if t == 3 [$-a$] else [$|a$]],) + ns.map(n => {
+      let sols = range(9).filter(k => calc.rem(n * k, 9) == t)
+      if sols.len() == 0 { text(size: 0.85em, fill: luma(140))[none] }
+      else if sols.len() == 9 { table.cell(fill: luma(244))[all nine] }
+      else if sols.len() == 1 { table.cell(fill: ninecol(sols.at(0)).lighten(80%))[#ninename.at(sols.at(0))] }
+      else { table.cell(fill: luma(244), text(size: 0.85em, sols.map(k => ninename.at(k)).join([, ]))) }
+    })).flatten(),
+  ))
+}
+
+So the cube roots of $-3$ are $root(3, 3) thin eta$, $root(3, 3) (-eta)$ and $root(3, 3) (|eta)$, and those of $|3$ are $root(3, 3) thin mu$, $root(3, 3) (-mu)$ and $root(3, 3) (|mu)$. The sixth roots of $-a$ lie on the rays of $mu$, not of $eta$, since $6 dot 2 = 12 equiv 3$ modulo $9$. The ninth roots of $-a$ and $|a$ are still missing; they need the $27$ signs of the next level. In general, write $n = 3^v w$ with $3 divides.not w$. The $n$-th roots of $-a$ and $|a$ first appear at level $v + 1$, the first level whose number of signs has more factors of $3$ than $n$, and in the whole tower there are $3^v$ of them (@prop-tower-roots).
 
 For example, $+3$ has the three cube roots $+root(3, 3)$, $-root(3, 3)$ and $|root(3, 3)$, while $-3$ and $|3$ have none. On the other hand $+3$ has only one square root, $+sqrt(3)$, because $(-sqrt(3))^2 = |3$. The real line has the opposite pattern: two square roots and one cube root. Both patterns come from the same source. A power $x |-> x^n$ multiplies signs by $n$. If $n$ is prime to the number of signs, this permutes the signs, and roots exist and are unique. If $n$ shares a prime factor with the number of signs, signs are lost, and roots either fail to exist or come in groups. On the real line that prime is $2$; on the tripod it is $3$.
 
@@ -2142,6 +2191,7 @@ Many of the questions raised on the server are questions about equations: which 
   [$x^n = c$], [on the tripod $1$ if $3 divides.not n$, otherwise $3$ or $0$; in the tower $3^v$, where $3^v$ is the power of $3$ in $n$], [@prop-roots, @prop-tower-roots],
   [$x^k = x cm c$], [outward, through $0$ and inward solutions, for every constant and every number of rays], [@thm-any-constant],
   [$x^k = flatsum(x^(k - 1), dots, x, +1)$], [the $k$-nacci constant, and one root on each ray whose sign has order dividing $k$], [@prop-nacci],
+  [$flatsum(b_1, dots, b_n, x) = a$], [at most three points, or intervals in a boundary case], [@thm-flat-se],
   [$E(|r) = 0$], [$r = 2 pi (2m + 1) slash (3 sqrt(3))$], [@thm-wave],
 )))
 
@@ -2154,12 +2204,32 @@ Three features are common to all of these. First, each solution splits into a _s
 + _No relation between roots and coefficients._ The roots $rho$, $-kappa$, $|kappa$ of $x^3 = x cm +1$ satisfy no analogue of Vieta's formulas; for instance $kappa eq.not 1 slash rho$ (@thm-plastic).
 + _The number of solutions is not the degree._ For unit constants, $x^k = x cm c$ has as many solutions as $c$ has $k$-th roots, which equals $k$ if every rational fraction of a turn is a sign (@sec-constant). For small constants this fails: with $18$ rays, for instance, $x^3 = x cm c$ with $c$ of sign $6$ (a third of a turn) and magnitude $0.2$ has seven solutions, three through $0$ and four inward ones, two on each of the rays of $+$ and of half a turn. This was checked by a direct scan (`notes/eta/any_constant.py`).
 
+== Zeros of flat polynomials
+
+A _flat polynomial_ of degree $n$ is a map $p(x) = flatsum(a_0, a_1 x, dots, a_n x^n)$ with $a_n eq.not 0$. It needs no choice of brackets, and the $k$-nacci equations of @prop-nacci are of this form. Its zeros can be counted ray by ray.
+
+#proposition(name: [Zeros of a flat polynomial])[
+  A flat polynomial of degree $n >= 1$ on the tripod has at most $2n - 1$ zeros on each ray, and so at most $6n - 3$ nonzero zeros. Its zeros are isolated.
+] <prop-flat-zeros>
+
+#proof[
+  + Fix a ray, of sign $s$, and let $x = (s, m)$. The term $a_i x^i$ lies on the ray of $sg_(a_i) + i s$ and has magnitude $m_(a_i) m^i$.
+  + So the ray totals are polynomials $T_0 (m)$, $T_1 (m)$, $T_2 (m)$ with nonnegative coefficients, and each power $m^i$ appears in at most one of them.
+  + $p(x) = 0$ exactly when the two largest totals are equal. So every zero is a positive root of a difference $T_r - T_q$ for some pair $r eq.not q$.
+  + If both $T_r$ and $T_q$ are nonzero, the coefficients of $T_r - T_q$ are positive on the powers of $T_r$ and negative on those of $T_q$. By Descartes' rule of signs @descartes, its number of positive roots is at most the number of sign changes, which is less than the number of powers involved. If only one of them is nonzero, $T_r - T_q$ has constant sign and no positive root.
+  + If both are zero, they are not the two largest totals, since some term is nonzero. So they contribute no zero.
+  + Let $k_0$, $k_1$, $k_2$ be the numbers of powers in the three totals, so $k_0 + k_1 + k_2 <= n + 1$. If all three are positive, the three pairs give at most $(k_0 + k_1 - 1) + (k_1 + k_2 - 1) + (k_0 + k_2 - 1) <= 2n - 1$ zeros. If only two are positive, they give at most $n$, and if only one, none. In every case there are at most $2n - 1$ zeros on the ray.
+  + The zeros are roots of nonzero polynomials, so they are isolated. There are three rays.
+]
+
+The bound is not sharp for degree $1$, where the answer is exactly $2$: the zeros of $flatsum(a_0, a_1 x)$ are the two numbers $x$ with $a_1 x$ opposite to $a_0$. For higher degrees, a computer search with random and locally improved coefficients found at most $4$ nonzero zeros for degree $2$ and at most $6$ for degree $3$ (`notes/flat/flat_separation.py`). Equations $p(x) = c$ with $c eq.not 0$ can have intervals of solutions, as in @thm-flat-se, so the proposition is special to zeros.
+
 == Open problems
 
 + Find a class of polynomial functions on $T$ whose definition does not depend on a choice of brackets, for example _flat polynomials_ $x |-> flatsum(a_0, a_1 x, dots, a_n x^n)$, and describe their zero sets. Is every flat polynomial equation solvable once enough signs are adjoined, and which groups of signs are enough?
-+ Is there a bound on the number of solutions of a flat polynomial equation in terms of its degree and the number of rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
++ Is $2n$ the largest number of nonzero zeros of a flat polynomial of degree $n$ on the tripod, as the computations for $n <= 3$ suggest (@prop-flat-zeros)? What is the answer on $N$ rays, and does the count with all rational fractions of a turn have a meaning, as it does for unit constants in @sec-constant?
 + The sign conditions in every solved case are linear congruences governed by primes. Is this always so, and does the prime $3$ (or, on $N$ rays, the primes dividing $N$) control solvability in general, as it does for roots?
-+ Does separation extend to an inverse of the flat sum: given $a$ and $b_1, dots, b_n$, describe all $x$ with $flatsum(b_1, dots, b_n, x) = a$? The ray-pool method of Olivia Maxwell (@separation) answers this for small cases.
++ @thm-flat-se inverts the flat sum in one unknown. Describe the solutions of $flatsum(b_1, dots, b_n, x, y) = a$ in two unknowns, and of systems of such equations.
 
 // =====================================================================================================
 #part("III", [Other magnitudes], [Dyadic and surreal magnitudes, and three-player games.])
