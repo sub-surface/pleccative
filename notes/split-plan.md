@@ -21,6 +21,15 @@ primes (the "thread of Part II"), changing the constant, equations over T (§12,
 | P2 `games.typ` — Halves, thirds and three-player games | current Part III (surreal magnitudes, games, hackenbush) | — |
 | P3 `cubic-signs.typ` — Cubic residue symbols as signs (new) | the cubic residue symbol (a/π)_3 takes values in the three cube roots of unity and is multiplicative, so it assigns each integer a sign that fuses: a rule of signs for every Eisenstein prime; cubic reciprocity as a statement about fusion; Patterson's cubic Gauss sums (OAI 023) | the natural meeting point of triaxial (signs) and planar (Eisenstein integers) |
 
+## Status (Dec 11, 2026)
+- Shared page style and environments: `triaxial-paper.typ` (`#show: paper.with(title: ...)`); Lean daggers
+  link to the index only in a document that has one.
+- S3 started as `constants.typ`, "Constants of the tripod": the arithmetic of the N-ray roots (moved from §9.4),
+  nested radicals (new: the golden radical reaches phi from every start; with -1 a fixed point |1/phi and a
+  2-cycle from a^3 + 2a - 1 = 0; kappa = cbrt(1 - cbrt(1 - ...))), closed forms (moved from Appendix C),
+  table of constants (moved from Appendix B). The core keeps Prop. 9.4, its table and the five-ray 1/rho.
+- Not yet moved: k-nacci (§9.6) and the flat-exponential zeros; decide whether they are core.
+
 ## Order of work (proposal)
 1. Conjectures section in the core (small, self-contained).
 2. S3 constants (gathers material already present; little risk).

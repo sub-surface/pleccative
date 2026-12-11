@@ -10,121 +10,8 @@
 //  Compile:  typst compile triaxial.typ
 // =====================================================================================================
 
-#import "triaxial-lib.typ": *
-
-// ---------------------------------------------------------------------------------------------- page
-#set document(title: "Triaxial arithmetic", author: "The |Pleccation Hub community")
-#set page(paper: "a4", margin: (x: 2.5cm, top: 2.6cm, bottom: 2.7cm), numbering: "1", number-align: center)
-#set text(size: 11pt, lang: "en")
-#set par(justify: true, leading: 0.64em, first-line-indent: 1.2em, spacing: 0.8em)
-#set enum(indent: 1em, spacing: 0.9em)
-#set list(indent: 1em, spacing: 0.8em)
-#set heading(numbering: "1.1")
-#set footnote.entry(separator: line(length: 25%, stroke: 0.5pt))
-#set table(stroke: 0.5pt + luma(150))
-#set math.equation(numbering: none)
-#show figure.caption: set text(size: 0.9em)
-#show figure: set block(breakable: false, above: 1.3em, below: 1.3em)
-#show table: it => block(breakable: false, it)
-#show heading: set block(above: 1.6em, below: 0.85em, sticky: true)
-#show heading.where(level: 1): set text(size: 1.25em)
-#show heading.where(level: 2): set text(size: 1.05em)
-#show heading.where(level: 1): it => {
-  counter(figure.where(kind: "thm")).update(0)
-  counter(figure.where(kind: "question")).update(0)
-  it
-}
-#show link: set text(fill: rgb("#1F4FBF"))
-#show ref: set text(fill: rgb("#1F4FBF"))
-
-// ------------------------------------------------------------------------------------ Lean citations
-// A statement checked in Lean carries a dagger, linked to the index of formalised statements (Appendix A).
-// #leanfor(...) follows a theorem-like statement and marks it; #lean(...) marks the sentence it sits in.
-#let lean(..names) = [#metadata((names: names.pos(), inline: true)) <leanmark>#link(<lean-index>, super(text(fill: luma(70), sym.dagger)))]
-#let leanfor(..names) = [#metadata((names: names.pos(), inline: false)) <leanmark>]
-#let pos-before(a, b) = a.page < b.page or (a.page == b.page and a.y < b.y)
-
-// ---------------------------------------------------------------------- theorem-like environments
-// One counter for theorems, lemmas, propositions, corollaries and definitions, numbered by section.
-#let in-appendix = state("in-appendix", false)
-#let thm-numbering(n) = context numbering(if in-appendix.get() { "A.1" } else { "1.1" }, counter(heading).get().first(), n)
-#let formalised(fig) = {
-  // the first #leanfor after this statement and before the next one marks it as checked in Lean
-  let me = fig.location()
-  let marks = query(selector(<leanmark>).after(me)).filter(m => not m.value.inline)
-  if marks.len() == 0 { return false }
-  let nxt = query(figure.where(kind: "thm").after(me)).filter(f => f.location() != me)
-  nxt.len() == 0 or pos-before(marks.first().location().position(), nxt.first().location().position())
-}
-#show figure.where(kind: "thm"): it => block(width: 100%, above: 1.15em, below: 1.15em, breakable: false, align(left, {
-  strong[#it.supplement #it.counter.display(thm-numbering)]
-  if it.caption != none [ (#it.caption.body)]
-  context if formalised(it) { link(<lean-index>, super(text(fill: luma(70), sym.dagger))) }
-  strong[.]
-  h(0.4em)
-  it.body
-}))
-// A reference to a theorem-like figure: compute its number where the figure is, not where the reference is.
-#show ref: it => {
-  let el = it.element
-  if el != none and el.func() == figure and (el.kind == "thm" or el.kind == "question") {
-    let loc = el.location()
-    let sec = counter(heading).at(loc).first()
-    let n = counter(figure.where(kind: el.kind)).at(loc).first()
-    link(loc, [#el.supplement #numbering(if in-appendix.at(loc) { "A.1" } else { "1.1" }, sec, n)])
-  } else { it }
-}
-#let env(kind, body, name: none, upright: false) = figure(kind: "thm", supplement: kind, numbering: thm-numbering,
-  caption: if name == none { none } else { name }, outlined: false,
-  if upright { body } else { emph(body) })
-#let theorem(name: none, body) = env([Theorem], body, name: name)
-#let lemma(name: none, body) = env([Lemma], body, name: name)
-#let proposition(name: none, body) = env([Proposition], body, name: name)
-#let corollary(name: none, body) = env([Corollary], body, name: name)
-#let conjecture(name: none, body) = env([Conjecture], body, name: name)
-#let definition(name: none, body) = env([Definition], body, name: name, upright: true)
-#let remark(body, name: none) = block(width: 100%, above: 1em, below: 1em)[_Remark#if name != none [ (#name)]._ #body]
-#let example(body) = block(width: 100%, above: 0.9em, below: 0.9em)[_Example._ #body]
-#let proof(body, of: none) = block(width: 100%, above: 0.8em, below: 1.1em,
-  [_Proof#if of != none [ of #of]._ #body #h(1fr) $square$])
-// one case of a proof, set off on its own line
-#let case(title, body) = block(width: 100%, above: 0.75em, below: 0.75em, inset: (left: 1em), {
-  set par(justify: false)
-  [_#title._#h(0.45em)#body]
-})
-// open questions are numbered by section and can be referenced
-#let question(body, name: none) = figure(kind: "question", supplement: [Question], outlined: false,
-  numbering: n => context numbering("1.1", counter(heading).get().first(), n),
-  caption: name, body)
-#show figure.where(kind: "question"): it => block(width: 100%, above: 1.1em, below: 1.1em, breakable: false, inset: (left: 1em), stroke: (left: 0.6pt + luma(150)), align(left, {
-  strong[#it.supplement #it.counter.display(n => context numbering("1.1", counter(heading).get().first(), n))]
-  if it.caption != none [ (#it.caption.body)]
-  strong[.]
-  h(0.4em)
-  it.body
-}))
-
-#let part(num, title, blurb) = {
-  pagebreak(weak: true)
-  v(5em)
-  align(center, block(width: 80%, {
-    if num != "" { text(size: 10pt, fill: luma(120), tracking: 0.25em)[PART #num] }
-    v(-0.1em)
-    {
-      show heading: set text(size: 20pt)
-      heading(level: 1, numbering: none, outlined: true, bookmarked: true, supplement: [Part], title)
-    }
-    line(length: 25%, stroke: 0.6pt + luma(170))
-    v(0.4em)
-    text(size: 10.5pt, fill: luma(80), style: "italic", blurb)
-  }))
-  v(3em)
-}
-#show outline.entry.where(level: 1): it => if it.element.numbering == none and it.element.supplement == [Part] {
-  v(0.6em); text(size: 0.8em, fill: luma(100), tracking: 0.12em, upper(it.element.body))
-} else { it }
-#let smash = $bar.o$   // assimilation
-#let flatsum(..xs) = $[#xs.pos().join($,$)]$
+#import "triaxial-paper.typ": *
+#show: paper.with(title: "Triaxial arithmetic")
 
 // ---------------------------------------------------------------------------------------------- title
 #align(center, {
@@ -1519,7 +1406,7 @@ Read $x^2 = x + 1$ with fusion and combination: $x fu x = x cm +1$.
   + So there is no solution off the ray of $+$, and $phi$ is the only solution.
 ]
 
-Over the reals the equation also has the root $psi = 1 - phi = -1 slash phi approx -#num(PHI - 1)$, the conjugate of $phi$ that appears in Binet's formula $F_n = (phi^n - psi^n) slash sqrt(5)$. The letter $psi$ is used with this meaning throughout; elsewhere it also denotes the supergolden ratio, the real root of $x^3 = x^2 + 1$, and the reciprocal Fibonacci constant $sum 1 slash F_n$, neither of which appears here. On the tripod, $1 - phi$ is a separation, and since $phi > 1$ it has two values: #lean("psi_two")
+Over the reals the equation also has the root $psi = 1 - phi = -1 slash phi approx -#num(PHI - 1)$, the conjugate of $phi$ that appears in Binet's formula $F_n = (phi^n - psi^n) slash sqrt(5)$. The letter $psi$ is used with this meaning throughout; elsewhere it also denotes the supergolden ratio, the real root of $x^3 = x^2 + 1$, which appears below as $1 slash kappa$, and the reciprocal Fibonacci constant $sum 1 slash F_n$, which does not appear here. On the tripod, $1 - phi$ is a separation, and since $phi > 1$ it has two values: #lean("psi_two")
 $
 +1 se phi = {-1 slash phi, |1 slash phi}, quad "where" 1 slash phi = phi - 1 approx #num(PHI - 1).
 $
@@ -1596,7 +1483,7 @@ This parallels the real case, where $phi^2 = phi + 1$ on the positive side and $
   + _$sg eq.not 0$ and $m < 1$._ Then $+1$ prevails and $x cm +1 = (0, 1 - m)$. The equation reads $m^3 = 1 - m$, that is, $m^3 + m - 1 = 0$.
   + The function $m^3 + m - 1$ is increasing, since its derivative $3 m^2 + 1$ is positive, and it takes the values $-1$ at $0$ and $1$ at $1$. So it has exactly one root in $(0, 1)$, and Cardano's formula gives it: $ kappa = root(3, 1/2 + sqrt(31/108)) + root(3, 1/2 - sqrt(31/108)) approx #num(KAP). $
   + Step 5 holds for both signs $sg = 1$ and $sg = 2$, so the solutions are $+rho$, $-kappa$ and $|kappa$.
-  A computer algebra system asked to solve $x^3 = x + 1$ returns $rho$ and two complex roots $z$, $overline(z)$. These are not $-kappa$ and $|kappa$: the product of the three roots is $1$, so $rho abs(z)^2 = 1$ and $abs(z) = 1 slash sqrt(rho) approx 0.8688$, and $z$ lies at an angle of about $plus.minus 139.67 degree$, not on the rays at $plus.minus 120 degree$. The roots $-kappa$ and $|kappa$ come from a second real cubic, $m^3 + m - 1 = 0$, produced by step 5, where the larger magnitude decides the sign. The closed forms of all these numbers, and the simplification of the expressions a computer algebra system returns, are collected in @closed-forms.
+  A computer algebra system asked to solve $x^3 = x + 1$ returns $rho$ and two complex roots $z$, $overline(z)$. These are not $-kappa$ and $|kappa$: the product of the three roots is $1$, so $rho abs(z)^2 = 1$ and $abs(z) = 1 slash sqrt(rho) approx 0.8688$, and $z$ lies at an angle of about $plus.minus 139.67 degree$, not on the rays at $plus.minus 120 degree$. The roots $-kappa$ and $|kappa$ come from a second real cubic, $m^3 + m - 1 = 0$, produced by step 5, where the larger magnitude decides the sign. The closed forms of all these numbers, and the simplification of the expressions a computer algebra system returns, are collected in the supplement _Constants of the tripod_.
 
   Substituting $m = 1 slash y$ in $m^3 + m - 1 = 0$ gives $y^3 = y^2 + 1$. So $1 slash kappa approx #num(1 / KAP)$ is the real root of $y^3 = y^2 + 1$, known as the supergolden ratio, the growth rate of Narayana's sequence $1, 1, 1, 2, 3, 4, 6, 9, 13, dots$ with $y_(n + 3) = y_(n + 2) + y_n$.
 ]
@@ -1637,42 +1524,7 @@ Step 7 is the one that is easy to overlook. A number off the ray of $+$ can solv
   )))
 }
 
-The roots on the ray of $+$ are in the OEIS @oeis for $N = 3, 4, 5$ (A060006, A060007, A160155) and for $N = 6, dots, 10$ (A230159 to A230163), as is $kappa$ (A263719). The roots on the other rays for $N = 4$ and $5$, namely $0.724492$ and $0.754878$, are A356032 and A075778. The second is $1 slash rho$, the reciprocal of the plastic number, for a reason explained below. The roots on the other rays for $N = 6, dots, 10$, including $0.824301$ for $N = 9$, did not appear there in December 2026 (Appendix B).
-
-*Degrees.* The root on the ray of $+$ is a root of $x^N - x - 1$, which is irreducible over $QQ$ for every $N$ by a theorem of Selmer @selmer, so it is an algebraic number of degree exactly $N$. The root $k$ on the other rays is a root of $x^N + x - 1$. This polynomial is divisible by $x^2 - x + 1$, whose roots are the primitive sixth roots of unity, exactly when $N equiv 5$ modulo $6$: for such a root $zeta$ we have $zeta^N + zeta - 1 = 0$ if and only if $zeta^N = 1 - zeta = zeta^5$. Selmer's theorem shows that the remaining factor is irreducible, so $k$ has degree $N$, or $N - 2$ when $N equiv 5$ modulo $6$. For $N = 5$, the factorisation $x^5 + x - 1 = (x^2 - x + 1)(x^3 + x^2 - 1)$ shows that $k$ is a root of $x^3 + x^2 - 1$, and $(1 slash k)^3 = 1 slash k + 1$: the five-ray root is $1 slash rho$.
-
-*Pisot numbers.* An algebraic integer greater than $1$ whose other conjugates all have absolute value less than $1$ is a _Pisot number_. The golden ratio and the plastic number are both Pisot, and the plastic number is the smallest Pisot number @siegel. For $N >= 4$ the root on the ray of $+$ is smaller than $rho$, since $r^N = r + 1$ forces $r$ to decrease as $N$ grows, so it is not a Pisot number. The two- and three-ray cases are therefore special in a second way. With nine signs, the golden and plastic equations have no roots on the new rays, because the signs cannot match; the equation $x^9 = x cm +1$ reaches all nine.
-
-*Radicals, by way of primes.* The Galois groups of the signs are abelian (@sec-galois). The Galois groups of the magnitudes produced by combination are, by contrast, as large as possible. The Galois group of a polynomial is the group of permutations of its roots that respect every algebraic relation among them. By Galois's theorem, the roots can be written with radicals, that is, built from whole numbers by $+$, $-$, $times$, $div$ and $n$-th roots, exactly when this group is _solvable_. The symmetric group $S_n$ of all permutations of $n$ roots is not solvable for $n >= 5$.
-
-#proposition(name: [Galois groups of the roots on $N$ rays])[
-  For $4 <= N <= 12$, let $f$ be the minimal polynomial of the root of $x^N = x cm +1$ on the ray of $+$, or on another ray, and let $n$ be its degree. The Galois group of $f$ is the full symmetric group $S_n$. So for $5 <= N <= 12$ neither root can be written with radicals, except the root $1 slash rho$ on the other rays for $N = 5$, which has degree $3$. For the ray of $+$ the same holds for every $N$, by a theorem of Osada @osada.
-] <prop-sn>
-
-#proof[
-  + We use Dedekind's theorem: if a prime $p$ does not divide the discriminant of $f$, and $f$ factors modulo $p$ into irreducible factors of degrees $d_1, dots, d_k$, then the Galois group contains a permutation of the roots with cycles of lengths $d_1, dots, d_k$ @chebotarev.
-  + For each $f$ we find three such primes. At the first, $f$ stays irreducible. This gives an $n$-cycle, so the group is transitive.
-  + At the second, $f$ factors with degrees $1$ and $n - 1$. This gives an $(n - 1)$-cycle fixing one root, so the group is doubly transitive, and hence primitive.
-  + At the third, the degrees are a single $2$ and otherwise odd numbers. A suitable odd power of the corresponding permutation is a transposition.
-  + A primitive permutation group that contains a transposition is the whole symmetric group. So the Galois group is $S_n$.
-  + For nine rays the three primes are as follows; those for the other $N$ were found the same way (`notes/primes/galois_sn.py`).
-
-#align(center, text(size: 0.9em, table(columns: 4, inset: 5pt, align: center,
-  table.header([*root*], [*irreducible mod*], [*degrees $1, 8$ mod*], [*transposition from*]),
-  [ray of $+$: $x^9 - x - 1$], [$2$], [$23$], [$1, 1, 2, 5$ mod $41$],
-  [other rays: $x^9 + x - 1$], [$2$], [$17$], [$2, 7$ mod $13$],
-)))
-]
-
-So the nine-ray root $0.824301$ is an algebraic number of degree $9$ that cannot be built from whole numbers by arithmetic and radicals, and the same is true on every ray from five rays to twelve, apart from $1 slash rho$. With four rays the group is $S_4$, which is solvable, and both roots can be written with radicals.
-
-*Roots modulo primes.* Chebotarev's density theorem says more: each cycle type occurs for a share of the primes equal to its share of $S_n$ @chebotarev. In particular, the equation $x^N = x + 1$ has a solution modulo $p$ for a share of the primes equal to the share of permutations of $N$ things with a fixed point (counted by OEIS A002467),
-$
-1 - 1 / 2! + 1 / 3! - dots.c plus.minus 1 / N! quad arrow.r quad 1 - 1 / e approx 0.632.
-$
-For $N = 2, 3, 5, 9$ this predicts $0.5$, $0.667$, $0.633$ and $0.632$; the primes below $20 thin 000$ give $0.496$, $0.663$, $0.632$ and $0.631$.
-
-*Even numbers of rays.* Replacing $x$ by $-x$ turns $x^N + x - 1$ into $x^N - x - 1$ when $N$ is even. So for even $N$ the root on the other rays is minus the negative real root of $x^N - x - 1$: the two magnitudes are conjugate up to sign. For $N = 2$ this is $k = -psi = 1 slash phi$; for $N = 4, 6, 8$ it gives $0.724492$, $0.778090$, $0.811652$.
+For $N = 5$ the root on the other rays is $1 slash rho approx 0.754878$, the reciprocal of the plastic number: $x^5 + x - 1 = (x^2 - x + 1)(x^3 + x^2 - 1)$, and $(1 slash k)^3 = 1 slash k + 1$ for a root $k$ of the second factor. The arithmetic of these roots (their OEIS entries, degrees and Galois groups, Pisot numbers, and how often $x^N = x + 1$ is solvable modulo a prime) is treated in the supplement _Constants of the tripod_, which also collects closed forms and a table of the constants of this paper.
 
 == Changing the constant <sec-constant>
 
@@ -2025,7 +1877,7 @@ The values on the ray of $+$ are the Fibonacci, tribonacci, tetranacci and hexan
   + This is the equation of @prop-nacci with $k = M = N$, whose solution in $(0, 1)$ is unique.
 ]
 
-So on the tripod the tribonacci equation $x^3 = flatsum(x^2, x, +1)$ and the plastic equation $x^3 = x cm +1$ share the roots $-kappa$ and $|kappa$, although their roots on the ray of $+$, $1.839287$ and $rho approx 1.324718$, differ. The reason is visible in the flat sum: for $m < 1$ the term $x^2$ is the smallest of three on three rays and is cancelled entirely. The other-ray constants of Appendix B are thus also the $N$-nacci roots. These statements were checked numerically for $N = 2, 4, 5, 6, 9$ and all signs (`notes/nacci/nacci_roots.py`).
+So on the tripod the tribonacci equation $x^3 = flatsum(x^2, x, +1)$ and the plastic equation $x^3 = x cm +1$ share the roots $-kappa$ and $|kappa$, although their roots on the ray of $+$, $1.839287$ and $rho approx 1.324718$, differ. The reason is visible in the flat sum: for $m < 1$ the term $x^2$ is the smallest of three on three rays and is cancelled entirely. The other-ray roots of @prop-n-arms are thus also the $N$-nacci roots. These statements were checked numerically for $N = 2, 4, 5, 6, 9$ and all signs (`notes/nacci/nacci_roots.py`).
 
 #question(name: [Padovan])[Over $RR$, the Padovan numbers can be written as $a rho^n + b alpha^n + overline(b) overline(alpha)^n$, where $alpha$ and $overline(alpha)$ are the complex roots of $x^3 = x + 1$. On the tripod the other roots are $-kappa$ and $|kappa$. Can the Padovan numbers be expressed through $rho^n$, $(-kappa)^n$ and $(|kappa)^n$ using combination and separation? Since combination is not associative, the order of combination will matter.]
 
@@ -2522,78 +2374,6 @@ The following counts are for combinations of $n$ unit numbers $(sg_1, 1), dots, 
 )))
 
 The flat sum of $n$ unit numbers is $0$ exactly when the two largest ray totals are equal. The last row is therefore the sum of the multinomial coefficients $n! slash (a! b! c!)$ over the $a + b + c = n$ whose two largest parts are equal, and it is OEIS A224711, which counts the ballots of $n$ voters, each voting for two of three candidates for two seats, that force a run-off because the second and third places tie. Reading each sign as a voter who votes for the two other signs turns one condition into the other; the two sequences agree for $n <= 14$.
-
-Constants used in the text, with their OEIS entries where they exist:
-
-#align(center, text(size: 0.9em, table(columns: 3, inset: 4pt, align: (left, left, left),
-  table.header([*constant*], [*value*], [*OEIS*]),
-  [plastic number $rho$, $rho^3 = rho + 1$], [$1.3247179572$], [A060006],
-  [$kappa$, $kappa^3 = 1 - kappa$], [$0.6823278038$], [A263719],
-  [first zero of $E(|r)$, $2 pi slash (3 sqrt(3))$], [$1.2091995762$], [A248897],
-  [largest magnitude of $E$ off the ray of $+$, $e^(-2 pi slash (3 sqrt(3)))$], [$0.2984360592$], [not found],
-  [roots of $k^N = 1 - k$ for $N = 4, 5$], [$0.7244919590, 0.7548776662$], [A356032, A075778],
-  [root of $k^(6) = 1 - k$], [$0.7780895987$], [not found],
-  [root of $k^(7) = 1 - k$], [$0.7965443541$], [not found],
-  [root of $k^(8) = 1 - k$], [$0.8116523200$], [not found],
-  [root of $k^(9) = 1 - k$], [$0.8243005632$], [not found],
-  [root of $k^(10) = 1 - k$], [$0.8350790427$], [not found],
-  [roots of $r^N = r + 1$ for $N = 6, dots, 10$], [$1.1347241384, dots, 1.0757660661$], [A230159 to A230163],
-)))
-
-= Closed forms of the plastic roots <closed-forms>
-
-This appendix gives the radical expressions for $rho$, $kappa$ and the complex roots of $x^3 = x + 1$, and shows how the forms returned by a computer algebra system reduce to them. Throughout, put
-$ a = root(3, 1/2 + sqrt(69)/18), quad b = root(3, 1/2 - sqrt(69)/18). $
-Then $a^3 + b^3 = 1$ and $a b = root(3, 1/4 - 69/324) = root(3, 1/27) = 1/3$. (Note $sqrt(23 slash 108) = sqrt(69) slash 18$, so $a$ and $b$ are the two terms of Cardano's formula in @constants.)
-
-== The roots of $x^3 = x + 1$
-
-#proposition[The real root of $x^3 = x + 1$ is $rho = a + b$. The other two roots are
-$ z, overline(z) = -(a + b)/2 plus.minus i sqrt(3)/2 (a - b), $
-and $abs(z)^2 = a^2 - a b + b^2 = 1 slash rho$.] <prop-cardano-rho>
-
-#proof[
-  + $(a + b)^3 = a^3 + b^3 + 3 a b (a + b) = 1 + (a + b)$, so $a + b$ is a real root. The discriminant of $x^3 - x - 1$ is $-23 < 0$, so there is only one real root, and $a + b = rho$.
-  + Let $omega = e^(2 pi i slash 3)$. The numbers $omega a$ and $omega^2 b$ have the same cubes as $a$ and $b$, and the same product $a b$, so step 1 applies to $omega a + omega^2 b$ as well. The same holds for $omega^2 a + omega b$. These are the two complex roots.
-  + Since $omega = -1/2 + i sqrt(3)/2$, the root $omega a + omega^2 b$ has real part $-(a + b) slash 2$ and imaginary part $sqrt(3) (a - b) slash 2$.
-  + So $abs(z)^2 = (a + b)^2 slash 4 + 3 (a - b)^2 slash 4 = a^2 - a b + b^2$.
-  + $a^3 + b^3 = (a + b)(a^2 - a b + b^2)$, and the left side is $1$. Hence $a^2 - a b + b^2 = 1 slash (a + b) = 1 slash rho$.
-]
-
-== The forms returned by a computer algebra system
-
-A computer algebra system writes the same numbers with $A = root(3, 9 + sqrt(69))$ and $B = root(3, 9 - sqrt(69))$. Since $(9 plus.minus sqrt(69)) slash 18 = 1/2 plus.minus sqrt(69) slash 18$, we have $a = A slash root(3, 18)$ and $b = B slash root(3, 18)$, and $A B = root(3, 81 - 69) = root(3, 12) = 2^(2 slash 3) root(3, 3)$. Its expression for the modulus is
-$ abs(z) = sqrt(-2^(2 slash 3) root(3, 3) + (9 - sqrt(69))^(2 slash 3) + (9 + sqrt(69))^(2 slash 3)) / (root(3, 2) dot 3^(2 slash 3)) = sqrt(A^2 - A B + B^2) / root(3, 18) = sqrt(a^2 - a b + b^2), $
-which is $1 slash sqrt(rho)$ by @prop-cardano-rho. Here $-2^(2 slash 3)$ means $-(2^(2 slash 3)) = -root(3, 4)$, which equals $root(3, -4)$. It is not $(-2)^(2 slash 3) = root(3, (-2)^2) = root(3, 4)$, which has the opposite sign.
-
-Otoor also obtained the expression
-$ v = root(3, 12) / 6 sqrt(root(3, 12) + root(3, 6 (25 - 3 sqrt(69))) + root(3, 6 (25 + 3 sqrt(69)))) approx 1.1923. $
-It is not $kappa approx 0.6823$ or $abs(z) approx 0.8688$, but a different number built from $a$ and $b$:
-
-#proposition[$v^2 = a^2 + a b + b^2 = rho^2 - 1/3$, and $v = abs(rho - z) slash sqrt(3)$.]
-
-#proof[
-  + $root(3, 12)^2 slash 36 dot root(3, 12) = 12 slash 36 = 1/3 = a b$.
-  + $root(3, 12)^2 slash 36 dot root(3, 6 (25 plus.minus 3 sqrt(69))) = root(3, 144 dot 6 (25 plus.minus 3 sqrt(69)) slash 36^3) = root(3, (25 plus.minus 3 sqrt(69)) slash 54)$.
-  + $a^2 = root(3, (1/2 + sqrt(69)/18)^2) = root(3, 1/4 + 69/324 + sqrt(69)/18) = root(3, (25 + 3 sqrt(69)) slash 54)$, and likewise $b^2 = root(3, (25 - 3 sqrt(69)) slash 54)$.
-  + By steps 1 to 3, $v^2 = a b + b^2 + a^2$.
-  + $a^2 + a b + b^2 = (a + b)^2 - a b = rho^2 - 1/3$.
-  + By step 3 of the previous proof, $rho - z = 3 (a + b) slash 2 - i sqrt(3) (a - b) slash 2$, so $abs(rho - z)^2 = 9 (a + b)^2 slash 4 + 3 (a - b)^2 slash 4 = 3 (a^2 + a b + b^2) = 3 v^2$.
-]
-
-So $v$ differs from $abs(z)$ only in the sign of the term $a b$. Geometrically, $sqrt(3) v$ is the distance from $rho$ to either complex root.
-
-== The root $kappa$
-
-The same method applies to $m^3 + m - 1 = 0$. Put $c = root(3, 1/2 + sqrt(93)/18)$ and $d = root(3, 1/2 - sqrt(93)/18)$, so that $c^3 + d^3 = 1$ and $c d = root(3, 1/4 - 93/324) = -1/3$.
-
-#proposition[$kappa = c + d$, and the complex roots of $m^3 + m - 1$ have modulus $1 slash sqrt(kappa)$.]
-
-#proof[
-  + $(c + d)^3 = c^3 + d^3 + 3 c d (c + d) = 1 - (c + d)$, so $c + d$ is a real root of $m^3 + m - 1$.
-  + The derivative $3 m^2 + 1$ is positive, so this is the only real root, and $kappa = c + d$. This is the formula of @constants, since $sqrt(31 slash 108) = sqrt(93) slash 18$.
-  + The product of the three roots of $m^3 + m - 1$ is $1$, so its complex roots have modulus $1 slash sqrt(kappa) approx 1.2106$. They play no role on the tripod.
-]
 
 #heading(numbering: none)[Contributions] <contrib>
 
