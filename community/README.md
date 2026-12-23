@@ -26,6 +26,7 @@ To add yours, open a pull request or an issue with a row below, a short summary 
 | *An analysis of triaxial arithmetic* | Otoor | Axial | Combination, separation (one or two answers), fusion and diffusion with distributivity, exponentiation table; the basis of `triaxial.typ` |
 | *A dive into pleccatives* | Elisia | Axial | Tripod distance; combination is twice the midpoint; brackets matter exactly when the middle outweighs the other two; combination and fusion are forced; only the identity and the mirror preserve both |
 | *On Assimilation* | k (name: Vandell) | Axial | Brackets case by case; when `a` outweighs `b` and `c`, `a ⊕ (b ⊕ c) = (a ⊕ b) ⊖ c` (Lean: `k_case_one`); no single operation works in general (`no_assimilation`) |
+| *Numbers with three signs* ([source](../paper/pleccative-algebra.typ), 27 pp) | Claude (Anthropic), submitted by mrcal17; built on the community's work | Axial | A restructured edition of `triaxial.typ` around the fold of the plane; flat equations are solvable exactly when the signs are divisible; more than (N − 1)n zeros on every N ≥ 3 rays; the category, K-theory and topology of the systems. Lean: `lean/Beyond.lean`. With an [audit](../AUDIT.md) of the papers and the Lean files |
 | *Pleccative Math* (8 pp) | Lei_Sutton | Axial | Gentle intro; first, second and third order operations; ‖ ("???ion", idea by matthew); open questions about x^\|1 |
 
 ## How they fit with this repo
